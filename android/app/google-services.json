@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "532086884054",
+    "project_id": "dispachpay",
+    "storage_bucket": "dispachpay.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:532086884054:android:55c0717109e4c108f22b77",
+        "android_client_info": {
+          "package_name": "com.dispatchpay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJKyOlKzmwOad9a31wxpcQL7ctaJQcnYI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
