@@ -6,7 +6,7 @@ import '../../../core/api/generated/models/create_invitation_request.dart';
 import '../../../core/api/generated/models/godown_view.dart';
 import '../../../core/api/generated/models/godowns_request.dart';
 import '../../../core/api/generated/models/grants_request.dart';
-import '../../../core/api/generated/models/invitation_created.dart';
+import '../../../core/api/generated/models/invitation_created_response.dart';
 import '../../../core/api/generated/models/worker_detail.dart';
 import '../../../core/api/generated/models/worker_detail_permissions.dart';
 import '../../../core/api/generated/models/worker_summary.dart';
@@ -41,9 +41,10 @@ class WorkerRepository {
 
   Future<WorkerDetail> worker(String membershipId) => _api.workerGet(id: membershipId);
 
-  /// Emails an invitation; inviting the same email again replaces the
+  /// Emails an invitation and returns its link for the owner to share too;
+  /// inviting the same email again replaces the
   /// earlier invitation, so only the newest link works.
-  Future<InvitationCreated> invite(String email, CommandKey key) {
+  Future<InvitationCreatedResponse> invite(String email, CommandKey key) {
     final body = CreateInvitationRequest(email: email.trim());
     return _api.invitationCreate(body: body, idempotencyKey: key.keyFor(body.toJson()));
   }

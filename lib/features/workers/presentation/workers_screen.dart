@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/generated/models/invitation_created.dart';
+import '../../../core/api/generated/models/invitation_created_response.dart';
 import '../../../core/api/generated/models/worker_summary.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/format/local_date.dart';
@@ -11,7 +11,9 @@ import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../auth/data/email_sign_in.dart';
 import '../../master_data/presentation/common.dart';
+import '../data/sent_invitations.dart';
 import '../data/worker_repository.dart';
+import 'invitation_share_screen.dart';
 import 'worker_detail_screen.dart';
 import 'worker_texts.dart';
 
@@ -36,7 +38,7 @@ class _WorkersScreenState extends ConsumerState<WorkersScreen> {
     final l10n = context.l10n;
     final repository = ref.read(workerRepositoryProvider);
     final key = CommandKey();
-    final invitation = await showTextEntryDialog<InvitationCreated>(
+    final invitation = await showTextEntryDialog<InvitationCreatedResponse>(
       context: context,
       title: l10n.workerInvite,
       label: l10n.workerInviteEmail,
@@ -58,49 +60,62 @@ class _WorkersScreenState extends ConsumerState<WorkersScreen> {
       },
     );
     if (invitation == null || !mounted) return;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final expires = invitation.expiresAt;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.mark_email_read_outlined),
-        title: Text(l10n.workerInviteSentTitle),
-        content: Text(
-          l10n.workerInviteSent(
-            invitation.email ?? '',
-            expires == null ? '' : LocalDate.fromDateTime(expires.toLocal()).format(locale),
-          ),
-        ),
-        actions: [FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonOk))],
-      ),
-    );
+    final sent = await ref.read(sentInvitationsProvider.notifier).add(invitation);
+    if (!mounted) return;
+    await pushPage<void>(context, InvitationShareScreen(invitation: sent, justSent: true));
+  }
+
+  /// Loads a page of workers and forgets invitations to those who joined.
+  Future<PageChunk<WorkerSummary>> _load(String? next) async {
+    final chunk = await ref.read(workerRepositoryProvider).workers(next);
+    await ref.read(sentInvitationsProvider.notifier).joined([for (final w in chunk.items) ?w.email]);
+    return chunk;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final repository = ref.read(workerRepositoryProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final waiting = ref.watch(sentInvitationsProvider).length;
     return Scaffold(
-      body: PagedListView<WorkerSummary>(
-        key: _list,
-        loader: repository.workers,
-        emptyMessage: l10n.workersEmpty,
-        itemBuilder: (context, worker) {
-          final joined = worker.joinedAt;
-          return ListTile(
-            leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-            title: Text(worker.email ?? worker.mobile ?? ''),
-            subtitle: Text(
-              [
-                ?worker.mobile,
-                if (joined != null) l10n.workerJoined(LocalDate.fromDateTime(joined.toLocal()).format(locale)),
-              ].join(' · '),
+      body: Column(
+        children: [
+          if (waiting > 0) ...[
+            ListTile(
+              leading: const Icon(Icons.schedule_send_outlined),
+              title: Text(l10n.workerInvitesWaiting(waiting)),
+              subtitle: Text(l10n.workerInvitesWaitingHelp),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => pushPage<void>(context, const SentInvitationsScreen()),
             ),
-            trailing: StatusChip(label: workerStatusLabel(l10n, worker.status), tone: workerStatusTone(worker.status)),
-            onTap: () => _open(worker),
-          );
-        },
+            const Divider(height: 1),
+          ],
+          Expanded(
+            child: PagedListView<WorkerSummary>(
+              key: _list,
+              loader: _load,
+              emptyMessage: l10n.workersEmpty,
+              itemBuilder: (context, worker) {
+                final joined = worker.joinedAt;
+                return ListTile(
+                  leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+                  title: Text(worker.email ?? worker.mobile ?? ''),
+                  subtitle: Text(
+                    [
+                      ?worker.mobile,
+                      if (joined != null) l10n.workerJoined(LocalDate.fromDateTime(joined.toLocal()).format(locale)),
+                    ].join(' · '),
+                  ),
+                  trailing: StatusChip(
+                    label: workerStatusLabel(l10n, worker.status),
+                    tone: workerStatusTone(worker.status),
+                  ),
+                  onTap: () => _open(worker),
+                );
+              },
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _invite,

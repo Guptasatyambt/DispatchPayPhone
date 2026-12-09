@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:dispatchpay/app/router.dart';
+import 'package:dispatchpay/features/imports/data/import_repository.dart';
+import 'package:dispatchpay/features/workers/presentation/invitation_share_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
@@ -42,9 +45,13 @@ class FakeWorkers {
     if (o.method == 'POST' && o.path == '/v1/iam/invitations') {
       return FakeResponse(201, {
         'id': 'inv1',
+        'businessId': 'b1',
+        'businessName': 'Sharma Traders',
         'email': requestBody(o)['email'],
         'status': 'PENDING',
-        'expiresAt': '2026-12-13T10:00:00Z',
+        'createdAt': '2026-12-06T10:00:00Z',
+        'expiresAt': '2099-12-13T10:00:00Z',
+        'inviteLink': 'https://dispatchpay.example/invite/tok123',
       });
     }
     if (segments.length < 3 || segments[2] != 'workers') return null;
@@ -90,10 +97,10 @@ class FakeWorkers {
   }
 }
 
-Future<(AppHarness, FakeWorkers)> openWorkers(WidgetTester tester) async {
+Future<(AppHarness, FakeWorkers)> openWorkers(WidgetTester tester, {List<Override> overrides = const []}) async {
   final data = FakeWorkers();
   final backend = FakeBackend()..onRequest = data.handle;
-  final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
+  final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend, overrides: overrides);
   h.container.read(routerProvider).go('/f/workers');
   await tester.pumpAndSettle();
   return (h, data);
@@ -117,8 +124,19 @@ void main() {
     expect(find.text('Active'), findsOneWidget);
   });
 
-  testWidgets('invites a worker by email', (tester) async {
-    final (h, _) = await openWorkers(tester);
+  testWidgets('invites a worker by email and shares the link', (tester) async {
+    final opened = <Uri>[];
+    final shared = <String>[];
+    final (h, data) = await openWorkers(
+      tester,
+      overrides: [
+        linkOpenerProvider.overrideWithValue((uri) async {
+          opened.add(uri);
+          return true;
+        }),
+        shareSheetProvider.overrideWithValue(({required text, required subject}) async => shared.add(text)),
+      ],
+    );
     await tester.tap(find.text('Invite worker'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'not-an-email');
@@ -132,8 +150,74 @@ void main() {
     final request = h.backend.lastRequest('POST', '/v1/iam/invitations');
     expect(requestBody(request), {'email': 'meena@example.com'});
     expect(request.headers['Idempotency-Key'], isNotNull);
+
+    // The owner sees the link the backend returned and can send it themselves.
     expect(find.text('Invitation sent'), findsOneWidget);
-    expect(find.textContaining('meena@example.com'), findsOneWidget);
+    expect(find.text('https://dispatchpay.example/invite/tok123'), findsOneWidget);
+    await tester.tap(find.text('WhatsApp'));
+    await tester.pumpAndSettle();
+    expect(opened.single.host, 'wa.me');
+    final message = opened.single.queryParameters['text']!;
+    expect(message, contains('Sharma Traders'));
+    expect(message, contains('meena@example.com'));
+    expect(message, contains('https://dispatchpay.example/invite/tok123'));
+
+    await tester.tap(find.text('SMS'));
+    await tester.pumpAndSettle();
+    expect(opened.last.scheme, 'sms');
+    await reveal(tester, find.text('Email'));
+    await tester.tap(find.text('Email'));
+    await tester.pumpAndSettle();
+    expect(opened.last.scheme, 'mailto');
+    expect(opened.last.path, 'meena@example.com');
+    await reveal(tester, find.text('More apps'));
+    await tester.tap(find.text('More apps'));
+    await tester.pumpAndSettle();
+    expect(shared.single, message);
+
+    // After closing, the invitation waits on the workers screen to be shared again.
+    await reveal(tester, find.text('Done'));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 invitation waiting'), findsOneWidget);
+    await tester.tap(find.text('1 invitation waiting'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('meena@example.com'));
+    await tester.pumpAndSettle();
+    expect(find.text('Share invitation'), findsOneWidget);
+    expect(find.text('https://dispatchpay.example/invite/tok123'), findsOneWidget);
+
+    // Once she has joined, the invitation is forgotten.
+    data.workers['w2'] = {
+      'membershipId': 'w2',
+      'email': 'Meena@example.com',
+      'status': 'ACTIVE',
+      'joinedAt': '2026-12-07T10:00:00Z',
+      'permissions': <String>[],
+      'version': 0,
+    };
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    h.container.read(routerProvider).go('/home');
+    await tester.pumpAndSettle();
+    h.container.read(routerProvider).go('/f/workers');
+    await tester.pumpAndSettle();
+    expect(find.text('Meena@example.com'), findsOneWidget);
+    expect(find.text('1 invitation waiting'), findsNothing);
+  });
+
+  testWidgets('a link the phone cannot open says so', (tester) async {
+    await openWorkers(tester, overrides: [linkOpenerProvider.overrideWithValue((uri) async => false)]);
+    await tester.tap(find.text('Invite worker'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'meena@example.com');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('WhatsApp'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No app on this phone can open that'), findsOneWidget);
   });
 
   testWidgets('detail shows permissions by area and godown names', (tester) async {

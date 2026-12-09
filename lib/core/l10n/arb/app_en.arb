@@ -522,17 +522,6 @@
   "workerInviteEmail": "Their email",
   "workerInviteHelp": "They get an email with a link. They join after signing in with this email.",
   "workerInviteSentTitle": "Invitation sent",
-  "workerInviteSent": "We emailed an invitation to {email}. It works until {date}. Once they join, they can do nothing until you give them permissions.",
-  "@workerInviteSent": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "workerJoined": "Joined {date}",
   "@workerJoined": {
     "placeholders": {
@@ -669,5 +658,86 @@
   "permReportRead": "See reports",
   "permExportCreate": "Export data",
   "permReminderManage": "Send reminders",
-  "permVoiceCommandUse": "Use voice commands"
+  "permVoiceCommandUse": "Use voice commands",
+  "commonDone": "Done",
+  "workerInviteShareTitle": "Share invitation",
+  "workerInviteEmailed": "We emailed the invite link to {email}. You can also send it yourself.",
+  "@workerInviteEmailed": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerInviteWaiting": "{email} has not joined yet.",
+  "@workerInviteWaiting": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerInviteExpires": "Link works until {date}",
+  "@workerInviteExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workerInviteLink": "Invite link",
+  "workerInviteSendBy": "Send the link by",
+  "workerShareWhatsApp": "WhatsApp",
+  "workerShareSms": "SMS",
+  "workerShareEmail": "Email",
+  "workerShareCopy": "Copy link",
+  "workerShareMore": "More apps",
+  "workerInviteLinkCopied": "Invite link copied",
+  "workerInviteNoApp": "No app on this phone can open that. Try More apps or Copy link.",
+  "workerInviteOnlyThem": "Only {email} can use this link. They install DispatchPay, sign in with this email, then open the link or paste it in Join a business.",
+  "@workerInviteOnlyThem": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerInviteNoAccessYet": "Once they join, they can do nothing until you give them permissions.",
+  "workerInviteSubject": "Join {business} on DispatchPay",
+  "@workerInviteSubject": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "workerInviteMessage": "You're invited to work with {business} on DispatchPay.\n\n1. Install the DispatchPay app.\n2. Sign in with {email}.\n3. Open this link, or paste it in Join a business:\n{link}\n\nThe link works until {date}.",
+  "@workerInviteMessage": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workerInvitesTitle": "Invitations waiting",
+  "workerInvitesEmpty": "No invitations waiting.",
+  "workerInvitesHelp": "Invitations sent from this phone that nobody has used yet. Tap one to send its link again.",
+  "workerInvitesWaiting": "{count, plural, =1{1 invitation waiting} other{{count} invitations waiting}}",
+  "@workerInvitesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workerInvitesWaitingHelp": "Tap to share the link again"
 }

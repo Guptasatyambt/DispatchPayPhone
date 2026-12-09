@@ -1711,7 +1711,8 @@
         },
         "type": "object"
       },
-      "InvitationCreated": {
+      "InvitationCreatedResponse": {
+        "description": "The created invitation plus its invite link. The link is rebuilt from the id on every response,\n replays included, so it is never kept in the idempotency record.",
         "properties": {
           "businessId": {
             "format": "uuid",
@@ -1733,6 +1734,9 @@
           },
           "id": {
             "format": "uuid",
+            "type": "string"
+          },
+          "inviteLink": {
             "type": "string"
           },
           "status": {
@@ -6181,7 +6185,7 @@
     },
     "/v1/iam/invitations": {
       "post": {
-        "description": "Invites an email to join the business as a worker and emails them the invite link. Owner only; a\n newer invitation supersedes an open one for the same email, which is how to resend.\n Takes an <code>Idempotency-Key</code>; answers <code>201</code>, and a replay neither re-sends nor changes anything.",
+        "description": "Invites an email to join the business as a worker, emails them the invite link and returns it to\n the owner too. Owner only; a newer invitation supersedes an open one for the same email, which is\n how to resend. Takes an <code>Idempotency-Key</code>; answers <code>201</code>, and a replay neither re-sends\n nor changes anything but returns the same link.",
         "operationId": "invitationCreate",
         "parameters": [
           {
@@ -6218,7 +6222,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationCreated"
+                  "$ref": "#/components/schemas/InvitationCreatedResponse"
                 }
               }
             },
@@ -6235,7 +6239,7 @@
             "description": "Error as RFC 9457 problem details; see the API description for status codes"
           }
         },
-        "summary": "Invites an email to join the business as a worker and emails them the invite link.",
+        "summary": "Invites an email to join the business as a worker, emails them the invite link and returns it to\n the owner too.",
         "tags": [
           "M01 Identity & access"
         ]
@@ -9419,7 +9423,7 @@
       "name": "import-controller"
     },
     {
-      "description": "The owner invites a worker by email; the invite link is emailed to that address and never returned\n to the owner. The invitee signs in with that email and opens or pastes the link (or its token) to\n accept; no other account can. Both require an <code>Idempotency-Key</code>.",
+      "description": "The owner invites a worker by email; the invite link is emailed to that address and also returned\n to the owner to share directly. The invitee signs in with that email and opens or pastes the link (or its token) to\n accept; no other account can. Both require an <code>Idempotency-Key</code>.",
       "name": "invitation-controller"
     },
     {

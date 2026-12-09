@@ -1061,11 +1061,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get workerInviteSentTitle => 'न्योता भेज दिया';
 
   @override
-  String workerInviteSent(String email, String date) {
-    return '$email को न्योता ईमेल किया गया। यह $date तक चलेगा। जुड़ने के बाद, जब तक आप अनुमतियाँ न दें, वे कुछ नहीं कर पाएँगे।';
-  }
-
-  @override
   String workerJoined(String date) {
     return '$date को जुड़े';
   }
@@ -1303,4 +1298,89 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get permVoiceCommandUse => 'आवाज़ से कमांड दें';
+
+  @override
+  String get commonDone => 'हो गया';
+
+  @override
+  String get workerInviteShareTitle => 'न्योता भेजें';
+
+  @override
+  String workerInviteEmailed(String email) {
+    return 'हमने न्योते का लिंक $email पर ईमेल कर दिया है। आप इसे ख़ुद भी भेज सकते हैं।';
+  }
+
+  @override
+  String workerInviteWaiting(String email) {
+    return '$email अभी तक नहीं जुड़े हैं।';
+  }
+
+  @override
+  String workerInviteExpires(String date) {
+    return 'लिंक $date तक चलेगा';
+  }
+
+  @override
+  String get workerInviteLink => 'न्योते का लिंक';
+
+  @override
+  String get workerInviteSendBy => 'लिंक भेजें';
+
+  @override
+  String get workerShareWhatsApp => 'WhatsApp';
+
+  @override
+  String get workerShareSms => 'SMS';
+
+  @override
+  String get workerShareEmail => 'ईमेल';
+
+  @override
+  String get workerShareCopy => 'लिंक कॉपी करें';
+
+  @override
+  String get workerShareMore => 'दूसरे ऐप';
+
+  @override
+  String get workerInviteLinkCopied => 'न्योते का लिंक कॉपी हो गया';
+
+  @override
+  String get workerInviteNoApp => 'इस फ़ोन पर इसे खोलने वाला कोई ऐप नहीं है। दूसरे ऐप या लिंक कॉपी करें आज़माएँ।';
+
+  @override
+  String workerInviteOnlyThem(String email) {
+    return 'यह लिंक सिर्फ़ $email के काम आएगा। वे DispatchPay ऐप इंस्टॉल करें, इसी ईमेल से साइन इन करें, फिर लिंक खोलें या \"व्यवसाय से जुड़ें\" में पेस्ट करें।';
+  }
+
+  @override
+  String get workerInviteNoAccessYet => 'जुड़ने के बाद, जब तक आप अनुमतियाँ न दें, वे कुछ नहीं कर पाएँगे।';
+
+  @override
+  String workerInviteSubject(String business) {
+    return 'DispatchPay पर $business से जुड़ें';
+  }
+
+  @override
+  String workerInviteMessage(String business, String email, String link, String date) {
+    return 'आपको DispatchPay पर $business के साथ काम करने का न्योता मिला है।\n\n1. DispatchPay ऐप इंस्टॉल करें।\n2. $email से साइन इन करें।\n3. यह लिंक खोलें, या \"व्यवसाय से जुड़ें\" में पेस्ट करें:\n$link\n\nयह लिंक $date तक चलेगा।';
+  }
+
+  @override
+  String get workerInvitesTitle => 'बाकी न्योते';
+
+  @override
+  String get workerInvitesEmpty => 'कोई न्योता बाकी नहीं।';
+
+  @override
+  String get workerInvitesHelp =>
+      'इस फ़ोन से भेजे गए न्योते जिनसे अभी तक कोई नहीं जुड़ा। लिंक दोबारा भेजने के लिए किसी पर टैप करें।';
+
+  @override
+  String workerInvitesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count न्योते बाकी', one: '1 न्योता बाकी');
+    return '$_temp0';
+  }
+
+  @override
+  String get workerInvitesWaitingHelp => 'लिंक दोबारा भेजने के लिए टैप करें';
 }

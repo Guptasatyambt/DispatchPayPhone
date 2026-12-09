@@ -12,7 +12,7 @@ import '../models/create_invitation_request.dart';
 import '../models/godowns_request.dart';
 import '../models/grants_request.dart';
 import '../models/invitation_accepted.dart';
-import '../models/invitation_created.dart';
+import '../models/invitation_created_response.dart';
 import '../models/me_response.dart';
 import '../models/otp_request.dart';
 import '../models/otp_request_accepted.dart';
@@ -71,13 +71,15 @@ abstract class M01IdentityAccessClient {
     @Header('Idempotency-Key') String? idempotencyKey,
   });
 
-  /// Invites an email to join the business as a worker and emails them the invite link.
+  /// Invites an email to join the business as a worker, emails them the invite link and returns it to.
+  ///  the owner too.
   ///
-  /// Invites an email to join the business as a worker and emails them the invite link. Owner only; a.
-  ///  newer invitation supersedes an open one for the same email, which is how to resend.
-  ///  Takes an <code>Idempotency-Key</code>; answers <code>201</code>, and a replay neither re-sends nor changes anything.
+  /// Invites an email to join the business as a worker, emails them the invite link and returns it to.
+  ///  the owner too. Owner only; a newer invitation supersedes an open one for the same email, which is.
+  ///  how to resend. Takes an <code>Idempotency-Key</code>; answers <code>201</code>, and a replay neither re-sends.
+  ///  nor changes anything but returns the same link.
   @POST('/v1/iam/invitations')
-  Future<InvitationCreated> invitationCreate({
+  Future<InvitationCreatedResponse> invitationCreate({
     @Body() required CreateInvitationRequest body,
     @Header('Idempotency-Key') String? idempotencyKey,
   });

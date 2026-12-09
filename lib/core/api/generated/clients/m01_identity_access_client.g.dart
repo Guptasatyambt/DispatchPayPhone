@@ -138,7 +138,7 @@ class _M01IdentityAccessClient implements M01IdentityAccessClient {
   }
 
   @override
-  Future<InvitationCreated> invitationCreate({
+  Future<InvitationCreatedResponse> invitationCreate({
     required CreateInvitationRequest body,
     String? idempotencyKey,
   }) async {
@@ -149,7 +149,7 @@ class _M01IdentityAccessClient implements M01IdentityAccessClient {
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<InvitationCreated>(
+    final _options = _setStreamType<InvitationCreatedResponse>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -160,9 +160,9 @@ class _M01IdentityAccessClient implements M01IdentityAccessClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late InvitationCreated _value;
+    late InvitationCreatedResponse _value;
     try {
-      _value = InvitationCreated.fromJson(_result.data!);
+      _value = InvitationCreatedResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

@@ -2024,12 +2024,6 @@ abstract class AppLocalizations {
   /// **'Invitation sent'**
   String get workerInviteSentTitle;
 
-  /// No description provided for @workerInviteSent.
-  ///
-  /// In en, this message translates to:
-  /// **'We emailed an invitation to {email}. It works until {date}. Once they join, they can do nothing until you give them permissions.'**
-  String workerInviteSent(String email, String date);
-
   /// No description provided for @workerJoined.
   ///
   /// In en, this message translates to:
@@ -2455,6 +2449,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use voice commands'**
   String get permVoiceCommandUse;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// No description provided for @workerInviteShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share invitation'**
+  String get workerInviteShareTitle;
+
+  /// No description provided for @workerInviteEmailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed the invite link to {email}. You can also send it yourself.'**
+  String workerInviteEmailed(String email);
+
+  /// No description provided for @workerInviteWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} has not joined yet.'**
+  String workerInviteWaiting(String email);
+
+  /// No description provided for @workerInviteExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Link works until {date}'**
+  String workerInviteExpires(String date);
+
+  /// No description provided for @workerInviteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link'**
+  String get workerInviteLink;
+
+  /// No description provided for @workerInviteSendBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link by'**
+  String get workerInviteSendBy;
+
+  /// No description provided for @workerShareWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get workerShareWhatsApp;
+
+  /// No description provided for @workerShareSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get workerShareSms;
+
+  /// No description provided for @workerShareEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get workerShareEmail;
+
+  /// No description provided for @workerShareCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get workerShareCopy;
+
+  /// No description provided for @workerShareMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More apps'**
+  String get workerShareMore;
+
+  /// No description provided for @workerInviteLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link copied'**
+  String get workerInviteLinkCopied;
+
+  /// No description provided for @workerInviteNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone can open that. Try More apps or Copy link.'**
+  String get workerInviteNoApp;
+
+  /// No description provided for @workerInviteOnlyThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {email} can use this link. They install DispatchPay, sign in with this email, then open the link or paste it in Join a business.'**
+  String workerInviteOnlyThem(String email);
+
+  /// No description provided for @workerInviteNoAccessYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Once they join, they can do nothing until you give them permissions.'**
+  String get workerInviteNoAccessYet;
+
+  /// No description provided for @workerInviteSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {business} on DispatchPay'**
+  String workerInviteSubject(String business);
+
+  /// No description provided for @workerInviteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re invited to work with {business} on DispatchPay.\n\n1. Install the DispatchPay app.\n2. Sign in with {email}.\n3. Open this link, or paste it in Join a business:\n{link}\n\nThe link works until {date}.'**
+  String workerInviteMessage(String business, String email, String link, String date);
+
+  /// No description provided for @workerInvitesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations waiting'**
+  String get workerInvitesTitle;
+
+  /// No description provided for @workerInvitesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No invitations waiting.'**
+  String get workerInvitesEmpty;
+
+  /// No description provided for @workerInvitesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations sent from this phone that nobody has used yet. Tap one to send its link again.'**
+  String get workerInvitesHelp;
+
+  /// No description provided for @workerInvitesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 invitation waiting} other{{count} invitations waiting}}'**
+  String workerInvitesWaiting(int count);
+
+  /// No description provided for @workerInvitesWaitingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to share the link again'**
+  String get workerInvitesWaitingHelp;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

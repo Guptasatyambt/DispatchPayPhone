@@ -71,7 +71,7 @@ export 'models/import_view.dart';
 export 'models/inspect_request.dart';
 export 'models/inspection_line_request.dart';
 export 'models/invitation_accepted.dart';
-export 'models/invitation_created.dart';
+export 'models/invitation_created_response.dart';
 export 'models/invoice_charge_request.dart';
 export 'models/invoice_charge_view.dart';
 export 'models/invoice_customer_view.dart';

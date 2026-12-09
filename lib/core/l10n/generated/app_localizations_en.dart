@@ -1058,11 +1058,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workerInviteSentTitle => 'Invitation sent';
 
   @override
-  String workerInviteSent(String email, String date) {
-    return 'We emailed an invitation to $email. It works until $date. Once they join, they can do nothing until you give them permissions.';
-  }
-
-  @override
   String workerJoined(String date) {
     return 'Joined $date';
   }
@@ -1300,4 +1295,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permVoiceCommandUse => 'Use voice commands';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get workerInviteShareTitle => 'Share invitation';
+
+  @override
+  String workerInviteEmailed(String email) {
+    return 'We emailed the invite link to $email. You can also send it yourself.';
+  }
+
+  @override
+  String workerInviteWaiting(String email) {
+    return '$email has not joined yet.';
+  }
+
+  @override
+  String workerInviteExpires(String date) {
+    return 'Link works until $date';
+  }
+
+  @override
+  String get workerInviteLink => 'Invite link';
+
+  @override
+  String get workerInviteSendBy => 'Send the link by';
+
+  @override
+  String get workerShareWhatsApp => 'WhatsApp';
+
+  @override
+  String get workerShareSms => 'SMS';
+
+  @override
+  String get workerShareEmail => 'Email';
+
+  @override
+  String get workerShareCopy => 'Copy link';
+
+  @override
+  String get workerShareMore => 'More apps';
+
+  @override
+  String get workerInviteLinkCopied => 'Invite link copied';
+
+  @override
+  String get workerInviteNoApp => 'No app on this phone can open that. Try More apps or Copy link.';
+
+  @override
+  String workerInviteOnlyThem(String email) {
+    return 'Only $email can use this link. They install DispatchPay, sign in with this email, then open the link or paste it in Join a business.';
+  }
+
+  @override
+  String get workerInviteNoAccessYet => 'Once they join, they can do nothing until you give them permissions.';
+
+  @override
+  String workerInviteSubject(String business) {
+    return 'Join $business on DispatchPay';
+  }
+
+  @override
+  String workerInviteMessage(String business, String email, String link, String date) {
+    return 'You\'re invited to work with $business on DispatchPay.\n\n1. Install the DispatchPay app.\n2. Sign in with $email.\n3. Open this link, or paste it in Join a business:\n$link\n\nThe link works until $date.';
+  }
+
+  @override
+  String get workerInvitesTitle => 'Invitations waiting';
+
+  @override
+  String get workerInvitesEmpty => 'No invitations waiting.';
+
+  @override
+  String get workerInvitesHelp =>
+      'Invitations sent from this phone that nobody has used yet. Tap one to send its link again.';
+
+  @override
+  String workerInvitesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invitations waiting',
+      one: '1 invitation waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workerInvitesWaitingHelp => 'Tap to share the link again';
 }
