@@ -18,6 +18,8 @@ import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../dispatches/presentation/dispatch_detail_screen.dart';
+import '../../dispatches/presentation/dispatch_texts.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/order_repository.dart';
 import 'order_editor_screen.dart';
@@ -160,7 +162,15 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       body: switch (order) {
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: () => ref.refresh(orderProvider(widget.orderId).future),
-          child: _OrderBody(order: value),
+          child: _OrderBody(
+            order: value,
+            onOpenDispatch: holds(ref, 'DISPATCH_READ')
+                ? (id) async {
+                    await pushPage<void>(context, DispatchDetailScreen(dispatchId: id));
+                    _reload();
+                  }
+                : null,
+          ),
         ),
         AsyncError(:final error) => ErrorView(error: error, onRetry: _reload),
         _ => const LoadingView(),
@@ -213,9 +223,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 }
 
 class _OrderBody extends StatelessWidget {
-  const _OrderBody({required this.order});
+  const _OrderBody({required this.order, this.onOpenDispatch});
 
   final OrderView order;
+  final ValueChanged<String>? onOpenDispatch;
 
   @override
   Widget build(BuildContext context) {
@@ -298,7 +309,8 @@ class _OrderBody extends StatelessWidget {
               subtitle: d.createdAt == null
                   ? null
                   : Text(LocalDate.fromDateTime(d.createdAt!.toLocal()).format(locale)),
-              trailing: StatusChip(label: dispatchStatusLabel(l10n, d.status)),
+              trailing: StatusChip(label: dispatchStatusLabel(l10n, d.status), tone: dispatchStatusTone(d.status)),
+              onTap: onOpenDispatch == null || d.id == null ? null : () => onOpenDispatch!(d.id!),
             ),
         ],
       ],

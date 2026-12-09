@@ -1852,4 +1852,324 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get orderNothingChosen => 'कम से कम एक प्रोडक्ट की मात्रा डालें।';
+
+  @override
+  String get dispatchesSearchHint => 'डिस्पैच नंबर से खोजें';
+
+  @override
+  String get dispatchesEmpty => 'यहाँ कोई डिस्पैच नहीं।';
+
+  @override
+  String get dispatchStatusDispatched => 'भेजा गया';
+
+  @override
+  String get dispatchNew => 'नया डिस्पैच';
+
+  @override
+  String get dispatchEditTitle => 'डिस्पैच ड्राफ़्ट बदलें';
+
+  @override
+  String get dispatchDirectHelp =>
+      'बिना ऑर्डर के भेजा गया माल। यह ड्राफ़्ट के रूप में सेव होता है; स्टॉक तभी घटता है जब डिस्पैच पक्का हो।';
+
+  @override
+  String get dispatchOrderEditHelp =>
+      'मात्रा ऑर्डर में बाकी से ज़्यादा नहीं हो सकती। ऑर्डर के डिस्पैच में नया प्रोडक्ट नहीं जोड़ सकते।';
+
+  @override
+  String dispatchForOrder(String number) {
+    return 'ऑर्डर $number के लिए';
+  }
+
+  @override
+  String get dispatchDirect => 'बिना ऑर्डर के';
+
+  @override
+  String get dispatchDate => 'डिस्पैच की तारीख';
+
+  @override
+  String get dispatchDateDefault => 'जिस दिन पक्का हो';
+
+  @override
+  String get dispatchTransport => 'ट्रांसपोर्ट';
+
+  @override
+  String get dispatchVehicle => 'गाड़ी नंबर';
+
+  @override
+  String get dispatchDriver => 'ड्राइवर का नाम';
+
+  @override
+  String get dispatchDriverPhone => 'ड्राइवर का फ़ोन';
+
+  @override
+  String get dispatchTransportReference => 'एलआर या ट्रांसपोर्ट नंबर';
+
+  @override
+  String get dispatchConfirmTitle => 'यह डिस्पैच पक्का करें?';
+
+  @override
+  String get dispatchConfirmHelp =>
+      'स्टॉक अभी गोदाम से घटेगा। पक्का डिस्पैच बदला नहीं जा सकता; गलती होने पर उसे वापस लिया जाता है।';
+
+  @override
+  String dispatchStockAfter(String now, String after) {
+    return 'स्टॉक में $now, बाद में $after';
+  }
+
+  @override
+  String get dispatchStockShort => 'स्टॉक कम है';
+
+  @override
+  String dispatchConfirmed(String number) {
+    return 'डिस्पैच $number पक्का हुआ';
+  }
+
+  @override
+  String get dispatchCancelTitle => 'डिस्पैच ड्राफ़्ट रद्द करें';
+
+  @override
+  String get dispatchCancelHelp => 'ड्राफ़्ट रद्द होगा; कोई स्टॉक नहीं हिला है। ऑर्डर में यह मात्रा बाकी रहेगी।';
+
+  @override
+  String get dispatchCancelled => 'डिस्पैच ड्राफ़्ट रद्द हुआ';
+
+  @override
+  String get dispatchReasonNotNeeded => 'ज़रूरत नहीं';
+
+  @override
+  String get dispatchReasonDuplicate => 'दोहरा';
+
+  @override
+  String get dispatchReasonWrongDetails => 'गलत जानकारी';
+
+  @override
+  String get reversalReasonWrongEntry => 'गलत एंट्री';
+
+  @override
+  String get reversalReasonWrongCustomer => 'गलत ग्राहक';
+
+  @override
+  String get reversalReasonWrongQuantity => 'गलत मात्रा';
+
+  @override
+  String get reversalReasonNotDelivered => 'डिलीवर नहीं हुआ';
+
+  @override
+  String get dispatchReverse => 'वापस लें';
+
+  @override
+  String get dispatchReverseTitle => 'डिस्पैच वापस लें';
+
+  @override
+  String get dispatchReverseHelp =>
+      'गलती से दर्ज डिस्पैच के लिए: स्टॉक गोदाम में वापस आता है और ऑर्डर फिर खुल जाता है। ग्राहक जो माल लौटाए, उसे रिटर्न में दर्ज करें।';
+
+  @override
+  String get dispatchEverythingOut => 'ग्राहक के पास जो कुछ है';
+
+  @override
+  String get dispatchReversed => 'डिस्पैच वापस लिया गया';
+
+  @override
+  String dispatchReversibleUntil(String date) {
+    return '$date तक वापस लिया जा सकता है';
+  }
+
+  @override
+  String get dispatchWindowClosed => 'इस डिस्पैच को वापस लेने का समय निकल गया। इसकी जगह रिटर्न दर्ज करें।';
+
+  @override
+  String dispatchLineProgress(String reversed, String returned, String outstanding) {
+    return 'वापस लिया $reversed · लौटाया $returned · ग्राहक के पास $outstanding';
+  }
+
+  @override
+  String dispatchWithCustomer(String quantity) {
+    return 'ग्राहक के पास: $quantity';
+  }
+
+  @override
+  String get dispatchMoreThanWithCustomer => 'ग्राहक के पास इससे कम है';
+
+  @override
+  String get dispatchNothingOut => 'ग्राहक के पास कुछ बाकी नहीं।';
+
+  @override
+  String get dispatchReversals => 'वापसी';
+
+  @override
+  String get dispatchReturns => 'रिटर्न';
+
+  @override
+  String get dispatchHistory => 'इतिहास';
+
+  @override
+  String get dispatchOpenOrder => 'ऑर्डर खोलें';
+
+  @override
+  String historyLine(String action, String date) {
+    return '$action · $date';
+  }
+
+  @override
+  String get historyCreated => 'बनाया';
+
+  @override
+  String get historyEdited => 'बदला';
+
+  @override
+  String get historyConfirmed => 'पक्का किया';
+
+  @override
+  String get historyCancelled => 'रद्द किया';
+
+  @override
+  String get historyReversed => 'वापस लिया';
+
+  @override
+  String get historyReturnRecorded => 'रिटर्न दर्ज';
+
+  @override
+  String get historyInspected => 'जाँचा';
+
+  @override
+  String get returnRecord => 'रिटर्न दर्ज करें';
+
+  @override
+  String get returnHelp => 'ग्राहक ने जो माल लौटाया। जाँच के बाद ही यह स्टॉक में वापस जाता है।';
+
+  @override
+  String returnRecorded(String number) {
+    return 'रिटर्न $number दर्ज हुआ';
+  }
+
+  @override
+  String get creditNote => 'क्रेडिट नोट';
+
+  @override
+  String get creditNotePending => 'बाद में तय करें';
+
+  @override
+  String get creditNoteRequired => 'चाहिए';
+
+  @override
+  String get creditNoteNotRequired => 'नहीं चाहिए';
+
+  @override
+  String get returnsEmpty => 'यहाँ कोई रिटर्न नहीं।';
+
+  @override
+  String get returnStatusReceived => 'जाँच बाकी';
+
+  @override
+  String get returnStatusInspected => 'जाँचा गया';
+
+  @override
+  String get returnsPickDispatch => 'डिस्पैच चुनें';
+
+  @override
+  String get returnsNoDispatches => 'कोई पक्का डिस्पैच नहीं।';
+
+  @override
+  String get returnDraftTitle => 'रिटर्न';
+
+  @override
+  String returnForDispatch(String number) {
+    return 'डिस्पैच $number';
+  }
+
+  @override
+  String returnReceivedOn(String date) {
+    return '$date को मिला';
+  }
+
+  @override
+  String returnInspectedOn(String date) {
+    return '$date को जाँचा';
+  }
+
+  @override
+  String returnLineResult(String restocked, String writtenOff) {
+    return 'स्टॉक में वापस $restocked · बट्टे खाते $writtenOff';
+  }
+
+  @override
+  String get returnInspect => 'जाँचें';
+
+  @override
+  String get inspectTitle => 'रिटर्न जाँचें';
+
+  @override
+  String get inspectHelp =>
+      'हर प्रोडक्ट में से कितना स्टॉक में वापस जा सकता है। बाकी कारण के साथ बट्टे खाते में जाता है।';
+
+  @override
+  String get inspectRestock => 'स्टॉक में वापस';
+
+  @override
+  String inspectReturned(String quantity) {
+    return 'लौटाया $quantity';
+  }
+
+  @override
+  String get inspectMoreThanReturned => 'लौटाए से ज़्यादा';
+
+  @override
+  String get inspectWriteOffReason => 'बाकी बट्टे खाते में क्यों';
+
+  @override
+  String get inspectWriteOffRequired => 'बाकी बट्टे खाते में डालने का कारण चुनें।';
+
+  @override
+  String get inspectFinal => 'सेव होने के बाद इसे बदला नहीं जा सकता।';
+
+  @override
+  String get inspectSave => 'जाँच सेव करें';
+
+  @override
+  String get inspectDone => 'रिटर्न जाँचा गया';
+
+  @override
+  String get inspectNote => 'जाँच का नोट (वैकल्पिक)';
+
+  @override
+  String get writeOffDefective => 'खराब';
+
+  @override
+  String get writeOffWrongItem => 'गलत सामान';
+
+  @override
+  String get settingsDispatch => 'डिस्पैच';
+
+  @override
+  String get settingsReversalWindow => 'वापस लेने की समय सीमा';
+
+  @override
+  String get settingsReversalNoLimit => 'कोई सीमा नहीं';
+
+  @override
+  String settingsReversalDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन',
+      one: '1 दिन',
+      zero: 'अनुमति नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsReversalHelp =>
+      'डिस्पैच पक्का होने के कितने दिन बाद तक उसे वापस लिया जा सकता है। कोई सीमा न हो तो खाली छोड़ें।';
+
+  @override
+  String get settingsReversalDaysLabel => 'दिन';
+
+  @override
+  String get settingsReversalInvalid => '0 से 3650 दिन डालें, या खाली छोड़ें।';
+
+  @override
+  String get inspectNoteNeeded => 'जाँच का नोट (अन्य के लिए ज़रूरी)';
 }

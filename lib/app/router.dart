@@ -10,6 +10,8 @@ import '../features/business/data/invite_links.dart';
 import '../features/business/presentation/business_list_screen.dart';
 import '../features/business/presentation/create_business_screen.dart';
 import '../features/business/presentation/join_business_screen.dart';
+import '../features/dispatches/presentation/dispatches_screen.dart';
+import '../features/dispatches/presentation/returns_screen.dart';
 import '../features/imports/presentation/imports_screen.dart';
 import '../features/master_data/presentation/customers_screen.dart';
 import '../features/master_data/presentation/godowns_screen.dart';
@@ -34,6 +36,8 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.workers: (_) => const WorkersScreen(),
   AppFeature.stock: (_) => const StockScreen(),
   AppFeature.orders: (_) => const OrdersScreen(),
+  AppFeature.dispatches: (_) => const DispatchesScreen(),
+  AppFeature.returns: (_) => const ReturnsScreen(),
 };
 
 /// Screens inside the business shell: they need a selected business.

@@ -10,6 +10,7 @@ import '../../core/tenancy/business_access.dart';
 import '../../core/ui/future_update.dart';
 import '../auth/data/auth_providers.dart';
 import '../auth/presentation/sign_out.dart';
+import '../dispatches/presentation/reversal_window_tile.dart';
 import '../profile/data/mobile_number.dart';
 import '../profile/data/profile.dart';
 
@@ -59,6 +60,7 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: Text(access.isOwner ? l10n.businessRoleOwner : l10n.businessRoleWorker),
             trailing: TextButton(onPressed: () => context.go('/businesses'), child: Text(l10n.businessSwitch)),
           ),
+          if (access.isOwner) const ReversalWindowTile(),
         ],
         header(l10n.settingsAccount),
         if (me != null) ...[

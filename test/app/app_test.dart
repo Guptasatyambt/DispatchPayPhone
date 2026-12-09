@@ -92,7 +92,7 @@ void main() {
 
   testWidgets('available features without a screen yet show the pending message', (tester) async {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
-    app.container.read(routerProvider).go(AppFeature.dispatches.path);
+    app.container.read(routerProvider).go(AppFeature.invoices.path);
     await tester.pumpAndSettle();
     expect(find.text('This screen is being built and arrives in a later milestone of this release.'), findsOneWidget);
   });

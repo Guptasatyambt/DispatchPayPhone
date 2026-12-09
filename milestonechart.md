@@ -20,13 +20,13 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 6   F04 Workers                   1 wk        ✅ Done                       ██
 7   F07a Stock                    1 wk        ✅ Done                         ██
 8   F06 Orders                    1.5–2 wk    ✅ Done                           ████
-9   F07b Dispatch and returns     1.5–2 wk    ⏭ Next                               ████
-10  F08 Receivables               1.5 wk      ⬜ To do                                  ███
+9   F07b Dispatch and returns     1.5–2 wk    ✅ Done                               ████
+10  F08 Receivables               1.5 wk      ⏭ Next                                   ███
 11  F14 Audit + future placeholders 0.5–1 wk  ⬜ To do                                     ██
 12  Hardening                     1–1.5 wk    ⬜ To do                                       ███
 ```
 
-**Progress:** 9 of 13 milestones done (about 12 of 15–17 weeks).
+**Progress:** 10 of 13 milestones done (about 14 of 15–17 weeks).
 
 **Total:** about 14–17 weeks for one developer, or about 9–11 weeks for two once milestones 0–3 are done.
 
@@ -43,8 +43,8 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 | 6 | F04 Workers | Invite with a shareable link (WhatsApp, SMS, email, copy, share sheet), worker list and detail, permissions (future ones shown disabled), godown scope, suspend and reactivate. Ownership transfer marked future update | 1 wk | ✅ Done (whole flow checked on the live API: invite, join with the link, permissions, godowns, suspend, reactivate) |
 | 7 | F07a Stock | Balances by godown with filters, movement history, receiving stock, opening stock, adjustments with reasons; workers see only their godowns. Back from any menu screen goes to Home | 1 wk | ✅ Done (checked on the live API) |
 | 8 | F06 Orders | Order list with search and status filters, draft editor (customer, godown, dates, units, price, discount, tax, charges, estimated total), confirm with credit check, partial cancel with reasons, order detail with sent, cancelled and left quantities, promised date and note after confirming, create dispatch draft | 1.5–2 wk | ✅ Done (checked on the live API) |
-| 9 | F07b Dispatch and returns | Dispatch drafts, confirm preview, reversal window, returns and inspection, dispatch settings | 1.5–2 wk | ⏭ Next |
-| 10 | F08 Receivables | Invoices, linking to dispatches, credit notes and adjustments with approvals, customer statement. Payments, receipts and allocation marked future update | 1.5 wk | ⬜ To do |
+| 9 | F07b Dispatch and returns | Dispatch list with search and status filters, direct dispatch drafts and editing of order drafts (units, transport details, dispatch date), confirm with a stock preview, cancel drafts with reasons, reversal (all or part) within the reversal window, returns against a dispatch, inspection with restock and write-off reasons, credit-note decision, history, owner setting for the reversal window, dispatches opened from orders | 1.5–2 wk | ✅ Done (checked on the live API) |
+| 10 | F08 Receivables | Invoices, linking to dispatches, credit notes and adjustments with approvals, customer statement. Payments, receipts and allocation marked future update | 1.5 wk | ⏭ Next |
 | 11 | F14 Audit, plus placeholders for F09–F13 | Audit timeline on detail screens, audit screen with filters. Voice, offline sync, reports and exports marked future update | 0.5–1 wk | ⬜ To do |
 | 12 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⬜ To do |
 

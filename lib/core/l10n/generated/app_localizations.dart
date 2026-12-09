@@ -3439,6 +3439,564 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a quantity for at least one product.'**
   String get orderNothingChosen;
+
+  /// No description provided for @dispatchesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by dispatch number'**
+  String get dispatchesSearchHint;
+
+  /// No description provided for @dispatchesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dispatches here.'**
+  String get dispatchesEmpty;
+
+  /// No description provided for @dispatchStatusDispatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched'**
+  String get dispatchStatusDispatched;
+
+  /// No description provided for @dispatchNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New dispatch'**
+  String get dispatchNew;
+
+  /// No description provided for @dispatchEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dispatch draft'**
+  String get dispatchEditTitle;
+
+  /// No description provided for @dispatchDirectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods sent without an order. It is saved as a draft; stock leaves only when the dispatch is confirmed.'**
+  String get dispatchDirectHelp;
+
+  /// No description provided for @dispatchOrderEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantities can\'t be more than the order has left. Products can\'t be added to an order\'s dispatch.'**
+  String get dispatchOrderEditHelp;
+
+  /// No description provided for @dispatchForOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'For order {number}'**
+  String dispatchForOrder(String number);
+
+  /// No description provided for @dispatchDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an order'**
+  String get dispatchDirect;
+
+  /// No description provided for @dispatchDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch date'**
+  String get dispatchDate;
+
+  /// No description provided for @dispatchDateDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'The day it is confirmed'**
+  String get dispatchDateDefault;
+
+  /// No description provided for @dispatchTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get dispatchTransport;
+
+  /// No description provided for @dispatchVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle number'**
+  String get dispatchVehicle;
+
+  /// No description provided for @dispatchDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver name'**
+  String get dispatchDriver;
+
+  /// No description provided for @dispatchDriverPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver phone'**
+  String get dispatchDriverPhone;
+
+  /// No description provided for @dispatchTransportReference.
+  ///
+  /// In en, this message translates to:
+  /// **'LR or transport reference'**
+  String get dispatchTransportReference;
+
+  /// No description provided for @dispatchConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this dispatch?'**
+  String get dispatchConfirmTitle;
+
+  /// No description provided for @dispatchConfirmHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock leaves the godown now. A confirmed dispatch can\'t be edited; a mistake is reversed.'**
+  String get dispatchConfirmHelp;
+
+  /// No description provided for @dispatchStockAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock {now}, after {after}'**
+  String dispatchStockAfter(String now, String after);
+
+  /// No description provided for @dispatchStockShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock'**
+  String get dispatchStockShort;
+
+  /// No description provided for @dispatchConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch {number} confirmed'**
+  String dispatchConfirmed(String number);
+
+  /// No description provided for @dispatchCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel dispatch draft'**
+  String get dispatchCancelTitle;
+
+  /// No description provided for @dispatchCancelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft is cancelled; no stock has moved. What it was for stays open on the order.'**
+  String get dispatchCancelHelp;
+
+  /// No description provided for @dispatchCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch draft cancelled'**
+  String get dispatchCancelled;
+
+  /// No description provided for @dispatchReasonNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed'**
+  String get dispatchReasonNotNeeded;
+
+  /// No description provided for @dispatchReasonDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get dispatchReasonDuplicate;
+
+  /// No description provided for @dispatchReasonWrongDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong details'**
+  String get dispatchReasonWrongDetails;
+
+  /// No description provided for @reversalReasonWrongEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong entry'**
+  String get reversalReasonWrongEntry;
+
+  /// No description provided for @reversalReasonWrongCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong customer'**
+  String get reversalReasonWrongCustomer;
+
+  /// No description provided for @reversalReasonWrongQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong quantity'**
+  String get reversalReasonWrongQuantity;
+
+  /// No description provided for @reversalReasonNotDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not delivered'**
+  String get reversalReasonNotDelivered;
+
+  /// No description provided for @dispatchReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get dispatchReverse;
+
+  /// No description provided for @dispatchReverseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse dispatch'**
+  String get dispatchReverseTitle;
+
+  /// No description provided for @dispatchReverseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For a dispatch entered by mistake: the stock comes back into the godown and the order reopens. Goods the customer sends back are recorded as a return.'**
+  String get dispatchReverseHelp;
+
+  /// No description provided for @dispatchEverythingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything still with the customer'**
+  String get dispatchEverythingOut;
+
+  /// No description provided for @dispatchReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch reversed'**
+  String get dispatchReversed;
+
+  /// No description provided for @dispatchReversibleUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be reversed until {date}'**
+  String dispatchReversibleUntil(String date);
+
+  /// No description provided for @dispatchWindowClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to reverse this dispatch has passed. Record a return instead.'**
+  String get dispatchWindowClosed;
+
+  /// No description provided for @dispatchLineProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed {reversed} · Returned {returned} · With customer {outstanding}'**
+  String dispatchLineProgress(String reversed, String returned, String outstanding);
+
+  /// No description provided for @dispatchWithCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'With customer: {quantity}'**
+  String dispatchWithCustomer(String quantity);
+
+  /// No description provided for @dispatchMoreThanWithCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'More than the customer has'**
+  String get dispatchMoreThanWithCustomer;
+
+  /// No description provided for @dispatchNothingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is left with the customer.'**
+  String get dispatchNothingOut;
+
+  /// No description provided for @dispatchReversals.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversals'**
+  String get dispatchReversals;
+
+  /// No description provided for @dispatchReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get dispatchReturns;
+
+  /// No description provided for @dispatchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get dispatchHistory;
+
+  /// No description provided for @dispatchOpenOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open order'**
+  String get dispatchOpenOrder;
+
+  /// No description provided for @historyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} · {date}'**
+  String historyLine(String action, String date);
+
+  /// No description provided for @historyCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get historyCreated;
+
+  /// No description provided for @historyEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get historyEdited;
+
+  /// No description provided for @historyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get historyConfirmed;
+
+  /// No description provided for @historyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get historyCancelled;
+
+  /// No description provided for @historyReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get historyReversed;
+
+  /// No description provided for @historyReturnRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Return recorded'**
+  String get historyReturnRecorded;
+
+  /// No description provided for @historyInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspected'**
+  String get historyInspected;
+
+  /// No description provided for @returnRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record return'**
+  String get returnRecord;
+
+  /// No description provided for @returnHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods the customer sent back. They go back into stock only after they are inspected.'**
+  String get returnHelp;
+
+  /// No description provided for @returnRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Return {number} recorded'**
+  String returnRecorded(String number);
+
+  /// No description provided for @creditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note'**
+  String get creditNote;
+
+  /// No description provided for @creditNotePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get creditNotePending;
+
+  /// No description provided for @creditNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed'**
+  String get creditNoteRequired;
+
+  /// No description provided for @creditNoteNotRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed'**
+  String get creditNoteNotRequired;
+
+  /// No description provided for @returnsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns here.'**
+  String get returnsEmpty;
+
+  /// No description provided for @returnStatusReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'To inspect'**
+  String get returnStatusReceived;
+
+  /// No description provided for @returnStatusInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspected'**
+  String get returnStatusInspected;
+
+  /// No description provided for @returnsPickDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a dispatch'**
+  String get returnsPickDispatch;
+
+  /// No description provided for @returnsNoDispatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No confirmed dispatches.'**
+  String get returnsNoDispatches;
+
+  /// No description provided for @returnDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get returnDraftTitle;
+
+  /// No description provided for @returnForDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch {number}'**
+  String returnForDispatch(String number);
+
+  /// No description provided for @returnReceivedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {date}'**
+  String returnReceivedOn(String date);
+
+  /// No description provided for @returnInspectedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspected {date}'**
+  String returnInspectedOn(String date);
+
+  /// No description provided for @returnLineResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in stock {restocked} · Written off {writtenOff}'**
+  String returnLineResult(String restocked, String writtenOff);
+
+  /// No description provided for @returnInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect'**
+  String get returnInspect;
+
+  /// No description provided for @inspectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect return'**
+  String get inspectTitle;
+
+  /// No description provided for @inspectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For each product, how much is fit to go back into stock. The rest is written off, with a reason.'**
+  String get inspectHelp;
+
+  /// No description provided for @inspectRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to stock'**
+  String get inspectRestock;
+
+  /// No description provided for @inspectReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned {quantity}'**
+  String inspectReturned(String quantity);
+
+  /// No description provided for @inspectMoreThanReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'More than was returned'**
+  String get inspectMoreThanReturned;
+
+  /// No description provided for @inspectWriteOffReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why the rest is written off'**
+  String get inspectWriteOffReason;
+
+  /// No description provided for @inspectWriteOffRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose why the rest is written off.'**
+  String get inspectWriteOffRequired;
+
+  /// No description provided for @inspectFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Once saved, this can\'t be changed.'**
+  String get inspectFinal;
+
+  /// No description provided for @inspectSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save inspection'**
+  String get inspectSave;
+
+  /// No description provided for @inspectDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Return inspected'**
+  String get inspectDone;
+
+  /// No description provided for @inspectNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection note (optional)'**
+  String get inspectNote;
+
+  /// No description provided for @writeOffDefective.
+  ///
+  /// In en, this message translates to:
+  /// **'Defective'**
+  String get writeOffDefective;
+
+  /// No description provided for @writeOffWrongItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong item'**
+  String get writeOffWrongItem;
+
+  /// No description provided for @settingsDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get settingsDispatch;
+
+  /// No description provided for @settingsReversalWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal window'**
+  String get settingsReversalWindow;
+
+  /// No description provided for @settingsReversalNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settingsReversalNoLimit;
+
+  /// No description provided for @settingsReversalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not allowed} =1{1 day} other{{count} days}}'**
+  String settingsReversalDays(int count);
+
+  /// No description provided for @settingsReversalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days after confirming a dispatch it can still be reversed. Leave empty for no limit.'**
+  String get settingsReversalHelp;
+
+  /// No description provided for @settingsReversalDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get settingsReversalDaysLabel;
+
+  /// No description provided for @settingsReversalInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 3650 days, or leave empty.'**
+  String get settingsReversalInvalid;
+
+  /// No description provided for @inspectNoteNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection note (needed for Other)'**
+  String get inspectNoteNeeded;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

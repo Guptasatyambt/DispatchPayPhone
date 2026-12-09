@@ -1029,5 +1029,211 @@
     }
   },
   "orderMoreThanLeft": "More than is left",
-  "orderNothingChosen": "Enter a quantity for at least one product."
+  "orderNothingChosen": "Enter a quantity for at least one product.",
+  "dispatchesSearchHint": "Search by dispatch number",
+  "dispatchesEmpty": "No dispatches here.",
+  "dispatchStatusDispatched": "Dispatched",
+  "dispatchNew": "New dispatch",
+  "dispatchEditTitle": "Edit dispatch draft",
+  "dispatchDirectHelp": "Goods sent without an order. It is saved as a draft; stock leaves only when the dispatch is confirmed.",
+  "dispatchOrderEditHelp": "Quantities can't be more than the order has left. Products can't be added to an order's dispatch.",
+  "dispatchForOrder": "For order {number}",
+  "@dispatchForOrder": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchDirect": "Without an order",
+  "dispatchDate": "Dispatch date",
+  "dispatchDateDefault": "The day it is confirmed",
+  "dispatchTransport": "Transport",
+  "dispatchVehicle": "Vehicle number",
+  "dispatchDriver": "Driver name",
+  "dispatchDriverPhone": "Driver phone",
+  "dispatchTransportReference": "LR or transport reference",
+  "dispatchConfirmTitle": "Confirm this dispatch?",
+  "dispatchConfirmHelp": "Stock leaves the godown now. A confirmed dispatch can't be edited; a mistake is reversed.",
+  "dispatchStockAfter": "In stock {now}, after {after}",
+  "@dispatchStockAfter": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchStockShort": "Not enough stock",
+  "dispatchConfirmed": "Dispatch {number} confirmed",
+  "@dispatchConfirmed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchCancelTitle": "Cancel dispatch draft",
+  "dispatchCancelHelp": "The draft is cancelled; no stock has moved. What it was for stays open on the order.",
+  "dispatchCancelled": "Dispatch draft cancelled",
+  "dispatchReasonNotNeeded": "Not needed",
+  "dispatchReasonDuplicate": "Duplicate",
+  "dispatchReasonWrongDetails": "Wrong details",
+  "reversalReasonWrongEntry": "Wrong entry",
+  "reversalReasonWrongCustomer": "Wrong customer",
+  "reversalReasonWrongQuantity": "Wrong quantity",
+  "reversalReasonNotDelivered": "Not delivered",
+  "dispatchReverse": "Reverse",
+  "dispatchReverseTitle": "Reverse dispatch",
+  "dispatchReverseHelp": "For a dispatch entered by mistake: the stock comes back into the godown and the order reopens. Goods the customer sends back are recorded as a return.",
+  "dispatchEverythingOut": "Everything still with the customer",
+  "dispatchReversed": "Dispatch reversed",
+  "dispatchReversibleUntil": "Can be reversed until {date}",
+  "@dispatchReversibleUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchWindowClosed": "The time to reverse this dispatch has passed. Record a return instead.",
+  "dispatchLineProgress": "Reversed {reversed} · Returned {returned} · With customer {outstanding}",
+  "@dispatchLineProgress": {
+    "placeholders": {
+      "reversed": {
+        "type": "String"
+      },
+      "returned": {
+        "type": "String"
+      },
+      "outstanding": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchWithCustomer": "With customer: {quantity}",
+  "@dispatchWithCustomer": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchMoreThanWithCustomer": "More than the customer has",
+  "dispatchNothingOut": "Nothing is left with the customer.",
+  "dispatchReversals": "Reversals",
+  "dispatchReturns": "Returns",
+  "dispatchHistory": "History",
+  "dispatchOpenOrder": "Open order",
+  "historyLine": "{action} · {date}",
+  "@historyLine": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCreated": "Created",
+  "historyEdited": "Edited",
+  "historyConfirmed": "Confirmed",
+  "historyCancelled": "Cancelled",
+  "historyReversed": "Reversed",
+  "historyReturnRecorded": "Return recorded",
+  "historyInspected": "Inspected",
+  "returnRecord": "Record return",
+  "returnHelp": "Goods the customer sent back. They go back into stock only after they are inspected.",
+  "returnRecorded": "Return {number} recorded",
+  "@returnRecorded": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "creditNote": "Credit note",
+  "creditNotePending": "Decide later",
+  "creditNoteRequired": "Needed",
+  "creditNoteNotRequired": "Not needed",
+  "returnsEmpty": "No returns here.",
+  "returnStatusReceived": "To inspect",
+  "returnStatusInspected": "Inspected",
+  "returnsPickDispatch": "Choose a dispatch",
+  "returnsNoDispatches": "No confirmed dispatches.",
+  "returnDraftTitle": "Return",
+  "returnForDispatch": "Dispatch {number}",
+  "@returnForDispatch": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "returnReceivedOn": "Received {date}",
+  "@returnReceivedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "returnInspectedOn": "Inspected {date}",
+  "@returnInspectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "returnLineResult": "Back in stock {restocked} · Written off {writtenOff}",
+  "@returnLineResult": {
+    "placeholders": {
+      "restocked": {
+        "type": "String"
+      },
+      "writtenOff": {
+        "type": "String"
+      }
+    }
+  },
+  "returnInspect": "Inspect",
+  "inspectTitle": "Inspect return",
+  "inspectHelp": "For each product, how much is fit to go back into stock. The rest is written off, with a reason.",
+  "inspectRestock": "Back to stock",
+  "inspectReturned": "Returned {quantity}",
+  "@inspectReturned": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectMoreThanReturned": "More than was returned",
+  "inspectWriteOffReason": "Why the rest is written off",
+  "inspectWriteOffRequired": "Choose why the rest is written off.",
+  "inspectFinal": "Once saved, this can't be changed.",
+  "inspectSave": "Save inspection",
+  "inspectDone": "Return inspected",
+  "inspectNote": "Inspection note (optional)",
+  "writeOffDefective": "Defective",
+  "writeOffWrongItem": "Wrong item",
+  "settingsDispatch": "Dispatch",
+  "settingsReversalWindow": "Reversal window",
+  "settingsReversalNoLimit": "No limit",
+  "settingsReversalDays": "{count, plural, =0{Not allowed} =1{1 day} other{{count} days}}",
+  "@settingsReversalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsReversalHelp": "How many days after confirming a dispatch it can still be reversed. Leave empty for no limit.",
+  "settingsReversalDaysLabel": "Days",
+  "settingsReversalInvalid": "Enter 0 to 3650 days, or leave empty.",
+  "inspectNoteNeeded": "Inspection note (needed for Other)"
 }

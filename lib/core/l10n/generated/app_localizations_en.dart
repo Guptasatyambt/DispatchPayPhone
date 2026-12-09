@@ -1853,4 +1853,325 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderNothingChosen => 'Enter a quantity for at least one product.';
+
+  @override
+  String get dispatchesSearchHint => 'Search by dispatch number';
+
+  @override
+  String get dispatchesEmpty => 'No dispatches here.';
+
+  @override
+  String get dispatchStatusDispatched => 'Dispatched';
+
+  @override
+  String get dispatchNew => 'New dispatch';
+
+  @override
+  String get dispatchEditTitle => 'Edit dispatch draft';
+
+  @override
+  String get dispatchDirectHelp =>
+      'Goods sent without an order. It is saved as a draft; stock leaves only when the dispatch is confirmed.';
+
+  @override
+  String get dispatchOrderEditHelp =>
+      'Quantities can\'t be more than the order has left. Products can\'t be added to an order\'s dispatch.';
+
+  @override
+  String dispatchForOrder(String number) {
+    return 'For order $number';
+  }
+
+  @override
+  String get dispatchDirect => 'Without an order';
+
+  @override
+  String get dispatchDate => 'Dispatch date';
+
+  @override
+  String get dispatchDateDefault => 'The day it is confirmed';
+
+  @override
+  String get dispatchTransport => 'Transport';
+
+  @override
+  String get dispatchVehicle => 'Vehicle number';
+
+  @override
+  String get dispatchDriver => 'Driver name';
+
+  @override
+  String get dispatchDriverPhone => 'Driver phone';
+
+  @override
+  String get dispatchTransportReference => 'LR or transport reference';
+
+  @override
+  String get dispatchConfirmTitle => 'Confirm this dispatch?';
+
+  @override
+  String get dispatchConfirmHelp =>
+      'Stock leaves the godown now. A confirmed dispatch can\'t be edited; a mistake is reversed.';
+
+  @override
+  String dispatchStockAfter(String now, String after) {
+    return 'In stock $now, after $after';
+  }
+
+  @override
+  String get dispatchStockShort => 'Not enough stock';
+
+  @override
+  String dispatchConfirmed(String number) {
+    return 'Dispatch $number confirmed';
+  }
+
+  @override
+  String get dispatchCancelTitle => 'Cancel dispatch draft';
+
+  @override
+  String get dispatchCancelHelp =>
+      'The draft is cancelled; no stock has moved. What it was for stays open on the order.';
+
+  @override
+  String get dispatchCancelled => 'Dispatch draft cancelled';
+
+  @override
+  String get dispatchReasonNotNeeded => 'Not needed';
+
+  @override
+  String get dispatchReasonDuplicate => 'Duplicate';
+
+  @override
+  String get dispatchReasonWrongDetails => 'Wrong details';
+
+  @override
+  String get reversalReasonWrongEntry => 'Wrong entry';
+
+  @override
+  String get reversalReasonWrongCustomer => 'Wrong customer';
+
+  @override
+  String get reversalReasonWrongQuantity => 'Wrong quantity';
+
+  @override
+  String get reversalReasonNotDelivered => 'Not delivered';
+
+  @override
+  String get dispatchReverse => 'Reverse';
+
+  @override
+  String get dispatchReverseTitle => 'Reverse dispatch';
+
+  @override
+  String get dispatchReverseHelp =>
+      'For a dispatch entered by mistake: the stock comes back into the godown and the order reopens. Goods the customer sends back are recorded as a return.';
+
+  @override
+  String get dispatchEverythingOut => 'Everything still with the customer';
+
+  @override
+  String get dispatchReversed => 'Dispatch reversed';
+
+  @override
+  String dispatchReversibleUntil(String date) {
+    return 'Can be reversed until $date';
+  }
+
+  @override
+  String get dispatchWindowClosed => 'The time to reverse this dispatch has passed. Record a return instead.';
+
+  @override
+  String dispatchLineProgress(String reversed, String returned, String outstanding) {
+    return 'Reversed $reversed · Returned $returned · With customer $outstanding';
+  }
+
+  @override
+  String dispatchWithCustomer(String quantity) {
+    return 'With customer: $quantity';
+  }
+
+  @override
+  String get dispatchMoreThanWithCustomer => 'More than the customer has';
+
+  @override
+  String get dispatchNothingOut => 'Nothing is left with the customer.';
+
+  @override
+  String get dispatchReversals => 'Reversals';
+
+  @override
+  String get dispatchReturns => 'Returns';
+
+  @override
+  String get dispatchHistory => 'History';
+
+  @override
+  String get dispatchOpenOrder => 'Open order';
+
+  @override
+  String historyLine(String action, String date) {
+    return '$action · $date';
+  }
+
+  @override
+  String get historyCreated => 'Created';
+
+  @override
+  String get historyEdited => 'Edited';
+
+  @override
+  String get historyConfirmed => 'Confirmed';
+
+  @override
+  String get historyCancelled => 'Cancelled';
+
+  @override
+  String get historyReversed => 'Reversed';
+
+  @override
+  String get historyReturnRecorded => 'Return recorded';
+
+  @override
+  String get historyInspected => 'Inspected';
+
+  @override
+  String get returnRecord => 'Record return';
+
+  @override
+  String get returnHelp => 'Goods the customer sent back. They go back into stock only after they are inspected.';
+
+  @override
+  String returnRecorded(String number) {
+    return 'Return $number recorded';
+  }
+
+  @override
+  String get creditNote => 'Credit note';
+
+  @override
+  String get creditNotePending => 'Decide later';
+
+  @override
+  String get creditNoteRequired => 'Needed';
+
+  @override
+  String get creditNoteNotRequired => 'Not needed';
+
+  @override
+  String get returnsEmpty => 'No returns here.';
+
+  @override
+  String get returnStatusReceived => 'To inspect';
+
+  @override
+  String get returnStatusInspected => 'Inspected';
+
+  @override
+  String get returnsPickDispatch => 'Choose a dispatch';
+
+  @override
+  String get returnsNoDispatches => 'No confirmed dispatches.';
+
+  @override
+  String get returnDraftTitle => 'Return';
+
+  @override
+  String returnForDispatch(String number) {
+    return 'Dispatch $number';
+  }
+
+  @override
+  String returnReceivedOn(String date) {
+    return 'Received $date';
+  }
+
+  @override
+  String returnInspectedOn(String date) {
+    return 'Inspected $date';
+  }
+
+  @override
+  String returnLineResult(String restocked, String writtenOff) {
+    return 'Back in stock $restocked · Written off $writtenOff';
+  }
+
+  @override
+  String get returnInspect => 'Inspect';
+
+  @override
+  String get inspectTitle => 'Inspect return';
+
+  @override
+  String get inspectHelp =>
+      'For each product, how much is fit to go back into stock. The rest is written off, with a reason.';
+
+  @override
+  String get inspectRestock => 'Back to stock';
+
+  @override
+  String inspectReturned(String quantity) {
+    return 'Returned $quantity';
+  }
+
+  @override
+  String get inspectMoreThanReturned => 'More than was returned';
+
+  @override
+  String get inspectWriteOffReason => 'Why the rest is written off';
+
+  @override
+  String get inspectWriteOffRequired => 'Choose why the rest is written off.';
+
+  @override
+  String get inspectFinal => 'Once saved, this can\'t be changed.';
+
+  @override
+  String get inspectSave => 'Save inspection';
+
+  @override
+  String get inspectDone => 'Return inspected';
+
+  @override
+  String get inspectNote => 'Inspection note (optional)';
+
+  @override
+  String get writeOffDefective => 'Defective';
+
+  @override
+  String get writeOffWrongItem => 'Wrong item';
+
+  @override
+  String get settingsDispatch => 'Dispatch';
+
+  @override
+  String get settingsReversalWindow => 'Reversal window';
+
+  @override
+  String get settingsReversalNoLimit => 'No limit';
+
+  @override
+  String settingsReversalDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+      zero: 'Not allowed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsReversalHelp =>
+      'How many days after confirming a dispatch it can still be reversed. Leave empty for no limit.';
+
+  @override
+  String get settingsReversalDaysLabel => 'Days';
+
+  @override
+  String get settingsReversalInvalid => 'Enter 0 to 3650 days, or leave empty.';
+
+  @override
+  String get inspectNoteNeeded => 'Inspection note (needed for Other)';
 }

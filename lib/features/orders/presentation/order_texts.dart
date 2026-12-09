@@ -29,14 +29,5 @@ String orderCancelReasonLabel(AppLocalizations l10n, String? reason) => switch (
   _ => reason ?? '',
 };
 
-/// Dispatch statuses as shown on an order (dispatches get their own screens later).
-String dispatchStatusLabel(AppLocalizations l10n, String? status) => switch (status) {
-  'DRAFT' => l10n.orderStatusDraft, // l10n-ignore
-  'CONFIRMED' => l10n.orderStatusConfirmed, // l10n-ignore
-  'REVERSED' => l10n.dispatchStatusReversed, // l10n-ignore
-  'CANCELLED' => l10n.orderStatusCancelled, // l10n-ignore
-  _ => status ?? '',
-};
-
 /// The order's name: its number once confirmed, otherwise "Draft order".
 String orderTitle(AppLocalizations l10n, String? number) => number ?? l10n.orderDraftTitle;
