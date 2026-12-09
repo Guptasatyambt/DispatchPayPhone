@@ -6,9 +6,7 @@ part of 'create_product_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_CreateProductRequest _$CreateProductRequestFromJson(
-  Map<String, dynamic> json,
-) => _CreateProductRequest(
+_CreateProductRequest _$CreateProductRequestFromJson(Map<String, dynamic> json) => _CreateProductRequest(
   baseUnit: json['baseUnit'] as String,
   name: json['name'] as String,
   sku: json['sku'] as String,
@@ -17,9 +15,7 @@ _CreateProductRequest _$CreateProductRequestFromJson(
   price: (json['price'] as num?)?.toInt(),
 );
 
-Map<String, dynamic> _$CreateProductRequestToJson(
-  _CreateProductRequest instance,
-) => <String, dynamic>{
+Map<String, dynamic> _$CreateProductRequestToJson(_CreateProductRequest instance) => <String, dynamic>{
   'baseUnit': instance.baseUnit,
   'name': instance.name,
   'sku': instance.sku,

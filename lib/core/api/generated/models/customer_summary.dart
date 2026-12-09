@@ -17,6 +17,6 @@ abstract class CustomerSummary with _$CustomerSummary {
     String? phone,
     String? username,
   }) = _CustomerSummary;
-  
+
   factory CustomerSummary.fromJson(Map<String, Object?> json) => _$CustomerSummaryFromJson(json);
 }

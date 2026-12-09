@@ -14,10 +14,7 @@ part 'cursor_page_movement_view.g.dart';
 ///  meanwhile never shift or repeat rows across pages.
 @Freezed()
 abstract class CursorPageMovementView with _$CursorPageMovementView {
-  const factory CursorPageMovementView({
-    List<MovementView>? items,
-    String? nextCursor,
-  }) = _CursorPageMovementView;
-  
+  const factory CursorPageMovementView({List<MovementView>? items, String? nextCursor}) = _CursorPageMovementView;
+
   factory CursorPageMovementView.fromJson(Map<String, Object?> json) => _$CursorPageMovementViewFromJson(json);
 }

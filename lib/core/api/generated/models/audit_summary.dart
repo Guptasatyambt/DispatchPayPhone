@@ -10,12 +10,8 @@ part 'audit_summary.g.dart';
 /// Who did what to a resource and when, without the changes themselves.
 @Freezed()
 abstract class AuditSummary with _$AuditSummary {
-  const factory AuditSummary({
-    String? action,
-    String? actorMembershipId,
-    String? actorType,
-    DateTime? occurredAt,
-  }) = _AuditSummary;
-  
+  const factory AuditSummary({String? action, String? actorMembershipId, String? actorType, DateTime? occurredAt}) =
+      _AuditSummary;
+
   factory AuditSummary.fromJson(Map<String, Object?> json) => _$AuditSummaryFromJson(json);
 }

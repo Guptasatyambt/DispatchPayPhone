@@ -14,6 +14,6 @@ abstract class OpeningBalance with _$OpeningBalance {
     int? amount,
     String? asOfDate,
   }) = _OpeningBalance;
-  
+
   factory OpeningBalance.fromJson(Map<String, Object?> json) => _$OpeningBalanceFromJson(json);
 }

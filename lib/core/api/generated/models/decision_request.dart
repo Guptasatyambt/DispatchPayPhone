@@ -9,9 +9,7 @@ part 'decision_request.g.dart';
 
 @Freezed()
 abstract class DecisionRequest with _$DecisionRequest {
-  const factory DecisionRequest({
-    String? note,
-  }) = _DecisionRequest;
-  
+  const factory DecisionRequest({String? note}) = _DecisionRequest;
+
   factory DecisionRequest.fromJson(Map<String, Object?> json) => _$DecisionRequestFromJson(json);
 }

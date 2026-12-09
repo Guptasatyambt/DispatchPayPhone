@@ -9,9 +9,7 @@ part 'order_confirm_request.g.dart';
 
 @Freezed()
 abstract class OrderConfirmRequest with _$OrderConfirmRequest {
-  const factory OrderConfirmRequest({
-    required int version,
-  }) = _OrderConfirmRequest;
-  
+  const factory OrderConfirmRequest({required int version}) = _OrderConfirmRequest;
+
   factory OrderConfirmRequest.fromJson(Map<String, Object?> json) => _$OrderConfirmRequestFromJson(json);
 }

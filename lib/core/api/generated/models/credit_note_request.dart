@@ -24,6 +24,6 @@ abstract class CreditNoteRequest with _$CreditNoteRequest {
     String? reason,
     String? returnId,
   }) = _CreditNoteRequest;
-  
+
   factory CreditNoteRequest.fromJson(Map<String, Object?> json) => _$CreditNoteRequestFromJson(json);
 }

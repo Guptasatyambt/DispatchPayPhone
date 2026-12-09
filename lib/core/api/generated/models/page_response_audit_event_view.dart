@@ -19,6 +19,6 @@ abstract class PageResponseAuditEventView with _$PageResponseAuditEventView {
     int? totalElements,
     int? totalPages,
   }) = _PageResponseAuditEventView;
-  
+
   factory PageResponseAuditEventView.fromJson(Map<String, Object?> json) => _$PageResponseAuditEventViewFromJson(json);
 }

@@ -10,10 +10,7 @@ part 'movement_actor.g.dart';
 /// <code>USER</code> with the member, or <code>SYSTEM</code> for background work (see the initiator).
 @Freezed()
 abstract class MovementActor with _$MovementActor {
-  const factory MovementActor({
-    String? membershipId,
-    String? type,
-  }) = _MovementActor;
-  
+  const factory MovementActor({String? membershipId, String? type}) = _MovementActor;
+
   factory MovementActor.fromJson(Map<String, Object?> json) => _$MovementActorFromJson(json);
 }

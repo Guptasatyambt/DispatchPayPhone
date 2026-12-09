@@ -22,6 +22,6 @@ abstract class MeResponse with _$MeResponse {
     bool? profileComplete,
     String? userId,
   }) = _MeResponse;
-  
+
   factory MeResponse.fromJson(Map<String, Object?> json) => _$MeResponseFromJson(json);
 }

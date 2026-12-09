@@ -21,6 +21,6 @@ abstract class CreateProductRequest with _$CreateProductRequest {
     /// selling price of one base unit in paise (integer minor units)
     int? price,
   }) = _CreateProductRequest;
-  
+
   factory CreateProductRequest.fromJson(Map<String, Object?> json) => _$CreateProductRequestFromJson(json);
 }

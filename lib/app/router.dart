@@ -14,11 +14,13 @@ import '../features/imports/presentation/imports_screen.dart';
 import '../features/master_data/presentation/customers_screen.dart';
 import '../features/master_data/presentation/godowns_screen.dart';
 import '../features/master_data/presentation/products_screen.dart';
+import '../features/orders/presentation/orders_screen.dart';
 import '../features/profile/data/profile.dart';
 import '../features/profile/presentation/mobile_profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_screen.dart';
+import '../features/stock/presentation/stock_screen.dart';
 import '../features/workers/presentation/workers_screen.dart';
 
 /// Screens for available features, filled in by later milestones. A feature
@@ -30,6 +32,8 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.customers: (_) => const CustomersScreen(),
   AppFeature.imports: (_) => const ImportsScreen(),
   AppFeature.workers: (_) => const WorkersScreen(),
+  AppFeature.stock: (_) => const StockScreen(),
+  AppFeature.orders: (_) => const OrdersScreen(),
 };
 
 /// Screens inside the business shell: they need a selected business.

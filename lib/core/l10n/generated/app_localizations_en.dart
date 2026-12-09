@@ -1385,4 +1385,472 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workerInvitesWaitingHelp => 'Tap to share the link again';
+
+  @override
+  String get stockChange => 'Change stock';
+
+  @override
+  String get stockNoRead => 'You can record stock changes here, but you don\'t have permission to see stock levels.';
+
+  @override
+  String get stockEmpty => 'No stock yet. Receive stock or add opening stock to start.';
+
+  @override
+  String get stockGodown => 'Godown';
+
+  @override
+  String get stockAllGodowns => 'All godowns';
+
+  @override
+  String get stockAnyProduct => 'Any product';
+
+  @override
+  String get stockHideEmpty => 'Hide zero stock';
+
+  @override
+  String get stockHistory => 'Stock history';
+
+  @override
+  String get stockHistoryEmpty => 'No stock movements yet.';
+
+  @override
+  String get stockAllTypes => 'All';
+
+  @override
+  String get stockTypeOpening => 'Opening stock';
+
+  @override
+  String get stockTypeInward => 'Received';
+
+  @override
+  String get stockTypeAdjustment => 'Adjusted';
+
+  @override
+  String get stockTypeDispatch => 'Dispatched';
+
+  @override
+  String get stockTypeDispatchReversal => 'Dispatch reversed';
+
+  @override
+  String get stockTypeReturn => 'Returned';
+
+  @override
+  String get stockReasonDamage => 'Damaged';
+
+  @override
+  String get stockReasonLoss => 'Lost';
+
+  @override
+  String get stockReasonTheft => 'Stolen';
+
+  @override
+  String get stockReasonExpiry => 'Expired';
+
+  @override
+  String get stockReasonCountCorrection => 'Count correction';
+
+  @override
+  String get stockReasonOther => 'Other';
+
+  @override
+  String stockReferenceShown(String reference) {
+    return 'Ref. $reference';
+  }
+
+  @override
+  String stockEntered(String quantity) {
+    return 'entered as $quantity';
+  }
+
+  @override
+  String stockBalanceAfter(String quantity) {
+    return 'Balance $quantity';
+  }
+
+  @override
+  String get stockInwardTitle => 'Receive stock';
+
+  @override
+  String get stockInwardHelp => 'Goods that arrived at a godown, for example from a supplier.';
+
+  @override
+  String get stockOpeningTitle => 'Opening stock';
+
+  @override
+  String get stockOpeningHelp => 'What a godown already had when you started using DispatchPay.';
+
+  @override
+  String get stockOpeningLongHelp =>
+      'What a godown already had when you started using DispatchPay. Only for a product with no stock history in this godown yet; after that, use Receive stock or Adjust stock.';
+
+  @override
+  String get stockAdjustTitle => 'Adjust stock';
+
+  @override
+  String get stockAdjustHelp => 'Correct stock that was damaged, lost, expired or miscounted.';
+
+  @override
+  String get stockAdjustLongHelp =>
+      'Correct stock that was damaged, lost, stolen, expired or miscounted. Stock can never go below zero.';
+
+  @override
+  String get stockNoGodowns => 'There is no godown to work in. Ask the owner to add one or give you access.';
+
+  @override
+  String get stockReason => 'Reason';
+
+  @override
+  String get stockReference => 'Bill or reference number';
+
+  @override
+  String get stockReferenceHelp => 'Optional, e.g. the supplier\'s bill number';
+
+  @override
+  String get stockProducts => 'Products';
+
+  @override
+  String get stockAddProduct => 'Add product';
+
+  @override
+  String get stockRemoveLine => 'Remove from list';
+
+  @override
+  String get stockRemove => 'Remove';
+
+  @override
+  String get stockAdd => 'Add';
+
+  @override
+  String get stockQuantity => 'Quantity';
+
+  @override
+  String get stockUnit => 'Unit';
+
+  @override
+  String get stockNote => 'Note (optional)';
+
+  @override
+  String get stockNoteNeeded => 'Note (needed for Other)';
+
+  @override
+  String get stockReview => 'Review';
+
+  @override
+  String get stockPost => 'Save stock';
+
+  @override
+  String stockReviewGodown(String godown) {
+    return 'Godown: $godown';
+  }
+
+  @override
+  String stockReviewReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get stockReviewFinal => 'Once saved, this can\'t be edited. A mistake is corrected with an adjustment.';
+
+  @override
+  String get stockPostedTitle => 'Stock saved';
+
+  @override
+  String get stockPostedNowHave => 'This godown now has:';
+
+  @override
+  String get stockGodownRequired => 'Choose a godown.';
+
+  @override
+  String get stockReasonRequired => 'Choose a reason.';
+
+  @override
+  String get stockNoteRequired => 'Say what happened.';
+
+  @override
+  String get stockLinesRequired => 'Add at least one product.';
+
+  @override
+  String get stockQuantityInvalid => 'Enter a quantity above zero, with at most 6 decimals.';
+
+  @override
+  String get stockProductAlreadyAdded => 'This product is already in the list.';
+
+  @override
+  String stockTooManyLines(int count) {
+    return 'At most $count products at a time.';
+  }
+
+  @override
+  String stockReviewLine(String quantity, String product) {
+    return '$quantity  $product';
+  }
+
+  @override
+  String stockPostedLine(String sku, String quantity) {
+    return '$sku: $quantity';
+  }
+
+  @override
+  String get customerPickerTitle => 'Choose a customer';
+
+  @override
+  String get ordersSearchHint => 'Search by order number';
+
+  @override
+  String get ordersEmpty => 'No orders here.';
+
+  @override
+  String get ordersFilterOpen => 'To deliver';
+
+  @override
+  String get ordersFilterDrafts => 'Drafts';
+
+  @override
+  String get orderStatusDraft => 'Draft';
+
+  @override
+  String get orderStatusConfirmed => 'Confirmed';
+
+  @override
+  String get orderStatusPartlyDispatched => 'Partly dispatched';
+
+  @override
+  String get orderStatusFulfilled => 'Fulfilled';
+
+  @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String get dispatchStatusReversed => 'Reversed';
+
+  @override
+  String get orderReasonCustomerRequest => 'Customer asked';
+
+  @override
+  String get orderReasonOutOfStock => 'Out of stock';
+
+  @override
+  String get orderReasonDuplicate => 'Duplicate order';
+
+  @override
+  String get orderReasonPricing => 'Price problem';
+
+  @override
+  String get orderReasonOther => 'Other';
+
+  @override
+  String get orderDraftTitle => 'Draft order';
+
+  @override
+  String get orderNew => 'New order';
+
+  @override
+  String get orderEditTitle => 'Edit draft';
+
+  @override
+  String get orderCustomer => 'Customer';
+
+  @override
+  String get orderChooseCustomer => 'Choose a customer';
+
+  @override
+  String get orderCustomerRequired => 'Choose a customer.';
+
+  @override
+  String get orderGodown => 'Dispatch from';
+
+  @override
+  String get orderRequestedDate => 'Wanted on';
+
+  @override
+  String get orderPromisedDate => 'Promised for';
+
+  @override
+  String get orderNoDate => 'Not set';
+
+  @override
+  String orderPricePer(String unit) {
+    return 'Price per $unit';
+  }
+
+  @override
+  String orderListPrice(String price) {
+    return 'Leave empty to use the product price, $price';
+  }
+
+  @override
+  String get orderNoListPrice => 'This product has no price; enter one before confirming';
+
+  @override
+  String get orderDiscount => 'Discount';
+
+  @override
+  String get orderTax => 'Tax';
+
+  @override
+  String get orderPriceInvalid => 'Enter an amount in rupees, e.g. 28.50';
+
+  @override
+  String get orderPercentInvalid => 'Enter 0 to 100';
+
+  @override
+  String get orderCharges => 'Extra charges';
+
+  @override
+  String get orderChargeLabel => 'Charge';
+
+  @override
+  String get orderChargeHint => 'e.g. Freight';
+
+  @override
+  String get orderChargeAmount => 'Amount';
+
+  @override
+  String get orderChargeLabelRequired => 'Name the charge.';
+
+  @override
+  String get orderAddCharge => 'Add charge';
+
+  @override
+  String get orderEstimate => 'Estimated total';
+
+  @override
+  String get orderEstimateUnknown => 'The total shows once every product has a price and quantity.';
+
+  @override
+  String get orderDraftNote => 'A draft reserves nothing and nobody owes anything until it is confirmed.';
+
+  @override
+  String get orderSaveDraft => 'Save draft';
+
+  @override
+  String orderTooManyLines(int count) {
+    return 'At most $count products in an order.';
+  }
+
+  @override
+  String get orderEdit => 'Edit';
+
+  @override
+  String get orderConfirm => 'Confirm';
+
+  @override
+  String get orderConfirmTitle => 'Confirm this order?';
+
+  @override
+  String orderConfirmBody(String customer, String total) {
+    return '$customer will owe $total once it is delivered. Prices are fixed now, and the customer\'s credit limit is checked.';
+  }
+
+  @override
+  String orderConfirmed(String number) {
+    return 'Order $number confirmed';
+  }
+
+  @override
+  String get orderNeedsPriceTitle => 'Prices missing';
+
+  @override
+  String orderNeedsPrice(String products) {
+    return 'Set a price for: $products. Edit the draft to add it.';
+  }
+
+  @override
+  String get orderChangePromise => 'Promise and note';
+
+  @override
+  String get orderSaved => 'Saved';
+
+  @override
+  String get orderTotals => 'Totals';
+
+  @override
+  String get orderTotalUnknown => 'The total shows once every product has a price.';
+
+  @override
+  String get orderAmount => 'Amount';
+
+  @override
+  String get orderTotal => 'Total';
+
+  @override
+  String get orderNoPrice => 'No price';
+
+  @override
+  String orderAtPrice(String price) {
+    return 'at $price';
+  }
+
+  @override
+  String orderLineDiscount(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String orderLineTax(String percent) {
+    return '$percent% tax';
+  }
+
+  @override
+  String orderLineProgress(String dispatched, String cancelled, String left) {
+    return 'Sent $dispatched · Cancelled $cancelled · Left $left';
+  }
+
+  @override
+  String get orderCancellations => 'Cancelled';
+
+  @override
+  String get orderDispatches => 'Dispatches';
+
+  @override
+  String get orderDispatchDraft => 'Dispatch draft';
+
+  @override
+  String get orderCancelTitle => 'Cancel quantities';
+
+  @override
+  String get orderCancelDraftTitle => 'Cancel order';
+
+  @override
+  String get orderCancelHelp =>
+      'Cancel what is still to be delivered. What was already dispatched stays. Once nothing is left, the order closes.';
+
+  @override
+  String get orderCancelDraftHelp => 'The whole draft is cancelled.';
+
+  @override
+  String get orderCancelWarning => 'This can\'t be undone.';
+
+  @override
+  String get orderCancelAction => 'Cancel';
+
+  @override
+  String get orderCancelled => 'Cancelled';
+
+  @override
+  String get orderDispatchTitle => 'Create dispatch';
+
+  @override
+  String get orderDispatchHelp =>
+      'Creates a dispatch draft for what is chosen. Stock only leaves the godown when the dispatch is confirmed.';
+
+  @override
+  String get orderDispatchAction => 'Create dispatch';
+
+  @override
+  String get orderDispatchCreated => 'Dispatch draft created. Confirm it under Dispatches.';
+
+  @override
+  String get orderEverythingLeft => 'Everything that is left';
+
+  @override
+  String orderLeft(String quantity) {
+    return 'Left: $quantity';
+  }
+
+  @override
+  String get orderMoreThanLeft => 'More than is left';
+
+  @override
+  String get orderNothingChosen => 'Enter a quantity for at least one product.';
 }

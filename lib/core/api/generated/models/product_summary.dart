@@ -22,6 +22,6 @@ abstract class ProductSummary with _$ProductSummary {
     String? sku,
     String? status,
   }) = _ProductSummary;
-  
+
   factory ProductSummary.fromJson(Map<String, Object?> json) => _$ProductSummaryFromJson(json);
 }

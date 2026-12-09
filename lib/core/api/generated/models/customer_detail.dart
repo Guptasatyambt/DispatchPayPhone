@@ -34,6 +34,6 @@ abstract class CustomerDetail with _$CustomerDetail {
     String? username,
     int? version,
   }) = _CustomerDetail;
-  
+
   factory CustomerDetail.fromJson(Map<String, Object?> json) => _$CustomerDetailFromJson(json);
 }

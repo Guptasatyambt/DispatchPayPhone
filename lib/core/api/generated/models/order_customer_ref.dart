@@ -9,10 +9,7 @@ part 'order_customer_ref.g.dart';
 
 @Freezed()
 abstract class OrderCustomerRef with _$OrderCustomerRef {
-  const factory OrderCustomerRef({
-    String? id,
-    String? name,
-  }) = _OrderCustomerRef;
-  
+  const factory OrderCustomerRef({String? id, String? name}) = _OrderCustomerRef;
+
   factory OrderCustomerRef.fromJson(Map<String, Object?> json) => _$OrderCustomerRefFromJson(json);
 }

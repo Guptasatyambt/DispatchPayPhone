@@ -16,6 +16,6 @@ abstract class CreateImportRequest with _$CreateImportRequest {
     required int sizeBytes,
     required String type,
   }) = _CreateImportRequest;
-  
+
   factory CreateImportRequest.fromJson(Map<String, Object?> json) => _$CreateImportRequestFromJson(json);
 }

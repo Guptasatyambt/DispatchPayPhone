@@ -21,6 +21,6 @@ abstract class InvitationCreatedResponse with _$InvitationCreatedResponse {
     String? inviteLink,
     String? status,
   }) = _InvitationCreatedResponse;
-  
+
   factory InvitationCreatedResponse.fromJson(Map<String, Object?> json) => _$InvitationCreatedResponseFromJson(json);
 }

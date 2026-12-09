@@ -22,6 +22,6 @@ abstract class StatementEntry with _$StatementEntry {
     ///                 <code>ADJUSTMENT_&lt;type&gt;</code> (for example <code>ADJUSTMENT_TDS</code>).
     String? type,
   }) = _StatementEntry;
-  
+
   factory StatementEntry.fromJson(Map<String, Object?> json) => _$StatementEntryFromJson(json);
 }

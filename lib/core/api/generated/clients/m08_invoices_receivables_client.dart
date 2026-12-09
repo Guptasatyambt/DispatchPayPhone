@@ -52,9 +52,7 @@ abstract class M08InvoicesReceivablesClient {
   ///
   /// Returns a credit note.
   @GET('/v1/credit-notes/{id}')
-  Future<CreditView> creditGetCreditNote({
-    @Path('id') required String id,
-  });
+  Future<CreditView> creditGetCreditNote({@Path('id') required String id});
 
   /// Approves a pending credit note.
   ///
@@ -118,9 +116,7 @@ abstract class M08InvoicesReceivablesClient {
   ///
   /// What the dispatch is worth at its order's prices, and the invoices already linked to it.
   @GET('/v1/dispatches/{id}/invoice-suggestion')
-  Future<InvoiceSuggestion> invoiceSuggest({
-    @Path('id') required String id,
-  });
+  Future<InvoiceSuggestion> invoiceSuggest({@Path('id') required String id});
 
   /// Starts an invoice import and returns a short-lived upload URL; requires <code>IMPORT_MANAGE</code>.
   ///
@@ -161,9 +157,7 @@ abstract class M08InvoicesReceivablesClient {
   ///
   /// Returns an invoice with its amounts, linked dispatches, credits and outstanding balance.
   @GET('/v1/invoices/{id}')
-  Future<InvoiceView> invoiceGet({
-    @Path('id') required String id,
-  });
+  Future<InvoiceView> invoiceGet({@Path('id') required String id});
 
   /// Clears the review flag a reversed dispatch raised, with a note on what was done about it.
   ///
@@ -202,9 +196,7 @@ abstract class M08InvoicesReceivablesClient {
   ///
   /// Returns a receivable adjustment.
   @GET('/v1/receivable-adjustments/{id}')
-  Future<CreditView> creditGetAdjustment({
-    @Path('id') required String id,
-  });
+  Future<CreditView> creditGetAdjustment({@Path('id') required String id});
 
   /// Approves a pending adjustment.
   ///

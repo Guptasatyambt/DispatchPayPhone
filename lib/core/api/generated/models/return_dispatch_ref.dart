@@ -9,10 +9,7 @@ part 'return_dispatch_ref.g.dart';
 
 @Freezed()
 abstract class ReturnDispatchRef with _$ReturnDispatchRef {
-  const factory ReturnDispatchRef({
-    String? id,
-    String? number,
-  }) = _ReturnDispatchRef;
-  
+  const factory ReturnDispatchRef({String? id, String? number}) = _ReturnDispatchRef;
+
   factory ReturnDispatchRef.fromJson(Map<String, Object?> json) => _$ReturnDispatchRefFromJson(json);
 }

@@ -31,11 +31,7 @@ import 'clients/m05_stock_ledger_client.dart';
 /// - **Status codes**: creating commands return `201`, other commands `200`, even where this document lists only `200`.
 ///
 class DispatchPayApi {
-  DispatchPayApi(
-    Dio dio, {
-    String? baseUrl,
-  })  : _dio = dio,
-        _baseUrl = baseUrl;
+  DispatchPayApi(Dio dio, {String? baseUrl}) : _dio = dio, _baseUrl = baseUrl;
 
   final Dio _dio;
   final String? _baseUrl;
@@ -53,13 +49,17 @@ class DispatchPayApi {
 
   M02AuditClient get m02Audit => _m02Audit ??= M02AuditClient(_dio, baseUrl: _baseUrl);
 
-  M01IdentityAccessClient get m01IdentityAccess => _m01IdentityAccess ??= M01IdentityAccessClient(_dio, baseUrl: _baseUrl);
+  M01IdentityAccessClient get m01IdentityAccess =>
+      _m01IdentityAccess ??= M01IdentityAccessClient(_dio, baseUrl: _baseUrl);
 
-  M08InvoicesReceivablesClient get m08InvoicesReceivables => _m08InvoicesReceivables ??= M08InvoicesReceivablesClient(_dio, baseUrl: _baseUrl);
+  M08InvoicesReceivablesClient get m08InvoicesReceivables =>
+      _m08InvoicesReceivables ??= M08InvoicesReceivablesClient(_dio, baseUrl: _baseUrl);
 
-  M03GodownsProductsCustomersClient get m03GodownsProductsCustomers => _m03GodownsProductsCustomers ??= M03GodownsProductsCustomersClient(_dio, baseUrl: _baseUrl);
+  M03GodownsProductsCustomersClient get m03GodownsProductsCustomers =>
+      _m03GodownsProductsCustomers ??= M03GodownsProductsCustomersClient(_dio, baseUrl: _baseUrl);
 
-  M07DispatchReturnsClient get m07DispatchReturns => _m07DispatchReturns ??= M07DispatchReturnsClient(_dio, baseUrl: _baseUrl);
+  M07DispatchReturnsClient get m07DispatchReturns =>
+      _m07DispatchReturns ??= M07DispatchReturnsClient(_dio, baseUrl: _baseUrl);
 
   M04ImportsClient get m04Imports => _m04Imports ??= M04ImportsClient(_dio, baseUrl: _baseUrl);
 

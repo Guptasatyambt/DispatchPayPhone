@@ -55,6 +55,6 @@ abstract class OrderLineView with _$OrderLineView {
     /// the line's own price; on a confirmed order, the committed price
     int? unitPrice,
   }) = _OrderLineView;
-  
+
   factory OrderLineView.fromJson(Map<String, Object?> json) => _$OrderLineViewFromJson(json);
 }

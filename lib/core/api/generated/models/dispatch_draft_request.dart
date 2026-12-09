@@ -16,6 +16,6 @@ abstract class DispatchDraftRequest with _$DispatchDraftRequest {
     List<QuantityRequest>? lines,
     String? note,
   }) = _DispatchDraftRequest;
-  
+
   factory DispatchDraftRequest.fromJson(Map<String, Object?> json) => _$DispatchDraftRequestFromJson(json);
 }

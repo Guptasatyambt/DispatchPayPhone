@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/generated/clients/m01_identity_access_client.dart';
 import '../../../core/api/generated/models/create_invitation_request.dart';
-import '../../../core/api/generated/models/godown_view.dart';
 import '../../../core/api/generated/models/godowns_request.dart';
 import '../../../core/api/generated/models/grants_request.dart';
 import '../../../core/api/generated/models/invitation_created_response.dart';
@@ -14,7 +13,6 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/tenancy/selected_business.dart';
 import '../../../core/ui/paged_list.dart';
-import '../../master_data/data/master_data_repository.dart';
 import 'permission_catalog.dart';
 
 /// Membership statuses.
@@ -26,10 +24,9 @@ const workerSuspended = 'SUSPENDED';
 /// access change carries the worker's authorization `version`, so a change
 /// based on an outdated view is refused instead of overwriting another.
 class WorkerRepository {
-  WorkerRepository(this._api, this._masterData);
+  WorkerRepository(this._api);
 
   final M01IdentityAccessClient _api;
-  final MasterDataRepository _masterData;
 
   static const pageSize = 30;
 
@@ -83,32 +80,16 @@ class WorkerRepository {
   }
 
   /// Every godown of the business (the owner sees all), for choosing scope.
-  Future<List<GodownView>> allGodowns() async {
-    final all = <GodownView>[];
-    String? next;
-    do {
-      final chunk = await _masterData.godowns(next);
-      all.addAll(chunk.items);
-      next = chunk.next;
-    } while (next != null);
-    return all;
-  }
 }
 
 final workerRepositoryProvider = Provider<WorkerRepository>(
-  (ref) => WorkerRepository(ref.watch(apiProvider).m01IdentityAccess, ref.watch(masterDataRepositoryProvider)),
+  (ref) => WorkerRepository(ref.watch(apiProvider).m01IdentityAccess),
 );
 
 /// One worker, reloaded for each business.
 final workerProvider = FutureProvider.family<WorkerDetail, String>((ref, id) {
   ref.watch(selectedBusinessProvider);
   return ref.watch(workerRepositoryProvider).worker(id);
-}, retry: noAutomaticRetry);
-
-/// The business's godowns, for showing and choosing a worker's scope.
-final allGodownsProvider = FutureProvider<List<GodownView>>((ref) {
-  ref.watch(selectedBusinessProvider);
-  return ref.watch(workerRepositoryProvider).allGodowns();
 }, retry: noAutomaticRetry);
 
 extension WorkerGrants on WorkerDetail {

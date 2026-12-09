@@ -15,6 +15,6 @@ abstract class DispatchLinkView with _$DispatchLinkView {
     DateTime? linkedAt,
     String? linkedByMembershipId,
   }) = _DispatchLinkView;
-  
+
   factory DispatchLinkView.fromJson(Map<String, Object?> json) => _$DispatchLinkViewFromJson(json);
 }

@@ -9,10 +9,7 @@ part 'failure.g.dart';
 
 @Freezed()
 abstract class Failure with _$Failure {
-  const factory Failure({
-    String? code,
-    String? message,
-  }) = _Failure;
-  
+  const factory Failure({String? code, String? message}) = _Failure;
+
   factory Failure.fromJson(Map<String, Object?> json) => _$FailureFromJson(json);
 }

@@ -25,6 +25,6 @@ abstract class AuditEventView with _$AuditEventView {
     String? resourceType,
     String? source,
   }) = _AuditEventView;
-  
+
   factory AuditEventView.fromJson(Map<String, Object?> json) => _$AuditEventViewFromJson(json);
 }

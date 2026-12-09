@@ -15,6 +15,6 @@ abstract class CreateInvoiceImportRequest with _$CreateInvoiceImportRequest {
     /// exact size of the file that will be uploaded
     required int sizeBytes,
   }) = _CreateInvoiceImportRequest;
-  
+
   factory CreateInvoiceImportRequest.fromJson(Map<String, Object?> json) => _$CreateInvoiceImportRequestFromJson(json);
 }

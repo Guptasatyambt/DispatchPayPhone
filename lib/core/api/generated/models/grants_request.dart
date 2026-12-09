@@ -16,6 +16,6 @@ abstract class GrantsRequest with _$GrantsRequest {
     /// the worker's authorization version as last read
     required int version,
   }) = _GrantsRequest;
-  
+
   factory GrantsRequest.fromJson(Map<String, Object?> json) => _$GrantsRequestFromJson(json);
 }

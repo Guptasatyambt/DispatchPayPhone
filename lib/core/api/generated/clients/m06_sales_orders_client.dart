@@ -57,9 +57,7 @@ abstract class M06SalesOrdersClient {
   ///
   /// Returns an order with its lines, charges and totals.
   @GET('/v1/orders/{id}')
-  Future<OrderView> orderGet({
-    @Path('id') required String id,
-  });
+  Future<OrderView> orderGet({@Path('id') required String id});
 
   /// Omitted fields are left unchanged; <code>null</code> clears <code>promisedDate</code> or <code>note</code>.
   ///

@@ -105,3 +105,54 @@ class CustomerTile extends StatelessWidget {
     return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase(); // l10n-ignore
   }
 }
+
+/// Lets the user search for and choose a customer; null when dismissed.
+Future<CustomerSummary?> showCustomerPicker(BuildContext context) => showModalBottomSheet<CustomerSummary>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (context) => const _CustomerPicker(),
+);
+
+class _CustomerPicker extends ConsumerStatefulWidget {
+  const _CustomerPicker();
+
+  @override
+  ConsumerState<_CustomerPicker> createState() => _CustomerPickerState();
+}
+
+class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final repository = ref.read(masterDataRepositoryProvider);
+    final query = _query;
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.85,
+      child: Column(
+        children: [
+          ListTile(
+            title: Text(l10n.customerPickerTitle, style: Theme.of(context).textTheme.titleLarge),
+            trailing: IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: l10n.commonClose,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          SearchBox(hint: l10n.customersSearchHint, onChanged: (q) => setState(() => _query = q)),
+          Expanded(
+            child: PagedListView<CustomerSummary>(
+              key: ValueKey(query),
+              loader: (next) => repository.customers(next, query: query),
+              emptyMessage: l10n.customersEmpty,
+              itemBuilder: (context, customer) =>
+                  CustomerTile(customer: customer, onTap: () => Navigator.of(context).pop(customer)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

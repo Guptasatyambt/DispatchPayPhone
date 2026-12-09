@@ -10,10 +10,7 @@ part 'godown_scope.g.dart';
 /// Godowns the membership may act in. <code>all</code> for the owner; workers are limited to the listed ids.
 @Freezed()
 abstract class GodownScope with _$GodownScope {
-  const factory GodownScope({
-    bool? all,
-    List<String>? godownIds,
-  }) = _GodownScope;
-  
+  const factory GodownScope({bool? all, List<String>? godownIds}) = _GodownScope;
+
   factory GodownScope.fromJson(Map<String, Object?> json) => _$GodownScopeFromJson(json);
 }

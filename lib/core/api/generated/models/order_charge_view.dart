@@ -9,10 +9,7 @@ part 'order_charge_view.g.dart';
 
 @Freezed()
 abstract class OrderChargeView with _$OrderChargeView {
-  const factory OrderChargeView({
-    int? amount,
-    String? label,
-  }) = _OrderChargeView;
-  
+  const factory OrderChargeView({int? amount, String? label}) = _OrderChargeView;
+
   factory OrderChargeView.fromJson(Map<String, Object?> json) => _$OrderChargeViewFromJson(json);
 }

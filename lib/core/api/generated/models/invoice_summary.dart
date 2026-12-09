@@ -28,6 +28,6 @@ abstract class InvoiceSummary with _$InvoiceSummary {
     InvoiceSummaryStatus? status,
     int? totalAmount,
   }) = _InvoiceSummary;
-  
+
   factory InvoiceSummary.fromJson(Map<String, Object?> json) => _$InvoiceSummaryFromJson(json);
 }

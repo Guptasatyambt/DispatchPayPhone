@@ -19,6 +19,6 @@ abstract class PageResponseBalanceView with _$PageResponseBalanceView {
     int? totalElements,
     int? totalPages,
   }) = _PageResponseBalanceView;
-  
+
   factory PageResponseBalanceView.fromJson(Map<String, Object?> json) => _$PageResponseBalanceViewFromJson(json);
 }

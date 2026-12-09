@@ -10,10 +10,7 @@ part 'audit_change.g.dart';
 /// One field's value before and after a mutation; <code>null</code> where the field did not exist.
 @Freezed()
 abstract class AuditChange with _$AuditChange {
-  const factory AuditChange({
-    dynamic after,
-    dynamic before,
-  }) = _AuditChange;
-  
+  const factory AuditChange({dynamic after, dynamic before}) = _AuditChange;
+
   factory AuditChange.fromJson(Map<String, Object?> json) => _$AuditChangeFromJson(json);
 }

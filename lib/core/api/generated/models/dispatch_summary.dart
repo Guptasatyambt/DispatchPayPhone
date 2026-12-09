@@ -27,6 +27,6 @@ abstract class DispatchSummary with _$DispatchSummary {
     DispatchSummaryStatus? status,
     int? version,
   }) = _DispatchSummary;
-  
+
   factory DispatchSummary.fromJson(Map<String, Object?> json) => _$DispatchSummaryFromJson(json);
 }

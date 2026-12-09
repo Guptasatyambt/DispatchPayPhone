@@ -9,10 +9,9 @@ part 'invoice_opening_balance_request.g.dart';
 
 @Freezed()
 abstract class InvoiceOpeningBalanceRequest with _$InvoiceOpeningBalanceRequest {
-  const factory InvoiceOpeningBalanceRequest({
-    required int amount,
-    required String asOfDate,
-  }) = _InvoiceOpeningBalanceRequest;
-  
-  factory InvoiceOpeningBalanceRequest.fromJson(Map<String, Object?> json) => _$InvoiceOpeningBalanceRequestFromJson(json);
+  const factory InvoiceOpeningBalanceRequest({required int amount, required String asOfDate}) =
+      _InvoiceOpeningBalanceRequest;
+
+  factory InvoiceOpeningBalanceRequest.fromJson(Map<String, Object?> json) =>
+      _$InvoiceOpeningBalanceRequestFromJson(json);
 }

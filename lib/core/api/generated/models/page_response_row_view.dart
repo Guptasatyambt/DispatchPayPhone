@@ -12,13 +12,8 @@ part 'page_response_row_view.g.dart';
 /// Stable page envelope; never serialize Spring Data's <code>Page</code> directly.
 @Freezed()
 abstract class PageResponseRowView with _$PageResponseRowView {
-  const factory PageResponseRowView({
-    List<RowView>? items,
-    int? page,
-    int? size,
-    int? totalElements,
-    int? totalPages,
-  }) = _PageResponseRowView;
-  
+  const factory PageResponseRowView({List<RowView>? items, int? page, int? size, int? totalElements, int? totalPages}) =
+      _PageResponseRowView;
+
   factory PageResponseRowView.fromJson(Map<String, Object?> json) => _$PageResponseRowViewFromJson(json);
 }

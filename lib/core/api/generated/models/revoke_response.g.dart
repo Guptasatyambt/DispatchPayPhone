@@ -7,11 +7,8 @@ part of 'revoke_response.dart';
 // **************************************************************************
 
 _RevokeResponse _$RevokeResponseFromJson(Map<String, dynamic> json) =>
-    _RevokeResponse(
-      revokedSessionIds: (json['revokedSessionIds'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
-    );
+    _RevokeResponse(revokedSessionIds: (json['revokedSessionIds'] as List<dynamic>?)?.map((e) => e as String).toList());
 
-Map<String, dynamic> _$RevokeResponseToJson(_RevokeResponse instance) =>
-    <String, dynamic>{'revokedSessionIds': instance.revokedSessionIds};
+Map<String, dynamic> _$RevokeResponseToJson(_RevokeResponse instance) => <String, dynamic>{
+  'revokedSessionIds': instance.revokedSessionIds,
+};

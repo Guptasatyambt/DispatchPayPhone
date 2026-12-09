@@ -92,9 +92,22 @@ void main() {
 
   testWidgets('available features without a screen yet show the pending message', (tester) async {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
-    app.container.read(routerProvider).go(AppFeature.orders.path);
+    app.container.read(routerProvider).go(AppFeature.dispatches.path);
     await tester.pumpAndSettle();
     expect(find.text('This screen is being built and arrives in a later milestone of this release.'), findsOneWidget);
+  });
+
+  testWidgets('back from any menu screen returns to Home', (tester) async {
+    final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
+    final router = app.container.read(routerProvider);
+    for (final location in [AppFeature.orders.path, '/settings', '/businesses']) {
+      router.go(location);
+      await tester.pumpAndSettle();
+      expect(app.location, location);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(app.location, '/home', reason: 'back from $location');
+    }
   });
 
   testWidgets('the microphone explains voice commands are a future update', (tester) async {

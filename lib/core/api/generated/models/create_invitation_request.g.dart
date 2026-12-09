@@ -6,10 +6,9 @@ part of 'create_invitation_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_CreateInvitationRequest _$CreateInvitationRequestFromJson(
-  Map<String, dynamic> json,
-) => _CreateInvitationRequest(email: json['email'] as String);
+_CreateInvitationRequest _$CreateInvitationRequestFromJson(Map<String, dynamic> json) =>
+    _CreateInvitationRequest(email: json['email'] as String);
 
-Map<String, dynamic> _$CreateInvitationRequestToJson(
-  _CreateInvitationRequest instance,
-) => <String, dynamic>{'email': instance.email};
+Map<String, dynamic> _$CreateInvitationRequestToJson(_CreateInvitationRequest instance) => <String, dynamic>{
+  'email': instance.email,
+};

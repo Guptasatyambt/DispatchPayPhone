@@ -16,6 +16,6 @@ abstract class GodownsRequest with _$GodownsRequest {
     /// the worker's authorization version as last read
     required int version,
   }) = _GodownsRequest;
-  
+
   factory GodownsRequest.fromJson(Map<String, Object?> json) => _$GodownsRequestFromJson(json);
 }

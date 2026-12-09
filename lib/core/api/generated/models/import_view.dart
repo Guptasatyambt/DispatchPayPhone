@@ -39,6 +39,6 @@ abstract class ImportView with _$ImportView {
     DateTime? validatedAt,
     String? validatedByMembershipId,
   }) = _ImportView;
-  
+
   factory ImportView.fromJson(Map<String, Object?> json) => _$ImportViewFromJson(json);
 }

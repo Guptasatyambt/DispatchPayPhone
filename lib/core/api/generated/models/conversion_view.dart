@@ -14,6 +14,6 @@ abstract class ConversionView with _$ConversionView {
     String? factor,
     String? unit,
   }) = _ConversionView;
-  
+
   factory ConversionView.fromJson(Map<String, Object?> json) => _$ConversionViewFromJson(json);
 }

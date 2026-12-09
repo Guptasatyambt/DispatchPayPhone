@@ -19,6 +19,6 @@ abstract class RowView with _$RowView {
     int? rowNumber,
     Map<String, String>? values,
   }) = _RowView;
-  
+
   factory RowView.fromJson(Map<String, Object?> json) => _$RowViewFromJson(json);
 }

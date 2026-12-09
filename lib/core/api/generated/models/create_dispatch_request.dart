@@ -26,6 +26,6 @@ abstract class CreateDispatchRequest with _$CreateDispatchRequest {
     String? transportReference,
     String? vehicleNumber,
   }) = _CreateDispatchRequest;
-  
+
   factory CreateDispatchRequest.fromJson(Map<String, Object?> json) => _$CreateDispatchRequestFromJson(json);
 }

@@ -36,6 +36,6 @@ abstract class ReturnView with _$ReturnView {
     DateTime? updatedAt,
     int? version,
   }) = _ReturnView;
-  
+
   factory ReturnView.fromJson(Map<String, Object?> json) => _$ReturnViewFromJson(json);
 }

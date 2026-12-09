@@ -29,6 +29,6 @@ abstract class CreateCustomerRequest with _$CreateCustomerRequest {
     int? paymentTermsDays,
     String? phone,
   }) = _CreateCustomerRequest;
-  
+
   factory CreateCustomerRequest.fromJson(Map<String, Object?> json) => _$CreateCustomerRequestFromJson(json);
 }

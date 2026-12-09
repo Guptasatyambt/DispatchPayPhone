@@ -14,10 +14,7 @@ part 'cursor_page_invoice_summary.g.dart';
 ///  meanwhile never shift or repeat rows across pages.
 @Freezed()
 abstract class CursorPageInvoiceSummary with _$CursorPageInvoiceSummary {
-  const factory CursorPageInvoiceSummary({
-    List<InvoiceSummary>? items,
-    String? nextCursor,
-  }) = _CursorPageInvoiceSummary;
-  
+  const factory CursorPageInvoiceSummary({List<InvoiceSummary>? items, String? nextCursor}) = _CursorPageInvoiceSummary;
+
   factory CursorPageInvoiceSummary.fromJson(Map<String, Object?> json) => _$CursorPageInvoiceSummaryFromJson(json);
 }

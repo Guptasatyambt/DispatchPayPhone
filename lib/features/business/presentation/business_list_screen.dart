@@ -21,53 +21,60 @@ class BusinessListScreen extends ConsumerWidget {
     final me = ref.watch(meProvider);
     final selected = ref.watch(selectedBusinessProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.businessListTitle),
-        automaticallyImplyLeading: false,
-        leading: selected == null
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.close),
-                tooltip: l10n.commonClose,
-                onPressed: () => context.go('/home'),
-              ),
-        actions: [
-          PopupMenuButton<SignOutScope>(
-            onSelected: (scope) => confirmAndSignOut(context, ref, scope),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: SignOutScope.thisDevice, child: Text(l10n.settingsSignOut)),
-              PopupMenuItem(value: SignOutScope.allDevices, child: Text(l10n.settingsSignOutAll)),
-            ],
-          ),
-        ],
-      ),
-      body: switch (me) {
-        AsyncData(:final value) => _Memberships(memberships: value.memberships ?? const [], selected: selected),
-        AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(meProvider)),
-        _ => const LoadingView(),
+    // Opened to switch business: back returns to the one still selected.
+    return PopScope(
+      canPop: selected == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/home');
       },
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.link),
-                  label: Text(l10n.businessJoin),
-                  onPressed: () => context.push('/join'),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.businessListTitle),
+          automaticallyImplyLeading: false,
+          leading: selected == null
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: l10n.commonClose,
+                  onPressed: () => context.go('/home'),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.add_business_outlined),
-                  label: Text(l10n.businessCreate),
-                  onPressed: () => context.push('/businesses/new'),
+          actions: [
+            PopupMenuButton<SignOutScope>(
+              onSelected: (scope) => confirmAndSignOut(context, ref, scope),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: SignOutScope.thisDevice, child: Text(l10n.settingsSignOut)),
+                PopupMenuItem(value: SignOutScope.allDevices, child: Text(l10n.settingsSignOutAll)),
+              ],
+            ),
+          ],
+        ),
+        body: switch (me) {
+          AsyncData(:final value) => _Memberships(memberships: value.memberships ?? const [], selected: selected),
+          AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(meProvider)),
+          _ => const LoadingView(),
+        },
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.link),
+                    label: Text(l10n.businessJoin),
+                    onPressed: () => context.push('/join'),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.add_business_outlined),
+                    label: Text(l10n.businessCreate),
+                    onPressed: () => context.push('/businesses/new'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

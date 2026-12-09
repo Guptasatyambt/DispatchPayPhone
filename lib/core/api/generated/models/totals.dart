@@ -10,13 +10,7 @@ part 'totals.g.dart';
 /// Paise. <code>total = amount - discount + tax + charges</code>; charges are dropped once the order is cancelled.
 @Freezed()
 abstract class Totals with _$Totals {
-  const factory Totals({
-    int? amount,
-    int? charges,
-    int? discount,
-    int? tax,
-    int? total,
-  }) = _Totals;
-  
+  const factory Totals({int? amount, int? charges, int? discount, int? tax, int? total}) = _Totals;
+
   factory Totals.fromJson(Map<String, Object?> json) => _$TotalsFromJson(json);
 }

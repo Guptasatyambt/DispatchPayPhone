@@ -10,11 +10,8 @@ part 'otp_request_accepted.g.dart';
 /// Identical for every well-formed email; it never says whether an account exists.
 @Freezed()
 abstract class OtpRequestAccepted with _$OtpRequestAccepted {
-  const factory OtpRequestAccepted({
-    int? expiresInSeconds,
-    String? message,
-    int? resendAfterSeconds,
-  }) = _OtpRequestAccepted;
-  
+  const factory OtpRequestAccepted({int? expiresInSeconds, String? message, int? resendAfterSeconds}) =
+      _OtpRequestAccepted;
+
   factory OtpRequestAccepted.fromJson(Map<String, Object?> json) => _$OtpRequestAcceptedFromJson(json);
 }

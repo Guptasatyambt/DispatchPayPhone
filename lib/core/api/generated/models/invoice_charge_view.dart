@@ -11,11 +11,7 @@ part 'invoice_charge_view.g.dart';
 
 @Freezed()
 abstract class InvoiceChargeView with _$InvoiceChargeView {
-  const factory InvoiceChargeView({
-    int? amount,
-    String? label,
-    InvoiceChargeViewType? type,
-  }) = _InvoiceChargeView;
-  
+  const factory InvoiceChargeView({int? amount, String? label, InvoiceChargeViewType? type}) = _InvoiceChargeView;
+
   factory InvoiceChargeView.fromJson(Map<String, Object?> json) => _$InvoiceChargeViewFromJson(json);
 }

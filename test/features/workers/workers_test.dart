@@ -220,6 +220,18 @@ void main() {
     expect(find.textContaining('No app on this phone can open that'), findsOneWidget);
   });
 
+  testWidgets('back leaves a worker first, then the screen for Home', (tester) async {
+    final (h, _) = await openWorkers(tester);
+    await openRavi(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(h.location, '/f/workers');
+    expect(find.text('ravi@example.com'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(h.location, '/home');
+  });
+
   testWidgets('detail shows permissions by area and godown names', (tester) async {
     await openWorkers(tester);
     await openRavi(tester);

@@ -9,9 +9,7 @@ part 'customer_add_alias_request.g.dart';
 
 @Freezed()
 abstract class CustomerAddAliasRequest with _$CustomerAddAliasRequest {
-  const factory CustomerAddAliasRequest({
-    required String alias,
-  }) = _CustomerAddAliasRequest;
-  
+  const factory CustomerAddAliasRequest({required String alias}) = _CustomerAddAliasRequest;
+
   factory CustomerAddAliasRequest.fromJson(Map<String, Object?> json) => _$CustomerAddAliasRequestFromJson(json);
 }

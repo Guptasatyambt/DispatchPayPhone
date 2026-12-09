@@ -9,10 +9,7 @@ part 'otp_request.g.dart';
 
 @Freezed()
 abstract class OtpRequest with _$OtpRequest {
-  const factory OtpRequest({
-    required String email,
-    String? deviceId,
-  }) = _OtpRequest;
-  
+  const factory OtpRequest({required String email, String? deviceId}) = _OtpRequest;
+
   factory OtpRequest.fromJson(Map<String, Object?> json) => _$OtpRequestFromJson(json);
 }

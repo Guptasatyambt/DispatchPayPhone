@@ -19,6 +19,6 @@ abstract class PageResponseProductSummary with _$PageResponseProductSummary {
     int? totalElements,
     int? totalPages,
   }) = _PageResponseProductSummary;
-  
+
   factory PageResponseProductSummary.fromJson(Map<String, Object?> json) => _$PageResponseProductSummaryFromJson(json);
 }

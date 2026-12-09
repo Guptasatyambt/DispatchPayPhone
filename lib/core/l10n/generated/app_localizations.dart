@@ -2587,6 +2587,858 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to share the link again'**
   String get workerInvitesWaitingHelp;
+
+  /// No description provided for @stockChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change stock'**
+  String get stockChange;
+
+  /// No description provided for @stockNoRead.
+  ///
+  /// In en, this message translates to:
+  /// **'You can record stock changes here, but you don\'t have permission to see stock levels.'**
+  String get stockNoRead;
+
+  /// No description provided for @stockEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock yet. Receive stock or add opening stock to start.'**
+  String get stockEmpty;
+
+  /// No description provided for @stockGodown.
+  ///
+  /// In en, this message translates to:
+  /// **'Godown'**
+  String get stockGodown;
+
+  /// No description provided for @stockAllGodowns.
+  ///
+  /// In en, this message translates to:
+  /// **'All godowns'**
+  String get stockAllGodowns;
+
+  /// No description provided for @stockAnyProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Any product'**
+  String get stockAnyProduct;
+
+  /// No description provided for @stockHideEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide zero stock'**
+  String get stockHideEmpty;
+
+  /// No description provided for @stockHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock history'**
+  String get stockHistory;
+
+  /// No description provided for @stockHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock movements yet.'**
+  String get stockHistoryEmpty;
+
+  /// No description provided for @stockAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get stockAllTypes;
+
+  /// No description provided for @stockTypeOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get stockTypeOpening;
+
+  /// No description provided for @stockTypeInward.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get stockTypeInward;
+
+  /// No description provided for @stockTypeAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted'**
+  String get stockTypeAdjustment;
+
+  /// No description provided for @stockTypeDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched'**
+  String get stockTypeDispatch;
+
+  /// No description provided for @stockTypeDispatchReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch reversed'**
+  String get stockTypeDispatchReversal;
+
+  /// No description provided for @stockTypeReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get stockTypeReturn;
+
+  /// No description provided for @stockReasonDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get stockReasonDamage;
+
+  /// No description provided for @stockReasonLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get stockReasonLoss;
+
+  /// No description provided for @stockReasonTheft.
+  ///
+  /// In en, this message translates to:
+  /// **'Stolen'**
+  String get stockReasonTheft;
+
+  /// No description provided for @stockReasonExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stockReasonExpiry;
+
+  /// No description provided for @stockReasonCountCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Count correction'**
+  String get stockReasonCountCorrection;
+
+  /// No description provided for @stockReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get stockReasonOther;
+
+  /// No description provided for @stockReferenceShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Ref. {reference}'**
+  String stockReferenceShown(String reference);
+
+  /// No description provided for @stockEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'entered as {quantity}'**
+  String stockEntered(String quantity);
+
+  /// No description provided for @stockBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {quantity}'**
+  String stockBalanceAfter(String quantity);
+
+  /// No description provided for @stockInwardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive stock'**
+  String get stockInwardTitle;
+
+  /// No description provided for @stockInwardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods that arrived at a godown, for example from a supplier.'**
+  String get stockInwardHelp;
+
+  /// No description provided for @stockOpeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get stockOpeningTitle;
+
+  /// No description provided for @stockOpeningHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What a godown already had when you started using DispatchPay.'**
+  String get stockOpeningHelp;
+
+  /// No description provided for @stockOpeningLongHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What a godown already had when you started using DispatchPay. Only for a product with no stock history in this godown yet; after that, use Receive stock or Adjust stock.'**
+  String get stockOpeningLongHelp;
+
+  /// No description provided for @stockAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get stockAdjustTitle;
+
+  /// No description provided for @stockAdjustHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct stock that was damaged, lost, expired or miscounted.'**
+  String get stockAdjustHelp;
+
+  /// No description provided for @stockAdjustLongHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct stock that was damaged, lost, stolen, expired or miscounted. Stock can never go below zero.'**
+  String get stockAdjustLongHelp;
+
+  /// No description provided for @stockNoGodowns.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no godown to work in. Ask the owner to add one or give you access.'**
+  String get stockNoGodowns;
+
+  /// No description provided for @stockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get stockReason;
+
+  /// No description provided for @stockReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill or reference number'**
+  String get stockReference;
+
+  /// No description provided for @stockReferenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, e.g. the supplier\'s bill number'**
+  String get stockReferenceHelp;
+
+  /// No description provided for @stockProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get stockProducts;
+
+  /// No description provided for @stockAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get stockAddProduct;
+
+  /// No description provided for @stockRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get stockRemoveLine;
+
+  /// No description provided for @stockRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get stockRemove;
+
+  /// No description provided for @stockAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get stockAdd;
+
+  /// No description provided for @stockQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get stockQuantity;
+
+  /// No description provided for @stockUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get stockUnit;
+
+  /// No description provided for @stockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get stockNote;
+
+  /// No description provided for @stockNoteNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (needed for Other)'**
+  String get stockNoteNeeded;
+
+  /// No description provided for @stockReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get stockReview;
+
+  /// No description provided for @stockPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Save stock'**
+  String get stockPost;
+
+  /// No description provided for @stockReviewGodown.
+  ///
+  /// In en, this message translates to:
+  /// **'Godown: {godown}'**
+  String stockReviewGodown(String godown);
+
+  /// No description provided for @stockReviewReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String stockReviewReason(String reason);
+
+  /// No description provided for @stockReviewFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Once saved, this can\'t be edited. A mistake is corrected with an adjustment.'**
+  String get stockReviewFinal;
+
+  /// No description provided for @stockPostedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock saved'**
+  String get stockPostedTitle;
+
+  /// No description provided for @stockPostedNowHave.
+  ///
+  /// In en, this message translates to:
+  /// **'This godown now has:'**
+  String get stockPostedNowHave;
+
+  /// No description provided for @stockGodownRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a godown.'**
+  String get stockGodownRequired;
+
+  /// No description provided for @stockReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason.'**
+  String get stockReasonRequired;
+
+  /// No description provided for @stockNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what happened.'**
+  String get stockNoteRequired;
+
+  /// No description provided for @stockLinesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one product.'**
+  String get stockLinesRequired;
+
+  /// No description provided for @stockQuantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity above zero, with at most 6 decimals.'**
+  String get stockQuantityInvalid;
+
+  /// No description provided for @stockProductAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is already in the list.'**
+  String get stockProductAlreadyAdded;
+
+  /// No description provided for @stockTooManyLines.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {count} products at a time.'**
+  String stockTooManyLines(int count);
+
+  /// No description provided for @stockReviewLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity}  {product}'**
+  String stockReviewLine(String quantity, String product);
+
+  /// No description provided for @stockPostedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{sku}: {quantity}'**
+  String stockPostedLine(String sku, String quantity);
+
+  /// No description provided for @customerPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer'**
+  String get customerPickerTitle;
+
+  /// No description provided for @ordersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by order number'**
+  String get ordersSearchHint;
+
+  /// No description provided for @ordersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders here.'**
+  String get ordersEmpty;
+
+  /// No description provided for @ordersFilterOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'To deliver'**
+  String get ordersFilterOpen;
+
+  /// No description provided for @ordersFilterDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get ordersFilterDrafts;
+
+  /// No description provided for @orderStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get orderStatusDraft;
+
+  /// No description provided for @orderStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get orderStatusConfirmed;
+
+  /// No description provided for @orderStatusPartlyDispatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly dispatched'**
+  String get orderStatusPartlyDispatched;
+
+  /// No description provided for @orderStatusFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Fulfilled'**
+  String get orderStatusFulfilled;
+
+  /// No description provided for @orderStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderStatusCancelled;
+
+  /// No description provided for @dispatchStatusReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get dispatchStatusReversed;
+
+  /// No description provided for @orderReasonCustomerRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer asked'**
+  String get orderReasonCustomerRequest;
+
+  /// No description provided for @orderReasonOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get orderReasonOutOfStock;
+
+  /// No description provided for @orderReasonDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate order'**
+  String get orderReasonDuplicate;
+
+  /// No description provided for @orderReasonPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Price problem'**
+  String get orderReasonPricing;
+
+  /// No description provided for @orderReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get orderReasonOther;
+
+  /// No description provided for @orderDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft order'**
+  String get orderDraftTitle;
+
+  /// No description provided for @orderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New order'**
+  String get orderNew;
+
+  /// No description provided for @orderEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit draft'**
+  String get orderEditTitle;
+
+  /// No description provided for @orderCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get orderCustomer;
+
+  /// No description provided for @orderChooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer'**
+  String get orderChooseCustomer;
+
+  /// No description provided for @orderCustomerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer.'**
+  String get orderCustomerRequired;
+
+  /// No description provided for @orderGodown.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch from'**
+  String get orderGodown;
+
+  /// No description provided for @orderRequestedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Wanted on'**
+  String get orderRequestedDate;
+
+  /// No description provided for @orderPromisedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised for'**
+  String get orderPromisedDate;
+
+  /// No description provided for @orderNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get orderNoDate;
+
+  /// No description provided for @orderPricePer.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per {unit}'**
+  String orderPricePer(String unit);
+
+  /// No description provided for @orderListPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the product price, {price}'**
+  String orderListPrice(String price);
+
+  /// No description provided for @orderNoListPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has no price; enter one before confirming'**
+  String get orderNoListPrice;
+
+  /// No description provided for @orderDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get orderDiscount;
+
+  /// No description provided for @orderTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get orderTax;
+
+  /// No description provided for @orderPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in rupees, e.g. 28.50'**
+  String get orderPriceInvalid;
+
+  /// No description provided for @orderPercentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 100'**
+  String get orderPercentInvalid;
+
+  /// No description provided for @orderCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra charges'**
+  String get orderCharges;
+
+  /// No description provided for @orderChargeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge'**
+  String get orderChargeLabel;
+
+  /// No description provided for @orderChargeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Freight'**
+  String get orderChargeHint;
+
+  /// No description provided for @orderChargeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get orderChargeAmount;
+
+  /// No description provided for @orderChargeLabelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the charge.'**
+  String get orderChargeLabelRequired;
+
+  /// No description provided for @orderAddCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Add charge'**
+  String get orderAddCharge;
+
+  /// No description provided for @orderEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated total'**
+  String get orderEstimate;
+
+  /// No description provided for @orderEstimateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The total shows once every product has a price and quantity.'**
+  String get orderEstimateUnknown;
+
+  /// No description provided for @orderDraftNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft reserves nothing and nobody owes anything until it is confirmed.'**
+  String get orderDraftNote;
+
+  /// No description provided for @orderSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get orderSaveDraft;
+
+  /// No description provided for @orderTooManyLines.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {count} products in an order.'**
+  String orderTooManyLines(int count);
+
+  /// No description provided for @orderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get orderEdit;
+
+  /// No description provided for @orderConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get orderConfirm;
+
+  /// No description provided for @orderConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this order?'**
+  String get orderConfirmTitle;
+
+  /// No description provided for @orderConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} will owe {total} once it is delivered. Prices are fixed now, and the customer\'s credit limit is checked.'**
+  String orderConfirmBody(String customer, String total);
+
+  /// No description provided for @orderConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number} confirmed'**
+  String orderConfirmed(String number);
+
+  /// No description provided for @orderNeedsPriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices missing'**
+  String get orderNeedsPriceTitle;
+
+  /// No description provided for @orderNeedsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a price for: {products}. Edit the draft to add it.'**
+  String orderNeedsPrice(String products);
+
+  /// No description provided for @orderChangePromise.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise and note'**
+  String get orderChangePromise;
+
+  /// No description provided for @orderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get orderSaved;
+
+  /// No description provided for @orderTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get orderTotals;
+
+  /// No description provided for @orderTotalUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The total shows once every product has a price.'**
+  String get orderTotalUnknown;
+
+  /// No description provided for @orderAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get orderAmount;
+
+  /// No description provided for @orderTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get orderTotal;
+
+  /// No description provided for @orderNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get orderNoPrice;
+
+  /// No description provided for @orderAtPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'at {price}'**
+  String orderAtPrice(String price);
+
+  /// No description provided for @orderLineDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String orderLineDiscount(String percent);
+
+  /// No description provided for @orderLineTax.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% tax'**
+  String orderLineTax(String percent);
+
+  /// No description provided for @orderLineProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {dispatched} · Cancelled {cancelled} · Left {left}'**
+  String orderLineProgress(String dispatched, String cancelled, String left);
+
+  /// No description provided for @orderCancellations.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderCancellations;
+
+  /// No description provided for @orderDispatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatches'**
+  String get orderDispatches;
+
+  /// No description provided for @orderDispatchDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch draft'**
+  String get orderDispatchDraft;
+
+  /// No description provided for @orderCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel quantities'**
+  String get orderCancelTitle;
+
+  /// No description provided for @orderCancelDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get orderCancelDraftTitle;
+
+  /// No description provided for @orderCancelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel what is still to be delivered. What was already dispatched stays. Once nothing is left, the order closes.'**
+  String get orderCancelHelp;
+
+  /// No description provided for @orderCancelDraftHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole draft is cancelled.'**
+  String get orderCancelDraftHelp;
+
+  /// No description provided for @orderCancelWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get orderCancelWarning;
+
+  /// No description provided for @orderCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get orderCancelAction;
+
+  /// No description provided for @orderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderCancelled;
+
+  /// No description provided for @orderDispatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create dispatch'**
+  String get orderDispatchTitle;
+
+  /// No description provided for @orderDispatchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a dispatch draft for what is chosen. Stock only leaves the godown when the dispatch is confirmed.'**
+  String get orderDispatchHelp;
+
+  /// No description provided for @orderDispatchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create dispatch'**
+  String get orderDispatchAction;
+
+  /// No description provided for @orderDispatchCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch draft created. Confirm it under Dispatches.'**
+  String get orderDispatchCreated;
+
+  /// No description provided for @orderEverythingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything that is left'**
+  String get orderEverythingLeft;
+
+  /// No description provided for @orderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left: {quantity}'**
+  String orderLeft(String quantity);
+
+  /// No description provided for @orderMoreThanLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'More than is left'**
+  String get orderMoreThanLeft;
+
+  /// No description provided for @orderNothingChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity for at least one product.'**
+  String get orderNothingChosen;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

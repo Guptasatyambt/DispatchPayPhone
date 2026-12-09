@@ -17,6 +17,6 @@ abstract class InspectionLineRequest with _$InspectionLineRequest {
     /// one of {@link WriteOffReason WriteOffReason}, for the quantity not restocked
     String? writeOffReason,
   }) = _InspectionLineRequest;
-  
+
   factory InspectionLineRequest.fromJson(Map<String, Object?> json) => _$InspectionLineRequestFromJson(json);
 }

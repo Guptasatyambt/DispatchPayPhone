@@ -28,6 +28,6 @@ abstract class ReturnSummary with _$ReturnSummary {
     ReturnSummaryStatus? status,
     int? version,
   }) = _ReturnSummary;
-  
+
   factory ReturnSummary.fromJson(Map<String, Object?> json) => _$ReturnSummaryFromJson(json);
 }

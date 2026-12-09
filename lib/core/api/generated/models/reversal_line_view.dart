@@ -18,6 +18,6 @@ abstract class ReversalLineView with _$ReversalLineView {
     String? quantity,
     String? unit,
   }) = _ReversalLineView;
-  
+
   factory ReversalLineView.fromJson(Map<String, Object?> json) => _$ReversalLineViewFromJson(json);
 }

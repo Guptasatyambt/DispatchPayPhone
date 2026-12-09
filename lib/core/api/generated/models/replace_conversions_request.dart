@@ -11,10 +11,8 @@ part 'replace_conversions_request.g.dart';
 
 @Freezed()
 abstract class ReplaceConversionsRequest with _$ReplaceConversionsRequest {
-  const factory ReplaceConversionsRequest({
-    required List<ConversionRequest> conversions,
-    required int version,
-  }) = _ReplaceConversionsRequest;
-  
+  const factory ReplaceConversionsRequest({required List<ConversionRequest> conversions, required int version}) =
+      _ReplaceConversionsRequest;
+
   factory ReplaceConversionsRequest.fromJson(Map<String, Object?> json) => _$ReplaceConversionsRequestFromJson(json);
 }

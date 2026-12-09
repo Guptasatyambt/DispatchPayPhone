@@ -19,6 +19,6 @@ abstract class PageResponseWorkerSummary with _$PageResponseWorkerSummary {
     int? totalElements,
     int? totalPages,
   }) = _PageResponseWorkerSummary;
-  
+
   factory PageResponseWorkerSummary.fromJson(Map<String, Object?> json) => _$PageResponseWorkerSummaryFromJson(json);
 }

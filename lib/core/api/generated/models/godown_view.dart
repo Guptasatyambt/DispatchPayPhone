@@ -9,13 +9,8 @@ part 'godown_view.g.dart';
 
 @Freezed()
 abstract class GodownView with _$GodownView {
-  const factory GodownView({
-    DateTime? createdAt,
-    String? id,
-    String? name,
-    DateTime? updatedAt,
-    int? version,
-  }) = _GodownView;
-  
+  const factory GodownView({DateTime? createdAt, String? id, String? name, DateTime? updatedAt, int? version}) =
+      _GodownView;
+
   factory GodownView.fromJson(Map<String, Object?> json) => _$GodownViewFromJson(json);
 }

@@ -6,9 +6,7 @@ part of 'create_dispatch_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_CreateDispatchRequest _$CreateDispatchRequestFromJson(
-  Map<String, dynamic> json,
-) => _CreateDispatchRequest(
+_CreateDispatchRequest _$CreateDispatchRequestFromJson(Map<String, dynamic> json) => _CreateDispatchRequest(
   customerId: json['customerId'] as String?,
   dispatchDate: json['dispatchDate'] as String?,
   driverName: json['driverName'] as String?,
@@ -23,9 +21,7 @@ _CreateDispatchRequest _$CreateDispatchRequestFromJson(
   vehicleNumber: json['vehicleNumber'] as String?,
 );
 
-Map<String, dynamic> _$CreateDispatchRequestToJson(
-  _CreateDispatchRequest instance,
-) => <String, dynamic>{
+Map<String, dynamic> _$CreateDispatchRequestToJson(_CreateDispatchRequest instance) => <String, dynamic>{
   'customerId': instance.customerId,
   'dispatchDate': instance.dispatchDate,
   'driverName': instance.driverName,

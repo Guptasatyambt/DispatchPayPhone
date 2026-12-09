@@ -18,6 +18,6 @@ abstract class CancellationLineView with _$CancellationLineView {
     String? quantity,
     String? unit,
   }) = _CancellationLineView;
-  
+
   factory CancellationLineView.fromJson(Map<String, Object?> json) => _$CancellationLineViewFromJson(json);
 }

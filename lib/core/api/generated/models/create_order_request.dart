@@ -21,6 +21,6 @@ abstract class CreateOrderRequest with _$CreateOrderRequest {
     String? promisedDate,
     String? requestedDate,
   }) = _CreateOrderRequest;
-  
+
   factory CreateOrderRequest.fromJson(Map<String, Object?> json) => _$CreateOrderRequestFromJson(json);
 }

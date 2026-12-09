@@ -12,6 +12,8 @@ import '../../core/ui/future_update.dart';
 
 /// Scaffold with the navigation menu around every screen of a business.
 ///
+/// The back button returns to Home from any other screen of the menu.
+///
 /// Loads the member's access first. If the membership was suspended or is
 /// gone, it forgets the business and the router returns to the list.
 class AppShell extends ConsumerWidget {
@@ -38,19 +40,27 @@ class AppShell extends ConsumerWidget {
     });
 
     final access = ref.watch(businessAccessProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(current?.label(l10n) ?? l10n.appTitle)),
-      drawer: access.value == null ? null : AppDrawer(access: access.value!, current: current),
-      body: switch (access) {
-        AsyncData(value: final _?) => child,
-        AsyncError(:final error) when !isLostMembership(error) => ErrorView(
-          error: error,
-          onRetry: () => ref
-            ..invalidate(meProvider)
-            ..invalidate(businessAccessProvider),
-        ),
-        _ => const LoadingView(),
+    // Back on any screen of the menu goes to Home; only Home leaves the app.
+    // Pages opened inside a screen still go back one page first.
+    return PopScope(
+      canPop: location == '/home',
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/home');
       },
+      child: Scaffold(
+        appBar: AppBar(title: Text(current?.label(l10n) ?? l10n.appTitle)),
+        drawer: access.value == null ? null : AppDrawer(access: access.value!, current: current),
+        body: switch (access) {
+          AsyncData(value: final _?) => child,
+          AsyncError(:final error) when !isLostMembership(error) => ErrorView(
+            error: error,
+            onRetry: () => ref
+              ..invalidate(meProvider)
+              ..invalidate(businessAccessProvider),
+          ),
+          _ => const LoadingView(),
+        },
+      ),
     );
   }
 

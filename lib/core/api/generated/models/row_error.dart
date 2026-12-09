@@ -11,11 +11,7 @@ part 'row_error.g.dart';
 ///  stable; clients branch on them, never on the message.
 @Freezed()
 abstract class RowError with _$RowError {
-  const factory RowError({
-    String? code,
-    String? column,
-    String? message,
-  }) = _RowError;
-  
+  const factory RowError({String? code, String? column, String? message}) = _RowError;
+
   factory RowError.fromJson(Map<String, Object?> json) => _$RowErrorFromJson(json);
 }

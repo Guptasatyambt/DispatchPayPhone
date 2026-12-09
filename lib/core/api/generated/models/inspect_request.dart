@@ -19,6 +19,6 @@ abstract class InspectRequest with _$InspectRequest {
     List<InspectionLineRequest>? lines,
     String? note,
   }) = _InspectRequest;
-  
+
   factory InspectRequest.fromJson(Map<String, Object?> json) => _$InspectRequestFromJson(json);
 }

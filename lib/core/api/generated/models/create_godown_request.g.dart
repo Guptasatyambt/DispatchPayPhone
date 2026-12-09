@@ -9,6 +9,6 @@ part of 'create_godown_request.dart';
 _CreateGodownRequest _$CreateGodownRequestFromJson(Map<String, dynamic> json) =>
     _CreateGodownRequest(name: json['name'] as String);
 
-Map<String, dynamic> _$CreateGodownRequestToJson(
-  _CreateGodownRequest instance,
-) => <String, dynamic>{'name': instance.name};
+Map<String, dynamic> _$CreateGodownRequestToJson(_CreateGodownRequest instance) => <String, dynamic>{
+  'name': instance.name,
+};

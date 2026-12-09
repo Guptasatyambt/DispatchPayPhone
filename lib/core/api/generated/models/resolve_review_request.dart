@@ -9,9 +9,7 @@ part 'resolve_review_request.g.dart';
 
 @Freezed()
 abstract class ResolveReviewRequest with _$ResolveReviewRequest {
-  const factory ResolveReviewRequest({
-    String? note,
-  }) = _ResolveReviewRequest;
-  
+  const factory ResolveReviewRequest({String? note}) = _ResolveReviewRequest;
+
   factory ResolveReviewRequest.fromJson(Map<String, Object?> json) => _$ResolveReviewRequestFromJson(json);
 }

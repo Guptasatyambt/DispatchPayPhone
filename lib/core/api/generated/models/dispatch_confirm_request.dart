@@ -9,9 +9,7 @@ part 'dispatch_confirm_request.g.dart';
 
 @Freezed()
 abstract class DispatchConfirmRequest with _$DispatchConfirmRequest {
-  const factory DispatchConfirmRequest({
-    required int version,
-  }) = _DispatchConfirmRequest;
-  
+  const factory DispatchConfirmRequest({required int version}) = _DispatchConfirmRequest;
+
   factory DispatchConfirmRequest.fromJson(Map<String, Object?> json) => _$DispatchConfirmRequestFromJson(json);
 }

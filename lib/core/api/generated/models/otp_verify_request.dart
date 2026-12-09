@@ -9,12 +9,8 @@ part 'otp_verify_request.g.dart';
 
 @Freezed()
 abstract class OtpVerifyRequest with _$OtpVerifyRequest {
-  const factory OtpVerifyRequest({
-    required String code,
-    required String email,
-    String? deviceId,
-    String? deviceName,
-  }) = _OtpVerifyRequest;
-  
+  const factory OtpVerifyRequest({required String code, required String email, String? deviceId, String? deviceName}) =
+      _OtpVerifyRequest;
+
   factory OtpVerifyRequest.fromJson(Map<String, Object?> json) => _$OtpVerifyRequestFromJson(json);
 }

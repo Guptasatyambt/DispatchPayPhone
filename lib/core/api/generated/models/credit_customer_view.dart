@@ -9,10 +9,7 @@ part 'credit_customer_view.g.dart';
 
 @Freezed()
 abstract class CreditCustomerView with _$CreditCustomerView {
-  const factory CreditCustomerView({
-    String? id,
-    String? name,
-  }) = _CreditCustomerView;
-  
+  const factory CreditCustomerView({String? id, String? name}) = _CreditCustomerView;
+
   factory CreditCustomerView.fromJson(Map<String, Object?> json) => _$CreditCustomerViewFromJson(json);
 }

@@ -7,11 +7,9 @@ part of 'update_godown_request.dart';
 // **************************************************************************
 
 _UpdateGodownRequest _$UpdateGodownRequestFromJson(Map<String, dynamic> json) =>
-    _UpdateGodownRequest(
-      name: json['name'] as String,
-      version: (json['version'] as num).toInt(),
-    );
+    _UpdateGodownRequest(name: json['name'] as String, version: (json['version'] as num).toInt());
 
-Map<String, dynamic> _$UpdateGodownRequestToJson(
-  _UpdateGodownRequest instance,
-) => <String, dynamic>{'name': instance.name, 'version': instance.version};
+Map<String, dynamic> _$UpdateGodownRequestToJson(_UpdateGodownRequest instance) => <String, dynamic>{
+  'name': instance.name,
+  'version': instance.version,
+};

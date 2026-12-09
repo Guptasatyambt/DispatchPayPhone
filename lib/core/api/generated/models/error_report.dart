@@ -9,11 +9,7 @@ part 'error_report.g.dart';
 
 @Freezed()
 abstract class ErrorReport with _$ErrorReport {
-  const factory ErrorReport({
-    DateTime? expiresAt,
-    String? fileName,
-    String? url,
-  }) = _ErrorReport;
-  
+  const factory ErrorReport({DateTime? expiresAt, String? fileName, String? url}) = _ErrorReport;
+
   factory ErrorReport.fromJson(Map<String, Object?> json) => _$ErrorReportFromJson(json);
 }

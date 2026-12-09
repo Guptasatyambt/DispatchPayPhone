@@ -17,6 +17,6 @@ abstract class DispatchCancellationView with _$DispatchCancellationView {
     String? note,
     DispatchCancellationViewReason? reason,
   }) = _DispatchCancellationView;
-  
+
   factory DispatchCancellationView.fromJson(Map<String, Object?> json) => _$DispatchCancellationViewFromJson(json);
 }

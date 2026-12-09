@@ -10,10 +10,7 @@ part 'order_charge_request.g.dart';
 /// An untaxed extra charge such as freight; <code>amount</code> in paise.
 @Freezed()
 abstract class OrderChargeRequest with _$OrderChargeRequest {
-  const factory OrderChargeRequest({
-    int? amount,
-    String? label,
-  }) = _OrderChargeRequest;
-  
+  const factory OrderChargeRequest({int? amount, String? label}) = _OrderChargeRequest;
+
   factory OrderChargeRequest.fromJson(Map<String, Object?> json) => _$OrderChargeRequestFromJson(json);
 }

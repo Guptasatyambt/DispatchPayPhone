@@ -45,6 +45,6 @@ abstract class MovementView with _$MovementView {
     /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
     String? unitFactor,
   }) = _MovementView;
-  
+
   factory MovementView.fromJson(Map<String, Object?> json) => _$MovementViewFromJson(json);
 }

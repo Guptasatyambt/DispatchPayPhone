@@ -14,6 +14,6 @@ abstract class Credit with _$Credit {
     int? creditLimit,
     int? paymentTermsDays,
   }) = _Credit;
-  
+
   factory Credit.fromJson(Map<String, Object?> json) => _$CreditFromJson(json);
 }

@@ -38,9 +38,7 @@ abstract class M01IdentityAccessClient {
   ///  Answers <code>202</code> with the same message whether or not a code was sent; rate limited per email,.
   ///  device and IP (<code>429</code> with <code>Retry-After</code>).
   @POST('/v1/auth/otp/request')
-  Future<OtpRequestAccepted> authRequestOtp({
-    @Body() required OtpRequest body,
-  });
+  Future<OtpRequestAccepted> authRequestOtp({@Body() required OtpRequest body});
 
   /// Verifies the emailed code and opens a session, creating the user on first sign-in.
   ///
@@ -48,18 +46,14 @@ abstract class M01IdentityAccessClient {
   ///  Returns an access token and a refresh token; responses are never cached. A new user must add.
   ///  a mobile (<code>PUT /v1/iam/me/mobile</code>) before using any business.
   @POST('/v1/auth/otp/verify')
-  Future<TokenResponse> authVerifyOtp({
-    @Body() required OtpVerifyRequest body,
-  });
+  Future<TokenResponse> authVerifyOtp({@Body() required OtpVerifyRequest body});
 
   /// Exchanges a refresh token for a new access token and refresh token.
   ///
   /// Exchanges a refresh token for a new access token and refresh token.
   ///  The refresh token rotates: the one sent can no longer be used. Responses are never cached.
   @POST('/v1/auth/token/refresh')
-  Future<TokenResponse> authRefresh({
-    @Body() required RefreshRequest body,
-  });
+  Future<TokenResponse> authRefresh({@Body() required RefreshRequest body});
 
   /// Creates a business owned by the caller, who must have added a mobile to their profile.
   ///
@@ -107,9 +101,7 @@ abstract class M01IdentityAccessClient {
   /// Sets or changes the caller's mobile (an Indian mobile number). Required after sign-up before any.
   ///  business use. It is not verified and other accounts may use the same number. Returns <code>/me</code>.
   @PUT('/v1/iam/me/mobile')
-  Future<MeResponse> accessUpdateMobile({
-    @Body() required UpdateMobileRequest body,
-  });
+  Future<MeResponse> accessUpdateMobile({@Body() required UpdateMobileRequest body});
 
   /// Returns the caller's role, permissions and godown scope in the selected business.
   ///
@@ -125,18 +117,13 @@ abstract class M01IdentityAccessClient {
   ///
   /// [size] - Page size, at most 100.
   @GET('/v1/iam/workers')
-  Future<PageResponseWorkerSummary> workerList({
-    @Query('page') int? page = 0,
-    @Query('size') int? size = 20,
-  });
+  Future<PageResponseWorkerSummary> workerList({@Query('page') int? page = 0, @Query('size') int? size = 20});
 
   /// Returns a worker with their permissions and godowns.
   ///
   /// Returns a worker with their permissions and godowns. Owner only.
   @GET('/v1/iam/workers/{id}')
-  Future<WorkerDetail> workerGet({
-    @Path('id') required String id,
-  });
+  Future<WorkerDetail> workerGet({@Path('id') required String id});
 
   /// Replaces the godowns the worker may act in with the given set.
   ///
@@ -176,16 +163,12 @@ abstract class M01IdentityAccessClient {
   ///
   /// Suspends the worker, ending their access to the business at once. Owner only.
   @POST('/v1/iam/workers/{id}/suspend')
-  Future<WorkerDetail> workerSuspend({
-    @Path('id') required String id,
-  });
+  Future<WorkerDetail> workerSuspend({@Path('id') required String id});
 
   /// Signs out the current session, one named session, or every session of the user.
   ///
   /// Signs out the current session, one named session, or every session of the user.
   ///  Revoked access tokens are rejected immediately; returns the ids of the sessions revoked.
   @POST('/v1/sessions/revoke')
-  Future<RevokeResponse> sessionRevoke({
-    @Body() required RevokeRequest body,
-  });
+  Future<RevokeResponse> sessionRevoke({@Body() required RevokeRequest body});
 }

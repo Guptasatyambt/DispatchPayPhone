@@ -20,6 +20,6 @@ abstract class ReversalView with _$ReversalView {
     DateTime? reversedAt,
     String? reversedByMembershipId,
   }) = _ReversalView;
-  
+
   factory ReversalView.fromJson(Map<String, Object?> json) => _$ReversalViewFromJson(json);
 }

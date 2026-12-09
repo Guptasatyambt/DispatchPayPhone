@@ -9,6 +9,6 @@ part of 'order_confirm_request.dart';
 _OrderConfirmRequest _$OrderConfirmRequestFromJson(Map<String, dynamic> json) =>
     _OrderConfirmRequest(version: (json['version'] as num).toInt());
 
-Map<String, dynamic> _$OrderConfirmRequestToJson(
-  _OrderConfirmRequest instance,
-) => <String, dynamic>{'version': instance.version};
+Map<String, dynamic> _$OrderConfirmRequestToJson(_OrderConfirmRequest instance) => <String, dynamic>{
+  'version': instance.version,
+};

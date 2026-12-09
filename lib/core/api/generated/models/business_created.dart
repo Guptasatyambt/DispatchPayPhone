@@ -18,6 +18,6 @@ abstract class BusinessCreated with _$BusinessCreated {
     String? status,
     String? timezone,
   }) = _BusinessCreated;
-  
+
   factory BusinessCreated.fromJson(Map<String, Object?> json) => _$BusinessCreatedFromJson(json);
 }

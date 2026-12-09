@@ -9,9 +9,7 @@ part 'revoke_response.g.dart';
 
 @Freezed()
 abstract class RevokeResponse with _$RevokeResponse {
-  const factory RevokeResponse({
-    List<String>? revokedSessionIds,
-  }) = _RevokeResponse;
-  
+  const factory RevokeResponse({List<String>? revokedSessionIds}) = _RevokeResponse;
+
   factory RevokeResponse.fromJson(Map<String, Object?> json) => _$RevokeResponseFromJson(json);
 }

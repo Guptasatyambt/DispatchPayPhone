@@ -39,34 +39,36 @@ const permissionCatalog = <PermissionGroup, List<String>>{
   PermissionGroup.other: ['AUDIT_READ', 'REPORT_READ', 'EXPORT_CREATE', 'REMINDER_MANAGE', 'VOICE_COMMAND_USE'],
 };
 
-/// The permission that lets a worker see what [permission] acts on; granted
+/// The permissions that let a worker see what [permission] acts on; granted
 /// with it, since acting on records one cannot open is of no use.
-const _needs = <String, String>{
-  'PRODUCT_MANAGE': 'PRODUCT_READ',
-  'CUSTOMER_MANAGE': 'CUSTOMER_READ',
-  'CUSTOMER_RECEIVABLES_READ': 'CUSTOMER_READ',
-  'STOCK_INWARD': 'STOCK_READ',
-  'STOCK_ADJUST': 'STOCK_READ',
-  'ORDER_CREATE': 'ORDER_READ',
-  'ORDER_EDIT': 'ORDER_READ',
-  'ORDER_CONFIRM': 'ORDER_READ',
-  'ORDER_CANCEL': 'ORDER_READ',
-  'DISPATCH_CREATE': 'DISPATCH_READ',
-  'DISPATCH_EDIT': 'DISPATCH_READ',
-  'DISPATCH_CONFIRM': 'DISPATCH_READ',
-  'DISPATCH_CANCEL': 'DISPATCH_READ',
-  'DISPATCH_REVERSE': 'DISPATCH_READ',
-  'RETURN_RECORD': 'DISPATCH_READ',
-  'INVOICE_MANAGE': 'INVOICE_READ',
-  'RECEIVABLE_ADJUST': 'INVOICE_READ',
+const _needs = <String, List<String>>{
+  'PRODUCT_MANAGE': ['PRODUCT_READ'],
+  'CUSTOMER_MANAGE': ['CUSTOMER_READ'],
+  'CUSTOMER_RECEIVABLES_READ': ['CUSTOMER_READ'],
+  // Receiving and adjusting stock means picking products.
+  'STOCK_INWARD': ['STOCK_READ', 'PRODUCT_READ'],
+  'STOCK_ADJUST': ['STOCK_READ', 'PRODUCT_READ'],
+  // Writing an order means picking its customer and products.
+  'ORDER_CREATE': ['ORDER_READ', 'CUSTOMER_READ', 'PRODUCT_READ'],
+  'ORDER_EDIT': ['ORDER_READ', 'CUSTOMER_READ', 'PRODUCT_READ'],
+  'ORDER_CONFIRM': ['ORDER_READ'],
+  'ORDER_CANCEL': ['ORDER_READ'],
+  'DISPATCH_CREATE': ['DISPATCH_READ'],
+  'DISPATCH_EDIT': ['DISPATCH_READ'],
+  'DISPATCH_CONFIRM': ['DISPATCH_READ'],
+  'DISPATCH_CANCEL': ['DISPATCH_READ'],
+  'DISPATCH_REVERSE': ['DISPATCH_READ'],
+  'RETURN_RECORD': ['DISPATCH_READ'],
+  'INVOICE_MANAGE': ['INVOICE_READ'],
+  'RECEIVABLE_ADJUST': ['INVOICE_READ'],
 };
 
 /// Whether [permission] belongs to a feature that is not built yet: it can't
 /// be granted until that feature has shipped and been reviewed.
 bool isFuturePermission(String permission) => futurePermissions.containsKey(permission);
 
-/// The permission [permission] needs alongside it, if any.
-String? requiredWith(String permission) => _needs[permission];
+/// The permissions [permission] needs alongside it.
+List<String> requiredWith(String permission) => _needs[permission] ?? const [];
 
 /// [grants] after ticking or unticking [permission]: ticking also ticks what
 /// it needs; unticking also unticks what depends on it.
@@ -74,11 +76,10 @@ Set<String> toggleGrant(Set<String> grants, String permission, {required bool gr
   final next = {...grants};
   if (granted) {
     next.add(permission);
-    final needed = _needs[permission];
-    if (needed != null) next.add(needed);
+    next.addAll(requiredWith(permission));
   } else {
     next.remove(permission);
-    next.removeWhere((p) => _needs[p] == permission);
+    next.removeWhere((p) => requiredWith(p).contains(permission));
   }
   return next;
 }

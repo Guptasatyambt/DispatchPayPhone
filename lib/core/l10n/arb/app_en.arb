@@ -739,5 +739,295 @@
       }
     }
   },
-  "workerInvitesWaitingHelp": "Tap to share the link again"
+  "workerInvitesWaitingHelp": "Tap to share the link again",
+  "stockChange": "Change stock",
+  "stockNoRead": "You can record stock changes here, but you don't have permission to see stock levels.",
+  "stockEmpty": "No stock yet. Receive stock or add opening stock to start.",
+  "stockGodown": "Godown",
+  "stockAllGodowns": "All godowns",
+  "stockAnyProduct": "Any product",
+  "stockHideEmpty": "Hide zero stock",
+  "stockHistory": "Stock history",
+  "stockHistoryEmpty": "No stock movements yet.",
+  "stockAllTypes": "All",
+  "stockTypeOpening": "Opening stock",
+  "stockTypeInward": "Received",
+  "stockTypeAdjustment": "Adjusted",
+  "stockTypeDispatch": "Dispatched",
+  "stockTypeDispatchReversal": "Dispatch reversed",
+  "stockTypeReturn": "Returned",
+  "stockReasonDamage": "Damaged",
+  "stockReasonLoss": "Lost",
+  "stockReasonTheft": "Stolen",
+  "stockReasonExpiry": "Expired",
+  "stockReasonCountCorrection": "Count correction",
+  "stockReasonOther": "Other",
+  "stockReferenceShown": "Ref. {reference}",
+  "@stockReferenceShown": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "stockEntered": "entered as {quantity}",
+  "@stockEntered": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockBalanceAfter": "Balance {quantity}",
+  "@stockBalanceAfter": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockInwardTitle": "Receive stock",
+  "stockInwardHelp": "Goods that arrived at a godown, for example from a supplier.",
+  "stockOpeningTitle": "Opening stock",
+  "stockOpeningHelp": "What a godown already had when you started using DispatchPay.",
+  "stockOpeningLongHelp": "What a godown already had when you started using DispatchPay. Only for a product with no stock history in this godown yet; after that, use Receive stock or Adjust stock.",
+  "stockAdjustTitle": "Adjust stock",
+  "stockAdjustHelp": "Correct stock that was damaged, lost, expired or miscounted.",
+  "stockAdjustLongHelp": "Correct stock that was damaged, lost, stolen, expired or miscounted. Stock can never go below zero.",
+  "stockNoGodowns": "There is no godown to work in. Ask the owner to add one or give you access.",
+  "stockReason": "Reason",
+  "stockReference": "Bill or reference number",
+  "stockReferenceHelp": "Optional, e.g. the supplier's bill number",
+  "stockProducts": "Products",
+  "stockAddProduct": "Add product",
+  "stockRemoveLine": "Remove from list",
+  "stockRemove": "Remove",
+  "stockAdd": "Add",
+  "stockQuantity": "Quantity",
+  "stockUnit": "Unit",
+  "stockNote": "Note (optional)",
+  "stockNoteNeeded": "Note (needed for Other)",
+  "stockReview": "Review",
+  "stockPost": "Save stock",
+  "stockReviewGodown": "Godown: {godown}",
+  "@stockReviewGodown": {
+    "placeholders": {
+      "godown": {
+        "type": "String"
+      }
+    }
+  },
+  "stockReviewReason": "Reason: {reason}",
+  "@stockReviewReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stockReviewFinal": "Once saved, this can't be edited. A mistake is corrected with an adjustment.",
+  "stockPostedTitle": "Stock saved",
+  "stockPostedNowHave": "This godown now has:",
+  "stockGodownRequired": "Choose a godown.",
+  "stockReasonRequired": "Choose a reason.",
+  "stockNoteRequired": "Say what happened.",
+  "stockLinesRequired": "Add at least one product.",
+  "stockQuantityInvalid": "Enter a quantity above zero, with at most 6 decimals.",
+  "stockProductAlreadyAdded": "This product is already in the list.",
+  "stockTooManyLines": "At most {count} products at a time.",
+  "@stockTooManyLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockReviewLine": "{quantity}  {product}",
+  "@stockReviewLine": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "stockPostedLine": "{sku}: {quantity}",
+  "@stockPostedLine": {
+    "placeholders": {
+      "sku": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "customerPickerTitle": "Choose a customer",
+  "ordersSearchHint": "Search by order number",
+  "ordersEmpty": "No orders here.",
+  "ordersFilterOpen": "To deliver",
+  "ordersFilterDrafts": "Drafts",
+  "orderStatusDraft": "Draft",
+  "orderStatusConfirmed": "Confirmed",
+  "orderStatusPartlyDispatched": "Partly dispatched",
+  "orderStatusFulfilled": "Fulfilled",
+  "orderStatusCancelled": "Cancelled",
+  "dispatchStatusReversed": "Reversed",
+  "orderReasonCustomerRequest": "Customer asked",
+  "orderReasonOutOfStock": "Out of stock",
+  "orderReasonDuplicate": "Duplicate order",
+  "orderReasonPricing": "Price problem",
+  "orderReasonOther": "Other",
+  "orderDraftTitle": "Draft order",
+  "orderNew": "New order",
+  "orderEditTitle": "Edit draft",
+  "orderCustomer": "Customer",
+  "orderChooseCustomer": "Choose a customer",
+  "orderCustomerRequired": "Choose a customer.",
+  "orderGodown": "Dispatch from",
+  "orderRequestedDate": "Wanted on",
+  "orderPromisedDate": "Promised for",
+  "orderNoDate": "Not set",
+  "orderPricePer": "Price per {unit}",
+  "@orderPricePer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "orderListPrice": "Leave empty to use the product price, {price}",
+  "@orderListPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNoListPrice": "This product has no price; enter one before confirming",
+  "orderDiscount": "Discount",
+  "orderTax": "Tax",
+  "orderPriceInvalid": "Enter an amount in rupees, e.g. 28.50",
+  "orderPercentInvalid": "Enter 0 to 100",
+  "orderCharges": "Extra charges",
+  "orderChargeLabel": "Charge",
+  "orderChargeHint": "e.g. Freight",
+  "orderChargeAmount": "Amount",
+  "orderChargeLabelRequired": "Name the charge.",
+  "orderAddCharge": "Add charge",
+  "orderEstimate": "Estimated total",
+  "orderEstimateUnknown": "The total shows once every product has a price and quantity.",
+  "orderDraftNote": "A draft reserves nothing and nobody owes anything until it is confirmed.",
+  "orderSaveDraft": "Save draft",
+  "orderTooManyLines": "At most {count} products in an order.",
+  "@orderTooManyLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderEdit": "Edit",
+  "orderConfirm": "Confirm",
+  "orderConfirmTitle": "Confirm this order?",
+  "orderConfirmBody": "{customer} will owe {total} once it is delivered. Prices are fixed now, and the customer's credit limit is checked.",
+  "@orderConfirmBody": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "orderConfirmed": "Order {number} confirmed",
+  "@orderConfirmed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNeedsPriceTitle": "Prices missing",
+  "orderNeedsPrice": "Set a price for: {products}. Edit the draft to add it.",
+  "@orderNeedsPrice": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "orderChangePromise": "Promise and note",
+  "orderSaved": "Saved",
+  "orderTotals": "Totals",
+  "orderTotalUnknown": "The total shows once every product has a price.",
+  "orderAmount": "Amount",
+  "orderTotal": "Total",
+  "orderNoPrice": "No price",
+  "orderAtPrice": "at {price}",
+  "@orderAtPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "orderLineDiscount": "{percent}% off",
+  "@orderLineDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "orderLineTax": "{percent}% tax",
+  "@orderLineTax": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "orderLineProgress": "Sent {dispatched} · Cancelled {cancelled} · Left {left}",
+  "@orderLineProgress": {
+    "placeholders": {
+      "dispatched": {
+        "type": "String"
+      },
+      "cancelled": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancellations": "Cancelled",
+  "orderDispatches": "Dispatches",
+  "orderDispatchDraft": "Dispatch draft",
+  "orderCancelTitle": "Cancel quantities",
+  "orderCancelDraftTitle": "Cancel order",
+  "orderCancelHelp": "Cancel what is still to be delivered. What was already dispatched stays. Once nothing is left, the order closes.",
+  "orderCancelDraftHelp": "The whole draft is cancelled.",
+  "orderCancelWarning": "This can't be undone.",
+  "orderCancelAction": "Cancel",
+  "orderCancelled": "Cancelled",
+  "orderDispatchTitle": "Create dispatch",
+  "orderDispatchHelp": "Creates a dispatch draft for what is chosen. Stock only leaves the godown when the dispatch is confirmed.",
+  "orderDispatchAction": "Create dispatch",
+  "orderDispatchCreated": "Dispatch draft created. Confirm it under Dispatches.",
+  "orderEverythingLeft": "Everything that is left",
+  "orderLeft": "Left: {quantity}",
+  "@orderLeft": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMoreThanLeft": "More than is left",
+  "orderNothingChosen": "Enter a quantity for at least one product."
 }

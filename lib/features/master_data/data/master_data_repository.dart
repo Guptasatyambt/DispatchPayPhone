@@ -45,6 +45,18 @@ class MasterDataRepository {
     return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
   }
 
+  /// Every godown in the member's scope (owner: all), by name.
+  Future<List<GodownView>> allGodowns() async {
+    final all = <GodownView>[];
+    String? next;
+    do {
+      final chunk = await godowns(next);
+      all.addAll(chunk.items);
+      next = chunk.next;
+    } while (next != null);
+    return all;
+  }
+
   Future<GodownView> createGodown(String name, CommandKey key) {
     final body = CreateGodownRequest(name: name.trim());
     return _api.godownCreate(body: body, idempotencyKey: key.keyFor(body.toJson()));
@@ -159,4 +171,11 @@ final productProvider = FutureProvider.family<ProductDetail, String>((ref, id) {
 final customerProvider = FutureProvider.family<CustomerDetail, String>((ref, id) {
   ref.watch(selectedBusinessProvider);
   return ref.watch(masterDataRepositoryProvider).customer(id);
+}, retry: noAutomaticRetry);
+
+/// Every godown in the member's scope, for choosing one: the owner sees all,
+/// a worker only the godowns they work in.
+final allGodownsProvider = FutureProvider<List<GodownView>>((ref) {
+  ref.watch(selectedBusinessProvider);
+  return ref.watch(masterDataRepositoryProvider).allGodowns();
 }, retry: noAutomaticRetry);

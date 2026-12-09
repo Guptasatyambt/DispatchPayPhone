@@ -13,6 +13,6 @@ abstract class DispatchSettings with _$DispatchSettings {
     /// days after confirmation a dispatch may be reversed; <code>null</code>: no limit
     int? reversalWindowDays,
   }) = _DispatchSettings;
-  
+
   factory DispatchSettings.fromJson(Map<String, Object?> json) => _$DispatchSettingsFromJson(json);
 }

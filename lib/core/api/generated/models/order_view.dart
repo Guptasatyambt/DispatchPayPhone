@@ -47,6 +47,6 @@ abstract class OrderView with _$OrderView {
     String? updatedByMembershipId,
     int? version,
   }) = _OrderView;
-  
+
   factory OrderView.fromJson(Map<String, Object?> json) => _$OrderViewFromJson(json);
 }

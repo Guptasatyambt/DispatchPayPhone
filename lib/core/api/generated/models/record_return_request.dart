@@ -19,6 +19,6 @@ abstract class RecordReturnRequest with _$RecordReturnRequest {
     List<ReturnLineRequest>? lines,
     String? note,
   }) = _RecordReturnRequest;
-  
+
   factory RecordReturnRequest.fromJson(Map<String, Object?> json) => _$RecordReturnRequestFromJson(json);
 }

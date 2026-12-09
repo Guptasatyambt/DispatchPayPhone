@@ -27,6 +27,6 @@ abstract class OrderLineRequest with _$OrderLineRequest {
     /// paise per <code>unit</code>; the product's price applies at confirmation when omitted
     int? unitPrice,
   }) = _OrderLineRequest;
-  
+
   factory OrderLineRequest.fromJson(Map<String, Object?> json) => _$OrderLineRequestFromJson(json);
 }

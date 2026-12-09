@@ -12,10 +12,7 @@ part 'link_request.g.dart';
 /// Exactly one of <code>invoiceId</code> and <code>invoice</code>.
 @Freezed()
 abstract class LinkRequest with _$LinkRequest {
-  const factory LinkRequest({
-    InvoiceRequest? invoice,
-    String? invoiceId,
-  }) = _LinkRequest;
-  
+  const factory LinkRequest({InvoiceRequest? invoice, String? invoiceId}) = _LinkRequest;
+
   factory LinkRequest.fromJson(Map<String, Object?> json) => _$LinkRequestFromJson(json);
 }

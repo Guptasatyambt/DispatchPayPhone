@@ -19,6 +19,6 @@ abstract class PageResponseGodownView with _$PageResponseGodownView {
     int? totalElements,
     int? totalPages,
   }) = _PageResponseGodownView;
-  
+
   factory PageResponseGodownView.fromJson(Map<String, Object?> json) => _$PageResponseGodownViewFromJson(json);
 }

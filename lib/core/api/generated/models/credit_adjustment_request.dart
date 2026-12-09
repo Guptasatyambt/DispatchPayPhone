@@ -20,6 +20,6 @@ abstract class CreditAdjustmentRequest with _$CreditAdjustmentRequest {
     /// one of {@link AdjustmentType AdjustmentType}; <code>WRITE_OFF</code> needs a note
     String? type,
   }) = _CreditAdjustmentRequest;
-  
+
   factory CreditAdjustmentRequest.fromJson(Map<String, Object?> json) => _$CreditAdjustmentRequestFromJson(json);
 }

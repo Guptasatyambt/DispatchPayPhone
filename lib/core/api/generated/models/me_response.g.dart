@@ -16,11 +16,10 @@ _MeResponse _$MeResponseFromJson(Map<String, dynamic> json) => _MeResponse(
   userId: json['userId'] as String?,
 );
 
-Map<String, dynamic> _$MeResponseToJson(_MeResponse instance) =>
-    <String, dynamic>{
-      'email': instance.email,
-      'memberships': instance.memberships,
-      'mobile': instance.mobile,
-      'profileComplete': instance.profileComplete,
-      'userId': instance.userId,
-    };
+Map<String, dynamic> _$MeResponseToJson(_MeResponse instance) => <String, dynamic>{
+  'email': instance.email,
+  'memberships': instance.memberships,
+  'mobile': instance.mobile,
+  'profileComplete': instance.profileComplete,
+  'userId': instance.userId,
+};

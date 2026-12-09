@@ -80,9 +80,7 @@ abstract class M07DispatchReturnsClient {
   ///
   /// Returns a dispatch with its lines, reversals and returns.
   @GET('/v1/dispatches/{id}')
-  Future<DispatchView> dispatchGet({
-    @Path('id') required String id,
-  });
+  Future<DispatchView> dispatchGet({@Path('id') required String id});
 
   /// Drafts only.
   ///
@@ -162,9 +160,7 @@ abstract class M07DispatchReturnsClient {
   ///
   /// Returns a return with its lines and inspection results.
   @GET('/v1/returns/{id}')
-  Future<ReturnView> returnGet({
-    @Path('id') required String id,
-  });
+  Future<ReturnView> returnGet({@Path('id') required String id});
 
   /// Inspects a received return at its current <code>version</code>: per line, how much is restocked and.
   ///  why the rest is written off.

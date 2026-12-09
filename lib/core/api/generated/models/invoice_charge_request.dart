@@ -16,6 +16,6 @@ abstract class InvoiceChargeRequest with _$InvoiceChargeRequest {
     /// <code>TAX</code> or <code>OTHER</code>; a tax charge without a label is labelled "Tax"
     String? type,
   }) = _InvoiceChargeRequest;
-  
+
   factory InvoiceChargeRequest.fromJson(Map<String, Object?> json) => _$InvoiceChargeRequestFromJson(json);
 }

@@ -24,6 +24,6 @@ abstract class StockDocumentView with _$StockDocumentView {
     String? reference,
     StockDocumentViewType? type,
   }) = _StockDocumentView;
-  
+
   factory StockDocumentView.fromJson(Map<String, Object?> json) => _$StockDocumentViewFromJson(json);
 }

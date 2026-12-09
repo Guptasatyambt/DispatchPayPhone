@@ -161,9 +161,13 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                   value: _grants.contains(permission),
                   onChanged: _busy ? null : (v) => _toggle(permission, v ?? false),
                   title: Text(permissionLabel(l10n, permission)),
-                  subtitle: requiredWith(permission) == null
+                  subtitle: requiredWith(permission).isEmpty
                       ? null
-                      : Text(l10n.workerPermissionNeeds(permissionLabel(l10n, requiredWith(permission)!))),
+                      : Text(
+                          l10n.workerPermissionNeeds(
+                            requiredWith(permission).map((p) => permissionLabel(l10n, p)).join(', '),
+                          ),
+                        ),
                 ),
           ],
           if (_error != null)

@@ -9,5 +9,4 @@ part of 'decision_request.dart';
 _DecisionRequest _$DecisionRequestFromJson(Map<String, dynamic> json) =>
     _DecisionRequest(note: json['note'] as String?);
 
-Map<String, dynamic> _$DecisionRequestToJson(_DecisionRequest instance) =>
-    <String, dynamic>{'note': instance.note};
+Map<String, dynamic> _$DecisionRequestToJson(_DecisionRequest instance) => <String, dynamic>{'note': instance.note};

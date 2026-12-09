@@ -14,6 +14,6 @@ abstract class ConversionRequest with _$ConversionRequest {
     required String factor,
     required String unit,
   }) = _ConversionRequest;
-  
+
   factory ConversionRequest.fromJson(Map<String, Object?> json) => _$ConversionRequestFromJson(json);
 }

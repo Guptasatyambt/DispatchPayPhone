@@ -6,9 +6,7 @@ part of 'create_customer_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_CreateCustomerRequest _$CreateCustomerRequestFromJson(
-  Map<String, dynamic> json,
-) => _CreateCustomerRequest(
+_CreateCustomerRequest _$CreateCustomerRequestFromJson(Map<String, dynamic> json) => _CreateCustomerRequest(
   name: json['name'] as String,
   username: json['username'] as String,
   address: json['address'] as String?,
@@ -16,16 +14,12 @@ _CreateCustomerRequest _$CreateCustomerRequestFromJson(
   creditLimit: (json['creditLimit'] as num?)?.toInt(),
   openingBalance: json['openingBalance'] == null
       ? null
-      : CustomerOpeningBalanceRequest.fromJson(
-          json['openingBalance'] as Map<String, dynamic>,
-        ),
+      : CustomerOpeningBalanceRequest.fromJson(json['openingBalance'] as Map<String, dynamic>),
   paymentTermsDays: (json['paymentTermsDays'] as num?)?.toInt(),
   phone: json['phone'] as String?,
 );
 
-Map<String, dynamic> _$CreateCustomerRequestToJson(
-  _CreateCustomerRequest instance,
-) => <String, dynamic>{
+Map<String, dynamic> _$CreateCustomerRequestToJson(_CreateCustomerRequest instance) => <String, dynamic>{
   'name': instance.name,
   'username': instance.username,
   'address': instance.address,

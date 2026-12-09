@@ -19,6 +19,6 @@ abstract class StockAdjustmentRequest with _$StockAdjustmentRequest {
     required String reason,
     String? note,
   }) = _StockAdjustmentRequest;
-  
+
   factory StockAdjustmentRequest.fromJson(Map<String, Object?> json) => _$StockAdjustmentRequestFromJson(json);
 }

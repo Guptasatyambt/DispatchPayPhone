@@ -15,6 +15,6 @@ abstract class UpdateGodownRequest with _$UpdateGodownRequest {
     /// the godown's version as last read
     required int version,
   }) = _UpdateGodownRequest;
-  
+
   factory UpdateGodownRequest.fromJson(Map<String, Object?> json) => _$UpdateGodownRequestFromJson(json);
 }

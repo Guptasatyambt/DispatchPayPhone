@@ -54,6 +54,6 @@ abstract class DispatchView with _$DispatchView {
     String? vehicleNumber,
     int? version,
   }) = _DispatchView;
-  
+
   factory DispatchView.fromJson(Map<String, Object?> json) => _$DispatchViewFromJson(json);
 }

@@ -9,10 +9,7 @@ part 'dispatch_customer_ref.g.dart';
 
 @Freezed()
 abstract class DispatchCustomerRef with _$DispatchCustomerRef {
-  const factory DispatchCustomerRef({
-    String? id,
-    String? name,
-  }) = _DispatchCustomerRef;
-  
+  const factory DispatchCustomerRef({String? id, String? name}) = _DispatchCustomerRef;
+
   factory DispatchCustomerRef.fromJson(Map<String, Object?> json) => _$DispatchCustomerRefFromJson(json);
 }

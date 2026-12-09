@@ -22,6 +22,6 @@ abstract class InvoiceSuggestion with _$InvoiceSuggestion {
     String? orderId,
     int? taxAmount,
   }) = _InvoiceSuggestion;
-  
+
   factory InvoiceSuggestion.fromJson(Map<String, Object?> json) => _$InvoiceSuggestionFromJson(json);
 }

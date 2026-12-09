@@ -128,15 +128,20 @@ class ProductTile extends StatelessWidget {
 
 /// Lets the user pick an active product, searching by SKU, name or alias.
 /// Later milestones use it for order, dispatch and stock lines.
-Future<ProductSummary?> showProductPicker(BuildContext context) => showModalBottomSheet<ProductSummary>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (context) => const _ProductPicker(),
-);
+/// [includeInactive] also offers deactivated products (stock adjustments may
+/// write off what is left of them).
+Future<ProductSummary?> showProductPicker(BuildContext context, {bool includeInactive = false}) =>
+    showModalBottomSheet<ProductSummary>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _ProductPicker(includeInactive: includeInactive),
+    );
 
 class _ProductPicker extends ConsumerStatefulWidget {
-  const _ProductPicker();
+  const _ProductPicker({required this.includeInactive});
+
+  final bool includeInactive;
 
   @override
   ConsumerState<_ProductPicker> createState() => _ProductPickerState();
@@ -166,7 +171,7 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
           Expanded(
             child: PagedListView<ProductSummary>(
               key: ValueKey(query),
-              loader: (next) => repository.products(next, query: query),
+              loader: (next) => repository.products(next, query: query, includeInactive: widget.includeInactive),
               emptyMessage: l10n.productsEmpty,
               itemBuilder: (context, product) =>
                   ProductTile(product: product, onTap: () => Navigator.of(context).pop(product)),

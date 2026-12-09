@@ -1383,4 +1383,473 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get workerInvitesWaitingHelp => 'लिंक दोबारा भेजने के लिए टैप करें';
+
+  @override
+  String get stockChange => 'स्टॉक बदलें';
+
+  @override
+  String get stockNoRead => 'आप यहाँ स्टॉक में बदलाव दर्ज कर सकते हैं, पर स्टॉक देखने की अनुमति आपके पास नहीं है।';
+
+  @override
+  String get stockEmpty => 'अभी कोई स्टॉक नहीं। शुरू करने के लिए आया हुआ स्टॉक या ओपनिंग स्टॉक दर्ज करें।';
+
+  @override
+  String get stockGodown => 'गोदाम';
+
+  @override
+  String get stockAllGodowns => 'सभी गोदाम';
+
+  @override
+  String get stockAnyProduct => 'कोई भी प्रोडक्ट';
+
+  @override
+  String get stockHideEmpty => 'शून्य स्टॉक छिपाएँ';
+
+  @override
+  String get stockHistory => 'स्टॉक का इतिहास';
+
+  @override
+  String get stockHistoryEmpty => 'अभी तक स्टॉक में कोई लेन-देन नहीं।';
+
+  @override
+  String get stockAllTypes => 'सभी';
+
+  @override
+  String get stockTypeOpening => 'ओपनिंग स्टॉक';
+
+  @override
+  String get stockTypeInward => 'आया';
+
+  @override
+  String get stockTypeAdjustment => 'ठीक किया';
+
+  @override
+  String get stockTypeDispatch => 'भेजा गया';
+
+  @override
+  String get stockTypeDispatchReversal => 'डिस्पैच वापस लिया';
+
+  @override
+  String get stockTypeReturn => 'वापस आया';
+
+  @override
+  String get stockReasonDamage => 'खराब हुआ';
+
+  @override
+  String get stockReasonLoss => 'खो गया';
+
+  @override
+  String get stockReasonTheft => 'चोरी हुआ';
+
+  @override
+  String get stockReasonExpiry => 'एक्सपायर हुआ';
+
+  @override
+  String get stockReasonCountCorrection => 'गिनती में सुधार';
+
+  @override
+  String get stockReasonOther => 'अन्य';
+
+  @override
+  String stockReferenceShown(String reference) {
+    return 'संदर्भ $reference';
+  }
+
+  @override
+  String stockEntered(String quantity) {
+    return '$quantity के रूप में दर्ज';
+  }
+
+  @override
+  String stockBalanceAfter(String quantity) {
+    return 'बाकी $quantity';
+  }
+
+  @override
+  String get stockInwardTitle => 'आया हुआ स्टॉक';
+
+  @override
+  String get stockInwardHelp => 'गोदाम में आया माल, जैसे किसी सप्लायर से।';
+
+  @override
+  String get stockOpeningTitle => 'ओपनिंग स्टॉक';
+
+  @override
+  String get stockOpeningHelp => 'DispatchPay शुरू करते समय गोदाम में जो माल पहले से था।';
+
+  @override
+  String get stockOpeningLongHelp =>
+      'DispatchPay शुरू करते समय गोदाम में जो माल पहले से था। यह सिर्फ़ उस प्रोडक्ट के लिए है जिसका इस गोदाम में अभी कोई स्टॉक लेन-देन नहीं है; उसके बाद आया हुआ स्टॉक या स्टॉक ठीक करें इस्तेमाल करें।';
+
+  @override
+  String get stockAdjustTitle => 'स्टॉक ठीक करें';
+
+  @override
+  String get stockAdjustHelp => 'खराब, खोया, एक्सपायर या गलत गिना गया स्टॉक ठीक करें।';
+
+  @override
+  String get stockAdjustLongHelp =>
+      'खराब, खोया, चोरी, एक्सपायर या गलत गिना गया स्टॉक ठीक करें। स्टॉक कभी शून्य से कम नहीं हो सकता।';
+
+  @override
+  String get stockNoGodowns =>
+      'काम करने के लिए कोई गोदाम नहीं है। मालिक से गोदाम जोड़ने या आपको उसकी अनुमति देने को कहें।';
+
+  @override
+  String get stockReason => 'कारण';
+
+  @override
+  String get stockReference => 'बिल या संदर्भ नंबर';
+
+  @override
+  String get stockReferenceHelp => 'वैकल्पिक, जैसे सप्लायर का बिल नंबर';
+
+  @override
+  String get stockProducts => 'प्रोडक्ट';
+
+  @override
+  String get stockAddProduct => 'प्रोडक्ट जोड़ें';
+
+  @override
+  String get stockRemoveLine => 'सूची से हटाएँ';
+
+  @override
+  String get stockRemove => 'घटाएँ';
+
+  @override
+  String get stockAdd => 'बढ़ाएँ';
+
+  @override
+  String get stockQuantity => 'मात्रा';
+
+  @override
+  String get stockUnit => 'इकाई';
+
+  @override
+  String get stockNote => 'टिप्पणी (वैकल्पिक)';
+
+  @override
+  String get stockNoteNeeded => 'टिप्पणी (\"अन्य\" के लिए ज़रूरी)';
+
+  @override
+  String get stockReview => 'जाँचें';
+
+  @override
+  String get stockPost => 'स्टॉक सेव करें';
+
+  @override
+  String stockReviewGodown(String godown) {
+    return 'गोदाम: $godown';
+  }
+
+  @override
+  String stockReviewReason(String reason) {
+    return 'कारण: $reason';
+  }
+
+  @override
+  String get stockReviewFinal => 'सेव होने के बाद इसे बदला नहीं जा सकता। गलती को स्टॉक ठीक करके सुधारा जाता है।';
+
+  @override
+  String get stockPostedTitle => 'स्टॉक सेव हो गया';
+
+  @override
+  String get stockPostedNowHave => 'इस गोदाम में अब है:';
+
+  @override
+  String get stockGodownRequired => 'गोदाम चुनें।';
+
+  @override
+  String get stockReasonRequired => 'कारण चुनें।';
+
+  @override
+  String get stockNoteRequired => 'बताएँ कि क्या हुआ।';
+
+  @override
+  String get stockLinesRequired => 'कम से कम एक प्रोडक्ट जोड़ें।';
+
+  @override
+  String get stockQuantityInvalid => 'शून्य से ज़्यादा मात्रा डालें, ज़्यादा से ज़्यादा 6 दशमलव तक।';
+
+  @override
+  String get stockProductAlreadyAdded => 'यह प्रोडक्ट पहले से सूची में है।';
+
+  @override
+  String stockTooManyLines(int count) {
+    return 'एक बार में ज़्यादा से ज़्यादा $count प्रोडक्ट।';
+  }
+
+  @override
+  String stockReviewLine(String quantity, String product) {
+    return '$product: $quantity';
+  }
+
+  @override
+  String stockPostedLine(String sku, String quantity) {
+    return '$sku: $quantity';
+  }
+
+  @override
+  String get customerPickerTitle => 'ग्राहक चुनें';
+
+  @override
+  String get ordersSearchHint => 'ऑर्डर नंबर से खोजें';
+
+  @override
+  String get ordersEmpty => 'यहाँ कोई ऑर्डर नहीं।';
+
+  @override
+  String get ordersFilterOpen => 'देना बाकी';
+
+  @override
+  String get ordersFilterDrafts => 'ड्राफ़्ट';
+
+  @override
+  String get orderStatusDraft => 'ड्राफ़्ट';
+
+  @override
+  String get orderStatusConfirmed => 'पक्का';
+
+  @override
+  String get orderStatusPartlyDispatched => 'कुछ भेजा गया';
+
+  @override
+  String get orderStatusFulfilled => 'पूरा हुआ';
+
+  @override
+  String get orderStatusCancelled => 'रद्द';
+
+  @override
+  String get dispatchStatusReversed => 'वापस लिया';
+
+  @override
+  String get orderReasonCustomerRequest => 'ग्राहक ने कहा';
+
+  @override
+  String get orderReasonOutOfStock => 'स्टॉक नहीं है';
+
+  @override
+  String get orderReasonDuplicate => 'दोहरा ऑर्डर';
+
+  @override
+  String get orderReasonPricing => 'कीमत की समस्या';
+
+  @override
+  String get orderReasonOther => 'अन्य';
+
+  @override
+  String get orderDraftTitle => 'ड्राफ़्ट ऑर्डर';
+
+  @override
+  String get orderNew => 'नया ऑर्डर';
+
+  @override
+  String get orderEditTitle => 'ड्राफ़्ट बदलें';
+
+  @override
+  String get orderCustomer => 'ग्राहक';
+
+  @override
+  String get orderChooseCustomer => 'ग्राहक चुनें';
+
+  @override
+  String get orderCustomerRequired => 'ग्राहक चुनें।';
+
+  @override
+  String get orderGodown => 'कहाँ से भेजना है';
+
+  @override
+  String get orderRequestedDate => 'कब चाहिए';
+
+  @override
+  String get orderPromisedDate => 'कब का वादा';
+
+  @override
+  String get orderNoDate => 'तय नहीं';
+
+  @override
+  String orderPricePer(String unit) {
+    return 'प्रति $unit कीमत';
+  }
+
+  @override
+  String orderListPrice(String price) {
+    return 'प्रोडक्ट की कीमत $price लेने के लिए खाली छोड़ें';
+  }
+
+  @override
+  String get orderNoListPrice => 'इस प्रोडक्ट की कोई कीमत नहीं है; पक्का करने से पहले कीमत डालें';
+
+  @override
+  String get orderDiscount => 'छूट';
+
+  @override
+  String get orderTax => 'टैक्स';
+
+  @override
+  String get orderPriceInvalid => 'रुपये में रकम डालें, जैसे 28.50';
+
+  @override
+  String get orderPercentInvalid => '0 से 100 तक डालें';
+
+  @override
+  String get orderCharges => 'अतिरिक्त शुल्क';
+
+  @override
+  String get orderChargeLabel => 'शुल्क';
+
+  @override
+  String get orderChargeHint => 'जैसे भाड़ा';
+
+  @override
+  String get orderChargeAmount => 'रकम';
+
+  @override
+  String get orderChargeLabelRequired => 'शुल्क का नाम लिखें।';
+
+  @override
+  String get orderAddCharge => 'शुल्क जोड़ें';
+
+  @override
+  String get orderEstimate => 'अनुमानित कुल';
+
+  @override
+  String get orderEstimateUnknown => 'हर प्रोडक्ट की कीमत और मात्रा होने पर कुल दिखेगा।';
+
+  @override
+  String get orderDraftNote => 'पक्का होने तक ड्राफ़्ट से न कुछ रुकता है, न किसी पर कुछ बाकी होता है।';
+
+  @override
+  String get orderSaveDraft => 'ड्राफ़्ट सेव करें';
+
+  @override
+  String orderTooManyLines(int count) {
+    return 'एक ऑर्डर में ज़्यादा से ज़्यादा $count प्रोडक्ट।';
+  }
+
+  @override
+  String get orderEdit => 'बदलें';
+
+  @override
+  String get orderConfirm => 'पक्का करें';
+
+  @override
+  String get orderConfirmTitle => 'यह ऑर्डर पक्का करें?';
+
+  @override
+  String orderConfirmBody(String customer, String total) {
+    return 'डिलीवरी के बाद $customer पर $total बाकी होगा। कीमतें अभी तय हो जाएँगी और ग्राहक की उधार सीमा जाँची जाएगी।';
+  }
+
+  @override
+  String orderConfirmed(String number) {
+    return 'ऑर्डर $number पक्का हुआ';
+  }
+
+  @override
+  String get orderNeedsPriceTitle => 'कीमत नहीं है';
+
+  @override
+  String orderNeedsPrice(String products) {
+    return 'इनकी कीमत डालें: $products। ड्राफ़्ट बदलकर कीमत जोड़ें।';
+  }
+
+  @override
+  String get orderChangePromise => 'वादा और टिप्पणी';
+
+  @override
+  String get orderSaved => 'सेव हो गया';
+
+  @override
+  String get orderTotals => 'कुल';
+
+  @override
+  String get orderTotalUnknown => 'हर प्रोडक्ट की कीमत होने पर कुल दिखेगा।';
+
+  @override
+  String get orderAmount => 'रकम';
+
+  @override
+  String get orderTotal => 'कुल';
+
+  @override
+  String get orderNoPrice => 'कीमत नहीं';
+
+  @override
+  String orderAtPrice(String price) {
+    return '$price पर';
+  }
+
+  @override
+  String orderLineDiscount(String percent) {
+    return '$percent% छूट';
+  }
+
+  @override
+  String orderLineTax(String percent) {
+    return '$percent% टैक्स';
+  }
+
+  @override
+  String orderLineProgress(String dispatched, String cancelled, String left) {
+    return 'भेजा $dispatched · रद्द $cancelled · बाकी $left';
+  }
+
+  @override
+  String get orderCancellations => 'रद्द किया गया';
+
+  @override
+  String get orderDispatches => 'डिस्पैच';
+
+  @override
+  String get orderDispatchDraft => 'डिस्पैच ड्राफ़्ट';
+
+  @override
+  String get orderCancelTitle => 'मात्रा रद्द करें';
+
+  @override
+  String get orderCancelDraftTitle => 'ऑर्डर रद्द करें';
+
+  @override
+  String get orderCancelHelp =>
+      'जो देना बाकी है उसे रद्द करें। जो भेजा जा चुका है वह वैसा ही रहेगा। कुछ बाकी न रहने पर ऑर्डर बंद हो जाएगा।';
+
+  @override
+  String get orderCancelDraftHelp => 'पूरा ड्राफ़्ट रद्द होगा।';
+
+  @override
+  String get orderCancelWarning => 'इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String get orderCancelAction => 'रद्द करें';
+
+  @override
+  String get orderCancelled => 'रद्द हो गया';
+
+  @override
+  String get orderDispatchTitle => 'डिस्पैच बनाएँ';
+
+  @override
+  String get orderDispatchHelp =>
+      'चुनी गई मात्रा का डिस्पैच ड्राफ़्ट बनेगा। डिस्पैच पक्का होने पर ही स्टॉक गोदाम से घटेगा।';
+
+  @override
+  String get orderDispatchAction => 'डिस्पैच बनाएँ';
+
+  @override
+  String get orderDispatchCreated => 'डिस्पैच ड्राफ़्ट बन गया। इसे डिस्पैच में पक्का करें।';
+
+  @override
+  String get orderEverythingLeft => 'जो कुछ बाकी है';
+
+  @override
+  String orderLeft(String quantity) {
+    return 'बाकी: $quantity';
+  }
+
+  @override
+  String get orderMoreThanLeft => 'बाकी से ज़्यादा';
+
+  @override
+  String get orderNothingChosen => 'कम से कम एक प्रोडक्ट की मात्रा डालें।';
 }

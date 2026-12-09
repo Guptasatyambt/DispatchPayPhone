@@ -9,10 +9,7 @@ part 'return_customer_ref.g.dart';
 
 @Freezed()
 abstract class ReturnCustomerRef with _$ReturnCustomerRef {
-  const factory ReturnCustomerRef({
-    String? id,
-    String? name,
-  }) = _ReturnCustomerRef;
-  
+  const factory ReturnCustomerRef({String? id, String? name}) = _ReturnCustomerRef;
+
   factory ReturnCustomerRef.fromJson(Map<String, Object?> json) => _$ReturnCustomerRefFromJson(json);
 }

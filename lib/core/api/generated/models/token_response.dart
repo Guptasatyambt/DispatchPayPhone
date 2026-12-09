@@ -18,6 +18,6 @@ abstract class TokenResponse with _$TokenResponse {
     String? tokenType,
     String? userId,
   }) = _TokenResponse;
-  
+
   factory TokenResponse.fromJson(Map<String, Object?> json) => _$TokenResponseFromJson(json);
 }

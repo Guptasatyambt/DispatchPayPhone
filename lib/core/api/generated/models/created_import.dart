@@ -22,6 +22,6 @@ abstract class CreatedImport with _$CreatedImport {
     CreatedImportType? type,
     Upload? upload,
   }) = _CreatedImport;
-  
+
   factory CreatedImport.fromJson(Map<String, Object?> json) => _$CreatedImportFromJson(json);
 }

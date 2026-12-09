@@ -54,9 +54,7 @@ abstract class M03GodownsProductsCustomersClient {
   ///
   /// Returns a customer with its aliases; requires <code>CUSTOMER_READ</code>. Receivable figures appear only with <code>CUSTOMER_RECEIVABLES_READ</code>.
   @GET('/v1/customers/{id}')
-  Future<CustomerDetail> customerGet({
-    @Path('id') required String id,
-  });
+  Future<CustomerDetail> customerGet({@Path('id') required String id});
 
   /// Omitted fields are left unchanged; <code>null</code> clears an optional field (everything except.
   ///  <code>username</code> and <code>name</code>).
@@ -90,10 +88,7 @@ abstract class M03GodownsProductsCustomersClient {
   ///
   /// [size] - Page size, at most 100.
   @GET('/v1/godowns')
-  Future<PageResponseGodownView> godownList({
-    @Query('page') int? page = 0,
-    @Query('size') int? size = 20,
-  });
+  Future<PageResponseGodownView> godownList({@Query('page') int? page = 0, @Query('size') int? size = 20});
 
   /// Creates a godown; requires <code>GODOWN_MANAGE</code>.
   ///
@@ -142,9 +137,7 @@ abstract class M03GodownsProductsCustomersClient {
   ///
   /// Returns a product with its aliases and unit conversions; requires <code>PRODUCT_READ</code>.
   @GET('/v1/products/{id}')
-  Future<ProductDetail> productGet({
-    @Path('id') required String id,
-  });
+  Future<ProductDetail> productGet({@Path('id') required String id});
 
   /// Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code> or.
   ///  <code>price</code>.

@@ -46,18 +46,13 @@ abstract class M04ImportsClient {
   /// Queues an all-or-nothing commit of a validated import; requires <code>IMPORT_MANAGE</code>. Returns.
   ///  <code>202</code>; poll the import for the result. Rows with errors → <code>IMPORT_COMMIT_UNAVAILABLE</code>.
   @POST('/v1/imports/{id}/commit')
-  Future<ImportView> importCommit({
-    @Path('id') required String id,
-    @Header('Idempotency-Key') String? idempotencyKey,
-  });
+  Future<ImportView> importCommit({@Path('id') required String id, @Header('Idempotency-Key') String? idempotencyKey});
 
   /// A short-lived download link for the CSV of rows with errors.
   ///
   /// A short-lived download link for the CSV of rows with errors.
   @GET('/v1/imports/{id}/errors')
-  Future<ErrorReport> importErrors({
-    @Path('id') required String id,
-  });
+  Future<ErrorReport> importErrors({@Path('id') required String id});
 
   /// Queues validation of the uploaded file; requires <code>IMPORT_MANAGE</code>.
   ///

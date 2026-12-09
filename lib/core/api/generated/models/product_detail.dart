@@ -29,6 +29,6 @@ abstract class ProductDetail with _$ProductDetail {
     DateTime? updatedAt,
     int? version,
   }) = _ProductDetail;
-  
+
   factory ProductDetail.fromJson(Map<String, Object?> json) => _$ProductDetailFromJson(json);
 }

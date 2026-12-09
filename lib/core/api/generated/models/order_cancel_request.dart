@@ -19,6 +19,6 @@ abstract class OrderCancelRequest with _$OrderCancelRequest {
     /// one of {@link CancellationReason CancellationReason}; <code>OTHER</code> needs a note
     String? reason,
   }) = _OrderCancelRequest;
-  
+
   factory OrderCancelRequest.fromJson(Map<String, Object?> json) => _$OrderCancelRequestFromJson(json);
 }

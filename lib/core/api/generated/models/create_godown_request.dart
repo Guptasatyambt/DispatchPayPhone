@@ -9,9 +9,7 @@ part 'create_godown_request.g.dart';
 
 @Freezed()
 abstract class CreateGodownRequest with _$CreateGodownRequest {
-  const factory CreateGodownRequest({
-    required String name,
-  }) = _CreateGodownRequest;
-  
+  const factory CreateGodownRequest({required String name}) = _CreateGodownRequest;
+
   factory CreateGodownRequest.fromJson(Map<String, Object?> json) => _$CreateGodownRequestFromJson(json);
 }

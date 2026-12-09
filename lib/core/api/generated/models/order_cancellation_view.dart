@@ -20,6 +20,6 @@ abstract class OrderCancellationView with _$OrderCancellationView {
     String? note,
     OrderCancellationViewReason? reason,
   }) = _OrderCancellationView;
-  
+
   factory OrderCancellationView.fromJson(Map<String, Object?> json) => _$OrderCancellationViewFromJson(json);
 }

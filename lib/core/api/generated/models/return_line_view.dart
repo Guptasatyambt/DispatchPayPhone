@@ -38,6 +38,6 @@ abstract class ReturnLineView with _$ReturnLineView {
     /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
     String? writtenOffQuantity,
   }) = _ReturnLineView;
-  
+
   factory ReturnLineView.fromJson(Map<String, Object?> json) => _$ReturnLineViewFromJson(json);
 }

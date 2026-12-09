@@ -24,6 +24,6 @@ abstract class WorkerDetail with _$WorkerDetail {
     /// authorization version; send it back to change this worker's access
     int? version,
   }) = _WorkerDetail;
-  
+
   factory WorkerDetail.fromJson(Map<String, Object?> json) => _$WorkerDetailFromJson(json);
 }

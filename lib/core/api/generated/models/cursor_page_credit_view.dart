@@ -14,10 +14,7 @@ part 'cursor_page_credit_view.g.dart';
 ///  meanwhile never shift or repeat rows across pages.
 @Freezed()
 abstract class CursorPageCreditView with _$CursorPageCreditView {
-  const factory CursorPageCreditView({
-    List<CreditView>? items,
-    String? nextCursor,
-  }) = _CursorPageCreditView;
-  
+  const factory CursorPageCreditView({List<CreditView>? items, String? nextCursor}) = _CursorPageCreditView;
+
   factory CursorPageCreditView.fromJson(Map<String, Object?> json) => _$CursorPageCreditViewFromJson(json);
 }

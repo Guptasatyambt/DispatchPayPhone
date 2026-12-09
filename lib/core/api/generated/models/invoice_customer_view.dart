@@ -9,10 +9,7 @@ part 'invoice_customer_view.g.dart';
 
 @Freezed()
 abstract class InvoiceCustomerView with _$InvoiceCustomerView {
-  const factory InvoiceCustomerView({
-    String? id,
-    String? name,
-  }) = _InvoiceCustomerView;
-  
+  const factory InvoiceCustomerView({String? id, String? name}) = _InvoiceCustomerView;
+
   factory InvoiceCustomerView.fromJson(Map<String, Object?> json) => _$InvoiceCustomerViewFromJson(json);
 }

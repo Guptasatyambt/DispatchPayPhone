@@ -17,6 +17,7 @@ abstract class CustomerOpeningBalanceRequest with _$CustomerOpeningBalanceReques
     /// ISO date; invoices dated on or before it are covered by this balance
     required String asOfDate,
   }) = _CustomerOpeningBalanceRequest;
-  
-  factory CustomerOpeningBalanceRequest.fromJson(Map<String, Object?> json) => _$CustomerOpeningBalanceRequestFromJson(json);
+
+  factory CustomerOpeningBalanceRequest.fromJson(Map<String, Object?> json) =>
+      _$CustomerOpeningBalanceRequestFromJson(json);
 }

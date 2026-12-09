@@ -18,6 +18,6 @@ abstract class WorkerSummary with _$WorkerSummary {
     String? mobile,
     String? status,
   }) = _WorkerSummary;
-  
+
   factory WorkerSummary.fromJson(Map<String, Object?> json) => _$WorkerSummaryFromJson(json);
 }

@@ -14,10 +14,7 @@ part 'cursor_page_return_summary.g.dart';
 ///  meanwhile never shift or repeat rows across pages.
 @Freezed()
 abstract class CursorPageReturnSummary with _$CursorPageReturnSummary {
-  const factory CursorPageReturnSummary({
-    List<ReturnSummary>? items,
-    String? nextCursor,
-  }) = _CursorPageReturnSummary;
-  
+  const factory CursorPageReturnSummary({List<ReturnSummary>? items, String? nextCursor}) = _CursorPageReturnSummary;
+
   factory CursorPageReturnSummary.fromJson(Map<String, Object?> json) => _$CursorPageReturnSummaryFromJson(json);
 }

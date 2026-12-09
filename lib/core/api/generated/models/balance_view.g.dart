@@ -15,20 +15,17 @@ _BalanceView _$BalanceViewFromJson(Map<String, dynamic> json) => _BalanceView(
   productStatus: json['productStatus'] as String?,
   quantity: json['quantity'] as String?,
   sku: json['sku'] as String?,
-  updatedAt: json['updatedAt'] == null
-      ? null
-      : DateTime.parse(json['updatedAt'] as String),
+  updatedAt: json['updatedAt'] == null ? null : DateTime.parse(json['updatedAt'] as String),
 );
 
-Map<String, dynamic> _$BalanceViewToJson(_BalanceView instance) =>
-    <String, dynamic>{
-      'baseUnit': instance.baseUnit,
-      'godownId': instance.godownId,
-      'godownName': instance.godownName,
-      'productId': instance.productId,
-      'productName': instance.productName,
-      'productStatus': instance.productStatus,
-      'quantity': instance.quantity,
-      'sku': instance.sku,
-      'updatedAt': instance.updatedAt?.toIso8601String(),
-    };
+Map<String, dynamic> _$BalanceViewToJson(_BalanceView instance) => <String, dynamic>{
+  'baseUnit': instance.baseUnit,
+  'godownId': instance.godownId,
+  'godownName': instance.godownName,
+  'productId': instance.productId,
+  'productName': instance.productName,
+  'productStatus': instance.productStatus,
+  'quantity': instance.quantity,
+  'sku': instance.sku,
+  'updatedAt': instance.updatedAt?.toIso8601String(),
+};

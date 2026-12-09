@@ -18,6 +18,6 @@ abstract class InvitationAccepted with _$InvitationAccepted {
     InvitationAcceptedRole? role,
     String? status,
   }) = _InvitationAccepted;
-  
+
   factory InvitationAccepted.fromJson(Map<String, Object?> json) => _$InvitationAcceptedFromJson(json);
 }

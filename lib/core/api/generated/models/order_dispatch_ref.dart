@@ -17,6 +17,6 @@ abstract class OrderDispatchRef with _$OrderDispatchRef {
     String? number,
     String? status,
   }) = _OrderDispatchRef;
-  
+
   factory OrderDispatchRef.fromJson(Map<String, Object?> json) => _$OrderDispatchRefFromJson(json);
 }

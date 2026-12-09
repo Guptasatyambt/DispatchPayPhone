@@ -20,6 +20,6 @@ abstract class MembershipSummary with _$MembershipSummary {
     String? status,
     String? timezone,
   }) = _MembershipSummary;
-  
+
   factory MembershipSummary.fromJson(Map<String, Object?> json) => _$MembershipSummaryFromJson(json);
 }

@@ -29,6 +29,6 @@ abstract class OrderSummary with _$OrderSummary {
     DateTime? updatedAt,
     int? version,
   }) = _OrderSummary;
-  
+
   factory OrderSummary.fromJson(Map<String, Object?> json) => _$OrderSummaryFromJson(json);
 }

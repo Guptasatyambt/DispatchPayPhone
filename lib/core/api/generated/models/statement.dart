@@ -25,6 +25,6 @@ abstract class Statement with _$Statement {
     int? totalCredit,
     int? totalDebit,
   }) = _Statement;
-  
+
   factory Statement.fromJson(Map<String, Object?> json) => _$StatementFromJson(json);
 }

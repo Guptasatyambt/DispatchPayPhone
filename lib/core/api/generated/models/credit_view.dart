@@ -36,6 +36,6 @@ abstract class CreditView with _$CreditView {
     String? type,
     int? version,
   }) = _CreditView;
-  
+
   factory CreditView.fromJson(Map<String, Object?> json) => _$CreditViewFromJson(json);
 }

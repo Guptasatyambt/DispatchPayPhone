@@ -48,6 +48,6 @@ abstract class InvoiceView with _$InvoiceView {
     DateTime? updatedAt,
     int? version,
   }) = _InvoiceView;
-  
+
   factory InvoiceView.fromJson(Map<String, Object?> json) => _$InvoiceViewFromJson(json);
 }

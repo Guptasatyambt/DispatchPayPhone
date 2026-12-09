@@ -11,12 +11,7 @@ part 'return_ref.g.dart';
 
 @Freezed()
 abstract class ReturnRef with _$ReturnRef {
-  const factory ReturnRef({
-    String? id,
-    String? number,
-    DateTime? receivedAt,
-    ReturnRefStatus? status,
-  }) = _ReturnRef;
-  
+  const factory ReturnRef({String? id, String? number, DateTime? receivedAt, ReturnRefStatus? status}) = _ReturnRef;
+
   factory ReturnRef.fromJson(Map<String, Object?> json) => _$ReturnRefFromJson(json);
 }

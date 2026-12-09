@@ -19,6 +19,6 @@ abstract class DispatchLineRequest with _$DispatchLineRequest {
     String? quantity,
     String? unit,
   }) = _DispatchLineRequest;
-  
+
   factory DispatchLineRequest.fromJson(Map<String, Object?> json) => _$DispatchLineRequestFromJson(json);
 }

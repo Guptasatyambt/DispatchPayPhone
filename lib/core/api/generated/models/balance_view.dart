@@ -22,6 +22,6 @@ abstract class BalanceView with _$BalanceView {
     String? sku,
     DateTime? updatedAt,
   }) = _BalanceView;
-  
+
   factory BalanceView.fromJson(Map<String, Object?> json) => _$BalanceViewFromJson(json);
 }

@@ -19,6 +19,6 @@ abstract class ReverseRequest with _$ReverseRequest {
     /// one of {@link ReversalReason ReversalReason}; <code>OTHER</code> needs a note
     String? reason,
   }) = _ReverseRequest;
-  
+
   factory ReverseRequest.fromJson(Map<String, Object?> json) => _$ReverseRequestFromJson(json);
 }

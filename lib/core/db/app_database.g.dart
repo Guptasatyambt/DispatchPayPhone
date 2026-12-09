@@ -26,9 +26,7 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _businessIdMeta = const VerificationMeta(
-    'businessId',
-  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta('businessId');
   @override
   late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
     'business_id',
@@ -46,9 +44,7 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
-    'payloadJson',
-  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta('payloadJson');
   @override
   late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
     'payload_json',
@@ -57,9 +53,7 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _commandKeyJsonMeta = const VerificationMeta(
-    'commandKeyJson',
-  );
+  static const VerificationMeta _commandKeyJsonMeta = const VerificationMeta('commandKeyJson');
   @override
   late final GeneratedColumn<String> commandKeyJson = GeneratedColumn<String>(
     'command_key_json',
@@ -68,9 +62,7 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -79,9 +71,7 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -107,10 +97,7 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
   String get actualTableName => $name;
   static const String $name = 'drafts';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Draft> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Draft> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -119,62 +106,38 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
       context.missing(_idMeta);
     }
     if (data.containsKey('user_id')) {
-      context.handle(
-        _userIdMeta,
-        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
-      );
+      context.handle(_userIdMeta, userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
     } else if (isInserting) {
       context.missing(_userIdMeta);
     }
     if (data.containsKey('business_id')) {
-      context.handle(
-        _businessIdMeta,
-        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
-      );
+      context.handle(_businessIdMeta, businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta));
     } else if (isInserting) {
       context.missing(_businessIdMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(
-        _kindMeta,
-        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
-      );
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
     if (data.containsKey('payload_json')) {
-      context.handle(
-        _payloadJsonMeta,
-        payloadJson.isAcceptableOrUnknown(
-          data['payload_json']!,
-          _payloadJsonMeta,
-        ),
-      );
+      context.handle(_payloadJsonMeta, payloadJson.isAcceptableOrUnknown(data['payload_json']!, _payloadJsonMeta));
     } else if (isInserting) {
       context.missing(_payloadJsonMeta);
     }
     if (data.containsKey('command_key_json')) {
       context.handle(
         _commandKeyJsonMeta,
-        commandKeyJson.isAcceptableOrUnknown(
-          data['command_key_json']!,
-          _commandKeyJsonMeta,
-        ),
+        commandKeyJson.isAcceptableOrUnknown(data['command_key_json']!, _commandKeyJsonMeta),
       );
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
@@ -187,38 +150,17 @@ class $DraftsTable extends Drafts with TableInfo<$DraftsTable, Draft> {
   Draft map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Draft(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      userId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}user_id'],
-      )!,
-      businessId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}business_id'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      payloadJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}payload_json'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      userId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      businessId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_id'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      payloadJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payload_json'])!,
       commandKeyJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}command_key_json'],
       ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
     );
   }
 
@@ -272,18 +214,13 @@ class Draft extends DataClass implements Insertable<Draft> {
       businessId: Value(businessId),
       kind: Value(kind),
       payloadJson: Value(payloadJson),
-      commandKeyJson: commandKeyJson == null && nullToAbsent
-          ? const Value.absent()
-          : Value(commandKeyJson),
+      commandKeyJson: commandKeyJson == null && nullToAbsent ? const Value.absent() : Value(commandKeyJson),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
   }
 
-  factory Draft.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Draft.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Draft(
       id: serializer.fromJson<String>(json['id']),
@@ -326,9 +263,7 @@ class Draft extends DataClass implements Insertable<Draft> {
     businessId: businessId ?? this.businessId,
     kind: kind ?? this.kind,
     payloadJson: payloadJson ?? this.payloadJson,
-    commandKeyJson: commandKeyJson.present
-        ? commandKeyJson.value
-        : this.commandKeyJson,
+    commandKeyJson: commandKeyJson.present ? commandKeyJson.value : this.commandKeyJson,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -336,16 +271,10 @@ class Draft extends DataClass implements Insertable<Draft> {
     return Draft(
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
-      businessId: data.businessId.present
-          ? data.businessId.value
-          : this.businessId,
+      businessId: data.businessId.present ? data.businessId.value : this.businessId,
       kind: data.kind.present ? data.kind.value : this.kind,
-      payloadJson: data.payloadJson.present
-          ? data.payloadJson.value
-          : this.payloadJson,
-      commandKeyJson: data.commandKeyJson.present
-          ? data.commandKeyJson.value
-          : this.commandKeyJson,
+      payloadJson: data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
+      commandKeyJson: data.commandKeyJson.present ? data.commandKeyJson.value : this.commandKeyJson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -367,16 +296,7 @@ class Draft extends DataClass implements Insertable<Draft> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    userId,
-    businessId,
-    kind,
-    payloadJson,
-    commandKeyJson,
-    createdAt,
-    updatedAt,
-  );
+  int get hashCode => Object.hash(id, userId, businessId, kind, payloadJson, commandKeyJson, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -527,8 +447,7 @@ class DraftsCompanion extends UpdateCompanion<Draft> {
   }
 }
 
-class $CacheEntriesTable extends CacheEntries
-    with TableInfo<$CacheEntriesTable, CacheEntry> {
+class $CacheEntriesTable extends CacheEntries with TableInfo<$CacheEntriesTable, CacheEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -542,9 +461,7 @@ class $CacheEntriesTable extends CacheEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _businessIdMeta = const VerificationMeta(
-    'businessId',
-  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta('businessId');
   @override
   late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
     'business_id',
@@ -553,9 +470,7 @@ class $CacheEntriesTable extends CacheEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _cacheKeyMeta = const VerificationMeta(
-    'cacheKey',
-  );
+  static const VerificationMeta _cacheKeyMeta = const VerificationMeta('cacheKey');
   @override
   late final GeneratedColumn<String> cacheKey = GeneratedColumn<String>(
     'cache_key',
@@ -573,9 +488,7 @@ class $CacheEntriesTable extends CacheEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
-    'fetchedAt',
-  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta('fetchedAt');
   @override
   late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
     'fetched_at',
@@ -585,62 +498,38 @@ class $CacheEntriesTable extends CacheEntries
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    userId,
-    businessId,
-    cacheKey,
-    json,
-    fetchedAt,
-  ];
+  List<GeneratedColumn> get $columns => [userId, businessId, cacheKey, json, fetchedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'cache_entries';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<CacheEntry> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<CacheEntry> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('user_id')) {
-      context.handle(
-        _userIdMeta,
-        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
-      );
+      context.handle(_userIdMeta, userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
     } else if (isInserting) {
       context.missing(_userIdMeta);
     }
     if (data.containsKey('business_id')) {
-      context.handle(
-        _businessIdMeta,
-        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
-      );
+      context.handle(_businessIdMeta, businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta));
     } else if (isInserting) {
       context.missing(_businessIdMeta);
     }
     if (data.containsKey('cache_key')) {
-      context.handle(
-        _cacheKeyMeta,
-        cacheKey.isAcceptableOrUnknown(data['cache_key']!, _cacheKeyMeta),
-      );
+      context.handle(_cacheKeyMeta, cacheKey.isAcceptableOrUnknown(data['cache_key']!, _cacheKeyMeta));
     } else if (isInserting) {
       context.missing(_cacheKeyMeta);
     }
     if (data.containsKey('json')) {
-      context.handle(
-        _jsonMeta,
-        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
-      );
+      context.handle(_jsonMeta, json.isAcceptableOrUnknown(data['json']!, _jsonMeta));
     } else if (isInserting) {
       context.missing(_jsonMeta);
     }
     if (data.containsKey('fetched_at')) {
-      context.handle(
-        _fetchedAtMeta,
-        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
-      );
+      context.handle(_fetchedAtMeta, fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta));
     } else if (isInserting) {
       context.missing(_fetchedAtMeta);
     }
@@ -653,26 +542,11 @@ class $CacheEntriesTable extends CacheEntries
   CacheEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CacheEntry(
-      userId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}user_id'],
-      )!,
-      businessId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}business_id'],
-      )!,
-      cacheKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cache_key'],
-      )!,
-      json: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}json'],
-      )!,
-      fetchedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}fetched_at'],
-      )!,
+      userId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      businessId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}business_id'])!,
+      cacheKey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cache_key'])!,
+      json: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}json'])!,
+      fetchedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}fetched_at'])!,
     );
   }
 
@@ -716,10 +590,7 @@ class CacheEntry extends DataClass implements Insertable<CacheEntry> {
     );
   }
 
-  factory CacheEntry.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CacheEntry.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CacheEntry(
       userId: serializer.fromJson<String>(json['userId']),
@@ -741,25 +612,18 @@ class CacheEntry extends DataClass implements Insertable<CacheEntry> {
     };
   }
 
-  CacheEntry copyWith({
-    String? userId,
-    String? businessId,
-    String? cacheKey,
-    String? json,
-    DateTime? fetchedAt,
-  }) => CacheEntry(
-    userId: userId ?? this.userId,
-    businessId: businessId ?? this.businessId,
-    cacheKey: cacheKey ?? this.cacheKey,
-    json: json ?? this.json,
-    fetchedAt: fetchedAt ?? this.fetchedAt,
-  );
+  CacheEntry copyWith({String? userId, String? businessId, String? cacheKey, String? json, DateTime? fetchedAt}) =>
+      CacheEntry(
+        userId: userId ?? this.userId,
+        businessId: businessId ?? this.businessId,
+        cacheKey: cacheKey ?? this.cacheKey,
+        json: json ?? this.json,
+        fetchedAt: fetchedAt ?? this.fetchedAt,
+      );
   CacheEntry copyWithCompanion(CacheEntriesCompanion data) {
     return CacheEntry(
       userId: data.userId.present ? data.userId.value : this.userId,
-      businessId: data.businessId.present
-          ? data.businessId.value
-          : this.businessId,
+      businessId: data.businessId.present ? data.businessId.value : this.businessId,
       cacheKey: data.cacheKey.present ? data.cacheKey.value : this.cacheKey,
       json: data.json.present ? data.json.value : this.json,
       fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
@@ -779,8 +643,7 @@ class CacheEntry extends DataClass implements Insertable<CacheEntry> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(userId, businessId, cacheKey, json, fetchedAt);
+  int get hashCode => Object.hash(userId, businessId, cacheKey, json, fetchedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -899,13 +762,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DraftsTable drafts = $DraftsTable(this);
   late final $CacheEntriesTable cacheEntries = $CacheEntriesTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [drafts, cacheEntries];
   @override
-  DriftDatabaseOptions get options =>
-      const DriftDatabaseOptions(storeDateTimeAsText: true);
+  DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
 
 typedef $$DraftsTableCreateCompanionBuilder =
@@ -933,8 +794,7 @@ typedef $$DraftsTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$DraftsTableFilterComposer
-    extends Composer<_$AppDatabase, $DraftsTable> {
+class $$DraftsTableFilterComposer extends Composer<_$AppDatabase, $DraftsTable> {
   $$DraftsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -942,49 +802,30 @@ class $$DraftsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get userId => $composableBuilder(
-    column: $table.userId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get businessId => $composableBuilder(
-    column: $table.businessId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get businessId =>
+      $composableBuilder(column: $table.businessId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get payloadJson =>
+      $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get commandKeyJson => $composableBuilder(
-    column: $table.commandKeyJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get commandKeyJson =>
+      $composableBuilder(column: $table.commandKeyJson, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$DraftsTableOrderingComposer
-    extends Composer<_$AppDatabase, $DraftsTable> {
+class $$DraftsTableOrderingComposer extends Composer<_$AppDatabase, $DraftsTable> {
   $$DraftsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -992,49 +833,31 @@ class $$DraftsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get userId => $composableBuilder(
-    column: $table.userId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get businessId => $composableBuilder(
-    column: $table.businessId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get businessId =>
+      $composableBuilder(column: $table.businessId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get payloadJson =>
+      $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get commandKeyJson => $composableBuilder(
-    column: $table.commandKeyJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get commandKeyJson =>
+      $composableBuilder(column: $table.commandKeyJson, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$DraftsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $DraftsTable> {
+class $$DraftsTableAnnotationComposer extends Composer<_$AppDatabase, $DraftsTable> {
   $$DraftsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -1042,35 +865,23 @@ class $$DraftsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get userId =>
-      $composableBuilder(column: $table.userId, builder: (column) => column);
+  GeneratedColumn<String> get userId => $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<String> get businessId => $composableBuilder(
-    column: $table.businessId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get businessId => $composableBuilder(column: $table.businessId, builder: (column) => column);
 
-  GeneratedColumn<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
+  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
 
-  GeneratedColumn<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get payloadJson =>
+      $composableBuilder(column: $table.payloadJson, builder: (column) => column);
 
-  GeneratedColumn<String> get commandKeyJson => $composableBuilder(
-    column: $table.commandKeyJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get commandKeyJson =>
+      $composableBuilder(column: $table.commandKeyJson, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$DraftsTableTableManager
@@ -1093,12 +904,9 @@ class $$DraftsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$DraftsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DraftsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$DraftsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$DraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$DraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$DraftsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -1143,9 +951,7 @@ class $$DraftsTableTableManager
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable(table), BaseReferences(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -1184,8 +990,7 @@ typedef $$CacheEntriesTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$CacheEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $CacheEntriesTable> {
+class $$CacheEntriesTableFilterComposer extends Composer<_$AppDatabase, $CacheEntriesTable> {
   $$CacheEntriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -1193,34 +998,22 @@ class $$CacheEntriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get userId => $composableBuilder(
-    column: $table.userId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get businessId => $composableBuilder(
-    column: $table.businessId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get businessId =>
+      $composableBuilder(column: $table.businessId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get cacheKey => $composableBuilder(
-    column: $table.cacheKey,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get cacheKey =>
+      $composableBuilder(column: $table.cacheKey, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get json => $composableBuilder(
-    column: $table.json,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get json => $composableBuilder(column: $table.json, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
-    column: $table.fetchedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$CacheEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $CacheEntriesTable> {
+class $$CacheEntriesTableOrderingComposer extends Composer<_$AppDatabase, $CacheEntriesTable> {
   $$CacheEntriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -1228,34 +1021,23 @@ class $$CacheEntriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get userId => $composableBuilder(
-    column: $table.userId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get businessId => $composableBuilder(
-    column: $table.businessId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get businessId =>
+      $composableBuilder(column: $table.businessId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get cacheKey => $composableBuilder(
-    column: $table.cacheKey,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get cacheKey =>
+      $composableBuilder(column: $table.cacheKey, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get json => $composableBuilder(
-    column: $table.json,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
-    column: $table.fetchedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$CacheEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CacheEntriesTable> {
+class $$CacheEntriesTableAnnotationComposer extends Composer<_$AppDatabase, $CacheEntriesTable> {
   $$CacheEntriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -1263,22 +1045,15 @@ class $$CacheEntriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get userId =>
-      $composableBuilder(column: $table.userId, builder: (column) => column);
+  GeneratedColumn<String> get userId => $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<String> get businessId => $composableBuilder(
-    column: $table.businessId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get businessId => $composableBuilder(column: $table.businessId, builder: (column) => column);
 
-  GeneratedColumn<String> get cacheKey =>
-      $composableBuilder(column: $table.cacheKey, builder: (column) => column);
+  GeneratedColumn<String> get cacheKey => $composableBuilder(column: $table.cacheKey, builder: (column) => column);
 
-  GeneratedColumn<String> get json =>
-      $composableBuilder(column: $table.json, builder: (column) => column);
+  GeneratedColumn<String> get json => $composableBuilder(column: $table.json, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get fetchedAt =>
-      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get fetchedAt => $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
 }
 
 class $$CacheEntriesTableTableManager
@@ -1292,10 +1067,7 @@ class $$CacheEntriesTableTableManager
           $$CacheEntriesTableAnnotationComposer,
           $$CacheEntriesTableCreateCompanionBuilder,
           $$CacheEntriesTableUpdateCompanionBuilder,
-          (
-            CacheEntry,
-            BaseReferences<_$AppDatabase, $CacheEntriesTable, CacheEntry>,
-          ),
+          (CacheEntry, BaseReferences<_$AppDatabase, $CacheEntriesTable, CacheEntry>),
           CacheEntry,
           PrefetchHooks Function()
         > {
@@ -1304,12 +1076,9 @@ class $$CacheEntriesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$CacheEntriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CacheEntriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$CacheEntriesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$CacheEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CacheEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CacheEntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> userId = const Value.absent(),
@@ -1342,9 +1111,7 @@ class $$CacheEntriesTableTableManager
                 fetchedAt: fetchedAt,
                 rowid: rowid,
               ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable(table), BaseReferences(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -1360,10 +1127,7 @@ typedef $$CacheEntriesTableProcessedTableManager =
       $$CacheEntriesTableAnnotationComposer,
       $$CacheEntriesTableCreateCompanionBuilder,
       $$CacheEntriesTableUpdateCompanionBuilder,
-      (
-        CacheEntry,
-        BaseReferences<_$AppDatabase, $CacheEntriesTable, CacheEntry>,
-      ),
+      (CacheEntry, BaseReferences<_$AppDatabase, $CacheEntriesTable, CacheEntry>),
       CacheEntry,
       PrefetchHooks Function()
     >;
@@ -1371,8 +1135,6 @@ typedef $$CacheEntriesTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$DraftsTableTableManager get drafts =>
-      $$DraftsTableTableManager(_db, _db.drafts);
-  $$CacheEntriesTableTableManager get cacheEntries =>
-      $$CacheEntriesTableTableManager(_db, _db.cacheEntries);
+  $$DraftsTableTableManager get drafts => $$DraftsTableTableManager(_db, _db.drafts);
+  $$CacheEntriesTableTableManager get cacheEntries => $$CacheEntriesTableTableManager(_db, _db.cacheEntries);
 }

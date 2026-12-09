@@ -15,6 +15,6 @@ abstract class ReturnLineRequest with _$ReturnLineRequest {
     /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
     String? quantity,
   }) = _ReturnLineRequest;
-  
+
   factory ReturnLineRequest.fromJson(Map<String, Object?> json) => _$ReturnLineRequestFromJson(json);
 }

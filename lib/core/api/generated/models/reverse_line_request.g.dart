@@ -7,13 +7,9 @@ part of 'reverse_line_request.dart';
 // **************************************************************************
 
 _ReverseLineRequest _$ReverseLineRequestFromJson(Map<String, dynamic> json) =>
-    _ReverseLineRequest(
-      dispatchLineId: json['dispatchLineId'] as String?,
-      quantity: json['quantity'] as String?,
-    );
+    _ReverseLineRequest(dispatchLineId: json['dispatchLineId'] as String?, quantity: json['quantity'] as String?);
 
-Map<String, dynamic> _$ReverseLineRequestToJson(_ReverseLineRequest instance) =>
-    <String, dynamic>{
-      'dispatchLineId': instance.dispatchLineId,
-      'quantity': instance.quantity,
-    };
+Map<String, dynamic> _$ReverseLineRequestToJson(_ReverseLineRequest instance) => <String, dynamic>{
+  'dispatchLineId': instance.dispatchLineId,
+  'quantity': instance.quantity,
+};

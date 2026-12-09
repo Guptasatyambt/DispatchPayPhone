@@ -15,6 +15,6 @@ abstract class DispatchCancelRequest with _$DispatchCancelRequest {
     /// one of {@link DispatchCancelReason DispatchCancelReason}; <code>OTHER</code> needs a note
     String? reason,
   }) = _DispatchCancelRequest;
-  
+
   factory DispatchCancelRequest.fromJson(Map<String, Object?> json) => _$DispatchCancelRequestFromJson(json);
 }

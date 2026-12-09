@@ -9,11 +9,8 @@ part 'create_business_request.g.dart';
 
 @Freezed()
 abstract class CreateBusinessRequest with _$CreateBusinessRequest {
-  const factory CreateBusinessRequest({
-    required String name,
-    String? timezone,
-    bool? timezoneKnown,
-  }) = _CreateBusinessRequest;
-  
+  const factory CreateBusinessRequest({required String name, String? timezone, bool? timezoneKnown}) =
+      _CreateBusinessRequest;
+
   factory CreateBusinessRequest.fromJson(Map<String, Object?> json) => _$CreateBusinessRequestFromJson(json);
 }

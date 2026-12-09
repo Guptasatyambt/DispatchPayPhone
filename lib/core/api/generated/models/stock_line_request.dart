@@ -18,6 +18,6 @@ abstract class StockLineRequest with _$StockLineRequest {
     /// any unit the product counts in; its base unit when omitted
     String? unit,
   }) = _StockLineRequest;
-  
+
   factory StockLineRequest.fromJson(Map<String, Object?> json) => _$StockLineRequestFromJson(json);
 }

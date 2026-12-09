@@ -37,6 +37,6 @@ abstract class DispatchLineView with _$DispatchLineView {
     /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
     String? unitFactor,
   }) = _DispatchLineView;
-  
+
   factory DispatchLineView.fromJson(Map<String, Object?> json) => _$DispatchLineViewFromJson(json);
 }

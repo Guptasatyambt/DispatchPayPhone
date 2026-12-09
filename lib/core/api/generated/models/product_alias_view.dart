@@ -9,12 +9,8 @@ part 'product_alias_view.g.dart';
 
 @Freezed()
 abstract class ProductAliasView with _$ProductAliasView {
-  const factory ProductAliasView({
-    String? alias,
-    DateTime? approvedAt,
-    String? approvedByMembershipId,
-    String? id,
-  }) = _ProductAliasView;
-  
+  const factory ProductAliasView({String? alias, DateTime? approvedAt, String? approvedByMembershipId, String? id}) =
+      _ProductAliasView;
+
   factory ProductAliasView.fromJson(Map<String, Object?> json) => _$ProductAliasViewFromJson(json);
 }

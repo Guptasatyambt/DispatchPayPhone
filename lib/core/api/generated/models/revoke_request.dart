@@ -11,11 +11,8 @@ part 'revoke_request.g.dart';
 
 @Freezed()
 abstract class RevokeRequest with _$RevokeRequest {
-  const factory RevokeRequest({
-    required RevokeRequestScope scope,
-    String? sessionId,
-    bool? sessionIdMatchingScope,
-  }) = _RevokeRequest;
-  
+  const factory RevokeRequest({required RevokeRequestScope scope, String? sessionId, bool? sessionIdMatchingScope}) =
+      _RevokeRequest;
+
   factory RevokeRequest.fromJson(Map<String, Object?> json) => _$RevokeRequestFromJson(json);
 }

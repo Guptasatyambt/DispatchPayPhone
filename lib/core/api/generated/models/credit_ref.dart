@@ -21,6 +21,6 @@ abstract class CreditRef with _$CreditRef {
     CreditRefStatus? status,
     String? type,
   }) = _CreditRef;
-  
+
   factory CreditRef.fromJson(Map<String, Object?> json) => _$CreditRefFromJson(json);
 }

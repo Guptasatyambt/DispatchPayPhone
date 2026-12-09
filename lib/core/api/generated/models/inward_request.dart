@@ -23,6 +23,6 @@ abstract class InwardRequest with _$InwardRequest {
     ///                   godown, refused once the pair has any movement.
     String? source,
   }) = _InwardRequest;
-  
+
   factory InwardRequest.fromJson(Map<String, Object?> json) => _$InwardRequestFromJson(json);
 }

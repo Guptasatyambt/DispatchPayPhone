@@ -20,6 +20,6 @@ abstract class PermissionsResponse with _$PermissionsResponse {
     List<PermissionsResponsePermissions>? permissions,
     PermissionsResponseRole? role,
   }) = _PermissionsResponse;
-  
+
   factory PermissionsResponse.fromJson(Map<String, Object?> json) => _$PermissionsResponseFromJson(json);
 }

@@ -21,6 +21,6 @@ abstract class InvoiceRequest with _$InvoiceRequest {
     String? note,
     String? number,
   }) = _InvoiceRequest;
-  
+
   factory InvoiceRequest.fromJson(Map<String, Object?> json) => _$InvoiceRequestFromJson(json);
 }
