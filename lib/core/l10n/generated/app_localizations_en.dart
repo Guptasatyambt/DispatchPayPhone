@@ -1041,4 +1041,263 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importRowCoveredByOpeningBalance => 'dated on or before the customer\'s opening balance';
+
+  @override
+  String get workersEmpty => 'No workers yet. Invite someone by email to work in this business.';
+
+  @override
+  String get workerInvite => 'Invite worker';
+
+  @override
+  String get workerInviteEmail => 'Their email';
+
+  @override
+  String get workerInviteHelp => 'They get an email with a link. They join after signing in with this email.';
+
+  @override
+  String get workerInviteSentTitle => 'Invitation sent';
+
+  @override
+  String workerInviteSent(String email, String date) {
+    return 'We emailed an invitation to $email. It works until $date. Once they join, they can do nothing until you give them permissions.';
+  }
+
+  @override
+  String workerJoined(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String get workerJoinedLabel => 'Joined';
+
+  @override
+  String get workerStatusActive => 'Active';
+
+  @override
+  String get workerStatusSuspended => 'Suspended';
+
+  @override
+  String get workerSuspendedNote => 'Suspended: they can\'t open this business. Reactivate to let them back in.';
+
+  @override
+  String get workerPermissions => 'Permissions';
+
+  @override
+  String get workerNoPermissions => 'No permissions yet: they can only see the home screen.';
+
+  @override
+  String get workerGodowns => 'Godowns';
+
+  @override
+  String get workerAllGodowns => 'All godowns';
+
+  @override
+  String get workerNoGodowns => 'No godowns: they can\'t work on stock, orders or dispatches.';
+
+  @override
+  String workerGodownCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count godowns', one: '1 godown');
+    return '$_temp0';
+  }
+
+  @override
+  String workerGodownsIntro(String email) {
+    return '$email works only in the godowns ticked here, whatever their permissions.';
+  }
+
+  @override
+  String get workerSuspend => 'Suspend';
+
+  @override
+  String get workerSuspendTitle => 'Suspend this worker?';
+
+  @override
+  String workerSuspendConfirm(String email) {
+    return '$email loses access to this business right away, even on a phone already open. Their other businesses are not affected.';
+  }
+
+  @override
+  String get workerReactivate => 'Reactivate';
+
+  @override
+  String workerReactivateIntro(String email) {
+    return 'Choose what $email may do when they come back. Only the permissions ticked here are given back.';
+  }
+
+  @override
+  String workerPermissionsIntro(String email) {
+    return 'Choose what $email may do in this business. They work only in their godowns.';
+  }
+
+  @override
+  String workerPermissionNeeds(String permission) {
+    return 'Also gives: $permission';
+  }
+
+  @override
+  String get workerReviewChanges => 'Review changes';
+
+  @override
+  String get workerReviewTitle => 'Review changes';
+
+  @override
+  String workerReviewIntro(String email) {
+    return 'Changes for $email:';
+  }
+
+  @override
+  String get workerReviewAdded => 'Given';
+
+  @override
+  String get workerReviewRemoved => 'Taken away';
+
+  @override
+  String get workerReviewBack => 'Back';
+
+  @override
+  String get workerReactivateReviewTitle => 'Reactivate with these permissions?';
+
+  @override
+  String workerReactivateReview(String email, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permissions',
+      one: '1 permission',
+      zero: 'no permissions',
+    );
+    return '$email comes back with $_temp0:';
+  }
+
+  @override
+  String get permGroupMasterData => 'Products, customers and godowns';
+
+  @override
+  String get permGroupStock => 'Stock';
+
+  @override
+  String get permGroupOrders => 'Orders';
+
+  @override
+  String get permGroupDispatch => 'Dispatch and returns';
+
+  @override
+  String get permGroupReceivables => 'Invoices and receivables';
+
+  @override
+  String get permGroupPayments => 'Payments';
+
+  @override
+  String get permGroupOther => 'Other';
+
+  @override
+  String get permProductRead => 'See products';
+
+  @override
+  String get permProductManage => 'Add and edit products';
+
+  @override
+  String get permCustomerRead => 'See customers';
+
+  @override
+  String get permCustomerManage => 'Add and edit customers';
+
+  @override
+  String get permCustomerReceivablesRead => 'See customer credit and dues';
+
+  @override
+  String get permGodownManage => 'Add and rename godowns';
+
+  @override
+  String get permImportManage => 'Import from CSV files';
+
+  @override
+  String get permStockRead => 'See stock';
+
+  @override
+  String get permStockInward => 'Record stock received';
+
+  @override
+  String get permStockAdjust => 'Adjust stock';
+
+  @override
+  String get permOrderRead => 'See orders';
+
+  @override
+  String get permOrderCreate => 'Create orders';
+
+  @override
+  String get permOrderEdit => 'Edit orders';
+
+  @override
+  String get permOrderConfirm => 'Confirm orders';
+
+  @override
+  String get permOrderCancel => 'Cancel orders';
+
+  @override
+  String get permDispatchRead => 'See dispatches';
+
+  @override
+  String get permDispatchCreate => 'Create dispatches';
+
+  @override
+  String get permDispatchEdit => 'Edit dispatches';
+
+  @override
+  String get permDispatchConfirm => 'Confirm dispatches';
+
+  @override
+  String get permDispatchCancel => 'Cancel dispatches';
+
+  @override
+  String get permDispatchReverse => 'Reverse dispatches';
+
+  @override
+  String get permReturnRecord => 'Record returns';
+
+  @override
+  String get permInvoiceRead => 'See invoices';
+
+  @override
+  String get permInvoiceManage => 'Manage invoices and credit notes';
+
+  @override
+  String get permReceivableAdjust => 'Adjust customer dues';
+
+  @override
+  String get permPaymentRead => 'See payments';
+
+  @override
+  String get permPaymentClaimSubmit => 'Submit payment claims';
+
+  @override
+  String get permCashReceiptRecord => 'Record cash received';
+
+  @override
+  String get permCashReceiptReverse => 'Reverse cash receipts';
+
+  @override
+  String get permChequeManage => 'Manage cheques';
+
+  @override
+  String get permStatementImport => 'Import bank statements';
+
+  @override
+  String get permAllocationManage => 'Match payments to invoices';
+
+  @override
+  String get permAuditRead => 'See change history';
+
+  @override
+  String get permReportRead => 'See reports';
+
+  @override
+  String get permExportCreate => 'Export data';
+
+  @override
+  String get permReminderManage => 'Send reminders';
+
+  @override
+  String get permVoiceCommandUse => 'Use voice commands';
 }

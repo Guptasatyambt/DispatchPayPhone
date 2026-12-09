@@ -1044,4 +1044,263 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get importRowCoveredByOpeningBalance => 'तारीख ग्राहक के पिछले बकाये की तारीख पर या उससे पहले है';
+
+  @override
+  String get workersEmpty => 'अभी कोई कर्मचारी नहीं। इस बिज़नेस में काम के लिए किसी को ईमेल से बुलाएँ।';
+
+  @override
+  String get workerInvite => 'कर्मचारी बुलाएँ';
+
+  @override
+  String get workerInviteEmail => 'उनका ईमेल';
+
+  @override
+  String get workerInviteHelp => 'उन्हें एक लिंक वाला ईमेल मिलेगा। इसी ईमेल से साइन इन करने के बाद वे जुड़ेंगे।';
+
+  @override
+  String get workerInviteSentTitle => 'न्योता भेज दिया';
+
+  @override
+  String workerInviteSent(String email, String date) {
+    return '$email को न्योता ईमेल किया गया। यह $date तक चलेगा। जुड़ने के बाद, जब तक आप अनुमतियाँ न दें, वे कुछ नहीं कर पाएँगे।';
+  }
+
+  @override
+  String workerJoined(String date) {
+    return '$date को जुड़े';
+  }
+
+  @override
+  String get workerJoinedLabel => 'जुड़े';
+
+  @override
+  String get workerStatusActive => 'चालू';
+
+  @override
+  String get workerStatusSuspended => 'निलंबित';
+
+  @override
+  String get workerSuspendedNote => 'निलंबित: वे यह बिज़नेस नहीं खोल सकते। वापस लाने के लिए फिर से चालू करें।';
+
+  @override
+  String get workerPermissions => 'अनुमतियाँ';
+
+  @override
+  String get workerNoPermissions => 'अभी कोई अनुमति नहीं: वे सिर्फ़ होम स्क्रीन देख सकते हैं।';
+
+  @override
+  String get workerGodowns => 'गोदाम';
+
+  @override
+  String get workerAllGodowns => 'सभी गोदाम';
+
+  @override
+  String get workerNoGodowns => 'कोई गोदाम नहीं: वे स्टॉक, ऑर्डर या डिस्पैच पर काम नहीं कर सकते।';
+
+  @override
+  String workerGodownCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count गोदाम', one: '1 गोदाम');
+    return '$_temp0';
+  }
+
+  @override
+  String workerGodownsIntro(String email) {
+    return '$email सिर्फ़ यहाँ चुने गए गोदामों में काम करेंगे, चाहे उनकी अनुमतियाँ कुछ भी हों।';
+  }
+
+  @override
+  String get workerSuspend => 'निलंबित करें';
+
+  @override
+  String get workerSuspendTitle => 'इस कर्मचारी को निलंबित करें?';
+
+  @override
+  String workerSuspendConfirm(String email) {
+    return '$email की इस बिज़नेस तक पहुँच तुरंत बंद हो जाएगी, खुले फ़ोन पर भी। उनके दूसरे बिज़नेस पर असर नहीं पड़ेगा।';
+  }
+
+  @override
+  String get workerReactivate => 'फिर से चालू करें';
+
+  @override
+  String workerReactivateIntro(String email) {
+    return 'चुनें कि वापस आने पर $email क्या कर सकेंगे। सिर्फ़ यहाँ चुनी गई अनुमतियाँ वापस मिलेंगी।';
+  }
+
+  @override
+  String workerPermissionsIntro(String email) {
+    return 'चुनें कि $email इस बिज़नेस में क्या कर सकते हैं। वे सिर्फ़ अपने गोदामों में काम करेंगे।';
+  }
+
+  @override
+  String workerPermissionNeeds(String permission) {
+    return 'साथ में मिलेगा: $permission';
+  }
+
+  @override
+  String get workerReviewChanges => 'बदलाव देखें';
+
+  @override
+  String get workerReviewTitle => 'बदलाव देखें';
+
+  @override
+  String workerReviewIntro(String email) {
+    return '$email के लिए बदलाव:';
+  }
+
+  @override
+  String get workerReviewAdded => 'दी जाएँगी';
+
+  @override
+  String get workerReviewRemoved => 'हटाई जाएँगी';
+
+  @override
+  String get workerReviewBack => 'वापस';
+
+  @override
+  String get workerReactivateReviewTitle => 'इन अनुमतियों के साथ फिर से चालू करें?';
+
+  @override
+  String workerReactivateReview(String email, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अनुमतियों के साथ',
+      one: '1 अनुमति के साथ',
+      zero: 'बिना किसी अनुमति के',
+    );
+    return '$email $_temp0 वापस आएँगे:';
+  }
+
+  @override
+  String get permGroupMasterData => 'प्रोडक्ट, ग्राहक और गोदाम';
+
+  @override
+  String get permGroupStock => 'स्टॉक';
+
+  @override
+  String get permGroupOrders => 'ऑर्डर';
+
+  @override
+  String get permGroupDispatch => 'डिस्पैच और वापसी';
+
+  @override
+  String get permGroupReceivables => 'बिल और बकाया';
+
+  @override
+  String get permGroupPayments => 'भुगतान';
+
+  @override
+  String get permGroupOther => 'अन्य';
+
+  @override
+  String get permProductRead => 'प्रोडक्ट देखें';
+
+  @override
+  String get permProductManage => 'प्रोडक्ट जोड़ें और बदलें';
+
+  @override
+  String get permCustomerRead => 'ग्राहक देखें';
+
+  @override
+  String get permCustomerManage => 'ग्राहक जोड़ें और बदलें';
+
+  @override
+  String get permCustomerReceivablesRead => 'ग्राहक का उधार और बकाया देखें';
+
+  @override
+  String get permGodownManage => 'गोदाम जोड़ें और नाम बदलें';
+
+  @override
+  String get permImportManage => 'CSV फ़ाइल से इम्पोर्ट करें';
+
+  @override
+  String get permStockRead => 'स्टॉक देखें';
+
+  @override
+  String get permStockInward => 'आया हुआ स्टॉक दर्ज करें';
+
+  @override
+  String get permStockAdjust => 'स्टॉक ठीक करें';
+
+  @override
+  String get permOrderRead => 'ऑर्डर देखें';
+
+  @override
+  String get permOrderCreate => 'ऑर्डर बनाएँ';
+
+  @override
+  String get permOrderEdit => 'ऑर्डर बदलें';
+
+  @override
+  String get permOrderConfirm => 'ऑर्डर पक्का करें';
+
+  @override
+  String get permOrderCancel => 'ऑर्डर रद्द करें';
+
+  @override
+  String get permDispatchRead => 'डिस्पैच देखें';
+
+  @override
+  String get permDispatchCreate => 'डिस्पैच बनाएँ';
+
+  @override
+  String get permDispatchEdit => 'डिस्पैच बदलें';
+
+  @override
+  String get permDispatchConfirm => 'डिस्पैच पक्का करें';
+
+  @override
+  String get permDispatchCancel => 'डिस्पैच रद्द करें';
+
+  @override
+  String get permDispatchReverse => 'डिस्पैच उलटें';
+
+  @override
+  String get permReturnRecord => 'वापसी दर्ज करें';
+
+  @override
+  String get permInvoiceRead => 'बिल देखें';
+
+  @override
+  String get permInvoiceManage => 'बिल और क्रेडिट नोट संभालें';
+
+  @override
+  String get permReceivableAdjust => 'ग्राहक का बकाया ठीक करें';
+
+  @override
+  String get permPaymentRead => 'भुगतान देखें';
+
+  @override
+  String get permPaymentClaimSubmit => 'भुगतान दावा भेजें';
+
+  @override
+  String get permCashReceiptRecord => 'मिला नकद दर्ज करें';
+
+  @override
+  String get permCashReceiptReverse => 'नकद रसीद उलटें';
+
+  @override
+  String get permChequeManage => 'चेक संभालें';
+
+  @override
+  String get permStatementImport => 'बैंक स्टेटमेंट इम्पोर्ट करें';
+
+  @override
+  String get permAllocationManage => 'भुगतान को बिल से मिलाएँ';
+
+  @override
+  String get permAuditRead => 'बदलाव का इतिहास देखें';
+
+  @override
+  String get permReportRead => 'रिपोर्ट देखें';
+
+  @override
+  String get permExportCreate => 'डेटा एक्सपोर्ट करें';
+
+  @override
+  String get permReminderManage => 'रिमाइंडर भेजें';
+
+  @override
+  String get permVoiceCommandUse => 'आवाज़ से कमांड दें';
 }

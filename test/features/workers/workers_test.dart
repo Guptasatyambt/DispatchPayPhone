@@ -1,0 +1,265 @@
+import 'package:dio/dio.dart';
+import 'package:dispatchpay/app/router.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/app_harness.dart';
+import '../../support/fake_adapter.dart';
+
+/// The owner-only worker endpoints of one business, in memory.
+class FakeWorkers {
+  final workers = <String, Map<String, Object?>>{
+    'w1': {
+      'membershipId': 'w1',
+      'email': 'ravi@example.com',
+      'mobile': '+919812345678',
+      'status': 'ACTIVE',
+      'joinedAt': '2026-11-20T10:00:00Z',
+      'permissions': ['PRODUCT_READ', 'ORDER_READ'],
+      'godownScope': {
+        'all': false,
+        'godownIds': ['g1'],
+      },
+      'version': 4,
+    },
+  };
+
+  final godowns = [
+    {'id': 'g1', 'name': 'Main godown', 'version': 0},
+    {'id': 'g2', 'name': 'Station road', 'version': 0},
+  ];
+
+  /// When set, the next access change answers 409 VERSION_CONFLICT.
+  bool conflictNext = false;
+
+  Map<String, Object?> _bump(Map<String, Object?> w) => w..['version'] = (w['version']! as int) + 1;
+
+  Future<FakeResponse?> handle(RequestOptions o) async {
+    final segments = Uri.parse(o.path).pathSegments;
+    if (o.path == '/v1/godowns') {
+      return FakeResponse(200, {'items': godowns, 'page': 0, 'size': 30, 'totalElements': 2, 'totalPages': 1});
+    }
+    if (o.method == 'POST' && o.path == '/v1/iam/invitations') {
+      return FakeResponse(201, {
+        'id': 'inv1',
+        'email': requestBody(o)['email'],
+        'status': 'PENDING',
+        'expiresAt': '2026-12-13T10:00:00Z',
+      });
+    }
+    if (segments.length < 3 || segments[2] != 'workers') return null;
+    if (segments.length == 3) {
+      return FakeResponse(200, {
+        'items': [
+          for (final w in workers.values)
+            {
+              for (final k in ['membershipId', 'email', 'mobile', 'status', 'joinedAt']) k: w[k],
+            },
+        ],
+        'page': 0,
+        'size': 30,
+        'totalElements': workers.length,
+        'totalPages': 1,
+      });
+    }
+    final worker = workers[segments[3]]!;
+    final action = segments.length > 4 ? segments[4] : null;
+    if (o.method != 'GET' && action != 'suspend' && conflictNext) {
+      conflictNext = false;
+      return FakeResponse(409, problem(409, 'VERSION_CONFLICT'));
+    }
+    switch ((o.method, action)) {
+      case ('GET', null):
+        return FakeResponse(200, worker);
+      case ('PUT', 'permissions'):
+        worker['permissions'] = requestBody(o)['permissions'];
+        return FakeResponse(200, _bump(worker));
+      case ('PUT', 'godowns'):
+        worker['godownScope'] = {'all': false, 'godownIds': requestBody(o)['godownIds']};
+        return FakeResponse(200, _bump(worker));
+      case ('POST', 'suspend'):
+        worker['status'] = 'SUSPENDED';
+        return FakeResponse(200, _bump(worker));
+      case ('POST', 'reactivate'):
+        worker
+          ..['status'] = 'ACTIVE'
+          ..['permissions'] = requestBody(o)['permissions'];
+        return FakeResponse(200, _bump(worker));
+    }
+    return null;
+  }
+}
+
+Future<(AppHarness, FakeWorkers)> openWorkers(WidgetTester tester) async {
+  final data = FakeWorkers();
+  final backend = FakeBackend()..onRequest = data.handle;
+  final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
+  h.container.read(routerProvider).go('/f/workers');
+  await tester.pumpAndSettle();
+  return (h, data);
+}
+
+Future<void> openRavi(WidgetTester tester) async {
+  await tester.tap(find.text('ravi@example.com'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> reveal(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(finder, 100, scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('lists workers with their status', (tester) async {
+    await openWorkers(tester);
+    expect(find.text('ravi@example.com'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+  });
+
+  testWidgets('invites a worker by email', (tester) async {
+    final (h, _) = await openWorkers(tester);
+    await tester.tap(find.text('Invite worker'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'not-an-email');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(h.backend.requests.where((r) => r.path == '/v1/iam/invitations'), isEmpty);
+
+    await tester.enterText(find.byType(TextField).last, 'meena@example.com');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final request = h.backend.lastRequest('POST', '/v1/iam/invitations');
+    expect(requestBody(request), {'email': 'meena@example.com'});
+    expect(request.headers['Idempotency-Key'], isNotNull);
+    expect(find.text('Invitation sent'), findsOneWidget);
+    expect(find.textContaining('meena@example.com'), findsOneWidget);
+  });
+
+  testWidgets('detail shows permissions by area and godown names', (tester) async {
+    await openWorkers(tester);
+    await openRavi(tester);
+    expect(find.text('See products'), findsOneWidget);
+    expect(find.text('See orders'), findsOneWidget);
+    expect(find.text('Main godown'), findsOneWidget);
+  });
+
+  testWidgets('granting a permission also grants what it needs, after a review', (tester) async {
+    final (h, data) = await openWorkers(tester);
+    await openRavi(tester);
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+
+    await reveal(tester, find.text('Add and edit customers'));
+    await tester.tap(find.text('Add and edit customers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('+  Add and edit customers'), findsOneWidget);
+    expect(find.text('+  See customers'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    final request = h.backend.lastRequest('PUT', '/v1/iam/workers/w1/permissions');
+    expect(requestBody(request), {
+      'permissions': ['PRODUCT_READ', 'CUSTOMER_READ', 'CUSTOMER_MANAGE', 'ORDER_READ'],
+      'version': 4,
+    });
+    expect(request.headers['Idempotency-Key'], isNotNull);
+    expect(data.workers['w1']!['version'], 5);
+    expect(find.textContaining('Add and edit customers'), findsOneWidget);
+  });
+
+  testWidgets('unticking a read permission takes away what depends on it', (tester) async {
+    final (h, data) = await openWorkers(tester);
+    data.workers['w1']!['permissions'] = ['ORDER_READ', 'ORDER_CREATE'];
+    await openRavi(tester);
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('See orders'));
+    await tester.tap(find.text('See orders'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(requestBody(h.backend.lastRequest('PUT', '/v1/iam/workers/w1/permissions'))['permissions'], isEmpty);
+  });
+
+  testWidgets('permissions of future features are shown but cannot be granted', (tester) async {
+    await openWorkers(tester);
+    await openRavi(tester);
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Record cash received'));
+    final tile = tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Record cash received'));
+    expect(tile.onChanged, isNull);
+    expect(find.text('Future update'), findsWidgets);
+  });
+
+  testWidgets('a version conflict explains and reloads the worker', (tester) async {
+    final (h, data) = await openWorkers(tester);
+    await openRavi(tester);
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+    data.conflictNext = true;
+    await tester.tap(find.text('See products'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Someone else changed this record'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Permissions'), findsOneWidget); // back on the detail
+    expect(h.backend.requests.where((r) => r.method == 'GET' && r.path == '/v1/iam/workers/w1'), hasLength(2));
+  });
+
+  testWidgets('chooses the godowns a worker works in', (tester) async {
+    final (h, _) = await openWorkers(tester);
+    await openRavi(tester);
+    await tester.tap(find.text('Change').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Station road'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(requestBody(h.backend.lastRequest('PUT', '/v1/iam/workers/w1/godowns')), {
+      'godownIds': ['g1', 'g2'],
+      'version': 4,
+    });
+    expect(find.text('Main godown, Station road'), findsOneWidget);
+  });
+
+  testWidgets('suspends, then reactivates with reviewed permissions', (tester) async {
+    final (h, _) = await openWorkers(tester);
+    await openRavi(tester);
+    await reveal(tester, find.widgetWithText(OutlinedButton, 'Suspend'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Suspend'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('loses access to this business right away'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Suspend'));
+    await tester.pumpAndSettle();
+    final suspend = h.backend.lastRequest('POST', '/v1/iam/workers/w1/suspend');
+    expect(suspend.headers.containsKey('Idempotency-Key'), isFalse);
+    expect(find.text('Suspended'), findsOneWidget);
+    expect(find.text('Change'), findsNothing);
+
+    await reveal(tester, find.text('Reactivate'));
+    await tester.tap(find.text('Reactivate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('See products')); // not given back
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('comes back with 1 permission'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Reactivate'));
+    await tester.pumpAndSettle();
+    expect(requestBody(h.backend.lastRequest('POST', '/v1/iam/workers/w1/reactivate')), {
+      'permissions': ['ORDER_READ'],
+      'version': 5,
+    });
+    expect(find.text('Active'), findsOneWidget);
+  });
+}

@@ -1993,6 +1993,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'dated on or before the customer\'s opening balance'**
   String get importRowCoveredByOpeningBalance;
+
+  /// No description provided for @workersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No workers yet. Invite someone by email to work in this business.'**
+  String get workersEmpty;
+
+  /// No description provided for @workerInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite worker'**
+  String get workerInvite;
+
+  /// No description provided for @workerInviteEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Their email'**
+  String get workerInviteEmail;
+
+  /// No description provided for @workerInviteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They get an email with a link. They join after signing in with this email.'**
+  String get workerInviteHelp;
+
+  /// No description provided for @workerInviteSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent'**
+  String get workerInviteSentTitle;
+
+  /// No description provided for @workerInviteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed an invitation to {email}. It works until {date}. Once they join, they can do nothing until you give them permissions.'**
+  String workerInviteSent(String email, String date);
+
+  /// No description provided for @workerJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String workerJoined(String date);
+
+  /// No description provided for @workerJoinedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get workerJoinedLabel;
+
+  /// No description provided for @workerStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get workerStatusActive;
+
+  /// No description provided for @workerStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get workerStatusSuspended;
+
+  /// No description provided for @workerSuspendedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended: they can\'t open this business. Reactivate to let them back in.'**
+  String get workerSuspendedNote;
+
+  /// No description provided for @workerPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get workerPermissions;
+
+  /// No description provided for @workerNoPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'No permissions yet: they can only see the home screen.'**
+  String get workerNoPermissions;
+
+  /// No description provided for @workerGodowns.
+  ///
+  /// In en, this message translates to:
+  /// **'Godowns'**
+  String get workerGodowns;
+
+  /// No description provided for @workerAllGodowns.
+  ///
+  /// In en, this message translates to:
+  /// **'All godowns'**
+  String get workerAllGodowns;
+
+  /// No description provided for @workerNoGodowns.
+  ///
+  /// In en, this message translates to:
+  /// **'No godowns: they can\'t work on stock, orders or dispatches.'**
+  String get workerNoGodowns;
+
+  /// No description provided for @workerGodownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 godown} other{{count} godowns}}'**
+  String workerGodownCount(int count);
+
+  /// No description provided for @workerGodownsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} works only in the godowns ticked here, whatever their permissions.'**
+  String workerGodownsIntro(String email);
+
+  /// No description provided for @workerSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get workerSuspend;
+
+  /// No description provided for @workerSuspendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend this worker?'**
+  String get workerSuspendTitle;
+
+  /// No description provided for @workerSuspendConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} loses access to this business right away, even on a phone already open. Their other businesses are not affected.'**
+  String workerSuspendConfirm(String email);
+
+  /// No description provided for @workerReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get workerReactivate;
+
+  /// No description provided for @workerReactivateIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what {email} may do when they come back. Only the permissions ticked here are given back.'**
+  String workerReactivateIntro(String email);
+
+  /// No description provided for @workerPermissionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what {email} may do in this business. They work only in their godowns.'**
+  String workerPermissionsIntro(String email);
+
+  /// No description provided for @workerPermissionNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Also gives: {permission}'**
+  String workerPermissionNeeds(String permission);
+
+  /// No description provided for @workerReviewChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get workerReviewChanges;
+
+  /// No description provided for @workerReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get workerReviewTitle;
+
+  /// No description provided for @workerReviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes for {email}:'**
+  String workerReviewIntro(String email);
+
+  /// No description provided for @workerReviewAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get workerReviewAdded;
+
+  /// No description provided for @workerReviewRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken away'**
+  String get workerReviewRemoved;
+
+  /// No description provided for @workerReviewBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get workerReviewBack;
+
+  /// No description provided for @workerReactivateReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate with these permissions?'**
+  String get workerReactivateReviewTitle;
+
+  /// No description provided for @workerReactivateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} comes back with {count, plural, =0{no permissions} =1{1 permission} other{{count} permissions}}:'**
+  String workerReactivateReview(String email, int count);
+
+  /// No description provided for @permGroupMasterData.
+  ///
+  /// In en, this message translates to:
+  /// **'Products, customers and godowns'**
+  String get permGroupMasterData;
+
+  /// No description provided for @permGroupStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get permGroupStock;
+
+  /// No description provided for @permGroupOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get permGroupOrders;
+
+  /// No description provided for @permGroupDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch and returns'**
+  String get permGroupDispatch;
+
+  /// No description provided for @permGroupReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices and receivables'**
+  String get permGroupReceivables;
+
+  /// No description provided for @permGroupPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get permGroupPayments;
+
+  /// No description provided for @permGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get permGroupOther;
+
+  /// No description provided for @permProductRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See products'**
+  String get permProductRead;
+
+  /// No description provided for @permProductManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and edit products'**
+  String get permProductManage;
+
+  /// No description provided for @permCustomerRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See customers'**
+  String get permCustomerRead;
+
+  /// No description provided for @permCustomerManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and edit customers'**
+  String get permCustomerManage;
+
+  /// No description provided for @permCustomerReceivablesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See customer credit and dues'**
+  String get permCustomerReceivablesRead;
+
+  /// No description provided for @permGodownManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and rename godowns'**
+  String get permGodownManage;
+
+  /// No description provided for @permImportManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from CSV files'**
+  String get permImportManage;
+
+  /// No description provided for @permStockRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See stock'**
+  String get permStockRead;
+
+  /// No description provided for @permStockInward.
+  ///
+  /// In en, this message translates to:
+  /// **'Record stock received'**
+  String get permStockInward;
+
+  /// No description provided for @permStockAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get permStockAdjust;
+
+  /// No description provided for @permOrderRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See orders'**
+  String get permOrderRead;
+
+  /// No description provided for @permOrderCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create orders'**
+  String get permOrderCreate;
+
+  /// No description provided for @permOrderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit orders'**
+  String get permOrderEdit;
+
+  /// No description provided for @permOrderConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm orders'**
+  String get permOrderConfirm;
+
+  /// No description provided for @permOrderCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel orders'**
+  String get permOrderCancel;
+
+  /// No description provided for @permDispatchRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See dispatches'**
+  String get permDispatchRead;
+
+  /// No description provided for @permDispatchCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create dispatches'**
+  String get permDispatchCreate;
+
+  /// No description provided for @permDispatchEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dispatches'**
+  String get permDispatchEdit;
+
+  /// No description provided for @permDispatchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm dispatches'**
+  String get permDispatchConfirm;
+
+  /// No description provided for @permDispatchCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel dispatches'**
+  String get permDispatchCancel;
+
+  /// No description provided for @permDispatchReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse dispatches'**
+  String get permDispatchReverse;
+
+  /// No description provided for @permReturnRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record returns'**
+  String get permReturnRecord;
+
+  /// No description provided for @permInvoiceRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See invoices'**
+  String get permInvoiceRead;
+
+  /// No description provided for @permInvoiceManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage invoices and credit notes'**
+  String get permInvoiceManage;
+
+  /// No description provided for @permReceivableAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust customer dues'**
+  String get permReceivableAdjust;
+
+  /// No description provided for @permPaymentRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See payments'**
+  String get permPaymentRead;
+
+  /// No description provided for @permPaymentClaimSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit payment claims'**
+  String get permPaymentClaimSubmit;
+
+  /// No description provided for @permCashReceiptRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash received'**
+  String get permCashReceiptRecord;
+
+  /// No description provided for @permCashReceiptReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse cash receipts'**
+  String get permCashReceiptReverse;
+
+  /// No description provided for @permChequeManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage cheques'**
+  String get permChequeManage;
+
+  /// No description provided for @permStatementImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import bank statements'**
+  String get permStatementImport;
+
+  /// No description provided for @permAllocationManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Match payments to invoices'**
+  String get permAllocationManage;
+
+  /// No description provided for @permAuditRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See change history'**
+  String get permAuditRead;
+
+  /// No description provided for @permReportRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See reports'**
+  String get permReportRead;
+
+  /// No description provided for @permExportCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get permExportCreate;
+
+  /// No description provided for @permReminderManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reminders'**
+  String get permReminderManage;
+
+  /// No description provided for @permVoiceCommandUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use voice commands'**
+  String get permVoiceCommandUse;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

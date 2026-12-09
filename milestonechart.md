@@ -17,8 +17,8 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 3   F03 Business and invites      1 wk        ✅ Done              ██
 4   F05 Master data               2 wk        ✅ Done                ████
 5   Imports                       1 wk        ✅ Done                     ██
-6   F04 Workers                   1 wk        ⏭ Next                       ██
-7   F07a Stock                    1 wk        ⬜ To do                        ██
+6   F04 Workers                   1 wk        ✅ Done                       ██
+7   F07a Stock                    1 wk        ⏭ Next                         ██
 8   F06 Orders                    1.5–2 wk    ⬜ To do                          ████
 9   F07b Dispatch and returns     1.5–2 wk    ⬜ To do                              ████
 10  F08 Receivables               1.5 wk      ⬜ To do                                  ███
@@ -26,7 +26,7 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 12  Hardening                     1–1.5 wk    ⬜ To do                                       ███
 ```
 
-**Progress:** 6 of 13 milestones done (about 8 of 15–17 weeks).
+**Progress:** 7 of 13 milestones done (about 9 of 15–17 weeks).
 
 **Total:** about 14–17 weeks for one developer, or about 9–11 weeks for two once milestones 0–3 are done.
 
@@ -40,8 +40,8 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 | 3 | F03 Business and invites | Business list, create and select business, permissions, app shell with a permission-based menu, join by invite link or pasted token | 1 wk | ✅ Done |
 | 4 | F05 Master data | Godowns; products with search, aliases, unit conversions, deactivate, and a picker showing SKU, brand, pack size and unit; customers with credit fields (only with `CUSTOMER_RECEIVABLES_READ`) and opening balance | 2 wk | ✅ Done (tests pass; on-phone check pending) |
 | 5 | Imports | Pick a file, upload with the presigned link, validate, poll, preview errors, commit, download the error CSV; all 4 import types | 1 wk | ✅ Done (tests only; not yet run against the real API) |
-| 6 | F04 Workers | Invite, worker list and detail, permissions (future ones shown disabled), godown scope, suspend and reactivate. Ownership transfer marked future update | 1 wk | ⏭ Next |
-| 7 | F07a Stock | Balances, movement history, inward and opening stock, adjustments with reasons | 1 wk | ⬜ To do |
+| 6 | F04 Workers | Invite, worker list and detail, permissions (future ones shown disabled), godown scope, suspend and reactivate. Ownership transfer marked future update | 1 wk | ✅ Done (invite and worker list checked on the live API; access changes tested with fakes) |
+| 7 | F07a Stock | Balances, movement history, inward and opening stock, adjustments with reasons | 1 wk | ⏭ Next |
 | 8 | F06 Orders | Draft editor, confirm with credit check, partial cancel, order detail with remaining quantities, create dispatch draft | 1.5–2 wk | ⬜ To do |
 | 9 | F07b Dispatch and returns | Dispatch drafts, confirm preview, reversal window, returns and inspection, dispatch settings | 1.5–2 wk | ⬜ To do |
 | 10 | F08 Receivables | Invoices, linking to dispatches, credit notes and adjustments with approvals, customer statement. Payments, receipts and allocation marked future update | 1.5 wk | ⬜ To do |

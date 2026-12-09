@@ -19,6 +19,7 @@ import '../features/profile/presentation/mobile_profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_screen.dart';
+import '../features/workers/presentation/workers_screen.dart';
 
 /// Screens for available features, filled in by later milestones. A feature
 /// that is available but not listed shows [PendingFeatureScreen]; an
@@ -28,6 +29,7 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.products: (_) => const ProductsScreen(),
   AppFeature.customers: (_) => const CustomersScreen(),
   AppFeature.imports: (_) => const ImportsScreen(),
+  AppFeature.workers: (_) => const WorkersScreen(),
 };
 
 /// Screens inside the business shell: they need a selected business.

@@ -516,5 +516,158 @@
   "importRowUnitNotConvertible": "unit has no conversion for this product",
   "importRowStockExists": "stock already recorded here",
   "importRowColumnCount": "wrong number of columns",
-  "importRowCoveredByOpeningBalance": "dated on or before the customer's opening balance"
+  "importRowCoveredByOpeningBalance": "dated on or before the customer's opening balance",
+  "workersEmpty": "No workers yet. Invite someone by email to work in this business.",
+  "workerInvite": "Invite worker",
+  "workerInviteEmail": "Their email",
+  "workerInviteHelp": "They get an email with a link. They join after signing in with this email.",
+  "workerInviteSentTitle": "Invitation sent",
+  "workerInviteSent": "We emailed an invitation to {email}. It works until {date}. Once they join, they can do nothing until you give them permissions.",
+  "@workerInviteSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workerJoined": "Joined {date}",
+  "@workerJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workerJoinedLabel": "Joined",
+  "workerStatusActive": "Active",
+  "workerStatusSuspended": "Suspended",
+  "workerSuspendedNote": "Suspended: they can't open this business. Reactivate to let them back in.",
+  "workerPermissions": "Permissions",
+  "workerNoPermissions": "No permissions yet: they can only see the home screen.",
+  "workerGodowns": "Godowns",
+  "workerAllGodowns": "All godowns",
+  "workerNoGodowns": "No godowns: they can't work on stock, orders or dispatches.",
+  "workerGodownCount": "{count, plural, =1{1 godown} other{{count} godowns}}",
+  "@workerGodownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workerGodownsIntro": "{email} works only in the godowns ticked here, whatever their permissions.",
+  "@workerGodownsIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerSuspend": "Suspend",
+  "workerSuspendTitle": "Suspend this worker?",
+  "workerSuspendConfirm": "{email} loses access to this business right away, even on a phone already open. Their other businesses are not affected.",
+  "@workerSuspendConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerReactivate": "Reactivate",
+  "workerReactivateIntro": "Choose what {email} may do when they come back. Only the permissions ticked here are given back.",
+  "@workerReactivateIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerPermissionsIntro": "Choose what {email} may do in this business. They work only in their godowns.",
+  "@workerPermissionsIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerPermissionNeeds": "Also gives: {permission}",
+  "@workerPermissionNeeds": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
+  "workerReviewChanges": "Review changes",
+  "workerReviewTitle": "Review changes",
+  "workerReviewIntro": "Changes for {email}:",
+  "@workerReviewIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "workerReviewAdded": "Given",
+  "workerReviewRemoved": "Taken away",
+  "workerReviewBack": "Back",
+  "workerReactivateReviewTitle": "Reactivate with these permissions?",
+  "workerReactivateReview": "{email} comes back with {count, plural, =0{no permissions} =1{1 permission} other{{count} permissions}}:",
+  "@workerReactivateReview": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permGroupMasterData": "Products, customers and godowns",
+  "permGroupStock": "Stock",
+  "permGroupOrders": "Orders",
+  "permGroupDispatch": "Dispatch and returns",
+  "permGroupReceivables": "Invoices and receivables",
+  "permGroupPayments": "Payments",
+  "permGroupOther": "Other",
+  "permProductRead": "See products",
+  "permProductManage": "Add and edit products",
+  "permCustomerRead": "See customers",
+  "permCustomerManage": "Add and edit customers",
+  "permCustomerReceivablesRead": "See customer credit and dues",
+  "permGodownManage": "Add and rename godowns",
+  "permImportManage": "Import from CSV files",
+  "permStockRead": "See stock",
+  "permStockInward": "Record stock received",
+  "permStockAdjust": "Adjust stock",
+  "permOrderRead": "See orders",
+  "permOrderCreate": "Create orders",
+  "permOrderEdit": "Edit orders",
+  "permOrderConfirm": "Confirm orders",
+  "permOrderCancel": "Cancel orders",
+  "permDispatchRead": "See dispatches",
+  "permDispatchCreate": "Create dispatches",
+  "permDispatchEdit": "Edit dispatches",
+  "permDispatchConfirm": "Confirm dispatches",
+  "permDispatchCancel": "Cancel dispatches",
+  "permDispatchReverse": "Reverse dispatches",
+  "permReturnRecord": "Record returns",
+  "permInvoiceRead": "See invoices",
+  "permInvoiceManage": "Manage invoices and credit notes",
+  "permReceivableAdjust": "Adjust customer dues",
+  "permPaymentRead": "See payments",
+  "permPaymentClaimSubmit": "Submit payment claims",
+  "permCashReceiptRecord": "Record cash received",
+  "permCashReceiptReverse": "Reverse cash receipts",
+  "permChequeManage": "Manage cheques",
+  "permStatementImport": "Import bank statements",
+  "permAllocationManage": "Match payments to invoices",
+  "permAuditRead": "See change history",
+  "permReportRead": "See reports",
+  "permExportCreate": "Export data",
+  "permReminderManage": "Send reminders",
+  "permVoiceCommandUse": "Use voice commands"
 }

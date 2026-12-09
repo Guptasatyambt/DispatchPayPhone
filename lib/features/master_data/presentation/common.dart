@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_failure.dart';
@@ -98,6 +99,9 @@ Future<T?> showTextEntryDialog<T>({
   String? field,
   String initial = '',
   String? helper,
+  TextInputType? keyboardType,
+  List<TextInputFormatter>? inputFormatters,
+  String? Function(String value)? validate,
 }) => showDialog<T>(
   context: context,
   builder: (_) => _TextEntryDialog<T>(
@@ -108,6 +112,9 @@ Future<T?> showTextEntryDialog<T>({
     field: field,
     initial: initial,
     helper: helper,
+    keyboardType: keyboardType,
+    inputFormatters: inputFormatters,
+    validate: validate,
   ),
 );
 
@@ -120,6 +127,9 @@ class _TextEntryDialog<T> extends StatefulWidget {
     required this.field,
     required this.initial,
     required this.helper,
+    this.keyboardType,
+    this.inputFormatters,
+    this.validate,
   });
 
   final String title;
@@ -129,6 +139,11 @@ class _TextEntryDialog<T> extends StatefulWidget {
   final String? field;
   final String initial;
   final String? helper;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Checks the trimmed value before sending; returns the problem, if any.
+  final String? Function(String value)? validate;
 
   @override
   State<_TextEntryDialog<T>> createState() => _TextEntryDialogState<T>();
@@ -149,6 +164,11 @@ class _TextEntryDialogState<T> extends State<_TextEntryDialog<T>> {
     final l10n = context.l10n;
     if (_controller.text.trim().isEmpty) {
       setState(() => _error = l10n.mdRequired);
+      return;
+    }
+    final problem = widget.validate?.call(_controller.text.trim());
+    if (problem != null) {
+      setState(() => _error = problem);
       return;
     }
     setState(() {
@@ -175,7 +195,9 @@ class _TextEntryDialogState<T> extends State<_TextEntryDialog<T>> {
         autofocus: true,
         enabled: !_busy,
         maxLength: widget.maxLength,
-        textCapitalization: TextCapitalization.sentences,
+        keyboardType: widget.keyboardType,
+        inputFormatters: widget.inputFormatters,
+        textCapitalization: widget.keyboardType == null ? TextCapitalization.sentences : TextCapitalization.none,
         onSubmitted: (_) => _save(),
         decoration: InputDecoration(
           labelText: widget.label,
