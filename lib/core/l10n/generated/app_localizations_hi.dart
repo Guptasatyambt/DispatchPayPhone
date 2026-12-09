@@ -727,4 +727,321 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get customerOpeningAdd => 'जोड़ें';
+
+  @override
+  String get importsEmpty =>
+      'अभी कोई इम्पोर्ट नहीं। CSV फ़ाइल से एक साथ कई प्रोडक्ट, ग्राहक, शुरुआती स्टॉक या बिल जोड़ें।';
+
+  @override
+  String get importsRecent => 'इस फ़ोन से हाल के इम्पोर्ट';
+
+  @override
+  String get importNew => 'नया इम्पोर्ट';
+
+  @override
+  String get importTitle => 'इम्पोर्ट';
+
+  @override
+  String get importRefresh => 'रीफ़्रेश करें';
+
+  @override
+  String get importTypeProducts => 'प्रोडक्ट';
+
+  @override
+  String get importTypeCustomers => 'ग्राहक';
+
+  @override
+  String get importTypeOpeningStock => 'शुरुआती स्टॉक';
+
+  @override
+  String get importTypeInvoices => 'बिल';
+
+  @override
+  String get importTypeProductsHelp => 'कीमत, दूसरे नाम और इकाइयों के साथ नए प्रोडक्ट';
+
+  @override
+  String get importTypeCustomersHelp => 'उधार और पिछले बकाये के साथ नए ग्राहक';
+
+  @override
+  String get importTypeOpeningStockHelp => 'शुरुआत में हर गोदाम में पहले से रखा स्टॉक';
+
+  @override
+  String get importTypeInvoicesHelp => 'आपके अकाउंटिंग सॉफ़्टवेयर के बिल';
+
+  @override
+  String get importTypeNotAllowed => 'आपको इन्हें इम्पोर्ट करने की अनुमति नहीं है।';
+
+  @override
+  String get importChooseType => 'आप क्या इम्पोर्ट कर रहे हैं?';
+
+  @override
+  String get importColumns => 'कॉलम';
+
+  @override
+  String get importColumnsHelp =>
+      'पहली पंक्ति में कॉलम के नाम हों, किसी भी क्रम में। स्टार वाले कॉलम ज़रूरी हैं। रकम पैसे में लिखें; सूची को | से अलग करें।';
+
+  @override
+  String get importExample => 'उदाहरण';
+
+  @override
+  String get importCopyTemplate => 'कॉपी करें';
+
+  @override
+  String get importTemplateCopied => 'हेडर और उदाहरण कॉपी हो गए';
+
+  @override
+  String get importChooseFile => 'CSV फ़ाइल चुनें';
+
+  @override
+  String get importChangeFile => 'दूसरी फ़ाइल चुनें';
+
+  @override
+  String get importFileNotCsv => '.csv फ़ाइल चुनें।';
+
+  @override
+  String get importFileEmpty => 'यह फ़ाइल खाली है।';
+
+  @override
+  String get importFileTooLarge => 'यह फ़ाइल 2 MB से बड़ी है। इसे छोटी फ़ाइलों में बाँटें।';
+
+  @override
+  String importBytes(int count) {
+    return '$count बाइट';
+  }
+
+  @override
+  String importKilobytes(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String get importStepCreating => 'इम्पोर्ट शुरू हो रहा है…';
+
+  @override
+  String get importStepUploading => 'फ़ाइल अपलोड हो रही है…';
+
+  @override
+  String get importStepValidating => 'फ़ाइल जाँच के लिए भेजी जा रही है…';
+
+  @override
+  String get importUploadAndCheck => 'अपलोड करें और जाँचें';
+
+  @override
+  String get importTryAgain => 'फिर से कोशिश करें';
+
+  @override
+  String get importNothingSavedYet => 'जाँची गई पंक्तियाँ देखकर इम्पोर्ट करने तक कुछ भी सेव नहीं होगा।';
+
+  @override
+  String get importStatusAwaitingUpload => 'फ़ाइल का इंतज़ार';
+
+  @override
+  String get importStatusValidating => 'जाँच हो रही है';
+
+  @override
+  String get importStatusValidated => 'इम्पोर्ट के लिए तैयार';
+
+  @override
+  String get importStatusInvalid => 'गलतियाँ हैं';
+
+  @override
+  String get importStatusCommitting => 'इम्पोर्ट हो रहा है';
+
+  @override
+  String get importStatusCommitted => 'इम्पोर्ट हो गया';
+
+  @override
+  String get importStatusFailed => 'नहीं हो पाया';
+
+  @override
+  String get importStatusUnknown => 'अज्ञात';
+
+  @override
+  String get importChecking => 'आपकी फ़ाइल की हर पंक्ति जाँची जा रही है…';
+
+  @override
+  String get importSaving => 'रिकॉर्ड सेव हो रहे हैं…';
+
+  @override
+  String get importCheckFailed => 'ताज़ा स्थिति नहीं मिल पाई। फिर से कोशिश करने के लिए नीचे खींचें।';
+
+  @override
+  String get importTotalRows => 'पंक्तियाँ';
+
+  @override
+  String get importErrorRows => 'गलती वाली पंक्तियाँ';
+
+  @override
+  String get importRows => 'पंक्तियाँ';
+
+  @override
+  String get importOnlyErrors => 'सिर्फ़ गलतियाँ';
+
+  @override
+  String get importLoadMore => 'और दिखाएँ';
+
+  @override
+  String importRowNumber(int number) {
+    return 'पंक्ति $number';
+  }
+
+  @override
+  String importRowErrorIn(String column, String message) {
+    return '$column: $message';
+  }
+
+  @override
+  String get importNotUploaded => 'फ़ाइल नहीं पहुँची और अपलोड लिंक की समय-सीमा खत्म हो गई। नया इम्पोर्ट शुरू करें।';
+
+  @override
+  String importReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'सभी $count पंक्तियाँ तैयार हैं। इम्पोर्ट करने तक कुछ सेव नहीं होगा।',
+      one: '1 पंक्ति तैयार है। इम्पोर्ट करने तक कुछ सेव नहीं होगा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCommitRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पंक्तियाँ इम्पोर्ट करें',
+      one: '1 पंक्ति इम्पोर्ट करें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCommitTitle => 'ये पंक्तियाँ इम्पोर्ट करें?';
+
+  @override
+  String importCommitConfirm(int count, String type) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count पंक्तियाँ', one: '1 पंक्ति');
+    return '$_temp0 $type में जोड़ी जाएँगी, सब एक साथ या कोई नहीं।';
+  }
+
+  @override
+  String get importCommit => 'इम्पोर्ट करें';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पंक्तियाँ इम्पोर्ट हो गईं।',
+      one: '1 पंक्ति इम्पोर्ट हो गई।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFixAndRetry => 'कुछ भी सेव नहीं हुआ। फ़ाइल ठीक करके नया इम्पोर्ट शुरू करें।';
+
+  @override
+  String get importDownloadErrors => 'गलती वाली पंक्तियाँ डाउनलोड करें';
+
+  @override
+  String get importCannotOpenLink => 'डाउनलोड लिंक नहीं खुल पाया।';
+
+  @override
+  String get importStartAgain => 'नया इम्पोर्ट शुरू करें';
+
+  @override
+  String get importFailFileMissing => 'अपलोड की गई फ़ाइल नहीं मिली।';
+
+  @override
+  String get importFailFileTooLarge => 'फ़ाइल 2 MB से बड़ी है।';
+
+  @override
+  String get importFailNotCsv => 'यह CSV फ़ाइल नहीं है।';
+
+  @override
+  String get importFailEncoding => 'फ़ाइल को UTF-8 CSV में सेव करके फिर कोशिश करें।';
+
+  @override
+  String get importFailHeader => 'पहली पंक्ति में कोई कॉलम नाम छूटा है, अनजाना है या दोहराया गया है।';
+
+  @override
+  String get importFailNoRows => 'हेडर के बाद फ़ाइल में कोई पंक्ति नहीं है।';
+
+  @override
+  String get importFailTooManyRows => 'फ़ाइल में 5,000 से ज़्यादा पंक्तियाँ हैं।';
+
+  @override
+  String get importFailRowErrors => 'कुछ पंक्तियों में गलतियाँ हैं।';
+
+  @override
+  String get importFailCommitConflict =>
+      'कुछ पंक्तियाँ अब मौजूदा डेटा से मेल नहीं खातीं (जैसे, इस बीच वही SKU जुड़ गया)।';
+
+  @override
+  String get importFailAccessRevoked => 'इम्पोर्ट पूरा होने से पहले आपकी पहुँच बदल गई।';
+
+  @override
+  String get importFailProcessing => 'इम्पोर्ट प्रोसेस नहीं हो पाया। बाद में कोशिश करें।';
+
+  @override
+  String get importFailUnknown => 'इम्पोर्ट रुक गया।';
+
+  @override
+  String get importRowRequired => 'ज़रूरी है';
+
+  @override
+  String get importRowTooLong => 'बहुत लंबा है';
+
+  @override
+  String get importRowInvalidFormat => 'सही फ़ॉर्मेट में नहीं है';
+
+  @override
+  String get importRowInvalidNumber => 'सही संख्या नहीं है';
+
+  @override
+  String get importRowOutOfRange => 'सीमा से बाहर है';
+
+  @override
+  String get importRowInvalidUnit => 'अनजानी इकाई';
+
+  @override
+  String get importRowInvalidConversion => 'इकाई बदलाव गलत है';
+
+  @override
+  String get importRowDuplicateAlias => 'दूसरा नाम पहले से इस्तेमाल में है';
+
+  @override
+  String get importRowDuplicateInFile => 'इस फ़ाइल में दोहराया गया है';
+
+  @override
+  String get importRowAlreadyExists => 'पहले से मौजूद है';
+
+  @override
+  String get importRowPermissionRequired => 'इसकी अनुमति आपके पास नहीं है';
+
+  @override
+  String get importRowUnknownProduct => 'इस SKU का कोई प्रोडक्ट नहीं';
+
+  @override
+  String get importRowProductInactive => 'प्रोडक्ट बंद है';
+
+  @override
+  String get importRowUnknownGodown => 'इस नाम का कोई गोदाम नहीं';
+
+  @override
+  String get importRowGodownNotInScope => 'गोदाम आपकी पहुँच में नहीं है';
+
+  @override
+  String get importRowUnitNotConvertible => 'इस प्रोडक्ट के लिए इस इकाई का बदलाव नहीं है';
+
+  @override
+  String get importRowStockExists => 'यहाँ स्टॉक पहले से दर्ज है';
+
+  @override
+  String get importRowColumnCount => 'कॉलम की संख्या गलत है';
+
+  @override
+  String get importRowCoveredByOpeningBalance => 'तारीख ग्राहक के पिछले बकाये की तारीख पर या उससे पहले है';
 }

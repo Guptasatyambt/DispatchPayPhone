@@ -10,6 +10,7 @@ import '../features/business/data/invite_links.dart';
 import '../features/business/presentation/business_list_screen.dart';
 import '../features/business/presentation/create_business_screen.dart';
 import '../features/business/presentation/join_business_screen.dart';
+import '../features/imports/presentation/imports_screen.dart';
 import '../features/master_data/presentation/customers_screen.dart';
 import '../features/master_data/presentation/godowns_screen.dart';
 import '../features/master_data/presentation/products_screen.dart';
@@ -26,6 +27,7 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.godowns: (_) => const GodownsScreen(),
   AppFeature.products: (_) => const ProductsScreen(),
   AppFeature.customers: (_) => const CustomersScreen(),
+  AppFeature.imports: (_) => const ImportsScreen(),
 };
 
 /// Screens inside the business shell: they need a selected business.

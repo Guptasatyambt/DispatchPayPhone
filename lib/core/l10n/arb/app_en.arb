@@ -361,5 +361,160 @@
   "customerOpeningAmount": "Amount owed",
   "customerOpeningAsOf": "As of",
   "customerOpeningHelp": "What the customer already owed before you started using DispatchPay.",
-  "customerOpeningAdd": "Add"
+  "customerOpeningAdd": "Add",
+  "importsEmpty": "No imports yet. Add many products, customers, opening stock or invoices at once from a CSV file.",
+  "importsRecent": "Recent imports on this phone",
+  "importNew": "New import",
+  "importTitle": "Import",
+  "importRefresh": "Refresh",
+  "importTypeProducts": "Products",
+  "importTypeCustomers": "Customers",
+  "importTypeOpeningStock": "Opening stock",
+  "importTypeInvoices": "Invoices",
+  "importTypeProductsHelp": "New products with price, other names and units",
+  "importTypeCustomersHelp": "New customers with credit and opening balance",
+  "importTypeOpeningStockHelp": "Stock already in each godown when you start",
+  "importTypeInvoicesHelp": "Invoices from your accounting software",
+  "importTypeNotAllowed": "You don't have permission to import these.",
+  "importChooseType": "What are you importing?",
+  "importColumns": "Columns",
+  "importColumnsHelp": "The first row must name the columns, in any order. Starred columns are required. Amounts are in paise; separate lists with |.",
+  "importExample": "Example",
+  "importCopyTemplate": "Copy",
+  "importTemplateCopied": "Header and example copied",
+  "importChooseFile": "Choose CSV file",
+  "importChangeFile": "Choose another file",
+  "importFileNotCsv": "Choose a .csv file.",
+  "importFileEmpty": "This file is empty.",
+  "importFileTooLarge": "This file is over 2 MB. Split it into smaller files.",
+  "importBytes": "{count} bytes",
+  "@importBytes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importKilobytes": "{size} KB",
+  "@importKilobytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "importStepCreating": "Starting the import…",
+  "importStepUploading": "Uploading the file…",
+  "importStepValidating": "Asking for the file to be checked…",
+  "importUploadAndCheck": "Upload and check",
+  "importTryAgain": "Try again",
+  "importNothingSavedYet": "Nothing is saved until you review the checked rows and import them.",
+  "importStatusAwaitingUpload": "Waiting for file",
+  "importStatusValidating": "Checking",
+  "importStatusValidated": "Ready to import",
+  "importStatusInvalid": "Has errors",
+  "importStatusCommitting": "Importing",
+  "importStatusCommitted": "Imported",
+  "importStatusFailed": "Failed",
+  "importStatusUnknown": "Unknown",
+  "importChecking": "Checking every row of your file…",
+  "importSaving": "Saving the records…",
+  "importCheckFailed": "Couldn't get the latest status. Pull down to try again.",
+  "importTotalRows": "Rows",
+  "importErrorRows": "Rows with errors",
+  "importRows": "Rows",
+  "importOnlyErrors": "Only errors",
+  "importLoadMore": "Load more",
+  "importRowNumber": "Row {number}",
+  "@importRowNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "importRowErrorIn": "{column}: {message}",
+  "@importRowErrorIn": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "importNotUploaded": "The file never arrived, and its upload link has expired. Start a new import.",
+  "importReady": "{count, plural, =1{1 row is ready. Nothing is saved until you import it.} other{All {count} rows are ready. Nothing is saved until you import them.}}",
+  "@importReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCommitRows": "{count, plural, =1{Import 1 row} other{Import {count} rows}}",
+  "@importCommitRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCommitTitle": "Import these rows?",
+  "importCommitConfirm": "{count, plural, =1{1 row} other{{count} rows}} will be added to {type}, all together or not at all.",
+  "@importCommitConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "importCommit": "Import",
+  "importDone": "{count, plural, =1{1 row imported.} other{{count} rows imported.}}",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFixAndRetry": "Nothing was saved. Fix the file and start a new import.",
+  "importDownloadErrors": "Download rows with errors",
+  "importCannotOpenLink": "Couldn't open the download link.",
+  "importStartAgain": "Start a new import",
+  "importFailFileMissing": "The uploaded file could not be found.",
+  "importFailFileTooLarge": "The file is over 2 MB.",
+  "importFailNotCsv": "The file is not a CSV file.",
+  "importFailEncoding": "Save the file as UTF-8 CSV and try again.",
+  "importFailHeader": "The first row has a missing, unknown or repeated column name.",
+  "importFailNoRows": "The file has no rows after the header.",
+  "importFailTooManyRows": "The file has more than 5,000 rows.",
+  "importFailRowErrors": "Some rows have errors.",
+  "importFailCommitConflict": "Some rows no longer fit current data (for example, a SKU was added meanwhile).",
+  "importFailAccessRevoked": "Your access changed before the import finished.",
+  "importFailProcessing": "The import could not be processed. Try again later.",
+  "importFailUnknown": "The import stopped.",
+  "importRowRequired": "required",
+  "importRowTooLong": "too long",
+  "importRowInvalidFormat": "not in the right format",
+  "importRowInvalidNumber": "not a valid number",
+  "importRowOutOfRange": "out of range",
+  "importRowInvalidUnit": "unknown unit",
+  "importRowInvalidConversion": "invalid unit conversion",
+  "importRowDuplicateAlias": "other name already used",
+  "importRowDuplicateInFile": "repeated in this file",
+  "importRowAlreadyExists": "already exists",
+  "importRowPermissionRequired": "you don't have permission for this",
+  "importRowUnknownProduct": "no product with this SKU",
+  "importRowProductInactive": "product is inactive",
+  "importRowUnknownGodown": "no godown with this name",
+  "importRowGodownNotInScope": "godown not in your access",
+  "importRowUnitNotConvertible": "unit has no conversion for this product",
+  "importRowStockExists": "stock already recorded here",
+  "importRowColumnCount": "wrong number of columns",
+  "importRowCoveredByOpeningBalance": "dated on or before the customer's opening balance"
 }

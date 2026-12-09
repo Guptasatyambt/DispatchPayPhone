@@ -1435,6 +1435,564 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get customerOpeningAdd;
+
+  /// No description provided for @importsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No imports yet. Add many products, customers, opening stock or invoices at once from a CSV file.'**
+  String get importsEmpty;
+
+  /// No description provided for @importsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent imports on this phone'**
+  String get importsRecent;
+
+  /// No description provided for @importNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New import'**
+  String get importNew;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importTitle;
+
+  /// No description provided for @importRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get importRefresh;
+
+  /// No description provided for @importTypeProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get importTypeProducts;
+
+  /// No description provided for @importTypeCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get importTypeCustomers;
+
+  /// No description provided for @importTypeOpeningStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get importTypeOpeningStock;
+
+  /// No description provided for @importTypeInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get importTypeInvoices;
+
+  /// No description provided for @importTypeProductsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'New products with price, other names and units'**
+  String get importTypeProductsHelp;
+
+  /// No description provided for @importTypeCustomersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'New customers with credit and opening balance'**
+  String get importTypeCustomersHelp;
+
+  /// No description provided for @importTypeOpeningStockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock already in each godown when you start'**
+  String get importTypeOpeningStockHelp;
+
+  /// No description provided for @importTypeInvoicesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices from your accounting software'**
+  String get importTypeInvoicesHelp;
+
+  /// No description provided for @importTypeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to import these.'**
+  String get importTypeNotAllowed;
+
+  /// No description provided for @importChooseType.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you importing?'**
+  String get importChooseType;
+
+  /// No description provided for @importColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get importColumns;
+
+  /// No description provided for @importColumnsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The first row must name the columns, in any order. Starred columns are required. Amounts are in paise; separate lists with |.'**
+  String get importColumnsHelp;
+
+  /// No description provided for @importExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get importExample;
+
+  /// No description provided for @importCopyTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get importCopyTemplate;
+
+  /// No description provided for @importTemplateCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Header and example copied'**
+  String get importTemplateCopied;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose CSV file'**
+  String get importChooseFile;
+
+  /// No description provided for @importChangeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get importChangeFile;
+
+  /// No description provided for @importFileNotCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a .csv file.'**
+  String get importFileNotCsv;
+
+  /// No description provided for @importFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is empty.'**
+  String get importFileEmpty;
+
+  /// No description provided for @importFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is over 2 MB. Split it into smaller files.'**
+  String get importFileTooLarge;
+
+  /// No description provided for @importBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bytes'**
+  String importBytes(int count);
+
+  /// No description provided for @importKilobytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String importKilobytes(String size);
+
+  /// No description provided for @importStepCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the import…'**
+  String get importStepCreating;
+
+  /// No description provided for @importStepUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading the file…'**
+  String get importStepUploading;
+
+  /// No description provided for @importStepValidating.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking for the file to be checked…'**
+  String get importStepValidating;
+
+  /// No description provided for @importUploadAndCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload and check'**
+  String get importUploadAndCheck;
+
+  /// No description provided for @importTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get importTryAgain;
+
+  /// No description provided for @importNothingSavedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved until you review the checked rows and import them.'**
+  String get importNothingSavedYet;
+
+  /// No description provided for @importStatusAwaitingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for file'**
+  String get importStatusAwaitingUpload;
+
+  /// No description provided for @importStatusValidating.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get importStatusValidating;
+
+  /// No description provided for @importStatusValidated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to import'**
+  String get importStatusValidated;
+
+  /// No description provided for @importStatusInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Has errors'**
+  String get importStatusInvalid;
+
+  /// No description provided for @importStatusCommitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing'**
+  String get importStatusCommitting;
+
+  /// No description provided for @importStatusCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get importStatusCommitted;
+
+  /// No description provided for @importStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get importStatusFailed;
+
+  /// No description provided for @importStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get importStatusUnknown;
+
+  /// No description provided for @importChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking every row of your file…'**
+  String get importChecking;
+
+  /// No description provided for @importSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the records…'**
+  String get importSaving;
+
+  /// No description provided for @importCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get the latest status. Pull down to try again.'**
+  String get importCheckFailed;
+
+  /// No description provided for @importTotalRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get importTotalRows;
+
+  /// No description provided for @importErrorRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows with errors'**
+  String get importErrorRows;
+
+  /// No description provided for @importRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get importRows;
+
+  /// No description provided for @importOnlyErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Only errors'**
+  String get importOnlyErrors;
+
+  /// No description provided for @importLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get importLoadMore;
+
+  /// No description provided for @importRowNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {number}'**
+  String importRowNumber(int number);
+
+  /// No description provided for @importRowErrorIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{column}: {message}'**
+  String importRowErrorIn(String column, String message);
+
+  /// No description provided for @importNotUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The file never arrived, and its upload link has expired. Start a new import.'**
+  String get importNotUploaded;
+
+  /// No description provided for @importReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row is ready. Nothing is saved until you import it.} other{All {count} rows are ready. Nothing is saved until you import them.}}'**
+  String importReady(int count);
+
+  /// No description provided for @importCommitRows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 row} other{Import {count} rows}}'**
+  String importCommitRows(int count);
+
+  /// No description provided for @importCommitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import these rows?'**
+  String get importCommitTitle;
+
+  /// No description provided for @importCommitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row} other{{count} rows}} will be added to {type}, all together or not at all.'**
+  String importCommitConfirm(int count, String type);
+
+  /// No description provided for @importCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importCommit;
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row imported.} other{{count} rows imported.}}'**
+  String importDone(int count);
+
+  /// No description provided for @importFixAndRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was saved. Fix the file and start a new import.'**
+  String get importFixAndRetry;
+
+  /// No description provided for @importDownloadErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Download rows with errors'**
+  String get importDownloadErrors;
+
+  /// No description provided for @importCannotOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the download link.'**
+  String get importCannotOpenLink;
+
+  /// No description provided for @importStartAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new import'**
+  String get importStartAgain;
+
+  /// No description provided for @importFailFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The uploaded file could not be found.'**
+  String get importFailFileMissing;
+
+  /// No description provided for @importFailFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is over 2 MB.'**
+  String get importFailFileTooLarge;
+
+  /// No description provided for @importFailNotCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not a CSV file.'**
+  String get importFailNotCsv;
+
+  /// No description provided for @importFailEncoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the file as UTF-8 CSV and try again.'**
+  String get importFailEncoding;
+
+  /// No description provided for @importFailHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'The first row has a missing, unknown or repeated column name.'**
+  String get importFailHeader;
+
+  /// No description provided for @importFailNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has no rows after the header.'**
+  String get importFailNoRows;
+
+  /// No description provided for @importFailTooManyRows.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has more than 5,000 rows.'**
+  String get importFailTooManyRows;
+
+  /// No description provided for @importFailRowErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Some rows have errors.'**
+  String get importFailRowErrors;
+
+  /// No description provided for @importFailCommitConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Some rows no longer fit current data (for example, a SKU was added meanwhile).'**
+  String get importFailCommitConflict;
+
+  /// No description provided for @importFailAccessRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your access changed before the import finished.'**
+  String get importFailAccessRevoked;
+
+  /// No description provided for @importFailProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'The import could not be processed. Try again later.'**
+  String get importFailProcessing;
+
+  /// No description provided for @importFailUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The import stopped.'**
+  String get importFailUnknown;
+
+  /// No description provided for @importRowRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'required'**
+  String get importRowRequired;
+
+  /// No description provided for @importRowTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'too long'**
+  String get importRowTooLong;
+
+  /// No description provided for @importRowInvalidFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'not in the right format'**
+  String get importRowInvalidFormat;
+
+  /// No description provided for @importRowInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'not a valid number'**
+  String get importRowInvalidNumber;
+
+  /// No description provided for @importRowOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'out of range'**
+  String get importRowOutOfRange;
+
+  /// No description provided for @importRowInvalidUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown unit'**
+  String get importRowInvalidUnit;
+
+  /// No description provided for @importRowInvalidConversion.
+  ///
+  /// In en, this message translates to:
+  /// **'invalid unit conversion'**
+  String get importRowInvalidConversion;
+
+  /// No description provided for @importRowDuplicateAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'other name already used'**
+  String get importRowDuplicateAlias;
+
+  /// No description provided for @importRowDuplicateInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'repeated in this file'**
+  String get importRowDuplicateInFile;
+
+  /// No description provided for @importRowAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'already exists'**
+  String get importRowAlreadyExists;
+
+  /// No description provided for @importRowPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'you don\'t have permission for this'**
+  String get importRowPermissionRequired;
+
+  /// No description provided for @importRowUnknownProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'no product with this SKU'**
+  String get importRowUnknownProduct;
+
+  /// No description provided for @importRowProductInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'product is inactive'**
+  String get importRowProductInactive;
+
+  /// No description provided for @importRowUnknownGodown.
+  ///
+  /// In en, this message translates to:
+  /// **'no godown with this name'**
+  String get importRowUnknownGodown;
+
+  /// No description provided for @importRowGodownNotInScope.
+  ///
+  /// In en, this message translates to:
+  /// **'godown not in your access'**
+  String get importRowGodownNotInScope;
+
+  /// No description provided for @importRowUnitNotConvertible.
+  ///
+  /// In en, this message translates to:
+  /// **'unit has no conversion for this product'**
+  String get importRowUnitNotConvertible;
+
+  /// No description provided for @importRowStockExists.
+  ///
+  /// In en, this message translates to:
+  /// **'stock already recorded here'**
+  String get importRowStockExists;
+
+  /// No description provided for @importRowColumnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'wrong number of columns'**
+  String get importRowColumnCount;
+
+  /// No description provided for @importRowCoveredByOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'dated on or before the customer\'s opening balance'**
+  String get importRowCoveredByOpeningBalance;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

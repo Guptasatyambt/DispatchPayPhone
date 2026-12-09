@@ -729,4 +729,316 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customerOpeningAdd => 'Add';
+
+  @override
+  String get importsEmpty =>
+      'No imports yet. Add many products, customers, opening stock or invoices at once from a CSV file.';
+
+  @override
+  String get importsRecent => 'Recent imports on this phone';
+
+  @override
+  String get importNew => 'New import';
+
+  @override
+  String get importTitle => 'Import';
+
+  @override
+  String get importRefresh => 'Refresh';
+
+  @override
+  String get importTypeProducts => 'Products';
+
+  @override
+  String get importTypeCustomers => 'Customers';
+
+  @override
+  String get importTypeOpeningStock => 'Opening stock';
+
+  @override
+  String get importTypeInvoices => 'Invoices';
+
+  @override
+  String get importTypeProductsHelp => 'New products with price, other names and units';
+
+  @override
+  String get importTypeCustomersHelp => 'New customers with credit and opening balance';
+
+  @override
+  String get importTypeOpeningStockHelp => 'Stock already in each godown when you start';
+
+  @override
+  String get importTypeInvoicesHelp => 'Invoices from your accounting software';
+
+  @override
+  String get importTypeNotAllowed => 'You don\'t have permission to import these.';
+
+  @override
+  String get importChooseType => 'What are you importing?';
+
+  @override
+  String get importColumns => 'Columns';
+
+  @override
+  String get importColumnsHelp =>
+      'The first row must name the columns, in any order. Starred columns are required. Amounts are in paise; separate lists with |.';
+
+  @override
+  String get importExample => 'Example';
+
+  @override
+  String get importCopyTemplate => 'Copy';
+
+  @override
+  String get importTemplateCopied => 'Header and example copied';
+
+  @override
+  String get importChooseFile => 'Choose CSV file';
+
+  @override
+  String get importChangeFile => 'Choose another file';
+
+  @override
+  String get importFileNotCsv => 'Choose a .csv file.';
+
+  @override
+  String get importFileEmpty => 'This file is empty.';
+
+  @override
+  String get importFileTooLarge => 'This file is over 2 MB. Split it into smaller files.';
+
+  @override
+  String importBytes(int count) {
+    return '$count bytes';
+  }
+
+  @override
+  String importKilobytes(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String get importStepCreating => 'Starting the import…';
+
+  @override
+  String get importStepUploading => 'Uploading the file…';
+
+  @override
+  String get importStepValidating => 'Asking for the file to be checked…';
+
+  @override
+  String get importUploadAndCheck => 'Upload and check';
+
+  @override
+  String get importTryAgain => 'Try again';
+
+  @override
+  String get importNothingSavedYet => 'Nothing is saved until you review the checked rows and import them.';
+
+  @override
+  String get importStatusAwaitingUpload => 'Waiting for file';
+
+  @override
+  String get importStatusValidating => 'Checking';
+
+  @override
+  String get importStatusValidated => 'Ready to import';
+
+  @override
+  String get importStatusInvalid => 'Has errors';
+
+  @override
+  String get importStatusCommitting => 'Importing';
+
+  @override
+  String get importStatusCommitted => 'Imported';
+
+  @override
+  String get importStatusFailed => 'Failed';
+
+  @override
+  String get importStatusUnknown => 'Unknown';
+
+  @override
+  String get importChecking => 'Checking every row of your file…';
+
+  @override
+  String get importSaving => 'Saving the records…';
+
+  @override
+  String get importCheckFailed => 'Couldn\'t get the latest status. Pull down to try again.';
+
+  @override
+  String get importTotalRows => 'Rows';
+
+  @override
+  String get importErrorRows => 'Rows with errors';
+
+  @override
+  String get importRows => 'Rows';
+
+  @override
+  String get importOnlyErrors => 'Only errors';
+
+  @override
+  String get importLoadMore => 'Load more';
+
+  @override
+  String importRowNumber(int number) {
+    return 'Row $number';
+  }
+
+  @override
+  String importRowErrorIn(String column, String message) {
+    return '$column: $message';
+  }
+
+  @override
+  String get importNotUploaded => 'The file never arrived, and its upload link has expired. Start a new import.';
+
+  @override
+  String importReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count rows are ready. Nothing is saved until you import them.',
+      one: '1 row is ready. Nothing is saved until you import it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCommitRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Import $count rows', one: 'Import 1 row');
+    return '$_temp0';
+  }
+
+  @override
+  String get importCommitTitle => 'Import these rows?';
+
+  @override
+  String importCommitConfirm(int count, String type) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count rows', one: '1 row');
+    return '$_temp0 will be added to $type, all together or not at all.';
+  }
+
+  @override
+  String get importCommit => 'Import';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows imported.',
+      one: '1 row imported.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFixAndRetry => 'Nothing was saved. Fix the file and start a new import.';
+
+  @override
+  String get importDownloadErrors => 'Download rows with errors';
+
+  @override
+  String get importCannotOpenLink => 'Couldn\'t open the download link.';
+
+  @override
+  String get importStartAgain => 'Start a new import';
+
+  @override
+  String get importFailFileMissing => 'The uploaded file could not be found.';
+
+  @override
+  String get importFailFileTooLarge => 'The file is over 2 MB.';
+
+  @override
+  String get importFailNotCsv => 'The file is not a CSV file.';
+
+  @override
+  String get importFailEncoding => 'Save the file as UTF-8 CSV and try again.';
+
+  @override
+  String get importFailHeader => 'The first row has a missing, unknown or repeated column name.';
+
+  @override
+  String get importFailNoRows => 'The file has no rows after the header.';
+
+  @override
+  String get importFailTooManyRows => 'The file has more than 5,000 rows.';
+
+  @override
+  String get importFailRowErrors => 'Some rows have errors.';
+
+  @override
+  String get importFailCommitConflict =>
+      'Some rows no longer fit current data (for example, a SKU was added meanwhile).';
+
+  @override
+  String get importFailAccessRevoked => 'Your access changed before the import finished.';
+
+  @override
+  String get importFailProcessing => 'The import could not be processed. Try again later.';
+
+  @override
+  String get importFailUnknown => 'The import stopped.';
+
+  @override
+  String get importRowRequired => 'required';
+
+  @override
+  String get importRowTooLong => 'too long';
+
+  @override
+  String get importRowInvalidFormat => 'not in the right format';
+
+  @override
+  String get importRowInvalidNumber => 'not a valid number';
+
+  @override
+  String get importRowOutOfRange => 'out of range';
+
+  @override
+  String get importRowInvalidUnit => 'unknown unit';
+
+  @override
+  String get importRowInvalidConversion => 'invalid unit conversion';
+
+  @override
+  String get importRowDuplicateAlias => 'other name already used';
+
+  @override
+  String get importRowDuplicateInFile => 'repeated in this file';
+
+  @override
+  String get importRowAlreadyExists => 'already exists';
+
+  @override
+  String get importRowPermissionRequired => 'you don\'t have permission for this';
+
+  @override
+  String get importRowUnknownProduct => 'no product with this SKU';
+
+  @override
+  String get importRowProductInactive => 'product is inactive';
+
+  @override
+  String get importRowUnknownGodown => 'no godown with this name';
+
+  @override
+  String get importRowGodownNotInScope => 'godown not in your access';
+
+  @override
+  String get importRowUnitNotConvertible => 'unit has no conversion for this product';
+
+  @override
+  String get importRowStockExists => 'stock already recorded here';
+
+  @override
+  String get importRowColumnCount => 'wrong number of columns';
+
+  @override
+  String get importRowCoveredByOpeningBalance => 'dated on or before the customer\'s opening balance';
 }
