@@ -1,0 +1,283 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'invoice_charge_view.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$InvoiceChargeView {
+
+ int? get amount; String? get label; InvoiceChargeViewType? get type;
+/// Create a copy of InvoiceChargeView
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InvoiceChargeViewCopyWith<InvoiceChargeView> get copyWith => _$InvoiceChargeViewCopyWithImpl<InvoiceChargeView>(this as InvoiceChargeView, _$identity);
+
+  /// Serializes this InvoiceChargeView to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceChargeView&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.label, label) || other.label == label)&&(identical(other.type, type) || other.type == type));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,amount,label,type);
+
+@override
+String toString() {
+  return 'InvoiceChargeView(amount: $amount, label: $label, type: $type)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $InvoiceChargeViewCopyWith<$Res>  {
+  factory $InvoiceChargeViewCopyWith(InvoiceChargeView value, $Res Function(InvoiceChargeView) _then) = _$InvoiceChargeViewCopyWithImpl;
+@useResult
+$Res call({
+ int? amount, String? label, InvoiceChargeViewType? type
+});
+
+
+
+
+}
+/// @nodoc
+class _$InvoiceChargeViewCopyWithImpl<$Res>
+    implements $InvoiceChargeViewCopyWith<$Res> {
+  _$InvoiceChargeViewCopyWithImpl(this._self, this._then);
+
+  final InvoiceChargeView _self;
+  final $Res Function(InvoiceChargeView) _then;
+
+/// Create a copy of InvoiceChargeView
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? amount = freezed,Object? label = freezed,Object? type = freezed,}) {
+  return _then(_self.copyWith(
+amount: freezed == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as int?,label: freezed == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as InvoiceChargeViewType?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [InvoiceChargeView].
+extension InvoiceChargeViewPatterns on InvoiceChargeView {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _InvoiceChargeView value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _InvoiceChargeView() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _InvoiceChargeView value)  $default,){
+final _that = this;
+switch (_that) {
+case _InvoiceChargeView():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _InvoiceChargeView value)?  $default,){
+final _that = this;
+switch (_that) {
+case _InvoiceChargeView() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? amount,  String? label,  InvoiceChargeViewType? type)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _InvoiceChargeView() when $default != null:
+return $default(_that.amount,_that.label,_that.type);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? amount,  String? label,  InvoiceChargeViewType? type)  $default,) {final _that = this;
+switch (_that) {
+case _InvoiceChargeView():
+return $default(_that.amount,_that.label,_that.type);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? amount,  String? label,  InvoiceChargeViewType? type)?  $default,) {final _that = this;
+switch (_that) {
+case _InvoiceChargeView() when $default != null:
+return $default(_that.amount,_that.label,_that.type);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _InvoiceChargeView implements InvoiceChargeView {
+  const _InvoiceChargeView({this.amount, this.label, this.type});
+  factory _InvoiceChargeView.fromJson(Map<String, dynamic> json) => _$InvoiceChargeViewFromJson(json);
+
+@override final  int? amount;
+@override final  String? label;
+@override final  InvoiceChargeViewType? type;
+
+/// Create a copy of InvoiceChargeView
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$InvoiceChargeViewCopyWith<_InvoiceChargeView> get copyWith => __$InvoiceChargeViewCopyWithImpl<_InvoiceChargeView>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$InvoiceChargeViewToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvoiceChargeView&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.label, label) || other.label == label)&&(identical(other.type, type) || other.type == type));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,amount,label,type);
+
+@override
+String toString() {
+  return 'InvoiceChargeView(amount: $amount, label: $label, type: $type)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$InvoiceChargeViewCopyWith<$Res> implements $InvoiceChargeViewCopyWith<$Res> {
+  factory _$InvoiceChargeViewCopyWith(_InvoiceChargeView value, $Res Function(_InvoiceChargeView) _then) = __$InvoiceChargeViewCopyWithImpl;
+@override @useResult
+$Res call({
+ int? amount, String? label, InvoiceChargeViewType? type
+});
+
+
+
+
+}
+/// @nodoc
+class __$InvoiceChargeViewCopyWithImpl<$Res>
+    implements _$InvoiceChargeViewCopyWith<$Res> {
+  __$InvoiceChargeViewCopyWithImpl(this._self, this._then);
+
+  final _InvoiceChargeView _self;
+  final $Res Function(_InvoiceChargeView) _then;
+
+/// Create a copy of InvoiceChargeView
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? amount = freezed,Object? label = freezed,Object? type = freezed,}) {
+  return _then(_InvoiceChargeView(
+amount: freezed == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as int?,label: freezed == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as InvoiceChargeViewType?,
+  ));
+}
+
+
+}
+
+// dart format on

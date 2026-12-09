@@ -1,0 +1,16 @@
+global_options:
+  freezed:
+    runs_before:
+      - json_serializable
+  json_serializable:
+    runs_before:
+      - retrofit_generator
+
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # ISO-8601 text keeps UTC instants UTC; the default (unix seconds)
+          # reads them back as local time.
+          store_date_time_values_as_text: true

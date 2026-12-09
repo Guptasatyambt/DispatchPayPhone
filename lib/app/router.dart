@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/auth/session_controller.dart';
+import '../core/features/feature_registry.dart';
+import '../core/tenancy/selected_business.dart';
+import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/business/data/invite_links.dart';
+import '../features/business/presentation/business_list_screen.dart';
+import '../features/business/presentation/create_business_screen.dart';
+import '../features/business/presentation/join_business_screen.dart';
+import '../features/master_data/presentation/customers_screen.dart';
+import '../features/master_data/presentation/godowns_screen.dart';
+import '../features/master_data/presentation/products_screen.dart';
+import '../features/profile/data/profile.dart';
+import '../features/profile/presentation/mobile_profile_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/shell/app_shell.dart';
+import '../features/shell/home_screen.dart';
+
+/// Screens for available features, filled in by later milestones. A feature
+/// that is available but not listed shows [PendingFeatureScreen]; an
+/// unavailable feature always shows the future-update screen.
+final Map<AppFeature, WidgetBuilder> featureScreens = {
+  AppFeature.godowns: (_) => const GodownsScreen(),
+  AppFeature.products: (_) => const ProductsScreen(),
+  AppFeature.customers: (_) => const CustomersScreen(),
+};
+
+/// Screens inside the business shell: they need a selected business.
+bool isBusinessLocation(String location) =>
+    location == '/home' || location == '/settings' || location.startsWith('/f/');
+
+/// Where the app may be, given the session, whether the profile still needs
+/// a mobile, whether a business is selected and whether an invite link is
+/// waiting; null to stay.
+String? redirectFor(
+  SessionStatus status,
+  String location, {
+  bool profileIncomplete = false,
+  bool hasBusiness = false,
+  bool pendingInvite = false,
+}) {
+  const splash = '/';
+  const signIn = '/sign-in';
+  switch (status) {
+    case SessionStatus.restoring:
+      return location == splash ? null : splash;
+    case SessionStatus.signedOut:
+      return location == signIn ? null : signIn;
+    case SessionStatus.signedIn:
+      // Everything a business does needs the mobile, joining one included.
+      if (profileIncomplete) return location == mobileProfilePath ? null : mobileProfilePath;
+      if (pendingInvite && location != '/join') return '/join';
+      if (location == splash || location == signIn) return hasBusiness ? '/home' : '/businesses';
+      if (!hasBusiness && isBusinessLocation(location)) return '/businesses';
+      return null;
+  }
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Bridges the state the redirect depends on into GoRouter's refresh,
+  // without rebuilding the router.
+  final refresh = ValueNotifier<int>(0);
+  void bump() => refresh.value++;
+  ref
+    ..listen(sessionControllerProvider.select((s) => s.status), (_, _) => bump())
+    ..listen(profileIncompleteProvider, (_, _) => bump())
+    ..listen(selectedBusinessProvider, (_, _) => bump())
+    ..listen(pendingInviteProvider, (_, _) => bump())
+    ..onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    initialLocation: '/',
+    refreshListenable: refresh,
+    redirect: (context, state) => redirectFor(
+      ref.read(sessionControllerProvider).status,
+      state.matchedLocation,
+      profileIncomplete: ref.read(profileIncompleteProvider),
+      hasBusiness: ref.read(selectedBusinessProvider) != null,
+      pendingInvite: ref.read(pendingInviteProvider) != null,
+    ),
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/businesses', builder: (_, _) => const BusinessListScreen()),
+      GoRoute(path: '/businesses/new', builder: (_, _) => const CreateBusinessScreen()),
+      GoRoute(path: '/join', builder: (_, _) => const JoinBusinessScreen()),
+      GoRoute(path: mobileProfilePath, builder: (_, _) => const MobileProfileScreen()),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+          GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(
+            path: '/f/:feature',
+            redirect: (_, state) => AppFeature.byName(state.pathParameters['feature']) == null ? '/home' : null,
+            builder: (context, state) {
+              final feature = AppFeature.byName(state.pathParameters['feature'])!;
+              return FeatureScreen(feature: feature, screen: featureScreens[feature]);
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

@@ -1,0 +1,365 @@
+{
+  "@@locale": "en",
+  "appTitle": "DispatchPay",
+  "commonRetry": "Retry",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonClose": "Close",
+  "commonOk": "OK",
+  "commonEmpty": "Nothing here yet",
+  "commonReference": "Reference: {id}",
+  "@commonReference": {
+    "description": "Short error reference (correlation id) the user can quote to support.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "futureUpdateBadge": "Future update",
+  "@futureUpdateBadge": {
+    "description": "Small badge on menu items and buttons whose feature is not available yet."
+  },
+  "futureUpdateTitle": "Future update",
+  "futureUpdateMessage": "This is a future update. {feature} will be available in an upcoming version of DispatchPay.",
+  "@futureUpdateMessage": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "futureUpdateInline": "{feature} is a future update.",
+  "@futureUpdateInline": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingScreenMessage": "This screen is being built and arrives in a later milestone of this release.",
+  "@pendingScreenMessage": {
+    "description": "Shown during development for features whose backend exists but whose screen is not built yet."
+  },
+  "navSectionOverview": "Overview",
+  "navSectionMasterData": "Master data",
+  "navSectionInventory": "Inventory",
+  "navSectionSales": "Sales and dispatch",
+  "navSectionReceivables": "Receivables",
+  "navSectionPayments": "Payments",
+  "navSectionTeam": "Team",
+  "navSectionInsights": "Insights",
+  "navSectionAccount": "Account",
+  "featureHome": "Home",
+  "featureGodowns": "Godowns",
+  "featureProducts": "Products",
+  "featureCustomers": "Customers",
+  "featureImports": "Imports",
+  "featureStock": "Stock",
+  "featureOrders": "Orders",
+  "featureDispatches": "Dispatches",
+  "featureReturns": "Returns",
+  "featureInvoices": "Invoices",
+  "featureCreditNotes": "Credit notes and adjustments",
+  "featureWorkers": "Workers",
+  "featureAudit": "Activity history",
+  "featureSettings": "Settings",
+  "featureOwnershipTransfer": "Ownership transfer",
+  "featurePaymentClaims": "Payment claims",
+  "featureCashReceipts": "Cash receipts",
+  "featureCheques": "Cheques",
+  "featurePayments": "Payments",
+  "featureAllocations": "Payment allocation",
+  "featureInvoiceIssuance": "Create invoices",
+  "featureVoiceCommands": "Voice commands",
+  "featureOfflineSync": "Offline sync",
+  "featureReports": "Reports",
+  "featureExports": "Exports",
+  "featureReminders": "Payment reminders",
+  "featureNotifications": "Notifications",
+  "homeWelcome": "Welcome to DispatchPay",
+  "homeVoiceTooltip": "Voice command",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "Phone language",
+  "settingsAbout": "About",
+  "settingsEnvironment": "Environment",
+  "settingsServer": "Server",
+  "languageEnglish": "English",
+  "languageHindi": "हिन्दी",
+  "signInTitle": "Sign in",
+  "signInSendCode": "Send code",
+  "signInCodeTitle": "Enter the code",
+  "signInCodeSentTo": "We emailed a 6-digit code to {email}. Check your spam folder if it is not in your inbox.",
+  "signInCodeLabel": "6-digit code",
+  "signInVerify": "Verify and sign in",
+  "signInResendIn": "Resend code in {time}",
+  "@signInResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:27"
+      }
+    }
+  },
+  "signInResend": "Resend code",
+  "signInCodeResent": "A new code has been sent.",
+  "signInAttemptsLeft": "{count, plural, =1{Incorrect code. 1 attempt left.} other{Incorrect code. {count} attempts left.}}",
+  "@signInAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signInAttemptsExhausted": "Too many incorrect codes. Request a new code.",
+  "signInCodeExpired": "This code has expired. Request a new code.",
+  "signInBlockedFor": "Too many attempts. Try again in {time}.",
+  "@signInBlockedFor": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:27"
+      }
+    }
+  },
+  "signInVerifying": "Signing you in…",
+  "signInLanguageTooltip": "Change language",
+  "errorInvalidOtp": "That code isn't correct, or it has expired.",
+  "settingsAccount": "Account",
+  "settingsSignOut": "Sign out",
+  "settingsSignOutAll": "Sign out of all devices",
+  "signOutConfirmTitle": "Sign out?",
+  "signOutConfirmMessage": "You'll need your mobile number and a new code to sign in again.",
+  "signOutAllConfirmTitle": "Sign out of all devices?",
+  "signOutAllConfirmMessage": "Every phone signed in to your account, including this one, will be signed out.",
+  "errorNetwork": "Can't reach the server. Check your internet connection and try again.",
+  "errorTimeout": "The server took too long to respond. Try again.",
+  "errorSessionExpired": "Your session has ended. Please sign in again.",
+  "errorAccessDenied": "You don't have permission to do this. Ask the business owner for access.",
+  "errorMembershipSuspended": "Your access to this business is suspended. Contact the business owner.",
+  "errorNotFound": "This record doesn't exist, or you can't access it.",
+  "errorValidation": "Some details are not valid. Check the highlighted fields.",
+  "errorBusinessNotSelected": "Select a business first.",
+  "errorConflict": "This conflicts with existing data.",
+  "errorVersionConflict": "Someone else changed this record. Review the latest version and try again.",
+  "errorIdempotencyKeyReused": "This action was already submitted with different details. Review it and submit again.",
+  "errorRateLimited": "Too many attempts. Try again in {seconds} seconds.",
+  "@errorRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorRateLimitedNoTime": "Too many attempts. Please wait a little and try again.",
+  "errorServer": "Something went wrong on the server. Try again later.",
+  "errorUnexpected": "Something went wrong. Try again.",
+  "errorAlreadyMember": "This mobile number is already a member of the business.",
+  "errorInvitationAlreadyUsed": "This invitation has already been used.",
+  "errorInvitationSuperseded": "A newer invitation was sent. Use the latest invitation.",
+  "errorInvitationExpired": "This invitation has expired. Ask the owner to invite you again.",
+  "errorFileNotUploaded": "The file hasn't been uploaded yet.",
+  "errorProductInactive": "This product is inactive.",
+  "errorInsufficientStock": "Not enough stock in this godown.",
+  "errorOpeningStockExists": "This product already has stock movements in this godown, so opening stock can't be added.",
+  "errorInvalidOrderState": "This order can't be changed in its current state.",
+  "errorQuantityExceedsRemaining": "The quantity is more than what remains.",
+  "errorCreditLimitExceeded": "This would exceed the customer's credit limit.",
+  "errorInvalidDispatchState": "This dispatch can't be changed in its current state.",
+  "errorReversalWindowClosed": "The reversal period for this dispatch has ended. Record a return instead.",
+  "errorInvalidReturnState": "This return has already been inspected.",
+  "errorInvalidApprovalState": "This has already been approved or rejected.",
+  "errorOverAdjustment": "The amount is more than what is outstanding on the invoice.",
+  "businessListTitle": "Your businesses",
+  "businessListEmpty": "You're not part of any business yet. Create your own, or join one with an invite from its owner.",
+  "businessRoleOwner": "Owner",
+  "businessRoleWorker": "Worker",
+  "businessSuspended": "Suspended. Ask the owner to give you access again.",
+  "businessCreate": "Create a business",
+  "businessJoin": "Join with an invite",
+  "businessSwitch": "Switch business",
+  "businessNameLabel": "Business name",
+  "businessNameHelp": "You'll be the owner. You can invite workers later.",
+  "businessNameRequired": "Enter the business name.",
+  "businessCreateAction": "Create",
+  "businessLost": "You no longer have access to that business.",
+  "businessAwaitingAccess": "You've joined {business}. The owner hasn't given you access to anything yet. Ask them to set your permissions.",
+  "@businessAwaitingAccess": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTitle": "Join a business",
+  "joinHelp": "Paste the invite link or code the business owner sent you.",
+  "joinFromLinkHelp": "You opened an invite link. Join this business?",
+  "joinLinkLabel": "Invite link or code",
+  "joinPaste": "Paste",
+  "joinAction": "Join",
+  "joinRequired": "Paste the invite link or code.",
+  "joinNotFound": "This invite wasn't found, or it was sent to a different email. Make sure you signed in with the email the owner invited.",
+  "joinSuccess": "You joined {business}.",
+  "@joinSuccess": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBusiness": "Business",
+  "signInEmailTitle": "Sign in or sign up",
+  "signInEmailHelp": "Enter your email. We'll send you a 6-digit code. New to DispatchPay? This creates your account.",
+  "signInEmailLabel": "Email",
+  "signInEmailInvalid": "Enter a valid email address.",
+  "signInChangeEmail": "Change email",
+  "@signInCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMobileTitle": "Add your mobile number",
+  "profileMobileHelp": "Businesses you work with use it to reach you. It is needed before you can use a business.",
+  "profileMobileLabel": "Mobile number",
+  "profileMobileInvalid": "Enter a valid 10-digit Indian mobile number.",
+  "profileMobileSave": "Continue",
+  "profileMobileSaved": "Mobile number saved.",
+  "errorProfileIncomplete": "Add your mobile number first.",
+  "settingsEmail": "Email",
+  "settingsMobile": "Mobile number",
+  "settingsChange": "Change",
+  "mdClearSearch": "Clear search",
+  "mdRequired": "Required",
+  "mdEdit": "Edit",
+  "mdAliases": "Other names",
+  "mdAliasesEmpty": "No other names yet.",
+  "mdAliasAdd": "Add name",
+  "mdAliasLabel": "Other name",
+  "mdAliasHelp": "A name people also use for it, so searches and voice orders find it.",
+  "mdAmountInvalid": "Enter an amount in rupees, like 1250.50",
+  "mdMatched": "Matched: {aliases}",
+  "@mdMatched": {
+    "placeholders": {
+      "aliases": {
+        "type": "String"
+      }
+    }
+  },
+  "godownAdd": "Add godown",
+  "godownNameLabel": "Godown name",
+  "godownRename": "Rename godown",
+  "godownsEmpty": "No godowns yet.",
+  "productsSearchHint": "Search by name, SKU or other name",
+  "productsShowInactive": "Show inactive",
+  "productsEmpty": "No products found.",
+  "productAdd": "Add product",
+  "productEdit": "Edit product",
+  "productSku": "SKU",
+  "productSkuInvalid": "Use letters, digits and . _ / - (up to 64), starting with a letter or digit.",
+  "productName": "Name",
+  "productBaseUnit": "Base unit",
+  "productBaseUnitHelp": "Stock is counted in this unit. It cannot be changed later.",
+  "productBaseUnitFixed": "The base unit cannot be changed.",
+  "productBrand": "Brand",
+  "productPackSize": "Pack size",
+  "productPackSizeHelp": "For example 500 g or 1 L",
+  "productPrice": "Price",
+  "productPricePer": "Price per {unit}",
+  "@productPricePer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productPerUnit": "per {unit}",
+  "@productPerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productStatusActive": "Active",
+  "productStatusInactive": "Inactive",
+  "productUnits": "Other units",
+  "productConversionLine": "1 {unit} = {quantity}",
+  "@productConversionLine": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "productDeactivate": "Deactivate",
+  "productActivate": "Activate again",
+  "productDeactivateConfirm": "Deactivate {name}? It will no longer appear when picking products for new orders. Its history stays.",
+  "@productDeactivateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productPickerTitle": "Choose a product",
+  "conversionsTitle": "Other units",
+  "conversionsHelp": "How many {unit} are in one of each other unit. For example 1 BOX = 12 {unit}.",
+  "@conversionsHelp": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "conversionsEmpty": "Counted only in {unit}.",
+  "@conversionsEmpty": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "conversionUnit": "Unit",
+  "conversionFactor": "Equals",
+  "conversionAdd": "Add unit",
+  "conversionRemove": "Remove unit",
+  "conversionFactorInvalid": "Enter a number above 0 with up to 6 decimals.",
+  "conversionDuplicate": "This unit is already listed.",
+  "customersSearchHint": "Search by name, username, phone or other name",
+  "customersEmpty": "No customers found.",
+  "customerAdd": "Add customer",
+  "customerEdit": "Edit customer",
+  "customerUsername": "Username",
+  "customerUsernameHelp": "A short unique name, like sharma-stores",
+  "customerUsernameInvalid": "Use 3–40 letters, digits and . _ -, starting with a letter or digit.",
+  "customerName": "Name",
+  "customerContactPerson": "Contact person",
+  "customerPhone": "Phone",
+  "customerPhoneInvalid": "Enter a phone number of 6–20 digits.",
+  "customerAddress": "Address",
+  "customerCredit": "Credit",
+  "customerCreditLimit": "Credit limit",
+  "customerCreditLimitHelp": "Leave empty for no limit.",
+  "customerNoCreditLimit": "No limit",
+  "customerPaymentTerms": "Payment terms (days)",
+  "customerPaymentTermsHelp": "Days after the invoice date that payment is due.",
+  "customerPaymentTermsInvalid": "Enter 0 to 365 days.",
+  "customerTermsDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@customerTermsDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "customerOpeningBalance": "Opening balance",
+  "customerOpeningAmount": "Amount owed",
+  "customerOpeningAsOf": "As of",
+  "customerOpeningHelp": "What the customer already owed before you started using DispatchPay.",
+  "customerOpeningAdd": "Add"
+}

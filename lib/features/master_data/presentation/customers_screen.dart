@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/generated/models/customer_summary.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/paged_list.dart';
+import '../data/master_data_repository.dart';
+import 'common.dart';
+import 'customer_detail_screen.dart';
+import 'customer_form_screen.dart';
+
+/// Search customers by username, name, phone or alias. Members with
+/// `CUSTOMER_MANAGE` add them; tapping one opens its detail.
+class CustomersScreen extends ConsumerStatefulWidget {
+  const CustomersScreen({super.key});
+
+  @override
+  ConsumerState<CustomersScreen> createState() => _CustomersScreenState();
+}
+
+class _CustomersScreenState extends ConsumerState<CustomersScreen> {
+  var _list = GlobalKey<PagedListViewState<CustomerSummary>>();
+  String _query = '';
+
+  Future<void> _open(CustomerSummary customer) async {
+    await pushPage<void>(context, CustomerDetailScreen(customerId: customer.id!));
+    await _list.currentState?.refresh();
+  }
+
+  Future<void> _add() async {
+    final created = await pushPage<Object>(context, const CustomerFormScreen());
+    if (created != null) await _list.currentState?.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final repository = ref.read(masterDataRepositoryProvider);
+    final query = _query;
+    return Scaffold(
+      body: Column(
+        children: [
+          SearchBox(
+            hint: l10n.customersSearchHint,
+            onChanged: (q) => setState(() {
+              _query = q;
+              _list = GlobalKey();
+            }),
+          ),
+          Expanded(
+            child: PagedListView<CustomerSummary>(
+              key: _list,
+              loader: (next) => repository.customers(next, query: query),
+              emptyMessage: l10n.customersEmpty,
+              itemBuilder: (context, customer) => CustomerTile(customer: customer, onTap: () => _open(customer)),
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: holds(ref, 'CUSTOMER_MANAGE')
+          ? FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.add), label: Text(l10n.customerAdd))
+          : null,
+    );
+  }
+}
+
+/// One customer in a list or picker: name, username, contact and phone, and
+/// the aliases a search matched.
+class CustomerTile extends StatelessWidget {
+  const CustomerTile({super.key, required this.customer, this.onTap});
+
+  final CustomerSummary customer;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final details = [
+      '@${customer.username ?? ''}', // l10n-ignore
+      customer.contactPerson,
+      customer.phone,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+    final aliases = customer.matchedAliases ?? const <String>[];
+    return ListTile(
+      onTap: onTap,
+      leading: CircleAvatar(child: Text(_initial(customer.name))),
+      title: Text(customer.name ?? ''),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(details),
+          if (aliases.isNotEmpty)
+            Text(
+              l10n.mdMatched(aliases.join(', ')),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+            ),
+        ],
+      ),
+      isThreeLine: aliases.isNotEmpty,
+    );
+  }
+
+  static String _initial(String? name) {
+    final trimmed = name?.trim() ?? '';
+    return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase(); // l10n-ignore
+  }
+}

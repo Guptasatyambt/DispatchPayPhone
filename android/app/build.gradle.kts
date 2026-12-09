@@ -87,16 +87,24 @@ android {
 flutter {
     source = "../.."
 }
+
+// Firebase is configured for the prod flavor only: its google-services.json lives
+// in src/prod/. Dev and staging build without it (no Firebase app, no analytics,
+// sign-in through the backend's own OTP), so test data never reaches prod Firebase.
+googleServices {
+    missingGoogleServicesStrategy =
+        com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.IGNORE
+}
+
+// ...but a prod build without its Firebase config would ship without sign-in, so it fails.
+if (gradle.startParameter.taskNames.any { it.contains("Prod", ignoreCase = false) } &&
+    !file("src/prod/google-services.json").exists()
+) {
+    throw GradleException("android/app/src/prod/google-services.json is missing: prod builds need the Firebase config.")
+}
+
 dependencies {
-  // Import the Firebase BoM
-  implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
-
-
-  // TODO: Add the dependencies for Firebase products you want to use
-  // When using the BoM, don't specify versions in Firebase dependencies
-  implementation("com.google.firebase:firebase-analytics")
-
-
-  // Add the dependencies for any other desired Firebase products
-  // https://firebase.google.com/docs/android/setup#available-libraries
+    // Versions of all Firebase libraries come from the BoM.
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-analytics")
 }

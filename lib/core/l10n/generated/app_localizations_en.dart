@@ -1,0 +1,732 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'DispatchPay';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonEmpty => 'Nothing here yet';
+
+  @override
+  String commonReference(String id) {
+    return 'Reference: $id';
+  }
+
+  @override
+  String get futureUpdateBadge => 'Future update';
+
+  @override
+  String get futureUpdateTitle => 'Future update';
+
+  @override
+  String futureUpdateMessage(String feature) {
+    return 'This is a future update. $feature will be available in an upcoming version of DispatchPay.';
+  }
+
+  @override
+  String futureUpdateInline(String feature) {
+    return '$feature is a future update.';
+  }
+
+  @override
+  String get pendingScreenMessage => 'This screen is being built and arrives in a later milestone of this release.';
+
+  @override
+  String get navSectionOverview => 'Overview';
+
+  @override
+  String get navSectionMasterData => 'Master data';
+
+  @override
+  String get navSectionInventory => 'Inventory';
+
+  @override
+  String get navSectionSales => 'Sales and dispatch';
+
+  @override
+  String get navSectionReceivables => 'Receivables';
+
+  @override
+  String get navSectionPayments => 'Payments';
+
+  @override
+  String get navSectionTeam => 'Team';
+
+  @override
+  String get navSectionInsights => 'Insights';
+
+  @override
+  String get navSectionAccount => 'Account';
+
+  @override
+  String get featureHome => 'Home';
+
+  @override
+  String get featureGodowns => 'Godowns';
+
+  @override
+  String get featureProducts => 'Products';
+
+  @override
+  String get featureCustomers => 'Customers';
+
+  @override
+  String get featureImports => 'Imports';
+
+  @override
+  String get featureStock => 'Stock';
+
+  @override
+  String get featureOrders => 'Orders';
+
+  @override
+  String get featureDispatches => 'Dispatches';
+
+  @override
+  String get featureReturns => 'Returns';
+
+  @override
+  String get featureInvoices => 'Invoices';
+
+  @override
+  String get featureCreditNotes => 'Credit notes and adjustments';
+
+  @override
+  String get featureWorkers => 'Workers';
+
+  @override
+  String get featureAudit => 'Activity history';
+
+  @override
+  String get featureSettings => 'Settings';
+
+  @override
+  String get featureOwnershipTransfer => 'Ownership transfer';
+
+  @override
+  String get featurePaymentClaims => 'Payment claims';
+
+  @override
+  String get featureCashReceipts => 'Cash receipts';
+
+  @override
+  String get featureCheques => 'Cheques';
+
+  @override
+  String get featurePayments => 'Payments';
+
+  @override
+  String get featureAllocations => 'Payment allocation';
+
+  @override
+  String get featureInvoiceIssuance => 'Create invoices';
+
+  @override
+  String get featureVoiceCommands => 'Voice commands';
+
+  @override
+  String get featureOfflineSync => 'Offline sync';
+
+  @override
+  String get featureReports => 'Reports';
+
+  @override
+  String get featureExports => 'Exports';
+
+  @override
+  String get featureReminders => 'Payment reminders';
+
+  @override
+  String get featureNotifications => 'Notifications';
+
+  @override
+  String get homeWelcome => 'Welcome to DispatchPay';
+
+  @override
+  String get homeVoiceTooltip => 'Voice command';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'Phone language';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsEnvironment => 'Environment';
+
+  @override
+  String get settingsServer => 'Server';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signInSendCode => 'Send code';
+
+  @override
+  String get signInCodeTitle => 'Enter the code';
+
+  @override
+  String signInCodeSentTo(String email) {
+    return 'We emailed a 6-digit code to $email. Check your spam folder if it is not in your inbox.';
+  }
+
+  @override
+  String get signInCodeLabel => '6-digit code';
+
+  @override
+  String get signInVerify => 'Verify and sign in';
+
+  @override
+  String signInResendIn(String time) {
+    return 'Resend code in $time';
+  }
+
+  @override
+  String get signInResend => 'Resend code';
+
+  @override
+  String get signInCodeResent => 'A new code has been sent.';
+
+  @override
+  String signInAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Incorrect code. $count attempts left.',
+      one: 'Incorrect code. 1 attempt left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signInAttemptsExhausted => 'Too many incorrect codes. Request a new code.';
+
+  @override
+  String get signInCodeExpired => 'This code has expired. Request a new code.';
+
+  @override
+  String signInBlockedFor(String time) {
+    return 'Too many attempts. Try again in $time.';
+  }
+
+  @override
+  String get signInVerifying => 'Signing you in…';
+
+  @override
+  String get signInLanguageTooltip => 'Change language';
+
+  @override
+  String get errorInvalidOtp => 'That code isn\'t correct, or it has expired.';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsSignOut => 'Sign out';
+
+  @override
+  String get settingsSignOutAll => 'Sign out of all devices';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmMessage => 'You\'ll need your mobile number and a new code to sign in again.';
+
+  @override
+  String get signOutAllConfirmTitle => 'Sign out of all devices?';
+
+  @override
+  String get signOutAllConfirmMessage =>
+      'Every phone signed in to your account, including this one, will be signed out.';
+
+  @override
+  String get errorNetwork => 'Can\'t reach the server. Check your internet connection and try again.';
+
+  @override
+  String get errorTimeout => 'The server took too long to respond. Try again.';
+
+  @override
+  String get errorSessionExpired => 'Your session has ended. Please sign in again.';
+
+  @override
+  String get errorAccessDenied => 'You don\'t have permission to do this. Ask the business owner for access.';
+
+  @override
+  String get errorMembershipSuspended => 'Your access to this business is suspended. Contact the business owner.';
+
+  @override
+  String get errorNotFound => 'This record doesn\'t exist, or you can\'t access it.';
+
+  @override
+  String get errorValidation => 'Some details are not valid. Check the highlighted fields.';
+
+  @override
+  String get errorBusinessNotSelected => 'Select a business first.';
+
+  @override
+  String get errorConflict => 'This conflicts with existing data.';
+
+  @override
+  String get errorVersionConflict => 'Someone else changed this record. Review the latest version and try again.';
+
+  @override
+  String get errorIdempotencyKeyReused =>
+      'This action was already submitted with different details. Review it and submit again.';
+
+  @override
+  String errorRateLimited(int seconds) {
+    return 'Too many attempts. Try again in $seconds seconds.';
+  }
+
+  @override
+  String get errorRateLimitedNoTime => 'Too many attempts. Please wait a little and try again.';
+
+  @override
+  String get errorServer => 'Something went wrong on the server. Try again later.';
+
+  @override
+  String get errorUnexpected => 'Something went wrong. Try again.';
+
+  @override
+  String get errorAlreadyMember => 'This mobile number is already a member of the business.';
+
+  @override
+  String get errorInvitationAlreadyUsed => 'This invitation has already been used.';
+
+  @override
+  String get errorInvitationSuperseded => 'A newer invitation was sent. Use the latest invitation.';
+
+  @override
+  String get errorInvitationExpired => 'This invitation has expired. Ask the owner to invite you again.';
+
+  @override
+  String get errorFileNotUploaded => 'The file hasn\'t been uploaded yet.';
+
+  @override
+  String get errorProductInactive => 'This product is inactive.';
+
+  @override
+  String get errorInsufficientStock => 'Not enough stock in this godown.';
+
+  @override
+  String get errorOpeningStockExists =>
+      'This product already has stock movements in this godown, so opening stock can\'t be added.';
+
+  @override
+  String get errorInvalidOrderState => 'This order can\'t be changed in its current state.';
+
+  @override
+  String get errorQuantityExceedsRemaining => 'The quantity is more than what remains.';
+
+  @override
+  String get errorCreditLimitExceeded => 'This would exceed the customer\'s credit limit.';
+
+  @override
+  String get errorInvalidDispatchState => 'This dispatch can\'t be changed in its current state.';
+
+  @override
+  String get errorReversalWindowClosed => 'The reversal period for this dispatch has ended. Record a return instead.';
+
+  @override
+  String get errorInvalidReturnState => 'This return has already been inspected.';
+
+  @override
+  String get errorInvalidApprovalState => 'This has already been approved or rejected.';
+
+  @override
+  String get errorOverAdjustment => 'The amount is more than what is outstanding on the invoice.';
+
+  @override
+  String get businessListTitle => 'Your businesses';
+
+  @override
+  String get businessListEmpty =>
+      'You\'re not part of any business yet. Create your own, or join one with an invite from its owner.';
+
+  @override
+  String get businessRoleOwner => 'Owner';
+
+  @override
+  String get businessRoleWorker => 'Worker';
+
+  @override
+  String get businessSuspended => 'Suspended. Ask the owner to give you access again.';
+
+  @override
+  String get businessCreate => 'Create a business';
+
+  @override
+  String get businessJoin => 'Join with an invite';
+
+  @override
+  String get businessSwitch => 'Switch business';
+
+  @override
+  String get businessNameLabel => 'Business name';
+
+  @override
+  String get businessNameHelp => 'You\'ll be the owner. You can invite workers later.';
+
+  @override
+  String get businessNameRequired => 'Enter the business name.';
+
+  @override
+  String get businessCreateAction => 'Create';
+
+  @override
+  String get businessLost => 'You no longer have access to that business.';
+
+  @override
+  String businessAwaitingAccess(String business) {
+    return 'You\'ve joined $business. The owner hasn\'t given you access to anything yet. Ask them to set your permissions.';
+  }
+
+  @override
+  String get joinTitle => 'Join a business';
+
+  @override
+  String get joinHelp => 'Paste the invite link or code the business owner sent you.';
+
+  @override
+  String get joinFromLinkHelp => 'You opened an invite link. Join this business?';
+
+  @override
+  String get joinLinkLabel => 'Invite link or code';
+
+  @override
+  String get joinPaste => 'Paste';
+
+  @override
+  String get joinAction => 'Join';
+
+  @override
+  String get joinRequired => 'Paste the invite link or code.';
+
+  @override
+  String get joinNotFound =>
+      'This invite wasn\'t found, or it was sent to a different email. Make sure you signed in with the email the owner invited.';
+
+  @override
+  String joinSuccess(String business) {
+    return 'You joined $business.';
+  }
+
+  @override
+  String get settingsBusiness => 'Business';
+
+  @override
+  String get signInEmailTitle => 'Sign in or sign up';
+
+  @override
+  String get signInEmailHelp =>
+      'Enter your email. We\'ll send you a 6-digit code. New to DispatchPay? This creates your account.';
+
+  @override
+  String get signInEmailLabel => 'Email';
+
+  @override
+  String get signInEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get signInChangeEmail => 'Change email';
+
+  @override
+  String get profileMobileTitle => 'Add your mobile number';
+
+  @override
+  String get profileMobileHelp =>
+      'Businesses you work with use it to reach you. It is needed before you can use a business.';
+
+  @override
+  String get profileMobileLabel => 'Mobile number';
+
+  @override
+  String get profileMobileInvalid => 'Enter a valid 10-digit Indian mobile number.';
+
+  @override
+  String get profileMobileSave => 'Continue';
+
+  @override
+  String get profileMobileSaved => 'Mobile number saved.';
+
+  @override
+  String get errorProfileIncomplete => 'Add your mobile number first.';
+
+  @override
+  String get settingsEmail => 'Email';
+
+  @override
+  String get settingsMobile => 'Mobile number';
+
+  @override
+  String get settingsChange => 'Change';
+
+  @override
+  String get mdClearSearch => 'Clear search';
+
+  @override
+  String get mdRequired => 'Required';
+
+  @override
+  String get mdEdit => 'Edit';
+
+  @override
+  String get mdAliases => 'Other names';
+
+  @override
+  String get mdAliasesEmpty => 'No other names yet.';
+
+  @override
+  String get mdAliasAdd => 'Add name';
+
+  @override
+  String get mdAliasLabel => 'Other name';
+
+  @override
+  String get mdAliasHelp => 'A name people also use for it, so searches and voice orders find it.';
+
+  @override
+  String get mdAmountInvalid => 'Enter an amount in rupees, like 1250.50';
+
+  @override
+  String mdMatched(String aliases) {
+    return 'Matched: $aliases';
+  }
+
+  @override
+  String get godownAdd => 'Add godown';
+
+  @override
+  String get godownNameLabel => 'Godown name';
+
+  @override
+  String get godownRename => 'Rename godown';
+
+  @override
+  String get godownsEmpty => 'No godowns yet.';
+
+  @override
+  String get productsSearchHint => 'Search by name, SKU or other name';
+
+  @override
+  String get productsShowInactive => 'Show inactive';
+
+  @override
+  String get productsEmpty => 'No products found.';
+
+  @override
+  String get productAdd => 'Add product';
+
+  @override
+  String get productEdit => 'Edit product';
+
+  @override
+  String get productSku => 'SKU';
+
+  @override
+  String get productSkuInvalid => 'Use letters, digits and . _ / - (up to 64), starting with a letter or digit.';
+
+  @override
+  String get productName => 'Name';
+
+  @override
+  String get productBaseUnit => 'Base unit';
+
+  @override
+  String get productBaseUnitHelp => 'Stock is counted in this unit. It cannot be changed later.';
+
+  @override
+  String get productBaseUnitFixed => 'The base unit cannot be changed.';
+
+  @override
+  String get productBrand => 'Brand';
+
+  @override
+  String get productPackSize => 'Pack size';
+
+  @override
+  String get productPackSizeHelp => 'For example 500 g or 1 L';
+
+  @override
+  String get productPrice => 'Price';
+
+  @override
+  String productPricePer(String unit) {
+    return 'Price per $unit';
+  }
+
+  @override
+  String productPerUnit(String unit) {
+    return 'per $unit';
+  }
+
+  @override
+  String get productStatusActive => 'Active';
+
+  @override
+  String get productStatusInactive => 'Inactive';
+
+  @override
+  String get productUnits => 'Other units';
+
+  @override
+  String productConversionLine(String unit, String quantity) {
+    return '1 $unit = $quantity';
+  }
+
+  @override
+  String get productDeactivate => 'Deactivate';
+
+  @override
+  String get productActivate => 'Activate again';
+
+  @override
+  String productDeactivateConfirm(String name) {
+    return 'Deactivate $name? It will no longer appear when picking products for new orders. Its history stays.';
+  }
+
+  @override
+  String get productPickerTitle => 'Choose a product';
+
+  @override
+  String get conversionsTitle => 'Other units';
+
+  @override
+  String conversionsHelp(String unit) {
+    return 'How many $unit are in one of each other unit. For example 1 BOX = 12 $unit.';
+  }
+
+  @override
+  String conversionsEmpty(String unit) {
+    return 'Counted only in $unit.';
+  }
+
+  @override
+  String get conversionUnit => 'Unit';
+
+  @override
+  String get conversionFactor => 'Equals';
+
+  @override
+  String get conversionAdd => 'Add unit';
+
+  @override
+  String get conversionRemove => 'Remove unit';
+
+  @override
+  String get conversionFactorInvalid => 'Enter a number above 0 with up to 6 decimals.';
+
+  @override
+  String get conversionDuplicate => 'This unit is already listed.';
+
+  @override
+  String get customersSearchHint => 'Search by name, username, phone or other name';
+
+  @override
+  String get customersEmpty => 'No customers found.';
+
+  @override
+  String get customerAdd => 'Add customer';
+
+  @override
+  String get customerEdit => 'Edit customer';
+
+  @override
+  String get customerUsername => 'Username';
+
+  @override
+  String get customerUsernameHelp => 'A short unique name, like sharma-stores';
+
+  @override
+  String get customerUsernameInvalid => 'Use 3–40 letters, digits and . _ -, starting with a letter or digit.';
+
+  @override
+  String get customerName => 'Name';
+
+  @override
+  String get customerContactPerson => 'Contact person';
+
+  @override
+  String get customerPhone => 'Phone';
+
+  @override
+  String get customerPhoneInvalid => 'Enter a phone number of 6–20 digits.';
+
+  @override
+  String get customerAddress => 'Address';
+
+  @override
+  String get customerCredit => 'Credit';
+
+  @override
+  String get customerCreditLimit => 'Credit limit';
+
+  @override
+  String get customerCreditLimitHelp => 'Leave empty for no limit.';
+
+  @override
+  String get customerNoCreditLimit => 'No limit';
+
+  @override
+  String get customerPaymentTerms => 'Payment terms (days)';
+
+  @override
+  String get customerPaymentTermsHelp => 'Days after the invoice date that payment is due.';
+
+  @override
+  String get customerPaymentTermsInvalid => 'Enter 0 to 365 days.';
+
+  @override
+  String customerTermsDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String get customerOpeningBalance => 'Opening balance';
+
+  @override
+  String get customerOpeningAmount => 'Amount owed';
+
+  @override
+  String get customerOpeningAsOf => 'As of';
+
+  @override
+  String get customerOpeningHelp => 'What the customer already owed before you started using DispatchPay.';
+
+  @override
+  String get customerOpeningAdd => 'Add';
+}

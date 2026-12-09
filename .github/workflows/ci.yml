@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.9
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generated code matches api/openapi.json and sources
+        run: |
+          dart run tool/update_api.dart --no-fetch
+          git add -N .
+          git diff --exit-code -- lib/ || (echo "::error::Generated code is stale. Run 'dart run tool/update_api.dart --no-fetch' and commit." && exit 1)
+
+      - name: Localization (Hindi/English parity, no hard-coded UI text)
+        run: dart run tool/check_l10n.dart
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build dev APK
+        run: flutter build apk --flavor dev --debug --dart-define-from-file=config/dev.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-dev-debug
+          path: build/app/outputs/flutter-apk/app-dev-debug.apk
+          retention-days: 14

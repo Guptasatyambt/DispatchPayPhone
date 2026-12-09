@@ -1,0 +1,26 @@
+# Generates the backend API client from the committed springdoc spec.
+# Refresh the spec and regenerate with: dart run tool/update_api.dart
+swagger_parser:
+  # Derived from api/openapi.json by tool/update_api.dart (calendar dates as strings).
+  schema_path: api/openapi.generator.json
+  output_directory: lib/core/api/generated
+  name: dispatchpay_api
+  language: dart
+  json_serializer: freezed
+  use_freezed3: true
+  root_client: true
+  root_client_name: DispatchPayApi
+  client_postfix: Client
+  put_clients_in_folder: true
+  # Method names come from the backend operationIds (productSearch, dispatchConfirm, ...).
+  path_method_name: false
+  # The backend may add enum values before the app learns them; unknown values
+  # must not crash parsing.
+  unknown_enum_value: true
+  enums_to_json: true
+  # Added by the network layer from the selected business, never per call.
+  # Idempotency-Key stays a method parameter: the caller owns the key for a user's intent.
+  skipped_parameters:
+    - X-Business-Id
+  # PATCH endpoints for customers, dispatches, orders and products take an untyped
+  # JSON object (built as a Map by the app), so presence flags are not needed here.
