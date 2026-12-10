@@ -3997,6 +3997,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inspection note (needed for Other)'**
   String get inspectNoteNeeded;
+
+  /// No description provided for @invoicesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by invoice number'**
+  String get invoicesSearchHint;
+
+  /// No description provided for @invoicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices here.'**
+  String get invoicesEmpty;
+
+  /// No description provided for @invoicesFilterOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get invoicesFilterOpen;
+
+  /// No description provided for @invoicesFilterOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get invoicesFilterOverdue;
+
+  /// No description provided for @invoicesFilterReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get invoicesFilterReview;
+
+  /// No description provided for @invoicesFilterSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get invoicesFilterSettled;
+
+  /// No description provided for @invoiceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String invoiceDue(String date);
+
+  /// No description provided for @invoiceOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get invoiceOutstanding;
+
+  /// No description provided for @invoiceOutstandingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due'**
+  String invoiceOutstandingShort(String amount);
+
+  /// No description provided for @invoiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice date'**
+  String get invoiceDate;
+
+  /// No description provided for @invoiceDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get invoiceDueDate;
+
+  /// No description provided for @invoiceDueDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'From the customer\'s payment terms'**
+  String get invoiceDueDefault;
+
+  /// No description provided for @invoiceGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods'**
+  String get invoiceGoods;
+
+  /// No description provided for @invoiceSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get invoiceSource;
+
+  /// No description provided for @invoiceSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'In DispatchPay'**
+  String get invoiceSourceManual;
+
+  /// No description provided for @invoiceSourceExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'From another system, e.g. Tally'**
+  String get invoiceSourceExternal;
+
+  /// No description provided for @invoiceSourceImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get invoiceSourceImported;
+
+  /// No description provided for @invoiceReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A linked dispatch was reversed. Check this invoice, give a credit note if needed, then mark it reviewed.'**
+  String get invoiceReviewHelp;
+
+  /// No description provided for @invoiceReviewResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark reviewed'**
+  String get invoiceReviewResolve;
+
+  /// No description provided for @invoiceReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done'**
+  String get invoiceReviewNote;
+
+  /// No description provided for @invoiceReviewNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what was done.'**
+  String get invoiceReviewNoteRequired;
+
+  /// No description provided for @invoiceReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked reviewed'**
+  String get invoiceReviewed;
+
+  /// No description provided for @invoiceLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link invoice'**
+  String get invoiceLink;
+
+  /// No description provided for @invoiceLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the bill made for this dispatch, e.g. in Tally, or pick one already recorded for this customer.'**
+  String get invoiceLinkHelp;
+
+  /// No description provided for @invoiceWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'At order prices: goods {goods}, discount {discount}, tax {tax}'**
+  String invoiceWorth(String goods, String discount, String tax);
+
+  /// No description provided for @invoiceLinkNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New invoice'**
+  String get invoiceLinkNew;
+
+  /// No description provided for @invoiceLinkExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing invoice'**
+  String get invoiceLinkExisting;
+
+  /// No description provided for @invoiceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number'**
+  String get invoiceNumber;
+
+  /// No description provided for @invoiceNumberRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the invoice number.'**
+  String get invoiceNumberRequired;
+
+  /// No description provided for @invoiceGoodsAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods amount'**
+  String get invoiceGoodsAmount;
+
+  /// No description provided for @invoiceDiscountAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get invoiceDiscountAmount;
+
+  /// No description provided for @invoiceTaxAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get invoiceTaxAmount;
+
+  /// No description provided for @invoiceAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in rupees, e.g. 28.50'**
+  String get invoiceAmountInvalid;
+
+  /// No description provided for @invoiceChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an invoice'**
+  String get invoiceChoose;
+
+  /// No description provided for @invoiceChooseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an invoice.'**
+  String get invoiceChooseRequired;
+
+  /// No description provided for @invoiceLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {number} linked'**
+  String invoiceLinked(String number);
+
+  /// No description provided for @invoiceLinkedInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked invoices'**
+  String get invoiceLinkedInvoices;
+
+  /// No description provided for @invoiceNumberTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An invoice with this number is already recorded with other details. Pick it under Existing invoice.'**
+  String get invoiceNumberTaken;
+
+  /// No description provided for @invoicesNoneToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no open invoices.'**
+  String get invoicesNoneToPick;
+
+  /// No description provided for @creditNotesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit notes'**
+  String get creditNotesTab;
+
+  /// No description provided for @adjustmentsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustments'**
+  String get adjustmentsTab;
+
+  /// No description provided for @creditsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get creditsPending;
+
+  /// No description provided for @creditApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get creditApproved;
+
+  /// No description provided for @creditRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get creditRejected;
+
+  /// No description provided for @creditNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No credit notes here.'**
+  String get creditNotesEmpty;
+
+  /// No description provided for @adjustmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No adjustments here.'**
+  String get adjustmentsEmpty;
+
+  /// No description provided for @creditNoteNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New credit note'**
+  String get creditNoteNew;
+
+  /// No description provided for @adjustmentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New adjustment'**
+  String get adjustmentNew;
+
+  /// No description provided for @creditReasonSalesReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods returned'**
+  String get creditReasonSalesReturn;
+
+  /// No description provided for @creditReasonPriceCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Price correction'**
+  String get creditReasonPriceCorrection;
+
+  /// No description provided for @creditReasonQualityClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality claim'**
+  String get creditReasonQualityClaim;
+
+  /// No description provided for @creditReasonScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheme'**
+  String get creditReasonScheme;
+
+  /// No description provided for @adjustmentTds.
+  ///
+  /// In en, this message translates to:
+  /// **'TDS'**
+  String get adjustmentTds;
+
+  /// No description provided for @adjustmentWriteOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Write-off'**
+  String get adjustmentWriteOff;
+
+  /// No description provided for @adjustmentRoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Round-off'**
+  String get adjustmentRoundOff;
+
+  /// No description provided for @creditOnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'On account (no invoice)'**
+  String get creditOnAccount;
+
+  /// No description provided for @creditInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get creditInvoice;
+
+  /// No description provided for @creditDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get creditDate;
+
+  /// No description provided for @creditToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get creditToday;
+
+  /// No description provided for @creditType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get creditType;
+
+  /// No description provided for @creditNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowers what the customer owes, once approved. Against an invoice it can\'t be more than is outstanding.'**
+  String get creditNoteHelp;
+
+  /// No description provided for @adjustmentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For TDS deducted, a discount given, a small balance rounded off or an amount written off. Counts once approved.'**
+  String get adjustmentHelp;
+
+  /// No description provided for @adjustmentNoteNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (needed for a write-off)'**
+  String get adjustmentNoteNeeded;
+
+  /// No description provided for @creditAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero, in rupees.'**
+  String get creditAmountInvalid;
+
+  /// No description provided for @creditForReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'For return {number}'**
+  String creditForReturn(String number);
+
+  /// No description provided for @creditCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} sent for approval'**
+  String creditCreated(String number);
+
+  /// No description provided for @creditApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get creditApprove;
+
+  /// No description provided for @creditReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get creditReject;
+
+  /// No description provided for @creditApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {number}?'**
+  String creditApproveTitle(String number);
+
+  /// No description provided for @creditApproveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} will owe {amount} less.'**
+  String creditApproveBody(String customer, String amount);
+
+  /// No description provided for @creditRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject {number}?'**
+  String creditRejectTitle(String number);
+
+  /// No description provided for @creditRejectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will never count.'**
+  String get creditRejectBody;
+
+  /// No description provided for @creditOwnNeedsOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else must approve what you created.'**
+  String get creditOwnNeedsOther;
+
+  /// No description provided for @creditCreatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}'**
+  String creditCreatedOn(String date);
+
+  /// No description provided for @creditDecisionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision note'**
+  String get creditDecisionNote;
+
+  /// No description provided for @statementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get statementTitle;
+
+  /// No description provided for @statementFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get statementFrom;
+
+  /// No description provided for @statementTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get statementTo;
+
+  /// No description provided for @statementFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The start'**
+  String get statementFromStart;
+
+  /// No description provided for @statementClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance'**
+  String get statementClosing;
+
+  /// No description provided for @statementBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {amount}'**
+  String statementBalance(String amount);
+
+  /// No description provided for @statementEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries in this period.'**
+  String get statementEmpty;
+
+  /// No description provided for @statementTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed {debit} · Credited {credit}'**
+  String statementTotals(String debit, String credit);
+
+  /// No description provided for @statementAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} adjustment'**
+  String statementAdjustment(String type);
+
+  /// No description provided for @chargeOnTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'On the total'**
+  String get chargeOnTotal;
+
+  /// No description provided for @chargePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Per unit'**
+  String get chargePerUnit;
+
+  /// No description provided for @chargeRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate per unit'**
+  String get chargeRate;
+
+  /// No description provided for @chargeComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'= {amount} for {quantities}'**
+  String chargeComputed(String amount, String quantities);
+
+  /// No description provided for @chargeNoQuantities.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter product quantities first.'**
+  String get chargeNoQuantities;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

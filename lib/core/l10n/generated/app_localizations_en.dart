@@ -2174,4 +2174,304 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspectNoteNeeded => 'Inspection note (needed for Other)';
+
+  @override
+  String get invoicesSearchHint => 'Search by invoice number';
+
+  @override
+  String get invoicesEmpty => 'No invoices here.';
+
+  @override
+  String get invoicesFilterOpen => 'Open';
+
+  @override
+  String get invoicesFilterOverdue => 'Overdue';
+
+  @override
+  String get invoicesFilterReview => 'Needs review';
+
+  @override
+  String get invoicesFilterSettled => 'Settled';
+
+  @override
+  String invoiceDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get invoiceOutstanding => 'Outstanding';
+
+  @override
+  String invoiceOutstandingShort(String amount) {
+    return '$amount due';
+  }
+
+  @override
+  String get invoiceDate => 'Invoice date';
+
+  @override
+  String get invoiceDueDate => 'Due date';
+
+  @override
+  String get invoiceDueDefault => 'From the customer\'s payment terms';
+
+  @override
+  String get invoiceGoods => 'Goods';
+
+  @override
+  String get invoiceSource => 'Recorded';
+
+  @override
+  String get invoiceSourceManual => 'In DispatchPay';
+
+  @override
+  String get invoiceSourceExternal => 'From another system, e.g. Tally';
+
+  @override
+  String get invoiceSourceImported => 'Imported';
+
+  @override
+  String get invoiceReviewHelp =>
+      'A linked dispatch was reversed. Check this invoice, give a credit note if needed, then mark it reviewed.';
+
+  @override
+  String get invoiceReviewResolve => 'Mark reviewed';
+
+  @override
+  String get invoiceReviewNote => 'What was done';
+
+  @override
+  String get invoiceReviewNoteRequired => 'Say what was done.';
+
+  @override
+  String get invoiceReviewed => 'Marked reviewed';
+
+  @override
+  String get invoiceLink => 'Link invoice';
+
+  @override
+  String get invoiceLinkHelp =>
+      'Record the bill made for this dispatch, e.g. in Tally, or pick one already recorded for this customer.';
+
+  @override
+  String invoiceWorth(String goods, String discount, String tax) {
+    return 'At order prices: goods $goods, discount $discount, tax $tax';
+  }
+
+  @override
+  String get invoiceLinkNew => 'New invoice';
+
+  @override
+  String get invoiceLinkExisting => 'Existing invoice';
+
+  @override
+  String get invoiceNumber => 'Invoice number';
+
+  @override
+  String get invoiceNumberRequired => 'Enter the invoice number.';
+
+  @override
+  String get invoiceGoodsAmount => 'Goods amount';
+
+  @override
+  String get invoiceDiscountAmount => 'Discount';
+
+  @override
+  String get invoiceTaxAmount => 'Tax';
+
+  @override
+  String get invoiceAmountInvalid => 'Enter an amount in rupees, e.g. 28.50';
+
+  @override
+  String get invoiceChoose => 'Choose an invoice';
+
+  @override
+  String get invoiceChooseRequired => 'Choose an invoice.';
+
+  @override
+  String invoiceLinked(String number) {
+    return 'Invoice $number linked';
+  }
+
+  @override
+  String get invoiceLinkedInvoices => 'Linked invoices';
+
+  @override
+  String get invoiceNumberTaken =>
+      'An invoice with this number is already recorded with other details. Pick it under Existing invoice.';
+
+  @override
+  String get invoicesNoneToPick => 'This customer has no open invoices.';
+
+  @override
+  String get creditNotesTab => 'Credit notes';
+
+  @override
+  String get adjustmentsTab => 'Adjustments';
+
+  @override
+  String get creditsPending => 'Waiting for approval';
+
+  @override
+  String get creditApproved => 'Approved';
+
+  @override
+  String get creditRejected => 'Rejected';
+
+  @override
+  String get creditNotesEmpty => 'No credit notes here.';
+
+  @override
+  String get adjustmentsEmpty => 'No adjustments here.';
+
+  @override
+  String get creditNoteNew => 'New credit note';
+
+  @override
+  String get adjustmentNew => 'New adjustment';
+
+  @override
+  String get creditReasonSalesReturn => 'Goods returned';
+
+  @override
+  String get creditReasonPriceCorrection => 'Price correction';
+
+  @override
+  String get creditReasonQualityClaim => 'Quality claim';
+
+  @override
+  String get creditReasonScheme => 'Scheme';
+
+  @override
+  String get adjustmentTds => 'TDS';
+
+  @override
+  String get adjustmentWriteOff => 'Write-off';
+
+  @override
+  String get adjustmentRoundOff => 'Round-off';
+
+  @override
+  String get creditOnAccount => 'On account (no invoice)';
+
+  @override
+  String get creditInvoice => 'Invoice';
+
+  @override
+  String get creditDate => 'Date';
+
+  @override
+  String get creditToday => 'Today';
+
+  @override
+  String get creditType => 'Type';
+
+  @override
+  String get creditNoteHelp =>
+      'Lowers what the customer owes, once approved. Against an invoice it can\'t be more than is outstanding.';
+
+  @override
+  String get adjustmentHelp =>
+      'For TDS deducted, a discount given, a small balance rounded off or an amount written off. Counts once approved.';
+
+  @override
+  String get adjustmentNoteNeeded => 'Note (needed for a write-off)';
+
+  @override
+  String get creditAmountInvalid => 'Enter an amount above zero, in rupees.';
+
+  @override
+  String creditForReturn(String number) {
+    return 'For return $number';
+  }
+
+  @override
+  String creditCreated(String number) {
+    return '$number sent for approval';
+  }
+
+  @override
+  String get creditApprove => 'Approve';
+
+  @override
+  String get creditReject => 'Reject';
+
+  @override
+  String creditApproveTitle(String number) {
+    return 'Approve $number?';
+  }
+
+  @override
+  String creditApproveBody(String customer, String amount) {
+    return '$customer will owe $amount less.';
+  }
+
+  @override
+  String creditRejectTitle(String number) {
+    return 'Reject $number?';
+  }
+
+  @override
+  String get creditRejectBody => 'It will never count.';
+
+  @override
+  String get creditOwnNeedsOther => 'Someone else must approve what you created.';
+
+  @override
+  String creditCreatedOn(String date) {
+    return 'Created $date';
+  }
+
+  @override
+  String get creditDecisionNote => 'Decision note';
+
+  @override
+  String get statementTitle => 'Statement';
+
+  @override
+  String get statementFrom => 'From';
+
+  @override
+  String get statementTo => 'To';
+
+  @override
+  String get statementFromStart => 'The start';
+
+  @override
+  String get statementClosing => 'Closing balance';
+
+  @override
+  String statementBalance(String amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String get statementEmpty => 'No entries in this period.';
+
+  @override
+  String statementTotals(String debit, String credit) {
+    return 'Billed $debit · Credited $credit';
+  }
+
+  @override
+  String statementAdjustment(String type) {
+    return '$type adjustment';
+  }
+
+  @override
+  String get chargeOnTotal => 'On the total';
+
+  @override
+  String get chargePerUnit => 'Per unit';
+
+  @override
+  String get chargeRate => 'Rate per unit';
+
+  @override
+  String chargeComputed(String amount, String quantities) {
+    return '= $amount for $quantities';
+  }
+
+  @override
+  String get chargeNoQuantities => 'Enter product quantities first.';
 }

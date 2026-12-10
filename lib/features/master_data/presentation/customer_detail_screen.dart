@@ -7,6 +7,8 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../receivables/presentation/invoices_screen.dart';
+import '../../receivables/presentation/statement_screen.dart';
 import '../data/master_data_repository.dart';
 import 'common.dart';
 import 'customer_form_screen.dart';
@@ -100,6 +102,23 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
         if (customer.contactPerson != null) DetailRow(l10n.customerContactPerson, Text(customer.contactPerson!)),
         if (customer.phone != null) DetailRow(l10n.customerPhone, Text(customer.phone!)),
         if (customer.address != null) DetailRow(l10n.customerAddress, Text(customer.address!)),
+        if (holds(ref, 'INVOICE_READ')) ...[
+          SectionHeader(l10n.navSectionReceivables),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(l10n.statementTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () =>
+                pushPage<void>(context, StatementScreen(customerId: customer.id!, customerName: customer.name ?? '')),
+          ),
+          ListTile(
+            leading: const Icon(Icons.request_quote_outlined),
+            title: Text(l10n.featureInvoices),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () =>
+                pushPage<void>(context, InvoicesScreen(customerId: customer.id, customerName: customer.name ?? '')),
+          ),
+        ],
         if (canSeeCredit && credit != null) ...[
           SectionHeader(l10n.customerCredit),
           DetailRow(

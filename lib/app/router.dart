@@ -19,6 +19,8 @@ import '../features/master_data/presentation/products_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
 import '../features/profile/data/profile.dart';
 import '../features/profile/presentation/mobile_profile_screen.dart';
+import '../features/receivables/presentation/credits_screen.dart';
+import '../features/receivables/presentation/invoices_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_screen.dart';
@@ -38,6 +40,8 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.orders: (_) => const OrdersScreen(),
   AppFeature.dispatches: (_) => const DispatchesScreen(),
   AppFeature.returns: (_) => const ReturnsScreen(),
+  AppFeature.invoices: (_) => const InvoicesScreen(),
+  AppFeature.creditNotes: (_) => const CreditsScreen(),
 };
 
 /// Screens inside the business shell: they need a selected business.

@@ -12,6 +12,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../receivables/data/receivables_repository.dart';
+import '../../receivables/presentation/credit_detail_screen.dart';
+import '../../receivables/presentation/credit_editor_screen.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_detail_screen.dart';
 import 'dispatch_texts.dart';
@@ -38,11 +41,33 @@ class ReturnDetailScreen extends ConsumerWidget {
     }
   }
 
+  /// A credit note for the returned goods, pending approval.
+  Future<void> _creditNote(BuildContext context, ReturnView returned) async {
+    final l10n = context.l10n;
+    final created = await pushPage<CreditCreated>(
+      context,
+      CreditEditorScreen(
+        kind: CreditKind.creditNote,
+        customerId: returned.customer?.id,
+        customerName: returned.customer?.name,
+        returnId: returned.id,
+        returnLabel: returned.number,
+      ),
+    );
+    if (created == null || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.creditCreated(created.number))));
+    await pushPage<void>(context, CreditDetailScreen(kind: CreditKind.creditNote, creditId: created.id));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final returned = ref.watch(returnProvider(returnId));
     final canInspect = returned.value?.status?.json == ReturnStatus.received && holds(ref, 'RETURN_RECORD');
+    final canCredit =
+        returned.value?.creditNoteDecision?.json == CreditNoteDecision.required && holds(ref, 'RECEIVABLE_ADJUST');
     final dispatchId = returned.value?.dispatch?.id;
     return Scaffold(
       appBar: AppBar(title: Text(returnTitle(l10n, returned.value?.number))),
@@ -59,13 +84,25 @@ class ReturnDetailScreen extends ConsumerWidget {
         AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(returnProvider(returnId))),
         _ => const LoadingView(),
       },
-      bottomNavigationBar: canInspect
+      bottomNavigationBar: canInspect || canCredit
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: FilledButton(
-                  onPressed: () => _inspect(context, ref, returned.value!),
-                  child: Text(l10n.returnInspect),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  children: [
+                    if (canCredit)
+                      OutlinedButton(
+                        onPressed: () => _creditNote(context, returned.value!),
+                        child: Text(l10n.creditNoteNew),
+                      ),
+                    if (canInspect)
+                      FilledButton(
+                        onPressed: () => _inspect(context, ref, returned.value!),
+                        child: Text(l10n.returnInspect),
+                      ),
+                  ],
                 ),
               ),
             )

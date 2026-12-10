@@ -456,6 +456,38 @@ void main() {
     expect(h.backend.requests.where((r) => r.path.endsWith('/confirm')), isEmpty);
   });
 
+  testWidgets('a charge can be per unit of goods, counting each line in its own unit', (tester) async {
+    final data = FakeOrders()
+      ..addDraft(
+        lines: [
+          {'productId': 'p1', 'quantity': '3', 'unit': 'BOX', 'unitPrice': 30000},
+          {'productId': 'p2', 'quantity': '20', 'unitPrice': 9000},
+        ],
+      );
+    final (h, _) = await openOrders(tester, data: data);
+    await openOrder(tester, 'Drafts');
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    // The draft has a ₹50 freight on the total; make it ₹5 per unit.
+    await tapVisible(tester, find.text('Per unit'));
+    await enter(tester, 'Rate per unit', '5');
+    await reveal(tester, find.text('= ₹115.00 for 3 BOX + 20 KG'));
+
+    await tapVisible(tester, find.text('Save draft'));
+    final request = requestBody(h.backend.lastRequest('PATCH', '/v1/orders/o2'));
+    expect(request['charges'], [
+      {'label': 'Freight · ₹5.00/unit', 'amount': 11500},
+    ]);
+    await reveal(tester, find.text('Freight · ₹5.00/unit'));
+
+    // Editing again shows the rate, not the amount.
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('= ₹115.00 for 3 BOX + 20 KG'));
+    expect(find.widgetWithText(TextField, 'Freight'), findsOneWidget);
+  });
+
   testWidgets('edits a draft, and a conflicting edit reloads it', (tester) async {
     final data = FakeOrders()..addDraft();
     final (h, _) = await openOrders(tester, data: data);

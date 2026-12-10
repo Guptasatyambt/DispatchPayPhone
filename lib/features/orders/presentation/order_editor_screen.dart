@@ -25,6 +25,7 @@ import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
 import '../../master_data/presentation/products_screen.dart';
 import '../data/order_repository.dart';
+import 'charge_row.dart';
 
 /// What the line will cost, worked out as the backend does (paise, half-up
 /// at each step), or null without a price. Only an estimate for the editor:
@@ -111,22 +112,6 @@ class _LineEdit {
   }
 }
 
-class _ChargeEdit {
-  _ChargeEdit({String label = '', String amount = ''})
-    : label = TextEditingController(text: label),
-      amount = TextEditingController(text: amount);
-
-  final TextEditingController label;
-  final TextEditingController amount;
-  String? labelError;
-  String? amountError;
-
-  void dispose() {
-    label.dispose();
-    amount.dispose();
-  }
-}
-
 /// Writes a new order as a draft, or changes a draft: customer, godown,
 /// dates, products with quantity, unit, price, discount and tax, and extra
 /// charges. Nothing is reserved or owed until the draft is confirmed.
@@ -153,8 +138,7 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
   late final _note = TextEditingController(text: _order?.note ?? '');
   late final _lines = [for (final l in _order?.lines ?? const <OrderLineView>[]) _LineEdit.fromView(l)];
   late final _charges = [
-    for (final c in _order?.charges ?? const <OrderChargeView>[])
-      _ChargeEdit(label: c.label ?? '', amount: Money.toInputText(c.amount ?? 0)),
+    for (final c in _order?.charges ?? const <OrderChargeView>[]) ChargeEdit.saved(c.label ?? '', c.amount ?? 0),
   ];
   final _key = CommandKey();
 
@@ -165,6 +149,12 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
   String? _linesError;
 
   bool get _editing => _order != null;
+
+  /// Each line's quantity in its own unit, for per-unit charges; lines without a readable quantity are left out.
+  List<ChargeGoods> get _goods => [
+    for (final l in _lines)
+      if (Quantity.tryParse(l.quantity.text) case final q?) (quantity: q, unit: l.unit ?? l.baseUnit),
+  ];
 
   @override
   void dispose() {
@@ -273,17 +263,14 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
     }
 
     final charges = <OrderChargeDraft>[];
+    final goods = _goods;
     for (final charge in _charges) {
-      final label = charge.label.text.trim();
-      final amount = Money.tryParseRupees(charge.amount.text);
-      charge
-        ..labelError = label.isEmpty ? l10n.orderChargeLabelRequired : null
-        ..amountError = amount == null ? l10n.orderPriceInvalid : null;
-      if (label.isEmpty || amount == null) {
+      final amount = charge.validate(l10n, goods);
+      if (amount == null) {
         ok = false;
         continue;
       }
-      charges.add(OrderChargeDraft(label: label, amount: amount));
+      charges.add(OrderChargeDraft(label: charge.storedLabel(), amount: amount));
     }
 
     if (!ok) return null;
@@ -438,60 +425,22 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
             ),
             SectionHeader(l10n.orderCharges),
             for (final charge in _charges)
-              Padding(
+              ChargeRow(
                 key: ObjectKey(charge),
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: TextField(
-                        controller: charge.label,
-                        enabled: !_busy,
-                        maxLength: 60,
-                        decoration: InputDecoration(
-                          labelText: l10n.orderChargeLabel,
-                          hintText: l10n.orderChargeHint,
-                          errorText: charge.labelError,
-                          counterText: '',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: TextField(
-                        controller: charge.amount,
-                        enabled: !_busy,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                        decoration: InputDecoration(
-                          labelText: l10n.orderChargeAmount,
-                          prefixText: '₹', // l10n-ignore
-                          errorText: charge.amountError,
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: l10n.stockRemoveLine,
-                      onPressed: _busy
-                          ? null
-                          : () => setState(() {
-                              _charges.remove(charge);
-                              charge.dispose();
-                            }),
-                    ),
-                  ],
-                ),
+                charge: charge,
+                goods: _goods,
+                enabled: !_busy,
+                onChanged: () => setState(() {}),
+                onRemove: () => setState(() {
+                  _charges.remove(charge);
+                  charge.dispose();
+                }),
               ),
             if (_charges.length < maxOrderCharges)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
-                  onPressed: _busy ? null : () => setState(() => _charges.add(_ChargeEdit())),
+                  onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
                   icon: const Icon(Icons.add),
                   label: Text(l10n.orderAddCharge),
                 ),
@@ -505,7 +454,7 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
               minLines: 1,
               decoration: InputDecoration(labelText: l10n.stockNote),
             ),
-            _Estimate(lines: _lines, charges: _charges),
+            _Estimate(lines: _lines, charges: _charges, goods: _goods),
             if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
             gap,
             Text(l10n.orderDraftNote, style: Theme.of(context).textTheme.bodySmall),
@@ -711,10 +660,11 @@ class _LineCard extends ConsumerWidget {
 
 /// The total as it stands, while every line has a price.
 class _Estimate extends ConsumerWidget {
-  const _Estimate({required this.lines, required this.charges});
+  const _Estimate({required this.lines, required this.charges, required this.goods});
 
   final List<_LineEdit> lines;
-  final List<_ChargeEdit> charges;
+  final List<ChargeEdit> charges;
+  final List<ChargeGoods> goods;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -742,7 +692,7 @@ class _Estimate extends ConsumerWidget {
       total += lineTotal;
     }
     for (final charge in charges) {
-      total += Money.tryParseRupees(charge.amount.text) ?? 0;
+      total += charge.amountFor(goods) ?? 0;
     }
     return Padding(
       padding: const EdgeInsets.only(top: 8),

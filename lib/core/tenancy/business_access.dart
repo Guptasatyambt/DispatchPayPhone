@@ -36,6 +36,7 @@ class BusinessAccess {
     required this.permissions,
     required this.allGodowns,
     required this.godownIds,
+    this.membershipId,
   });
 
   final String businessId;
@@ -46,6 +47,9 @@ class BusinessAccess {
   final Set<String> permissions;
   final bool allGodowns;
   final Set<String> godownIds;
+
+  /// The member's own membership, e.g. to tell what they created themselves.
+  final String? membershipId;
 
   bool has(String permission) => isOwner || permissions.contains(permission);
 
@@ -87,6 +91,7 @@ final businessAccessProvider = FutureProvider<BusinessAccess?>((ref) async {
     permissions: {...?access.permissions?.map((p) => p.json).nonNulls},
     allGodowns: access.godownScope?.all ?? false,
     godownIds: {...?access.godownScope?.godownIds},
+    membershipId: access.membershipId,
   );
 }, retry: noAutomaticRetry);
 

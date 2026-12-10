@@ -2172,4 +2172,303 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get inspectNoteNeeded => 'जाँच का नोट (अन्य के लिए ज़रूरी)';
+
+  @override
+  String get invoicesSearchHint => 'बिल नंबर से खोजें';
+
+  @override
+  String get invoicesEmpty => 'यहाँ कोई बिल नहीं।';
+
+  @override
+  String get invoicesFilterOpen => 'बकाया';
+
+  @override
+  String get invoicesFilterOverdue => 'देय तिथि निकली';
+
+  @override
+  String get invoicesFilterReview => 'जाँच चाहिए';
+
+  @override
+  String get invoicesFilterSettled => 'चुकता';
+
+  @override
+  String invoiceDue(String date) {
+    return '$date तक देय';
+  }
+
+  @override
+  String get invoiceOutstanding => 'बकाया';
+
+  @override
+  String invoiceOutstandingShort(String amount) {
+    return '$amount बकाया';
+  }
+
+  @override
+  String get invoiceDate => 'बिल की तारीख';
+
+  @override
+  String get invoiceDueDate => 'देय तिथि';
+
+  @override
+  String get invoiceDueDefault => 'ग्राहक की भुगतान शर्तों से';
+
+  @override
+  String get invoiceGoods => 'माल';
+
+  @override
+  String get invoiceSource => 'दर्ज';
+
+  @override
+  String get invoiceSourceManual => 'डिस्पैचपे में';
+
+  @override
+  String get invoiceSourceExternal => 'दूसरे सिस्टम से, जैसे टैली';
+
+  @override
+  String get invoiceSourceImported => 'इम्पोर्ट किया';
+
+  @override
+  String get invoiceReviewHelp =>
+      'जुड़ा डिस्पैच वापस लिया गया। यह बिल जाँचें, ज़रूरत हो तो क्रेडिट नोट दें, फिर जाँच पूरी करें।';
+
+  @override
+  String get invoiceReviewResolve => 'जाँच पूरी करें';
+
+  @override
+  String get invoiceReviewNote => 'क्या किया गया';
+
+  @override
+  String get invoiceReviewNoteRequired => 'बताएँ क्या किया गया।';
+
+  @override
+  String get invoiceReviewed => 'जाँच पूरी हुई';
+
+  @override
+  String get invoiceLink => 'बिल जोड़ें';
+
+  @override
+  String get invoiceLinkHelp =>
+      'इस डिस्पैच का बिल दर्ज करें (जैसे टैली में बना), या इस ग्राहक का पहले से दर्ज बिल चुनें।';
+
+  @override
+  String invoiceWorth(String goods, String discount, String tax) {
+    return 'ऑर्डर के दाम से: माल $goods, छूट $discount, टैक्स $tax';
+  }
+
+  @override
+  String get invoiceLinkNew => 'नया बिल';
+
+  @override
+  String get invoiceLinkExisting => 'पहले का बिल';
+
+  @override
+  String get invoiceNumber => 'बिल नंबर';
+
+  @override
+  String get invoiceNumberRequired => 'बिल नंबर डालें।';
+
+  @override
+  String get invoiceGoodsAmount => 'माल की रकम';
+
+  @override
+  String get invoiceDiscountAmount => 'छूट';
+
+  @override
+  String get invoiceTaxAmount => 'टैक्स';
+
+  @override
+  String get invoiceAmountInvalid => 'रुपये में रकम डालें, जैसे 28.50';
+
+  @override
+  String get invoiceChoose => 'बिल चुनें';
+
+  @override
+  String get invoiceChooseRequired => 'बिल चुनें।';
+
+  @override
+  String invoiceLinked(String number) {
+    return 'बिल $number जुड़ गया';
+  }
+
+  @override
+  String get invoiceLinkedInvoices => 'जुड़े बिल';
+
+  @override
+  String get invoiceNumberTaken =>
+      'इस नंबर का बिल दूसरी जानकारी के साथ पहले से दर्ज है। उसे \"पहले का बिल\" में चुनें।';
+
+  @override
+  String get invoicesNoneToPick => 'इस ग्राहक का कोई बकाया बिल नहीं।';
+
+  @override
+  String get creditNotesTab => 'क्रेडिट नोट';
+
+  @override
+  String get adjustmentsTab => 'समायोजन';
+
+  @override
+  String get creditsPending => 'मंज़ूरी बाकी';
+
+  @override
+  String get creditApproved => 'मंज़ूर';
+
+  @override
+  String get creditRejected => 'नामंज़ूर';
+
+  @override
+  String get creditNotesEmpty => 'यहाँ कोई क्रेडिट नोट नहीं।';
+
+  @override
+  String get adjustmentsEmpty => 'यहाँ कोई समायोजन नहीं।';
+
+  @override
+  String get creditNoteNew => 'नया क्रेडिट नोट';
+
+  @override
+  String get adjustmentNew => 'नया समायोजन';
+
+  @override
+  String get creditReasonSalesReturn => 'माल वापसी';
+
+  @override
+  String get creditReasonPriceCorrection => 'दाम सुधार';
+
+  @override
+  String get creditReasonQualityClaim => 'गुणवत्ता शिकायत';
+
+  @override
+  String get creditReasonScheme => 'स्कीम';
+
+  @override
+  String get adjustmentTds => 'टीडीएस';
+
+  @override
+  String get adjustmentWriteOff => 'बट्टे खाते';
+
+  @override
+  String get adjustmentRoundOff => 'राउंड ऑफ़';
+
+  @override
+  String get creditOnAccount => 'खाते पर (बिना बिल)';
+
+  @override
+  String get creditInvoice => 'बिल';
+
+  @override
+  String get creditDate => 'तारीख';
+
+  @override
+  String get creditToday => 'आज';
+
+  @override
+  String get creditType => 'प्रकार';
+
+  @override
+  String get creditNoteHelp => 'मंज़ूरी के बाद ग्राहक का बकाया घटाता है। बिल पर यह बकाया से ज़्यादा नहीं हो सकता।';
+
+  @override
+  String get adjustmentHelp =>
+      'कटा हुआ टीडीएस, दी गई छूट, राउंड ऑफ़ या बट्टे खाते की रकम के लिए। मंज़ूरी के बाद गिना जाता है।';
+
+  @override
+  String get adjustmentNoteNeeded => 'नोट (बट्टे खाते के लिए ज़रूरी)';
+
+  @override
+  String get creditAmountInvalid => 'शून्य से ज़्यादा रकम रुपये में डालें।';
+
+  @override
+  String creditForReturn(String number) {
+    return 'रिटर्न $number के लिए';
+  }
+
+  @override
+  String creditCreated(String number) {
+    return '$number मंज़ूरी के लिए भेजा';
+  }
+
+  @override
+  String get creditApprove => 'मंज़ूर करें';
+
+  @override
+  String get creditReject => 'नामंज़ूर करें';
+
+  @override
+  String creditApproveTitle(String number) {
+    return '$number मंज़ूर करें?';
+  }
+
+  @override
+  String creditApproveBody(String customer, String amount) {
+    return '$customer का बकाया $amount कम होगा।';
+  }
+
+  @override
+  String creditRejectTitle(String number) {
+    return '$number नामंज़ूर करें?';
+  }
+
+  @override
+  String get creditRejectBody => 'यह कभी नहीं गिना जाएगा।';
+
+  @override
+  String get creditOwnNeedsOther => 'आपकी बनाई चीज़ कोई और मंज़ूर करेगा।';
+
+  @override
+  String creditCreatedOn(String date) {
+    return '$date को बनाया';
+  }
+
+  @override
+  String get creditDecisionNote => 'फ़ैसले का नोट';
+
+  @override
+  String get statementTitle => 'खाता विवरण';
+
+  @override
+  String get statementFrom => 'से';
+
+  @override
+  String get statementTo => 'तक';
+
+  @override
+  String get statementFromStart => 'शुरू से';
+
+  @override
+  String get statementClosing => 'अंतिम बकाया';
+
+  @override
+  String statementBalance(String amount) {
+    return 'बकाया $amount';
+  }
+
+  @override
+  String get statementEmpty => 'इस अवधि में कोई एंट्री नहीं।';
+
+  @override
+  String statementTotals(String debit, String credit) {
+    return 'नामे $debit · जमा $credit';
+  }
+
+  @override
+  String statementAdjustment(String type) {
+    return '$type समायोजन';
+  }
+
+  @override
+  String get chargeOnTotal => 'कुल पर';
+
+  @override
+  String get chargePerUnit => 'प्रति यूनिट';
+
+  @override
+  String get chargeRate => 'प्रति यूनिट दर';
+
+  @override
+  String chargeComputed(String amount, String quantities) {
+    return '$quantities पर = $amount';
+  }
+
+  @override
+  String get chargeNoQuantities => 'पहले प्रोडक्ट की मात्रा डालें।';
 }

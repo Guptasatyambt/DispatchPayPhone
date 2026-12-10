@@ -507,7 +507,7 @@ void main() {
     await tapVisible(tester, find.text('Save inspection'));
     expect(find.text('Say what happened.'), findsOneWidget);
     await enter(tester, 'Inspection note (needed for Other)', 'Seal broken');
-    await choose(tester, find.text('Credit note'), 'Needed');
+    await choose(tester, find.widgetWithText(DropdownButtonFormField<String>, 'Credit note'), 'Needed');
     await tapVisible(tester, find.text('Save inspection'));
     expect(find.text("Once saved, this can't be changed."), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Save inspection').last);

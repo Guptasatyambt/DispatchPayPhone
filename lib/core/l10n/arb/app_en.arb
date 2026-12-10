@@ -1235,5 +1235,207 @@
   "settingsReversalHelp": "How many days after confirming a dispatch it can still be reversed. Leave empty for no limit.",
   "settingsReversalDaysLabel": "Days",
   "settingsReversalInvalid": "Enter 0 to 3650 days, or leave empty.",
-  "inspectNoteNeeded": "Inspection note (needed for Other)"
+  "inspectNoteNeeded": "Inspection note (needed for Other)",
+  "invoicesSearchHint": "Search by invoice number",
+  "invoicesEmpty": "No invoices here.",
+  "invoicesFilterOpen": "Open",
+  "invoicesFilterOverdue": "Overdue",
+  "invoicesFilterReview": "Needs review",
+  "invoicesFilterSettled": "Settled",
+  "invoiceDue": "Due {date}",
+  "@invoiceDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceOutstanding": "Outstanding",
+  "invoiceOutstandingShort": "{amount} due",
+  "@invoiceOutstandingShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceDate": "Invoice date",
+  "invoiceDueDate": "Due date",
+  "invoiceDueDefault": "From the customer's payment terms",
+  "invoiceGoods": "Goods",
+  "invoiceSource": "Recorded",
+  "invoiceSourceManual": "In DispatchPay",
+  "invoiceSourceExternal": "From another system, e.g. Tally",
+  "invoiceSourceImported": "Imported",
+  "invoiceReviewHelp": "A linked dispatch was reversed. Check this invoice, give a credit note if needed, then mark it reviewed.",
+  "invoiceReviewResolve": "Mark reviewed",
+  "invoiceReviewNote": "What was done",
+  "invoiceReviewNoteRequired": "Say what was done.",
+  "invoiceReviewed": "Marked reviewed",
+  "invoiceLink": "Link invoice",
+  "invoiceLinkHelp": "Record the bill made for this dispatch, e.g. in Tally, or pick one already recorded for this customer.",
+  "invoiceWorth": "At order prices: goods {goods}, discount {discount}, tax {tax}",
+  "@invoiceWorth": {
+    "placeholders": {
+      "goods": {
+        "type": "String"
+      },
+      "discount": {
+        "type": "String"
+      },
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceLinkNew": "New invoice",
+  "invoiceLinkExisting": "Existing invoice",
+  "invoiceNumber": "Invoice number",
+  "invoiceNumberRequired": "Enter the invoice number.",
+  "invoiceGoodsAmount": "Goods amount",
+  "invoiceDiscountAmount": "Discount",
+  "invoiceTaxAmount": "Tax",
+  "invoiceAmountInvalid": "Enter an amount in rupees, e.g. 28.50",
+  "invoiceChoose": "Choose an invoice",
+  "invoiceChooseRequired": "Choose an invoice.",
+  "invoiceLinked": "Invoice {number} linked",
+  "@invoiceLinked": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceLinkedInvoices": "Linked invoices",
+  "invoiceNumberTaken": "An invoice with this number is already recorded with other details. Pick it under Existing invoice.",
+  "invoicesNoneToPick": "This customer has no open invoices.",
+  "creditNotesTab": "Credit notes",
+  "adjustmentsTab": "Adjustments",
+  "creditsPending": "Waiting for approval",
+  "creditApproved": "Approved",
+  "creditRejected": "Rejected",
+  "creditNotesEmpty": "No credit notes here.",
+  "adjustmentsEmpty": "No adjustments here.",
+  "creditNoteNew": "New credit note",
+  "adjustmentNew": "New adjustment",
+  "creditReasonSalesReturn": "Goods returned",
+  "creditReasonPriceCorrection": "Price correction",
+  "creditReasonQualityClaim": "Quality claim",
+  "creditReasonScheme": "Scheme",
+  "adjustmentTds": "TDS",
+  "adjustmentWriteOff": "Write-off",
+  "adjustmentRoundOff": "Round-off",
+  "creditOnAccount": "On account (no invoice)",
+  "creditInvoice": "Invoice",
+  "creditDate": "Date",
+  "creditToday": "Today",
+  "creditType": "Type",
+  "creditNoteHelp": "Lowers what the customer owes, once approved. Against an invoice it can't be more than is outstanding.",
+  "adjustmentHelp": "For TDS deducted, a discount given, a small balance rounded off or an amount written off. Counts once approved.",
+  "adjustmentNoteNeeded": "Note (needed for a write-off)",
+  "creditAmountInvalid": "Enter an amount above zero, in rupees.",
+  "creditForReturn": "For return {number}",
+  "@creditForReturn": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "creditCreated": "{number} sent for approval",
+  "@creditCreated": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "creditApprove": "Approve",
+  "creditReject": "Reject",
+  "creditApproveTitle": "Approve {number}?",
+  "@creditApproveTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "creditApproveBody": "{customer} will owe {amount} less.",
+  "@creditApproveBody": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "creditRejectTitle": "Reject {number}?",
+  "@creditRejectTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "creditRejectBody": "It will never count.",
+  "creditOwnNeedsOther": "Someone else must approve what you created.",
+  "creditCreatedOn": "Created {date}",
+  "@creditCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "creditDecisionNote": "Decision note",
+  "statementTitle": "Statement",
+  "statementFrom": "From",
+  "statementTo": "To",
+  "statementFromStart": "The start",
+  "statementClosing": "Closing balance",
+  "statementBalance": "Balance {amount}",
+  "@statementBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementEmpty": "No entries in this period.",
+  "statementTotals": "Billed {debit} · Credited {credit}",
+  "@statementTotals": {
+    "placeholders": {
+      "debit": {
+        "type": "String"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "statementAdjustment": "{type} adjustment",
+  "@statementAdjustment": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeOnTotal": "On the total",
+  "chargePerUnit": "Per unit",
+  "chargeRate": "Rate per unit",
+  "chargeComputed": "= {amount} for {quantities}",
+  "@chargeComputed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "quantities": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeNoQuantities": "Enter product quantities first."
 }

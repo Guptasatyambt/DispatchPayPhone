@@ -60,8 +60,10 @@ const _needs = <String, List<String>>{
   'DISPATCH_CANCEL': ['DISPATCH_READ'],
   'DISPATCH_REVERSE': ['DISPATCH_READ'],
   'RETURN_RECORD': ['DISPATCH_READ'],
-  'INVOICE_MANAGE': ['INVOICE_READ'],
-  'RECEIVABLE_ADJUST': ['INVOICE_READ'],
+  // Invoices are linked from a dispatch's page.
+  'INVOICE_MANAGE': ['INVOICE_READ', 'DISPATCH_READ'],
+  // Credit notes and adjustments pick a customer and one of their invoices.
+  'RECEIVABLE_ADJUST': ['INVOICE_READ', 'CUSTOMER_READ'],
 };
 
 /// Whether [permission] belongs to a feature that is not built yet: it can't

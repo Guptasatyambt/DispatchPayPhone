@@ -1,0 +1,269 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/generated/models/credit_view.dart';
+import '../../../core/api/idempotency.dart';
+import '../../../core/errors/app_failure.dart';
+import '../../../core/errors/failure_messages.dart';
+import '../../../core/format/local_date.dart';
+import '../../../core/format/money.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/tenancy/business_access.dart';
+import '../../../core/ui/async_views.dart';
+import '../../../core/ui/value_text.dart';
+import '../../dispatches/presentation/return_detail_screen.dart';
+import '../../master_data/presentation/common.dart';
+import '../data/receivables_repository.dart';
+import 'invoice_detail_screen.dart';
+import 'receivable_texts.dart';
+
+/// One credit note or adjustment: what it is for, how much, and the
+/// decision. A pending one is approved or rejected here, by someone other
+/// than its creator unless they are the owner.
+class CreditDetailScreen extends ConsumerStatefulWidget {
+  const CreditDetailScreen({super.key, required this.kind, required this.creditId});
+
+  final CreditKind kind;
+  final String creditId;
+
+  @override
+  ConsumerState<CreditDetailScreen> createState() => _CreditDetailScreenState();
+}
+
+class _CreditDetailScreenState extends ConsumerState<CreditDetailScreen> {
+  final _key = CommandKey();
+  bool _busy = false;
+
+  (CreditKind, String) get _id => (widget.kind, widget.creditId);
+
+  void _reload() => ref.invalidate(creditProvider(_id));
+
+  Future<void> _decide(CreditView credit, {required bool approve}) async {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    final number = creditTitle(l10n, widget.kind, credit.number);
+    final note = await showDialog<String>(
+      context: context,
+      builder: (context) => _DecisionDialog(
+        title: approve ? l10n.creditApproveTitle(number) : l10n.creditRejectTitle(number),
+        body: approve
+            ? l10n.creditApproveBody(credit.customer?.name ?? '', Money.format(credit.amount ?? 0, locale: locale))
+            : l10n.creditRejectBody,
+        action: approve ? l10n.creditApprove : l10n.creditReject,
+        destructive: !approve,
+      ),
+    );
+    if (note == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(receivablesRepositoryProvider).decide(credit, approve: approve, note: note, key: _key);
+      _key.reset();
+      _reload();
+      if (credit.invoiceId != null) ref.invalidate(invoiceProvider(credit.invoiceId!));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(approve ? l10n.creditApproved : l10n.creditRejected)));
+      }
+    } on Object catch (error) {
+      if (!outcomeUnknown(error)) _key.reset();
+      if (!mounted) return;
+      final failure = AppFailure.from(error);
+      if (failure.code == ErrorCodes.invalidApprovalState) _reload();
+      setState(() => _busy = false);
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(failureMessage(l10n, failure)),
+          actions: [FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonOk))],
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final credit = ref.watch(creditProvider(_id));
+    final access = ref.watch(businessAccessProvider).value;
+    final value = credit.value;
+    final pending = value?.status?.json == CreditStatus.pending && holds(ref, 'RECEIVABLE_ADJUST');
+    // Only the owner may approve what they created themselves.
+    final ownCredit =
+        value?.createdByMembershipId != null &&
+        value?.createdByMembershipId == access?.membershipId &&
+        !(access?.isOwner ?? false);
+    return Scaffold(
+      appBar: AppBar(title: Text(creditTitle(l10n, widget.kind, value?.number))),
+      body: switch (credit) {
+        AsyncValue(:final value?) => RefreshIndicator(
+          onRefresh: () => ref.refresh(creditProvider(_id).future),
+          child: _CreditBody(
+            credit: value,
+            kind: widget.kind,
+            ownPending: pending && ownCredit,
+            onOpenInvoice: holds(ref, 'INVOICE_READ') && value.invoiceId != null
+                ? () => pushPage<void>(context, InvoiceDetailScreen(invoiceId: value.invoiceId!))
+                : null,
+            onOpenReturn: holds(ref, 'DISPATCH_READ') && value.returnId != null
+                ? () => pushPage<void>(context, ReturnDetailScreen(returnId: value.returnId!))
+                : null,
+          ),
+        ),
+        AsyncError(:final error) => ErrorView(error: error, onRetry: _reload),
+        _ => const LoadingView(),
+      },
+      bottomNavigationBar: pending && !ownCredit
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _busy ? null : () => _decide(value!, approve: false),
+                      child: Text(l10n.creditReject),
+                    ),
+                    FilledButton(
+                      onPressed: _busy ? null : () => _decide(value!, approve: true),
+                      child: Text(l10n.creditApprove),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+class _CreditBody extends StatelessWidget {
+  const _CreditBody({
+    required this.credit,
+    required this.kind,
+    required this.ownPending,
+    this.onOpenInvoice,
+    this.onOpenReturn,
+  });
+
+  final CreditView credit;
+  final CreditKind kind;
+  final bool ownPending;
+  final VoidCallback? onOpenInvoice;
+  final VoidCallback? onOpenReturn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final status = credit.status?.json;
+    final date = LocalDate.tryParse(credit.date);
+    String day(DateTime at) => LocalDate.fromDateTime(at.toLocal()).format(locale);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        ListTile(
+          title: Text(credit.customer?.name ?? '', style: theme.textTheme.titleLarge),
+          subtitle: Text(creditTypeLabel(l10n, kind, credit.type)),
+          trailing: StatusChip(label: creditStatusLabel(l10n, status), tone: creditStatusTone(status)),
+        ),
+        DetailRow(
+          l10n.orderChargeAmount,
+          MoneyText(credit.amount ?? 0, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        ),
+        if (date != null) DetailRow(l10n.creditDate, Text(date.format(locale))),
+        ListTile(
+          leading: const Icon(Icons.request_quote_outlined),
+          title: Text(credit.invoiceNumber ?? (credit.invoiceId == null ? l10n.creditOnAccount : l10n.creditInvoice)),
+          trailing: onOpenInvoice == null ? null : const Icon(Icons.chevron_right),
+          onTap: onOpenInvoice,
+        ),
+        if (credit.returnId != null)
+          ListTile(
+            leading: const Icon(Icons.assignment_return_outlined),
+            title: Text(l10n.dispatchReturns),
+            trailing: onOpenReturn == null ? null : const Icon(Icons.chevron_right),
+            onTap: onOpenReturn,
+          ),
+        if (credit.note != null) DetailRow(l10n.stockNote, Text(credit.note!)),
+        SectionHeader(l10n.dispatchHistory),
+        if (credit.createdAt != null)
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.history, size: 20),
+            title: Text(l10n.creditCreatedOn(day(credit.createdAt!))),
+          ),
+        if (credit.decidedAt != null)
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.history, size: 20),
+            title: Text(l10n.historyLine(creditStatusLabel(l10n, status), day(credit.decidedAt!))),
+            subtitle: credit.decisionNote == null ? null : Text(credit.decisionNote!),
+          ),
+        if (ownPending)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Text(l10n.creditOwnNeedsOther, style: theme.textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+}
+
+/// Confirms a decision, with an optional note. Pops the note ('' for none).
+class _DecisionDialog extends StatefulWidget {
+  const _DecisionDialog({required this.title, required this.body, required this.action, required this.destructive});
+
+  final String title;
+  final String body;
+  final String action;
+  final bool destructive;
+
+  @override
+  State<_DecisionDialog> createState() => _DecisionDialogState();
+}
+
+class _DecisionDialogState extends State<_DecisionDialog> {
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(widget.body),
+          TextField(
+            controller: _note,
+            maxLength: 500,
+            maxLines: 3,
+            minLines: 1,
+            decoration: InputDecoration(labelText: l10n.stockNote),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
+        FilledButton(
+          style: widget.destructive
+              ? FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error)
+              : null,
+          onPressed: () => Navigator.of(context).pop(_note.text),
+          child: Text(widget.action),
+        ),
+      ],
+    );
+  }
+}

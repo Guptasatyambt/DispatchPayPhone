@@ -20,6 +20,7 @@ import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../../orders/presentation/order_detail_screen.dart';
+import '../../receivables/presentation/dispatch_invoices_section.dart';
 import '../../stock/data/stock_repository.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_editor_screen.dart';
@@ -275,6 +276,7 @@ class _DispatchBody extends StatelessWidget {
           ),
         SectionHeader(l10n.stockProducts),
         for (final line in lines) _LineTile(line: line, showProgress: !draft && status != DispatchStatus.cancelled),
+        DispatchInvoicesSection(dispatch: dispatch),
         if (cancellation != null) ...[
           SectionHeader(l10n.orderCancellations),
           ListTile(
