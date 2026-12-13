@@ -134,7 +134,7 @@ class _NewImportScreenState extends ConsumerState<NewImportScreen> {
         children: [
           Text(l10n.importChooseType, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          for (final t in ImportType.values)
+          for (final t in ImportType.values.where((t) => t.startable))
             Builder(
               builder: (context) {
                 final allowed = canImport && holds(ref, t.permission);

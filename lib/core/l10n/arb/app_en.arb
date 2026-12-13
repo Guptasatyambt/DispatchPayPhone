@@ -1553,5 +1553,319 @@
   "auditActionFlagged": "Flagged for review",
   "auditActionReviewCleared": "Review cleared",
   "auditActionOpeningBalance": "Opening balance",
-  "auditActionSettingsChanged": "Settings changed"
+  "auditActionSettingsChanged": "Settings changed",
+  "featureBank": "Bank",
+  "importTypeBankStatement": "Bank statement",
+  "importTypeBankStatementHelp": "Money credited to one bank account, from the bank's CSV.",
+  "linkOpenFailed": "Couldn't open the file. Try again.",
+  "invoiceOpeningBalance": "Opening balance",
+  "payMethodUpi": "UPI",
+  "payMethodBankTransfer": "Bank transfer",
+  "payMethodCheque": "Cheque",
+  "payMethodCash": "Cash",
+  "payMethodOther": "Other",
+  "claimStatusSubmitted": "Open",
+  "claimStatusReceived": "Received",
+  "claimStatusWithdrawn": "Withdrawn",
+  "proofStatusAwaitingUpload": "Uploading",
+  "proofStatusPendingScan": "Being checked",
+  "proofStatusAvailable": "Ready",
+  "proofStatusRejected": "Rejected",
+  "proofStatusExpired": "Not uploaded",
+  "cashStatusSettled": "Received",
+  "cashStatusReversed": "Reversed",
+  "chequeStatusPending": "Pending",
+  "chequeStatusCleared": "Cleared",
+  "chequeStatusReturned": "Returned",
+  "bankCreditNeedsReview": "Needs review",
+  "bankCreditUnassigned": "No customer yet",
+  "bankCreditAssigned": "Given to customer",
+  "bankCreditLinked": "Cheque money",
+  "bankCreditDuplicate": "Duplicate",
+  "paySourceCash": "Cash",
+  "paySourceCheque": "Cheque",
+  "paySourceBank": "Bank credit",
+  "payEvidenceNone": "No claim",
+  "payEvidenceClaimed": "Claimed",
+  "payEvidenceVerified": "Verified",
+  "payCaptureReceived": "Money in",
+  "payCapturePending": "Awaiting clearance",
+  "payCaptureCleared": "Cleared",
+  "payCaptureReturned": "Returned",
+  "paySettled": "Settled",
+  "payUnsettled": "Not settled",
+  "payReversed": "Reversed",
+  "payAllocatedFull": "Fully applied",
+  "payAllocatedPartial": "Partly applied",
+  "payAllocatedNone": "Not applied",
+  "bankAccountLabel": "{name} ••{last4}",
+  "@bankAccountLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "last4": {
+        "type": "String"
+      }
+    }
+  },
+  "payReason": "Reason",
+  "payReasonRequired": "Enter a reason.",
+  "payStatus": "Status",
+  "payApplied": "Applied to invoices",
+  "payUnapplied": "Not yet applied",
+  "payAppliedTo": "Applied to",
+  "payReversedOn": "Reversed on",
+  "payReversedBy": "By",
+  "payAnySettlement": "Any",
+  "payOpenRecord": "Open the {kind}",
+  "@payOpenRecord": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "paySettlementTitle": "Payment {number}",
+  "@paySettlementTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsEmpty": "No money recorded yet.",
+  "paymentAnswersClaim": "Answers claim",
+  "paymentNoClaim": "None",
+  "shareOverOutstanding": "More than this invoice's outstanding.",
+  "sharesTitle": "Apply to invoices (optional)",
+  "sharesHelp": "What you don't apply now stays with the customer, to apply later.",
+  "sharesRemove": "Remove",
+  "sharesOver": "Together more than {amount}.",
+  "@sharesOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesLeft": "{amount} left to apply later.",
+  "@sharesLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAdd": "Add invoice",
+  "claimsHelp": "A claim is the customer's word that they paid. It doesn't lower what they owe until the money arrives.",
+  "claimsEmpty": "No claims here.",
+  "claimsNoneToPick": "This customer has no open claim for this kind of payment.",
+  "claimChoose": "Choose the claim",
+  "claimNew": "New claim",
+  "claimMethod": "Paid by",
+  "claimReference": "Reference",
+  "claimReferenceNeeded": "Reference (UTR or cheque number)",
+  "claimReferenceHelp": "As shown in the bank app or on the cheque.",
+  "claimReferenceRequired": "Enter the reference for this kind of payment.",
+  "claimPaidOn": "Paid on",
+  "claimInvoices": "Which invoices (optional)",
+  "claimInvoicesHelp": "A hint for whoever applies the money; nothing is applied now.",
+  "claimSubmit": "Submit claim",
+  "claimNotMoney": "This is only a claim. The customer's balance changes once the money is recorded.",
+  "claimSubmittedBy": "Submitted by",
+  "claimWithdrawTitle": "Withdraw this claim?",
+  "claimWithdrawBody": "It stays in the history but no money can answer it.",
+  "claimWithdraw": "Withdraw",
+  "claimWithdrawn": "Claim withdrawn.",
+  "claimWithdrawNote": "Why withdrawn",
+  "proofsTitle": "Screenshots",
+  "proofsEmpty": "No screenshot yet.",
+  "proofAdd": "Add screenshot",
+  "proofAdded": "Screenshot added.",
+  "proofRejectedBecause": "Rejected: {reason}",
+  "@proofRejectedBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "cashEmpty": "No cash receipts here.",
+  "cashNew": "Record cash",
+  "cashHelp": "Cash counts toward what the customer owes as soon as it is recorded.",
+  "cashReceivedOn": "Received on",
+  "cashReceivedBy": "Received by",
+  "cashRecord": "Record cash",
+  "cashReverseTitle": "Reverse {number}?",
+  "@cashReverseTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cashReverseBody": "{amount} will stop counting and anything applied from it is undone.",
+  "@cashReverseBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashReverse": "Reverse",
+  "cashReversed": "Cash receipt reversed.",
+  "cashReversalTitle": "Reversal",
+  "chequesEmpty": "No cheques here.",
+  "chequeNew": "Record cheque",
+  "chequeHelp": "A cheque counts toward what the customer owes only once it clears.",
+  "chequeRecord": "Record cheque",
+  "chequeNumber": "Cheque number",
+  "chequeNumberShort": "Cheque {number}",
+  "@chequeNumberShort": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "chequeNumberInvalid": "Enter the 6-digit cheque number.",
+  "chequeDate": "Cheque date",
+  "chequeDateChoose": "Choose the date on the cheque",
+  "chequeDateRequired": "Choose the date on the cheque.",
+  "chequeBank": "Bank (optional)",
+  "chequeBranch": "Branch (optional)",
+  "chequeStale": "Stale",
+  "chequeStaleNote": "This cheque is more than three months old; the bank may not accept it.",
+  "chequePostDated": "Post-dated: the date on the cheque is still to come.",
+  "chequePendingNote": "Waiting for the bank. Clear it once the money is in the account.",
+  "chequePresentation": "Times presented",
+  "chequeClear": "Clear",
+  "chequeClearHelp": "{customer}'s cheque {number} for {amount} reached the account.",
+  "@chequeClearHelp": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "chequeCleared": "Cheque cleared.",
+  "chequeClearedOn": "Cleared on",
+  "chequeClearedBy": "Cleared by",
+  "chequeBankReference": "Bank reference",
+  "chequeReferenceRequired": "Enter the bank's reference for the credit.",
+  "chequeClearanceTitle": "Cleared (time {presentation})",
+  "@chequeClearanceTitle": {
+    "placeholders": {
+      "presentation": {
+        "type": "int"
+      }
+    }
+  },
+  "chequeReturn": "Returned",
+  "chequeReturnTitle": "Record as returned?",
+  "chequeReturnBody": "The bank sent the cheque back unpaid.",
+  "chequeReturnClearedBody": "The bank sent the cheque back after clearing it. Its money stops counting and anything applied from it is undone.",
+  "chequeReturned": "Cheque recorded as returned.",
+  "chequeReturnedOn": "Returned on",
+  "chequeReturnedTitle": "Returned (time {presentation})",
+  "@chequeReturnedTitle": {
+    "placeholders": {
+      "presentation": {
+        "type": "int"
+      }
+    }
+  },
+  "chequeRepresent": "Present again",
+  "chequeRepresented": "Cheque is pending again.",
+  "bankAccounts": "Accounts",
+  "bankAccount": "Bank account",
+  "bankAccountsEmpty": "No bank accounts yet. The owner adds them.",
+  "bankAccountsEmptyOwner": "No bank accounts yet. Add the accounts customers pay into.",
+  "bankAdd": "Add account",
+  "bankAccountName": "Name",
+  "bankNameRequired": "Enter a name for the account.",
+  "bankLast4": "Last 4 digits (optional)",
+  "bankLast4Invalid": "Enter exactly 4 digits.",
+  "bankArchive": "Archive",
+  "bankArchiveTitle": "Archive this account?",
+  "bankArchiveBody": "No new statements can be imported into {account}. Its credits stay.",
+  "@bankArchiveBody": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bankArchived": "Account archived.",
+  "bankArchivedLabel": "Archived",
+  "bankImportStatement": "Import statement",
+  "bankImportHelp": "Choose the account and the CSV statement downloaded from the bank. Each credit becomes money to give to a customer; nothing is saved until you import the checked rows.",
+  "bankImportNoAccount": "Add a bank account first.",
+  "bankResultCredits": "Credits",
+  "bankResultNeedsReview": "Need review",
+  "bankResultCheques": "Matched to cheques",
+  "bankResultDebits": "Debits (ignored)",
+  "bankResultSkipped": "Rows skipped",
+  "bankCreditsEmpty": "No bank credits here.",
+  "bankNoCustomer": "No customer yet",
+  "bankTxnDate": "Credited on",
+  "bankReviewedBy": "Reviewed by",
+  "bankPaymentsTitle": "Payments",
+  "bankNeedsReviewNote": "This may repeat another credit: {reason}",
+  "@bankNeedsReviewNote": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "bankUnassignedNote": "Give this money to the customer who sent it.",
+  "bankConfirm": "Not a duplicate",
+  "bankConfirmTitle": "Keep this credit?",
+  "bankConfirmBody": "It is money of its own, waiting for a customer.",
+  "bankConfirmed": "Credit kept.",
+  "bankMarkDuplicate": "Duplicate",
+  "bankMarkedDuplicate": "Marked as duplicate.",
+  "bankChooseOriginal": "Which credit does it repeat?",
+  "bankAssign": "Give to customer",
+  "bankAssignHelp": "{amount} credited with reference {reference}.",
+  "@bankAssignHelp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "bankAssigned": "Given to the customer.",
+  "bankUnassign": "Take back",
+  "bankUnassignTitle": "Take this money back?",
+  "bankUnassignBody": "It stops counting for {customer} and anything applied from it is undone.",
+  "@bankUnassignBody": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "bankUnassigned": "Money taken back.",
+  "errorDuplicatePaymentReference": "A claim with this reference already exists.",
+  "errorProofLimitReached": "This claim already has the most screenshots allowed.",
+  "errorInvalidClaimState": "This claim has changed. Refresh and try again.",
+  "errorInvalidPaymentState": "This money has changed. Refresh and try again.",
+  "errorOverAllocation": "That is more than is left to apply, or more than an invoice's outstanding.",
+  "errorInvalidChequeState": "This cheque has changed. Refresh and try again.",
+  "errorDuplicateCheque": "This cheque is already recorded.",
+  "errorDuplicateBankReference": "This bank reference is already used.",
+  "errorDuplicateBankAccount": "An account with this name already exists.",
+  "errorInvalidCreditState": "This bank credit has changed. Refresh and try again."
 }

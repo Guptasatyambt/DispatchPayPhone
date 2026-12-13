@@ -67,6 +67,16 @@ abstract final class ErrorCodes {
   static const invalidReturnState = 'INVALID_RETURN_STATE';
   static const invalidApprovalState = 'INVALID_APPROVAL_STATE';
   static const overAdjustment = 'OVER_ADJUSTMENT';
+  static const duplicatePaymentReference = 'DUPLICATE_PAYMENT_REFERENCE';
+  static const proofLimitReached = 'PROOF_LIMIT_REACHED';
+  static const invalidClaimState = 'INVALID_CLAIM_STATE';
+  static const invalidPaymentState = 'INVALID_PAYMENT_STATE';
+  static const overAllocation = 'OVER_ALLOCATION';
+  static const invalidChequeState = 'INVALID_CHEQUE_STATE';
+  static const duplicateCheque = 'DUPLICATE_CHEQUE';
+  static const duplicateBankReference = 'DUPLICATE_BANK_REFERENCE';
+  static const duplicateBankAccount = 'DUPLICATE_BANK_ACCOUNT';
+  static const invalidCreditState = 'INVALID_CREDIT_STATE';
   static const tooManyRequests = 'TOO_MANY_REQUESTS';
   static const invalidOtp = 'INVALID_OTP';
   static const profileIncomplete = 'PROFILE_INCOMPLETE';

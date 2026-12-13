@@ -18,6 +18,11 @@ import '../features/master_data/presentation/customers_screen.dart';
 import '../features/master_data/presentation/godowns_screen.dart';
 import '../features/master_data/presentation/products_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
+import '../features/payments/presentation/bank_screen.dart';
+import '../features/payments/presentation/cash_receipts_screen.dart';
+import '../features/payments/presentation/cheques_screen.dart';
+import '../features/payments/presentation/claims_screen.dart';
+import '../features/payments/presentation/payments_screen.dart';
 import '../features/profile/data/profile.dart';
 import '../features/profile/presentation/mobile_profile_screen.dart';
 import '../features/receivables/presentation/credits_screen.dart';
@@ -44,6 +49,11 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.invoices: (_) => const InvoicesScreen(),
   AppFeature.creditNotes: (_) => const CreditsScreen(),
   AppFeature.audit: (_) => const AuditScreen(),
+  AppFeature.payments: (_) => const PaymentsScreen(),
+  AppFeature.paymentClaims: (_) => const ClaimsScreen(),
+  AppFeature.cashReceipts: (_) => const CashReceiptsScreen(),
+  AppFeature.cheques: (_) => const ChequesScreen(),
+  AppFeature.bank: (_) => const BankScreen(),
 };
 
 /// Screens inside the business shell: they need a selected business.
