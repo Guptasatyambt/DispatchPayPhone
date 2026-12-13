@@ -17,11 +17,13 @@ part 'invoice_view.freezed.dart';
 part 'invoice_view.g.dart';
 
 /// Amounts in paise. <code>totalAmount = goodsAmount - discountAmount + chargesAmount</code>;.
-///  <code>outstandingAmount = totalAmount - creditedAmount - adjustedAmount</code>, from approved rows only.
+///  <code>outstandingAmount = totalAmount - creditedAmount - adjustedAmount - allocatedAmount</code>, from.
+///  approved credits and active allocations of payments only.
 @Freezed()
 abstract class InvoiceView with _$InvoiceView {
   const factory InvoiceView({
     int? adjustedAmount,
+    int? allocatedAmount,
     List<InvoiceChargeView>? charges,
     int? chargesAmount,
     DateTime? createdAt,

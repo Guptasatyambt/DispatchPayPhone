@@ -16,8 +16,13 @@ T _$identity<T>(T value) => value;
 mixin _$StatementEntry {
 
 /// owed after this entry
- int? get balance; int? get credit; String? get date; int? get debit; String? get id; String? get number;/// <code>OPENING_BALANCE</code>, <code>INVOICE</code>, <code>CREDIT_NOTE</code> or.
-///                 <code>ADJUSTMENT_&lt;type&gt;</code> (for example <code>ADJUSTMENT_TDS</code>).
+ int? get balance; int? get credit; String? get date; int? get debit; String? get id; String? get number;/// <code>OPENING_BALANCE</code>, <code>INVOICE</code>, <code>CREDIT_NOTE</code>,.
+///                 <code>ADJUSTMENT_&lt;type&gt;</code> (for example <code>ADJUSTMENT_TDS</code>),.
+///                 <code>&lt;kind&gt;_RECEIPT</code> or <code>&lt;kind&gt;_RECEIPT_REVERSAL</code> (for example.
+///                 <code>CASH_RECEIPT</code>, <code>CHEQUE_RECEIPT</code> on the date a cheque cleared,.
+///                 <code>BANK_CREDIT_RECEIPT</code> on the credit's date); a reversal.
+///                 (a receipt reversed, a cleared cheque returned, a credit unassigned) carries its.
+///                 receipt's number.
  String? get type;
 /// Create a copy of StatementEntry
 /// with the given fields replaced by the non-null parameter values.
@@ -228,8 +233,13 @@ class _StatementEntry implements StatementEntry {
 @override final  int? debit;
 @override final  String? id;
 @override final  String? number;
-/// <code>OPENING_BALANCE</code>, <code>INVOICE</code>, <code>CREDIT_NOTE</code> or.
-///                 <code>ADJUSTMENT_&lt;type&gt;</code> (for example <code>ADJUSTMENT_TDS</code>).
+/// <code>OPENING_BALANCE</code>, <code>INVOICE</code>, <code>CREDIT_NOTE</code>,.
+///                 <code>ADJUSTMENT_&lt;type&gt;</code> (for example <code>ADJUSTMENT_TDS</code>),.
+///                 <code>&lt;kind&gt;_RECEIPT</code> or <code>&lt;kind&gt;_RECEIPT_REVERSAL</code> (for example.
+///                 <code>CASH_RECEIPT</code>, <code>CHEQUE_RECEIPT</code> on the date a cheque cleared,.
+///                 <code>BANK_CREDIT_RECEIPT</code> on the credit's date); a reversal.
+///                 (a receipt reversed, a cleared cheque returned, a credit unassigned) carries its.
+///                 receipt's number.
 @override final  String? type;
 
 /// Create a copy of StatementEntry

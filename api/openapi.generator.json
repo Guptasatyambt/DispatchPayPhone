@@ -15,6 +15,265 @@
         ],
         "type": "object"
       },
+      "AllocateRequest": {
+        "properties": {
+          "allocatedOn": {
+            "description": "the business date, like 2026-12-01; today when omitted",
+            "type": "string"
+          },
+          "allocations": {
+            "description": "each invoice once, with the paise applied to it",
+            "items": {
+              "$ref": "#/components/schemas/AllocationRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AllocationCustomerView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AllocationDetailView": {
+        "description": "One allocation; amount in paise.",
+        "properties": {
+          "allocatedOn": {
+            "type": "string"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/AllocationCustomerView"
+          },
+          "decisionId": {
+            "description": "the matching decision that approved it, if any",
+            "format": "uuid",
+            "type": "string"
+          },
+          "fromId": {
+            "description": "the money record (<code>/v1/payments/{id</code>}) or the credit note applied",
+            "format": "uuid",
+            "type": "string"
+          },
+          "fromType": {
+            "enum": [
+              "PAYMENT",
+              "CREDIT_NOTE"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "the payment's kind; <code>null</code> for a credit note",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "BANK_CREDIT"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "number": {
+            "description": "the payment's or credit note's number",
+            "type": "string"
+          },
+          "paymentId": {
+            "description": "the payment applied; <code>null</code> for a credit note",
+            "format": "uuid",
+            "type": "string"
+          },
+          "reversal": {
+            "$ref": "#/components/schemas/AllocationReversalView",
+            "description": "<code>null</code> while active"
+          },
+          "source": {
+            "enum": [
+              "RECEIPT",
+              "MANUAL",
+              "MATCHING"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "REVERSED"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AllocationOutcomeView": {
+        "description": "A payment or credit note on account after allocating; amounts in paise.",
+        "properties": {
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "allocations": {
+            "description": "the allocations just made",
+            "items": {
+              "$ref": "#/components/schemas/AllocationDetailView"
+            },
+            "type": "array"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/AllocationCustomerView"
+          },
+          "fromType": {
+            "enum": [
+              "PAYMENT",
+              "CREDIT_NOTE"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "the money record (<code>/v1/payments/{id</code>}) or the credit note",
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "BANK_CREDIT"
+            ],
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unappliedAmount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "AllocationRequest": {
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AllocationReversalView": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "reversedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reversedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reversedOn": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AllocationReverseRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AllocationView": {
+        "properties": {
+          "allocatedOn": {
+            "type": "string"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "description": "<code>null</code> for an opening balance",
+            "type": "string"
+          },
+          "reversedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "AuditChange": {
         "description": "One field's value before and after a mutation; <code>null</code> where the field did not exist.",
         "properties": {
@@ -131,6 +390,219 @@
         },
         "type": "object"
       },
+      "BankAccountRequest": {
+        "properties": {
+          "accountLast4": {
+            "description": "the last 4 digits of the account number; the full number is never stored",
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BankAccountView": {
+        "properties": {
+          "accountLast4": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "BankCreditAccountView": {
+        "properties": {
+          "accountLast4": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BankCreditAssignRequest": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          },
+          "claimId": {
+            "description": "a submitted UPI, BANK_TRANSFER or OTHER claim of the customer this credit answers",
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BankCreditConfirmRequest": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BankCreditCustomerView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BankCreditDuplicateRequest": {
+        "properties": {
+          "duplicateOfId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BankCreditUnassignRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BankCreditView": {
+        "description": "A verified bank credit; amounts in paise.",
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "bankAccount": {
+            "$ref": "#/components/schemas/BankCreditAccountView"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/BankCreditCustomerView",
+            "description": "while <code>ASSIGNED</code>"
+          },
+          "description": {
+            "type": "string"
+          },
+          "duplicateOfId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "importId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "description": "the payment it settles while <code>ASSIGNED</code> or <code>LINKED</code>",
+            "format": "uuid",
+            "type": "string"
+          },
+          "payments": {
+            "description": "every payment it settled, reversed ones too, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/SettledPaymentView"
+            },
+            "type": "array"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "reviewNote": {
+            "type": "string"
+          },
+          "reviewReason": {
+            "description": "why it needed review, if it did",
+            "type": "string"
+          },
+          "reviewedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reviewedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "NEEDS_REVIEW",
+              "UNASSIGNED",
+              "ASSIGNED",
+              "LINKED",
+              "DUPLICATE"
+            ],
+            "type": "string"
+          },
+          "txnDate": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "BusinessCreated": {
         "properties": {
           "createdAt": {
@@ -182,6 +654,615 @@
           },
           "unit": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Candidate": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CandidateView": {
+        "description": "An open invoice proposed for the money; amounts in paise.",
+        "properties": {
+          "dueDate": {
+            "type": "string"
+          },
+          "invoiceDate": {
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceKind": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "description": "<code>null</code> for an opening balance",
+            "type": "string"
+          },
+          "outstandingAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rejection": {
+            "$ref": "#/components/schemas/RejectionView",
+            "description": "<code>null</code> unless the latest decision on it rejected it"
+          },
+          "rules": {
+            "items": {
+              "enum": [
+                "CLAIM_HINT",
+                "INVOICE_REFERENCE",
+                "OLDEST_OPEN",
+                "AMOUNT_EQUAL"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "strength": {
+            "enum": [
+              "STRONG",
+              "WEAK"
+            ],
+            "type": "string"
+          },
+          "suggestedAmount": {
+            "description": "what the rules suggest allocating; never more than the outstanding or the\n                        record's unapplied amount",
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalAmount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "CandidatesView": {
+        "description": "The candidates of a money record; amounts in paise. Empty unless <code>allocatable</code>.",
+        "properties": {
+          "allocatable": {
+            "type": "boolean"
+          },
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateView"
+            },
+            "type": "array"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/MatchingCustomerView"
+          },
+          "id": {
+            "description": "the cash receipt, cheque or bank credit (<code>/v1/payments/{id</code>})",
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rulesVersion": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "CASH_RECEIPT",
+              "CHEQUE",
+              "BANK_CREDIT"
+            ],
+            "type": "string"
+          },
+          "unappliedAmount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "CashReceiptCustomerView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CashReceiptRequest": {
+        "properties": {
+          "allocations": {
+            "description": "parts of the receipt applied to the customer's open invoices; needs\n                    <code>ALLOCATION_MANAGE</code>",
+            "items": {
+              "$ref": "#/components/schemas/AllocationRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "claimId": {
+            "description": "a submitted CASH claim of the customer this answers",
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "receivedOn": {
+            "description": "the date received, like 2026-12-01; today when omitted",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CashReceiptReversalView": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "reversedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reversedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reversedOn": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CashReceiptReverseRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CashReceiptView": {
+        "description": "A cash receipt; amounts in paise. <code>unappliedAmount = amount - allocatedAmount</code> while\n <code>SETTLED</code>; nothing of a reversed receipt counts.",
+        "properties": {
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationView"
+            },
+            "type": "array"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "claimId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "claimNumber": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CashReceiptCustomerView"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "receivedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string"
+          },
+          "reversal": {
+            "$ref": "#/components/schemas/CashReceiptReversalView",
+            "description": "<code>null</code> unless reversed"
+          },
+          "status": {
+            "enum": [
+              "SETTLED",
+              "REVERSED"
+            ],
+            "type": "string"
+          },
+          "unappliedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ChequeClearRequest": {
+        "properties": {
+          "allocations": {
+            "description": "parts of the cheque applied to the customer's open invoices; needs\n                      <code>ALLOCATION_MANAGE</code>",
+            "items": {
+              "$ref": "#/components/schemas/AllocationRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          },
+          "bankReference": {
+            "description": "the bank's reference for the credit; one reference clears one cheque",
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "clearedOn": {
+            "description": "the date the bank credited it; today when omitted, never before the cheque date",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ChequeReceiptCustomerView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ChequeReceiptRequest": {
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "bankName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "branch": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "chequeDate": {
+            "description": "the date on the cheque, like 2026-12-01; may be in the future (post-dated)",
+            "type": "string"
+          },
+          "chequeNumber": {
+            "description": "the 6 digits printed on the cheque",
+            "type": "string"
+          },
+          "claimId": {
+            "description": "a submitted CHEQUE claim of the customer this answers",
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "receivedOn": {
+            "description": "the date received; today when omitted",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ChequeReceiptView": {
+        "description": "A cheque; amounts in paise. Only a <code>CLEARED</code> cheque counts:\n <code>unappliedAmount = amount - allocatedAmount</code> then, otherwise both are 0.",
+        "properties": {
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "chequeDate": {
+            "type": "string"
+          },
+          "chequeNumber": {
+            "type": "string"
+          },
+          "claimId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "claimNumber": {
+            "type": "string"
+          },
+          "clearances": {
+            "items": {
+              "$ref": "#/components/schemas/ClearanceView"
+            },
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/ChequeReceiptCustomerView"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "description": "the payment of the current clearance while <code>CLEARED</code>",
+            "format": "uuid",
+            "type": "string"
+          },
+          "postDated": {
+            "type": "boolean"
+          },
+          "presentation": {
+            "description": "1, plus one per re-presentation",
+            "format": "int32",
+            "type": "integer"
+          },
+          "receivedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string"
+          },
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/ChequeReturnView"
+            },
+            "type": "array"
+          },
+          "stale": {
+            "description": "pending more than {@value org.myorg.dispatchpay.payment.ChequeReceiptService.ChequeReceiptView#VALIDITY_MONTHS} months after its cheque date\n                     (a warning; it can still be cleared)",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "CLEARED",
+              "RETURNED"
+            ],
+            "type": "string"
+          },
+          "unappliedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ChequeReturnRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "returnedOn": {
+            "description": "the date the bank returned it; today when omitted",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ChequeReturnView": {
+        "properties": {
+          "paymentId": {
+            "description": "the reversed payment when the cheque had cleared, else <code>null</code>",
+            "format": "uuid",
+            "type": "string"
+          },
+          "presentation": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "returnedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "returnedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "returnedOn": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ClaimInvoiceView": {
+        "properties": {
+          "amount": {
+            "description": "<code>null</code> when the payer did not say",
+            "format": "int64",
+            "type": "integer"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ClaimedInvoiceRequest": {
+        "properties": {
+          "amount": {
+            "description": "paise of the claim meant for this invoice; omitted when not said",
+            "format": "int64",
+            "type": "integer"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ClarificationAnswer": {
+        "properties": {
+          "candidateId": {
+            "description": "for a <code>PICK</code> item; <code>value</code> for a <code>VALUE</code> item",
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ClarifyRequest": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/ClarificationAnswer"
+            },
+            "maxItems": 30,
+            "minItems": 0,
+            "type": "array"
+          },
+          "revision": {
+            "description": "the revision the answers are for: the current one",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ClearanceView": {
+        "description": "A clearance: its payment (<code>REVERSED</code> once the cheque came back after clearing) and the\n payment's allocations.",
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationView"
+            },
+            "type": "array"
+          },
+          "bankReference": {
+            "type": "string"
+          },
+          "clearedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "clearedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clearedOn": {
+            "type": "string"
+          },
+          "paymentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "paymentNumber": {
+            "type": "string"
+          },
+          "paymentStatus": {
+            "enum": [
+              "SETTLED",
+              "REVERSED"
+            ],
+            "type": "string"
+          },
+          "presentation": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -502,6 +1583,50 @@
         ],
         "type": "object"
       },
+      "CreateProofRequest": {
+        "properties": {
+          "claimId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "contentType": {
+            "description": "one of image/jpeg, image/png, application/pdf",
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "description": "the exact size of the file to be uploaded",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "CreateStatementImportRequest": {
+        "properties": {
+          "bankAccountId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "fileName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "sizeBytes": {
+            "description": "exact size of the file that will be uploaded",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bankAccountId",
+          "fileName",
+          "sizeBytes"
+        ],
+        "type": "object"
+      },
       "CreatedImport": {
         "properties": {
           "createdAt": {
@@ -536,7 +1661,8 @@
               "PRODUCTS",
               "CUSTOMERS",
               "OPENING_STOCK",
-              "INVOICES"
+              "INVOICES",
+              "BANK_STATEMENT"
             ],
             "type": "string"
           },
@@ -746,12 +1872,87 @@
         },
         "type": "object"
       },
+      "CursorPageAllocationDetailView": {
+        "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationDetailView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CursorPageBankCreditView": {
+        "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BankCreditView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CursorPageCashReceiptView": {
+        "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CashReceiptView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CursorPageChequeReceiptView": {
+        "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChequeReceiptView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "CursorPageCreditView": {
         "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
         "properties": {
           "items": {
             "items": {
               "$ref": "#/components/schemas/CreditView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CursorPageCustomerAdvanceView": {
+        "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerAdvanceView"
             },
             "type": "array"
           },
@@ -821,6 +2022,36 @@
         },
         "type": "object"
       },
+      "CursorPagePaymentClaimView": {
+        "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentClaimView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CursorPagePaymentItemView": {
+        "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentItemView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "CursorPageReturnSummary": {
         "description": "A page of a history read with an opaque cursor: pass <code>nextCursor</code> back as <code>?cursor=</code>\n for the following page; it is <code>null</code> on the last page. Unlike offset pages, rows added\n meanwhile never shift or repeat rows across pages.",
         "properties": {
@@ -847,6 +2078,63 @@
         "required": [
           "alias"
         ],
+        "type": "object"
+      },
+      "CustomerAdvanceView": {
+        "description": "Value of a customer not yet applied to invoices: a settled payment or an approved credit note on\n account. Amounts in paise; <code>amount = allocatedAmount + unappliedAmount</code>.",
+        "properties": {
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/AllocationCustomerView"
+          },
+          "date": {
+            "type": "string"
+          },
+          "id": {
+            "description": "the money record (<code>/v1/payments/{id</code>}) or the credit note; the id to allocate\n                  with <code>POST /v1/customer-advances/{id</code>/allocations}",
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "description": "the payment's kind; <code>null</code> for a credit note",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "BANK_CREDIT"
+            ],
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "description": "the payment; <code>null</code> for a credit note",
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "PAYMENT",
+              "CREDIT_NOTE"
+            ],
+            "type": "string"
+          },
+          "unappliedAmount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
         "type": "object"
       },
       "CustomerAliasView": {
@@ -978,6 +2266,74 @@
           "note": {
             "maxLength": 500,
             "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DecisionView": {
+        "description": "A reviewer's decision on a candidate.",
+        "properties": {
+          "allocation": {
+            "$ref": "#/components/schemas/AllocationDetailView",
+            "description": "the allocation the approval made (its current state)"
+          },
+          "amount": {
+            "description": "paise allocated when approved",
+            "format": "int64",
+            "type": "integer"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "paymentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "recordId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rulesVersion": {
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "STRONG",
+              "WEAK"
+            ],
             "type": "string"
           }
         },
@@ -1545,6 +2901,28 @@
         ],
         "type": "object"
       },
+      "ImportResult": {
+        "description": "How the lines of one import landed.",
+        "properties": {
+          "credits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "debits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "linkedToCheques": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "needsReview": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ImportView": {
         "properties": {
           "columns": {
@@ -1617,7 +2995,8 @@
               "PRODUCTS",
               "CUSTOMERS",
               "OPENING_STOCK",
-              "INVOICES"
+              "INVOICES",
+              "BANK_STATEMENT"
             ],
             "type": "string"
           },
@@ -1941,9 +3320,13 @@
         "type": "object"
       },
       "InvoiceView": {
-        "description": "Amounts in paise. <code>totalAmount = goodsAmount - discountAmount + chargesAmount</code>;\n <code>outstandingAmount = totalAmount - creditedAmount - adjustedAmount</code>, from approved rows only.",
+        "description": "Amounts in paise. <code>totalAmount = goodsAmount - discountAmount + chargesAmount</code>;\n <code>outstandingAmount = totalAmount - creditedAmount - adjustedAmount - allocatedAmount</code>, from\n approved credits and active allocations of payments only.",
         "properties": {
           "adjustedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "allocatedAmount": {
             "format": "int64",
             "type": "integer"
           },
@@ -2106,6 +3489,46 @@
           },
           "invoiceId": {
             "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MatchingCustomerView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MatchingDecisionRequest": {
+        "properties": {
+          "allocatedOn": {
+            "description": "when approving, like 2026-12-01; today when omitted",
+            "type": "string"
+          },
+          "amount": {
+            "description": "paise to allocate when approving; the suggested amount when omitted",
+            "format": "int64",
+            "type": "integer"
+          },
+          "decision": {
+            "description": "<code>APPROVE</code> (allocates) or <code>REJECT</code>",
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "description": "required when rejecting",
+            "maxLength": 500,
+            "minLength": 0,
             "type": "string"
           }
         },
@@ -2282,6 +3705,41 @@
             "example": "12.5",
             "format": "decimal",
             "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OpenItem": {
+        "description": "Something the member must settle before confirming.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "type": "array"
+          },
+          "field": {
+            "type": "string"
+          },
+          "fromCheck": {
+            "description": "raised by Spring's checks of the slots (recomputed on every revision), not by\n                   the extraction",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "<code>PICK</code>: choose one of <code>candidates</code>; <code>VALUE</code>: say or type a value;\n                   <code>RESTATE</code>: cannot be fixed here, cancel and speak again or enter manually",
+            "type": "string"
+          },
+          "mention": {
+            "description": "the words heard, if any",
+            "type": "string"
+          },
+          "reason": {
+            "description": "why it is open, e.g. <code>MULTIPLE_MATCHES</code>, <code>NOT_FOUND</code>, <code>MISSING</code>,\n                   <code>CONFIRM_UNIT</code>, or the extraction's ambiguity reason",
+            "type": "string"
+          },
+          "suggested": {
+            "description": "a candidate id offered first (e.g. the product's base unit)",
             "type": "string"
           }
         },
@@ -3005,6 +4463,298 @@
         },
         "type": "object"
       },
+      "PaymentClaimCustomerView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PaymentClaimRequest": {
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoices": {
+            "description": "invoices of the customer this is meant to pay, as matching hints",
+            "items": {
+              "$ref": "#/components/schemas/ClaimedInvoiceRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          },
+          "method": {
+            "description": "one of {@link PaymentMethod PaymentMethod}",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "paidOn": {
+            "description": "the date paid, like 2026-12-01; today when omitted",
+            "type": "string"
+          },
+          "reference": {
+            "description": "UTR, transaction id or cheque number; required for UPI, BANK_TRANSFER, CHEQUE",
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PaymentClaimView": {
+        "description": "A claim; <code>amount</code> in paise. It never counts toward what the customer owes.",
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/PaymentClaimCustomerView"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimInvoiceView"
+            },
+            "type": "array"
+          },
+          "method": {
+            "enum": [
+              "UPI",
+              "BANK_TRANSFER",
+              "CHEQUE",
+              "CASH",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paidOn": {
+            "type": "string"
+          },
+          "proofs": {
+            "description": "its proof files, oldest first; expired uploads left out",
+            "items": {
+              "$ref": "#/components/schemas/ProofView"
+            },
+            "type": "array"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SUBMITTED",
+              "RECEIVED",
+              "WITHDRAWN"
+            ],
+            "type": "string"
+          },
+          "submittedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "withdrawalNote": {
+            "type": "string"
+          },
+          "withdrawnAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "withdrawnByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PaymentDetailView": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/PaymentItemView"
+          },
+          "settlements": {
+            "items": {
+              "$ref": "#/components/schemas/SettlementView"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "PaymentFeedCustomerView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PaymentItemView": {
+        "description": "One money record; amounts in paise. <code>unappliedAmount = amount - allocatedAmount</code> while\n settled (0 otherwise, and for a linked credit, whose money is its cheque's).",
+        "properties": {
+          "allocatable": {
+            "type": "boolean"
+          },
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "allocationStatus": {
+            "enum": [
+              "UNALLOCATED",
+              "PARTIAL",
+              "FULL"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "captureStatus": {
+            "enum": [
+              "RECEIVED",
+              "PENDING_CLEARANCE",
+              "CLEARED",
+              "RETURNED"
+            ],
+            "type": "string"
+          },
+          "claimId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "claimNumber": {
+            "type": "string"
+          },
+          "counterpartId": {
+            "description": "a cheque's linked bank credit, or a linked credit's cheque: the same money",
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/PaymentFeedCustomerView"
+          },
+          "date": {
+            "description": "the date received (cash, cheque) or credited (bank credit) (calendar date, yyyy-MM-dd)",
+            "type": "string"
+          },
+          "evidenceStatus": {
+            "enum": [
+              "NONE",
+              "CLAIMED",
+              "VERIFIED"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "description": "the payment it currently settles",
+            "format": "uuid",
+            "type": "string"
+          },
+          "recordedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reference": {
+            "description": "the cheque number or the bank's reference",
+            "type": "string"
+          },
+          "settlementStatus": {
+            "enum": [
+              "UNSETTLED",
+              "SETTLED",
+              "REVERSED"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "CASH_RECEIPT",
+              "CHEQUE",
+              "BANK_CREDIT"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "the record's own status (for example a cheque's <code>PENDING</code>)",
+            "type": "string"
+          },
+          "unappliedAmount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "PaymentProofUpload": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "method": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "PermissionsResponse": {
         "properties": {
           "businessId": {
@@ -3200,6 +4950,126 @@
         },
         "type": "object"
       },
+      "ProofDownload": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ProofView": {
+        "properties": {
+          "claimId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rejectionReason": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "AWAITING_UPLOAD",
+              "PENDING_SCAN",
+              "AVAILABLE",
+              "REJECTED",
+              "EXPIRED"
+            ],
+            "type": "string"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/PaymentProofUpload",
+            "description": "where to send the file; only when the proof was just created"
+          },
+          "uploadedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ProposalView": {
+        "description": "The current proposal.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "hash": {
+            "description": "echo it with <code>revision</code> to confirm",
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "modelVersion": {
+            "type": "string"
+          },
+          "openItems": {
+            "items": {
+              "$ref": "#/components/schemas/OpenItem"
+            },
+            "type": "array"
+          },
+          "promptVersion": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "readyToConfirm": {
+            "description": "no open items left (for a query: answered)",
+            "type": "boolean"
+          },
+          "revision": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "slots": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "QuantityRequest": {
         "properties": {
           "orderLineId": {
@@ -3258,6 +5128,27 @@
         ],
         "type": "object"
       },
+      "RejectionView": {
+        "description": "The latest decision on the candidate when it rejected it.",
+        "properties": {
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "decisionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ReplaceConversionsRequest": {
         "properties": {
           "conversions": {
@@ -3285,6 +5176,18 @@
           "note": {
             "maxLength": 500,
             "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ResultView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": {
             "type": "string"
           }
         },
@@ -3747,6 +5650,102 @@
         },
         "type": "object"
       },
+      "SettledPaymentView": {
+        "description": "A payment the credit settled: an assignment, or the cleared cheque it is linked to.",
+        "properties": {
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "BANK_CREDIT"
+            ],
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SETTLED",
+              "REVERSED"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SettlementView": {
+        "description": "A payment the item settled (reversed ones too) and its allocations.",
+        "properties": {
+          "allocatedAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationView"
+            },
+            "type": "array"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "BANK_CREDIT"
+            ],
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SETTLED",
+              "REVERSED"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Slot": {
+        "properties": {
+          "label": {
+            "description": "how the value reads to the member (a name, \"kal → 2026-12-12\", \"₹5,000.00\")",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Statement": {
         "description": "Amounts in paise. <code>closingBalance = openingBalance + totalDebit - totalCredit</code>.",
         "properties": {
@@ -3815,8 +5814,30 @@
             "type": "string"
           },
           "type": {
-            "description": "<code>OPENING_BALANCE</code>, <code>INVOICE</code>, <code>CREDIT_NOTE</code> or\n                <code>ADJUSTMENT_&lt;type&gt;</code> (for example <code>ADJUSTMENT_TDS</code>)",
+            "description": "<code>OPENING_BALANCE</code>, <code>INVOICE</code>, <code>CREDIT_NOTE</code>,\n                <code>ADJUSTMENT_&lt;type&gt;</code> (for example <code>ADJUSTMENT_TDS</code>),\n                <code>&lt;kind&gt;_RECEIPT</code> or <code>&lt;kind&gt;_RECEIPT_REVERSAL</code> (for example\n                <code>CASH_RECEIPT</code>, <code>CHEQUE_RECEIPT</code> on the date a cheque cleared,\n                <code>BANK_CREDIT_RECEIPT</code> on the credit's date); a reversal\n                (a receipt reversed, a cleared cheque returned, a credit unassigned) carries its\n                receipt's number",
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StatementImportView": {
+        "description": "A statement import and, once committed, how its lines landed: <code>skippedRows</code> are rows the\n account already had (same reference and direction), imported by an earlier statement.",
+        "properties": {
+          "bankAccountId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "importJob": {
+            "$ref": "#/components/schemas/ImportView"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ImportResult",
+            "description": "<code>null</code> until committed"
+          },
+          "skippedRows": {
+            "description": "<code>null</code> until committed",
+            "format": "int64",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -3934,6 +5955,36 @@
         ],
         "type": "object"
       },
+      "SubmitRequest": {
+        "properties": {
+          "asrVersion": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "capturedAt": {
+            "description": "when the member spoke, ISO-8601 with offset; the server's time when omitted\n                          or more than 10 minutes off",
+            "type": "string"
+          },
+          "clientOperationId": {
+            "description": "the client's id for this submission; resubmitting it returns the same command",
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "locale": {
+            "description": "e.g. <code>hi-IN</code>, <code>en-IN</code>",
+            "type": "string"
+          },
+          "transcript": {
+            "description": "the (edited) ASR text",
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "TokenResponse": {
         "properties": {
           "accessToken": {
@@ -4040,6 +6091,116 @@
             "type": "string"
           },
           "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "VoiceCommandView": {
+        "description": "A voice command as its member sees it.",
+        "properties": {
+          "answer": {
+            "description": "the live answer of an <code>ANSWERED</code> query"
+          },
+          "answerError": {
+            "description": "why the answer could not be read (e.g. <code>ACCESS_DENIED</code>)",
+            "type": "string"
+          },
+          "asrVersion": {
+            "type": "string"
+          },
+          "capturedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "clientOperationId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detectedIntents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "expiresAt": {
+            "description": "until when it may still be extracted, clarified or confirmed",
+            "format": "date-time",
+            "type": "string"
+          },
+          "failureCode": {
+            "type": "string"
+          },
+          "failureMessage": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/ProposalView"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ResultView",
+            "description": "what an <code>EXECUTED</code> command created"
+          },
+          "status": {
+            "enum": [
+              "RECEIVED",
+              "NEEDS_CLARIFICATION",
+              "READY_TO_CONFIRM",
+              "ANSWERED",
+              "NEEDS_SPLIT",
+              "UNSUPPORTED",
+              "FAILED",
+              "EXECUTED",
+              "CANCELLED",
+              "EXPIRED"
+            ],
+            "type": "string"
+          },
+          "transcript": {
+            "description": "<code>null</code> once purged by retention",
+            "type": "string"
+          },
+          "unsupportedReason": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "VoiceConfirmRequest": {
+        "properties": {
+          "hash": {
+            "description": "the current revision's <code>proposal.hash</code>",
+            "type": "string"
+          },
+          "revision": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "WithdrawRequest": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
             "type": "string"
           }
         },
@@ -4160,6 +6321,224 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/allocations": {
+      "get": {
+        "description": "Lists allocations, newest first, with cursor pagination. Requires <code>PAYMENT_READ</code>.",
+        "operationId": "allocationList",
+        "parameters": [
+          {
+            "description": "a money record (<code>/v1/payments/{id</code>}) or credit note",
+            "in": "query",
+            "name": "fromId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "invoiceId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "<code>ACTIVE</code> or <code>REVERSED</code>",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageAllocationDetailView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists allocations, newest first, with cursor pagination.",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      }
+    },
+    "/v1/allocations/{id}": {
+      "get": {
+        "description": "Returns one allocation. Requires <code>PAYMENT_READ</code>.",
+        "operationId": "allocationGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationDetailView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns one allocation.",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      }
+    },
+    "/v1/allocations/{id}/reverse": {
+      "post": {
+        "description": "Reverses an active allocation with a reason, reopening its invoice. Requires\n <code>ALLOCATION_MANAGE</code>; <code>409 INVALID_ALLOCATION_STATE</code> when already reversed.",
+        "operationId": "allocationReverse",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocationReverseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationDetailView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Reverses an active allocation with a reason, reopening its invoice.",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      }
+    },
     "/v1/audit-events": {
       "get": {
         "description": "Lists audit events of the business, newest first, optionally filtered by resource and time.\n Requires <code>AUDIT_READ</code>. <code>from</code> (inclusive) and <code>to</code> (exclusive) are ISO-8601\n instants such as <code>2026-11-25T00:00:00Z</code>.",
@@ -4388,6 +6767,660 @@
         ]
       }
     },
+    "/v1/bank-accounts": {
+      "get": {
+        "description": "Bank accounts by name; archived ones only when asked.",
+        "operationId": "bankAccountList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "includeArchived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BankAccountView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Bank accounts by name; archived ones only when asked.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      },
+      "post": {
+        "description": "Adds a bank account (<code>201</code>); owner only. <code>409 DUPLICATE_BANK_ACCOUNT</code> when the name is taken.",
+        "operationId": "bankAccountCreate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankAccountView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Adds a bank account (<code>201</code>); owner only.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-accounts/{id}": {
+      "get": {
+        "description": "One bank account, archived or not.",
+        "operationId": "bankAccountGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankAccountView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "One bank account, archived or not.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-accounts/{id}/archive": {
+      "post": {
+        "description": "Stops new statement imports into the account; owner only. Archiving again changes nothing.",
+        "operationId": "bankAccountArchive",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankAccountView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Stops new statement imports into the account; owner only.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-credits": {
+      "get": {
+        "description": "Lists credits, newest first, with cursor pagination. Requires <code>PAYMENT_READ</code>.",
+        "operationId": "bankCreditList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bankAccountId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "importId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageBankCreditView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists credits, newest first, with cursor pagination.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-credits/{id}": {
+      "get": {
+        "description": "Returns a credit with every payment it settled. Requires <code>PAYMENT_READ</code>.",
+        "operationId": "bankCreditGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankCreditView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns a credit with every payment it settled.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-credits/{id}/assign": {
+      "post": {
+        "description": "Assigns an unassigned credit to a customer, lowering their balance, optionally allocating parts of\n it to their open invoices. Requires <code>ALLOCATION_MANAGE</code>; <code>409 INVALID_CREDIT_STATE</code>\n unless unassigned; <code>409 OVER_ALLOCATION</code> beyond an invoice's outstanding.",
+        "operationId": "bankCreditAssign",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankCreditAssignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankCreditView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Assigns an unassigned credit to a customer, lowering their balance, optionally allocating parts of\n it to their open invoices.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-credits/{id}/confirm": {
+      "post": {
+        "description": "Confirms a credit that needs review as a credit of its own. Requires <code>STATEMENT_IMPORT</code>;\n <code>409 INVALID_CREDIT_STATE</code> unless it needs review.",
+        "operationId": "bankCreditConfirm",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankCreditConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankCreditView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Confirms a credit that needs review as a credit of its own.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-credits/{id}/mark-duplicate": {
+      "post": {
+        "description": "Marks a credit that needs review as a repeat of another. Requires <code>STATEMENT_IMPORT</code>;\n <code>409 INVALID_CREDIT_STATE</code> unless it needs review.",
+        "operationId": "bankCreditMarkDuplicate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankCreditDuplicateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankCreditView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Marks a credit that needs review as a repeat of another.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/bank-credits/{id}/unassign": {
+      "post": {
+        "description": "Takes an assigned credit back with a reason, reversing its payment and allocations. Requires\n <code>ALLOCATION_MANAGE</code>; <code>409 INVALID_CREDIT_STATE</code> unless assigned.",
+        "operationId": "bankCreditUnassign",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankCreditUnassignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankCreditView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Takes an assigned credit back with a reason, reversing its payment and allocations.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
     "/v1/businesses": {
       "post": {
         "description": "Creates a business owned by the caller, who must have added a mobile to their profile.\n <code>timezone</code> defaults to <code>Asia/Kolkata</code>. Takes an <code>Idempotency-Key</code>; answers <code>201</code>.",
@@ -4437,6 +7470,681 @@
         "summary": "Creates a business owned by the caller, who must have added a mobile to their profile.",
         "tags": [
           "M01 Identity & access"
+        ]
+      }
+    },
+    "/v1/cash-receipts": {
+      "get": {
+        "description": "Lists cash receipts, newest first, with cursor pagination. With <code>PAYMENT_READ</code> every\n receipt; with only <code>CASH_RECEIPT_RECORD</code> those the caller received.",
+        "operationId": "cashReceiptList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "invoiceId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageCashReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists cash receipts, newest first, with cursor pagination.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      },
+      "post": {
+        "description": "Records cash the caller received (<code>201</code>). Requires <code>CASH_RECEIPT_RECORD</code>;\n <code>409 OVER_ALLOCATION</code> when an allocation exceeds what an invoice has outstanding.",
+        "operationId": "cashReceiptRecord",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashReceiptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Records cash the caller received (<code>201</code>).",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/cash-receipts/{id}": {
+      "get": {
+        "description": "Returns a cash receipt with its allocations and reversal.",
+        "operationId": "cashReceiptGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns a cash receipt with its allocations and reversal.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/cash-receipts/{id}/reverse": {
+      "post": {
+        "description": "Reverses a receipt with a reason, reopening the invoices it settled. Requires\n <code>CASH_RECEIPT_REVERSE</code>; <code>409 INVALID_PAYMENT_STATE</code> when already reversed.",
+        "operationId": "cashReceiptReverse",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashReceiptReverseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Reverses a receipt with a reason, reopening the invoices it settled.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/cheque-receipts": {
+      "get": {
+        "description": "Lists cheques, newest first, with cursor pagination. Requires <code>PAYMENT_READ</code> or\n <code>CHEQUE_MANAGE</code>.",
+        "operationId": "chequeReceiptList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "only cheques dated on or before this date, like 2026-12-01",
+            "in": "query",
+            "name": "chequeDateTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "invoiceId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageChequeReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists cheques, newest first, with cursor pagination.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      },
+      "post": {
+        "description": "Records a received cheque as <code>PENDING</code> (<code>201</code>). <code>409 DUPLICATE_CHEQUE</code> when\n the customer's cheque with that bank and number is already recorded.",
+        "operationId": "chequeReceiptRecord",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeReceiptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChequeReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Records a received cheque as <code>PENDING</code> (<code>201</code>).",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/cheque-receipts/{id}": {
+      "get": {
+        "description": "Returns a cheque with its clearances (and their allocations) and returns.",
+        "operationId": "chequeReceiptGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChequeReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns a cheque with its clearances (and their allocations) and returns.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/cheque-receipts/{id}/clear": {
+      "post": {
+        "description": "Clears a pending cheque with the bank's reference, settling it. <code>409 INVALID_CHEQUE_STATE</code>\n when not pending or before its cheque date; <code>409 DUPLICATE_BANK_REFERENCE</code> when the\n reference already settled a payment; <code>409 OVER_ALLOCATION</code> when an allocation exceeds what\n an invoice has outstanding.",
+        "operationId": "chequeReceiptClear",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeClearRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChequeReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Clears a pending cheque with the bank's reference, settling it.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/cheque-receipts/{id}/represent": {
+      "post": {
+        "description": "Presents a returned cheque again; it is <code>PENDING</code> as its next presentation.\n <code>409 INVALID_CHEQUE_STATE</code> unless returned.",
+        "operationId": "chequeReceiptRepresent",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChequeReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Presents a returned cheque again; it is <code>PENDING</code> as its next presentation.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/cheque-receipts/{id}/return": {
+      "post": {
+        "description": "Records that a pending or cleared cheque came back unpaid; a cleared one's payment and\n allocations are reversed. <code>409 INVALID_CHEQUE_STATE</code> when already returned.",
+        "operationId": "chequeReceiptReturnCheque",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeReturnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChequeReceiptView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Records that a pending or cleared cheque came back unpaid; a cleared one's payment and\n allocations are reversed.",
+        "tags": [
+          "M09 Payment evidence & receipts"
         ]
       }
     },
@@ -4773,6 +8481,155 @@
         "summary": "Rejects a pending credit note; it then never counts.",
         "tags": [
           "M08 Invoices & receivables"
+        ]
+      }
+    },
+    "/v1/customer-advances": {
+      "get": {
+        "description": "Lists customer advances, newest first: settled payments and approved credit notes on account\n with something unapplied. Requires <code>PAYMENT_READ</code>.",
+        "operationId": "allocationAdvances",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "<code>PAYMENT</code> or <code>CREDIT_NOTE</code>",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageCustomerAdvanceView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists customer advances, newest first: settled payments and approved credit notes on account\n with something unapplied.",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      }
+    },
+    "/v1/customer-advances/{id}/allocations": {
+      "post": {
+        "description": "Allocates an advance's unapplied value to the customer's open invoices (<code>201</code>). <code>id</code>\n is a money record (<code>/v1/payments/{id</code>}) or an approved credit note on account. Requires\n <code>ALLOCATION_MANAGE</code>; <code>409 OVER_ALLOCATION</code> beyond what is unapplied or outstanding.",
+        "operationId": "allocationAllocateAdvance",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationOutcomeView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Allocates an advance's unapplied value to the customer's open invoices (<code>201</code>).",
+        "tags": [
+          "M10 Matching & allocation"
         ]
       }
     },
@@ -7945,6 +11802,901 @@
         ]
       }
     },
+    "/v1/payment-claims": {
+      "get": {
+        "description": "Lists claims, newest first, with cursor pagination. With <code>PAYMENT_READ</code> every claim;\n with only <code>PAYMENT_CLAIM_SUBMIT</code> the caller's own.",
+        "operationId": "paymentClaimList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "method",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "invoiceId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPagePaymentClaimView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists claims, newest first, with cursor pagination.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      },
+      "post": {
+        "description": "Submits a payment claim (<code>201</code>). Requires <code>PAYMENT_CLAIM_SUBMIT</code>. A reference already\n claimed for the same method fails with <code>409 DUPLICATE_PAYMENT_REFERENCE</code>.",
+        "operationId": "paymentClaimSubmit",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentClaimView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Submits a payment claim (<code>201</code>).",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payment-claims/{id}": {
+      "get": {
+        "description": "Returns a claim: any with <code>PAYMENT_READ</code>, otherwise only the caller's own.",
+        "operationId": "paymentClaimGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentClaimView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns a claim: any with <code>PAYMENT_READ</code>, otherwise only the caller's own.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payment-claims/{id}/withdraw": {
+      "post": {
+        "description": "Withdraws a submitted claim; its reference may then be claimed again. Only its submitter or the\n owner may (<code>409 INVALID_CLAIM_STATE</code> when already withdrawn).",
+        "operationId": "paymentClaimWithdraw",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentClaimView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Withdraws a submitted claim; its reference may then be claimed again.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payment-proofs": {
+      "post": {
+        "description": "Attaches a proof to a submitted claim (<code>201</code>) and returns its <code>upload</code>: send the file\n with that method, URL and headers. Only the claim's submitter or the owner may;\n <code>409 PROOF_LIMIT_REACHED</code> when the claim has all its proofs.",
+        "operationId": "paymentProofCreate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProofRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProofView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Attaches a proof to a submitted claim (<code>201</code>) and returns its <code>upload</code>: send the file\n with that method, URL and headers.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payment-proofs/{id}": {
+      "get": {
+        "description": "Returns a proof, for whoever may read its claim.",
+        "operationId": "paymentProofGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProofView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns a proof, for whoever may read its claim.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payment-proofs/{id}/complete": {
+      "post": {
+        "description": "Checks the uploaded file and makes the proof <code>AVAILABLE</code>, or <code>REJECTED</code> with a\n reason (the file is then deleted). <code>409 FILE_NOT_UPLOADED</code> before the upload.",
+        "operationId": "paymentProofComplete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProofView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Checks the uploaded file and makes the proof <code>AVAILABLE</code>, or <code>REJECTED</code> with a\n reason (the file is then deleted).",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payment-proofs/{id}/download": {
+      "get": {
+        "description": "A short-lived link to download an available proof.",
+        "operationId": "paymentProofDownload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProofDownload"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "A short-lived link to download an available proof.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payments": {
+      "get": {
+        "description": "Lists money records, newest first, with cursor pagination. With <code>PAYMENT_READ</code> every\n record; otherwise the cash receipts (<code>CASH_RECEIPT_RECORD</code>) and cheques\n (<code>CHEQUE_MANAGE</code>) the caller recorded.",
+        "operationId": "paymentList",
+        "parameters": [
+          {
+            "description": "<code>CASH_RECEIPT</code>, <code>CHEQUE</code> or <code>BANK_CREDIT</code>",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "<code>UNSETTLED</code>, <code>SETTLED</code> or <code>REVERSED</code>",
+            "in": "query",
+            "name": "settlement",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "<code>true</code>: only verified, settled records with something unapplied",
+            "in": "query",
+            "name": "allocatable",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPagePaymentItemView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists money records, newest first, with cursor pagination.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payments/{id}": {
+      "get": {
+        "description": "One record, by the id of its cash receipt, cheque or bank credit, with every payment it settled.",
+        "operationId": "paymentGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDetailView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "One record, by the id of its cash receipt, cheque or bank credit, with every payment it settled.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/payments/{id}/allocations": {
+      "post": {
+        "description": "Allocates parts of a money record's settled payment to the customer's open invoices\n (<code>201</code>); partial and split allocations allowed. <code>id</code> is the cash receipt, cheque or\n bank credit, as in <code>/v1/payments/{id</code>}. Requires <code>ALLOCATION_MANAGE</code>;\n <code>409 INVALID_PAYMENT_STATE</code> unless verified and settled; <code>409 OVER_ALLOCATION</code> beyond\n the unapplied amount or an invoice's outstanding.",
+        "operationId": "allocationAllocatePayment",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationOutcomeView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Allocates parts of a money record's settled payment to the customer's open invoices\n (<code>201</code>); partial and split allocations allowed.",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      }
+    },
+    "/v1/payments/{id}/candidates": {
+      "get": {
+        "description": "Returns the open invoices proposed for the money, strongest evidence first, each with its rules\n and reasons. Requires <code>PAYMENT_READ</code> or <code>ALLOCATION_MANAGE</code>. Never applies anything.",
+        "operationId": "matchingCandidates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatesView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns the open invoices proposed for the money, strongest evidence first, each with its rules\n and reasons.",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      }
+    },
+    "/v1/payments/{id}/matching-decisions": {
+      "get": {
+        "description": "Lists every decision on the money record, oldest first. Requires <code>PAYMENT_READ</code> or <code>ALLOCATION_MANAGE</code>.",
+        "operationId": "matchingDecisions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists every decision on the money record, oldest first.",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      },
+      "post": {
+        "description": "Approves (allocating in the same step) or rejects a current candidate (<code>201</code>). Requires\n <code>ALLOCATION_MANAGE</code>; <code>422</code> when the invoice is not a current candidate.",
+        "operationId": "matchingDecide",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchingDecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Approves (allocating in the same step) or rejects a current candidate (<code>201</code>).",
+        "tags": [
+          "M10 Matching & allocation"
+        ]
+      }
+    },
     "/v1/products": {
       "get": {
         "description": "Search by SKU, name or approved alias (<code>q</code>); inactive products only with <code>includeInactive</code>.",
@@ -9008,6 +13760,120 @@
         ]
       }
     },
+    "/v1/statement-imports": {
+      "post": {
+        "description": "Starts a statement import into an active bank account and returns a short-lived upload URL\n (<code>201</code>).",
+        "operationId": "statementImportCreate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStatementImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedImport"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Starts a statement import into an active bank account and returns a short-lived upload URL\n (<code>201</code>).",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
+    "/v1/statement-imports/{id}": {
+      "get": {
+        "description": "The import with, once committed, its credits, debits, credits needing review and skipped rows.",
+        "operationId": "statementImportGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementImportView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "The import with, once committed, its credits, debits, credits needing review and skipped rows.",
+        "tags": [
+          "M09 Payment evidence & receipts"
+        ]
+      }
+    },
     "/v1/stock/adjustments": {
       "post": {
         "description": "Posts a stock adjustment with a <code>reason</code>; <code>note</code> is required when the reason is <code>OTHER</code>.\n Requires <code>STOCK_ADJUST</code>. Returns <code>201</code>.",
@@ -9328,6 +14194,312 @@
           "M05 Stock ledger"
         ]
       }
+    },
+    "/v1/voice-commands": {
+      "post": {
+        "description": "Submits a transcript (<code>202</code>); poll <code>GET /v1/voice-commands/{id</code>} for the proposal.\n The same <code>clientOperationId</code> returns the existing command; <code>409</code> when it was used for\n another transcript.",
+        "operationId": "voiceCommandSubmit",
+        "parameters": [
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceCommandView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Submits a transcript (<code>202</code>); poll <code>GET /v1/voice-commands/{id</code>} for the proposal.",
+        "tags": [
+          "M11 Voice commands"
+        ]
+      }
+    },
+    "/v1/voice-commands/{id}": {
+      "get": {
+        "description": "Returns the command with its current proposal, or the live answer of a query.",
+        "operationId": "voiceCommandGet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceCommandView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns the command with its current proposal, or the live answer of a query.",
+        "tags": [
+          "M11 Voice commands"
+        ]
+      }
+    },
+    "/v1/voice-commands/{id}/cancel": {
+      "post": {
+        "description": "Cancels a command that has not run. <code>409 INVALID_VOICE_STATE</code> for an executed command:\n reverse what it created in its own module instead.",
+        "operationId": "voiceCommandCancel",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceCommandView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Cancels a command that has not run.",
+        "tags": [
+          "M11 Voice commands"
+        ]
+      }
+    },
+    "/v1/voice-commands/{id}/clarifications": {
+      "post": {
+        "description": "Answers open items of the current revision with proposed candidate ids or values, making a new\n revision. <code>409 VERSION_CONFLICT</code> for a stale revision; <code>422</code> for anything not proposed.",
+        "operationId": "voiceCommandClarify",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClarifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceCommandView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Answers open items of the current revision with proposed candidate ids or values, making a new\n revision.",
+        "tags": [
+          "M11 Voice commands"
+        ]
+      }
+    },
+    "/v1/voice-commands/{id}/confirm": {
+      "post": {
+        "description": "Confirms the current revision, running its action once (orders and dispatches as drafts). A retry\n returns the stored result. <code>409 VERSION_CONFLICT</code> when the revision or hash is not current;\n <code>409 INVALID_VOICE_STATE</code> unless ready to confirm.",
+        "operationId": "voiceCommandConfirm",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceCommandView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Confirms the current revision, running its action once (orders and dispatches as drafts).",
+        "tags": [
+          "M11 Voice commands"
+        ]
+      }
     }
   },
   "security": [
@@ -9375,6 +14547,18 @@
       "name": "M08 Invoices & receivables"
     },
     {
+      "description": "Payment claims and proof files (evidence only), cash and cheque receipts, bank accounts, statement imports and bank credits, their allocations and reversals.",
+      "name": "M09 Payment evidence & receipts"
+    },
+    {
+      "description": "Matching candidates and decisions, allocations of payments and credit notes on account to invoices, their reversal, and customer advances.",
+      "name": "M10 Matching & allocation"
+    },
+    {
+      "description": "Voice transcripts turned into proposals by the private extraction service, clarified and confirmed by the member; nothing changes until confirmation.",
+      "name": "M11 Voice commands"
+    },
+    {
       "description": "Product catalog of the business selected with {@value BusinessAccess#HEADER}. Every change\n requires an <code>Idempotency-Key</code>; edits and conversion changes also require the product's\n current <code>version</code>.",
       "name": "product-controller"
     },
@@ -9391,8 +14575,16 @@
       "name": "dispatch-controller"
     },
     {
+      "description": "M11: voice commands of the business selected with {@value BusinessAccess#HEADER}. A submitted\n transcript is turned into a proposal in the background; nothing in the business changes until its\n member confirms the current revision. Every command needs <code>VOICE_COMMAND_USE</code>, and only the\n member who submitted it can see or act on it. Changes after submission require an\n <code>Idempotency-Key</code>.",
+      "name": "voice-command-controller"
+    },
+    {
       "description": "Stock of the business selected with {@value BusinessAccess#HEADER}: balances, movement history,\n opening/inward stock and adjustments. Posting requires an <code>Idempotency-Key</code>; a retried\n request returns the original document and posts nothing again.",
       "name": "stock-controller"
+    },
+    {
+      "description": "M09.S08: <code>POST /v1/statement-imports</code> starts an {@link ImportType#BANK_STATEMENT ImportType#BANK_STATEMENT} import into\n one bank account; upload, validation, commit and the error report then follow the\n <code>/v1/imports/{id</code>} steps. Requires <code>IMPORT_MANAGE</code> and <code>STATEMENT_IMPORT</code>.",
+      "name": "statement-import-controller"
     },
     {
       "description": "Self-service sign-out. A user can only revoke their own sessions. Revocation is naturally\n idempotent, so no <code>Idempotency-Key</code> is required: repeating a call revokes nothing new.",
@@ -9405,6 +14597,22 @@
     {
       "description": "Credit notes and receivable adjustments of the business selected with\n {@value BusinessAccess#HEADER}, with their maker-checker approval. Amounts are paise. Every change\n requires an <code>Idempotency-Key</code>.",
       "name": "credit-controller"
+    },
+    {
+      "description": "M10.S01/S04: matching candidates of a money record of the business selected with\n {@value BusinessAccess#HEADER} (<code>id</code> as in <code>/v1/payments/{id</code>}) and reviewers'\n decisions on them. Candidates are suggestions: nothing changes a balance until a decision approves\n one. Amounts are paise. Every change requires an <code>Idempotency-Key</code>.",
+      "name": "matching-controller"
+    },
+    {
+      "description": "M10: allocations of settled payments and of approved credit notes on account to open invoices of\n the business selected with {@value BusinessAccess#HEADER}, their reversal, and customer advances\n (value not yet applied). An allocation never changes a customer's balance. Amounts are paise.\n Every change requires an <code>Idempotency-Key</code>.",
+      "name": "allocation-controller"
+    },
+    {
+      "description": "Proof files of payment claims in the business selected with {@value BusinessAccess#HEADER}:\n create one to get an upload URL, upload the file there, then complete it to have it checked.\n Every change requires an <code>Idempotency-Key</code>.",
+      "name": "payment-proof-controller"
+    },
+    {
+      "description": "Payment claims of the business selected with {@value BusinessAccess#HEADER}: evidence of a payment\n someone says was made. A claim never marks anything paid and leaves every outstanding amount\n unchanged. Amounts are paise. Every change requires an <code>Idempotency-Key</code>.",
+      "name": "payment-claim-controller"
     },
     {
       "description": "Sales orders of the business selected with {@value BusinessAccess#HEADER}. Every change requires\n an <code>Idempotency-Key</code>; edits and confirmation also require the order's current\n <code>version</code>. Dates are ISO calendar dates (<code>2026-11-27</code>); money is integer paise.",
@@ -9435,12 +14643,32 @@
       "name": "customer-controller"
     },
     {
+      "description": "Cheque receipts of the business selected with {@value BusinessAccess#HEADER}. A pending cheque\n changes nothing a customer owes; only clearing does. Every change requires <code>CHEQUE_MANAGE</code>\n and an <code>Idempotency-Key</code>. Amounts are paise.",
+      "name": "cheque-receipt-controller"
+    },
+    {
+      "description": "Cash receipts of the business selected with {@value BusinessAccess#HEADER}. A receipt lowers the\n customer's balance at once; only its allocations lower invoices. Amounts are paise. Every change\n requires an <code>Idempotency-Key</code>.",
+      "name": "cash-receipt-controller"
+    },
+    {
       "description": "Any signed-in user may register a business and becomes its owner. Requires an\n <code>Idempotency-Key</code>, scoped to the user: a retried or double-submitted request returns\n the original business instead of creating another.",
       "name": "business-controller"
     },
     {
+      "description": "Verified bank credits of the business selected with {@value BusinessAccess#HEADER}, created by\n statement imports. A credit lowers a customer's balance only once assigned. Every change requires\n an <code>Idempotency-Key</code>; amounts are paise.",
+      "name": "bank-credit-controller"
+    },
+    {
+      "description": "The business's own bank accounts, selected with {@value BusinessAccess#HEADER}. Only the owner adds\n or archives one; every change requires an <code>Idempotency-Key</code>.",
+      "name": "bank-account-controller"
+    },
+    {
       "description": "Public authentication endpoints. Sign-up and sign-in are the same flow: a code sent to the email.\n Client IP comes from <code>getRemoteAddr()</code>; behind a proxy, enable\n <code>server.forward-headers-strategy</code> so it reflects the real client.",
       "name": "auth-controller"
+    },
+    {
+      "description": "M09.S09: every money record of the business selected with {@value BusinessAccess#HEADER} (cash\n receipts, cheques and bank credits) with separate evidence, capture, settlement and allocation\n statuses. Amounts are paise.",
+      "name": "payment-controller"
     },
     {
       "description": "Audit history of the business selected with {@value BusinessAccess#HEADER}, newest first.\n Optional filters: <code>resourceType</code>, <code>resourceId</code>, and <code>from</code> (inclusive) /\n <code>to</code> (exclusive) as ISO-8601 instants. History is read-only: there is no write endpoint.",

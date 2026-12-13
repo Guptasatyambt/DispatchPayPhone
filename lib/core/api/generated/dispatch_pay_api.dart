@@ -4,14 +4,17 @@
 
 import 'package:dio/dio.dart';
 
+import 'clients/m10_matching_allocation_client.dart';
 import 'clients/m02_audit_client.dart';
 import 'clients/m01_identity_access_client.dart';
+import 'clients/m09_payment_evidence_receipts_client.dart';
 import 'clients/m08_invoices_receivables_client.dart';
 import 'clients/m03_godowns_products_customers_client.dart';
 import 'clients/m07_dispatch_returns_client.dart';
 import 'clients/m04_imports_client.dart';
 import 'clients/m06_sales_orders_client.dart';
 import 'clients/m05_stock_ledger_client.dart';
+import 'clients/m11_voice_commands_client.dart';
 
 /// DispatchPay API `vv1`.
 ///
@@ -38,19 +41,28 @@ class DispatchPayApi {
 
   static String get version => 'v1';
 
+  M10MatchingAllocationClient? _m10MatchingAllocation;
   M02AuditClient? _m02Audit;
   M01IdentityAccessClient? _m01IdentityAccess;
+  M09PaymentEvidenceReceiptsClient? _m09PaymentEvidenceReceipts;
   M08InvoicesReceivablesClient? _m08InvoicesReceivables;
   M03GodownsProductsCustomersClient? _m03GodownsProductsCustomers;
   M07DispatchReturnsClient? _m07DispatchReturns;
   M04ImportsClient? _m04Imports;
   M06SalesOrdersClient? _m06SalesOrders;
   M05StockLedgerClient? _m05StockLedger;
+  M11VoiceCommandsClient? _m11VoiceCommands;
+
+  M10MatchingAllocationClient get m10MatchingAllocation =>
+      _m10MatchingAllocation ??= M10MatchingAllocationClient(_dio, baseUrl: _baseUrl);
 
   M02AuditClient get m02Audit => _m02Audit ??= M02AuditClient(_dio, baseUrl: _baseUrl);
 
   M01IdentityAccessClient get m01IdentityAccess =>
       _m01IdentityAccess ??= M01IdentityAccessClient(_dio, baseUrl: _baseUrl);
+
+  M09PaymentEvidenceReceiptsClient get m09PaymentEvidenceReceipts =>
+      _m09PaymentEvidenceReceipts ??= M09PaymentEvidenceReceiptsClient(_dio, baseUrl: _baseUrl);
 
   M08InvoicesReceivablesClient get m08InvoicesReceivables =>
       _m08InvoicesReceivables ??= M08InvoicesReceivablesClient(_dio, baseUrl: _baseUrl);
@@ -66,4 +78,6 @@ class DispatchPayApi {
   M06SalesOrdersClient get m06SalesOrders => _m06SalesOrders ??= M06SalesOrdersClient(_dio, baseUrl: _baseUrl);
 
   M05StockLedgerClient get m05StockLedger => _m05StockLedger ??= M05StockLedgerClient(_dio, baseUrl: _baseUrl);
+
+  M11VoiceCommandsClient get m11VoiceCommands => _m11VoiceCommands ??= M11VoiceCommandsClient(_dio, baseUrl: _baseUrl);
 }

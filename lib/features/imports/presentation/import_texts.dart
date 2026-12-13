@@ -12,6 +12,7 @@ extension ImportTypeText on ImportType {
     ImportType.customers => l10n.importTypeCustomers,
     ImportType.openingStock => l10n.importTypeOpeningStock,
     ImportType.invoices => l10n.importTypeInvoices,
+    ImportType.bankStatement => l10n.importTypeBankStatement,
   };
 
   String description(AppLocalizations l10n) => switch (this) {
@@ -19,6 +20,7 @@ extension ImportTypeText on ImportType {
     ImportType.customers => l10n.importTypeCustomersHelp,
     ImportType.openingStock => l10n.importTypeOpeningStockHelp,
     ImportType.invoices => l10n.importTypeInvoicesHelp,
+    ImportType.bankStatement => l10n.importTypeBankStatementHelp,
   };
 
   IconData get icon => switch (this) {
@@ -26,6 +28,7 @@ extension ImportTypeText on ImportType {
     ImportType.customers => Icons.people_outline,
     ImportType.openingStock => Icons.warehouse_outlined,
     ImportType.invoices => Icons.receipt_long_outlined,
+    ImportType.bankStatement => Icons.account_balance_outlined,
   };
 }
 

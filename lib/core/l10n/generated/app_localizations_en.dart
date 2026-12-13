@@ -2682,4 +2682,609 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActionSettingsChanged => 'Settings changed';
+
+  @override
+  String get featureBank => 'Bank';
+
+  @override
+  String get importTypeBankStatement => 'Bank statement';
+
+  @override
+  String get importTypeBankStatementHelp => 'Money credited to one bank account, from the bank\'s CSV.';
+
+  @override
+  String get linkOpenFailed => 'Couldn\'t open the file. Try again.';
+
+  @override
+  String get invoiceOpeningBalance => 'Opening balance';
+
+  @override
+  String get payMethodUpi => 'UPI';
+
+  @override
+  String get payMethodBankTransfer => 'Bank transfer';
+
+  @override
+  String get payMethodCheque => 'Cheque';
+
+  @override
+  String get payMethodCash => 'Cash';
+
+  @override
+  String get payMethodOther => 'Other';
+
+  @override
+  String get claimStatusSubmitted => 'Open';
+
+  @override
+  String get claimStatusReceived => 'Received';
+
+  @override
+  String get claimStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get proofStatusAwaitingUpload => 'Uploading';
+
+  @override
+  String get proofStatusPendingScan => 'Being checked';
+
+  @override
+  String get proofStatusAvailable => 'Ready';
+
+  @override
+  String get proofStatusRejected => 'Rejected';
+
+  @override
+  String get proofStatusExpired => 'Not uploaded';
+
+  @override
+  String get cashStatusSettled => 'Received';
+
+  @override
+  String get cashStatusReversed => 'Reversed';
+
+  @override
+  String get chequeStatusPending => 'Pending';
+
+  @override
+  String get chequeStatusCleared => 'Cleared';
+
+  @override
+  String get chequeStatusReturned => 'Returned';
+
+  @override
+  String get bankCreditNeedsReview => 'Needs review';
+
+  @override
+  String get bankCreditUnassigned => 'No customer yet';
+
+  @override
+  String get bankCreditAssigned => 'Given to customer';
+
+  @override
+  String get bankCreditLinked => 'Cheque money';
+
+  @override
+  String get bankCreditDuplicate => 'Duplicate';
+
+  @override
+  String get paySourceCash => 'Cash';
+
+  @override
+  String get paySourceCheque => 'Cheque';
+
+  @override
+  String get paySourceBank => 'Bank credit';
+
+  @override
+  String get payEvidenceNone => 'No claim';
+
+  @override
+  String get payEvidenceClaimed => 'Claimed';
+
+  @override
+  String get payEvidenceVerified => 'Verified';
+
+  @override
+  String get payCaptureReceived => 'Money in';
+
+  @override
+  String get payCapturePending => 'Awaiting clearance';
+
+  @override
+  String get payCaptureCleared => 'Cleared';
+
+  @override
+  String get payCaptureReturned => 'Returned';
+
+  @override
+  String get paySettled => 'Settled';
+
+  @override
+  String get payUnsettled => 'Not settled';
+
+  @override
+  String get payReversed => 'Reversed';
+
+  @override
+  String get payAllocatedFull => 'Fully applied';
+
+  @override
+  String get payAllocatedPartial => 'Partly applied';
+
+  @override
+  String get payAllocatedNone => 'Not applied';
+
+  @override
+  String bankAccountLabel(String name, String last4) {
+    return '$name ••$last4';
+  }
+
+  @override
+  String get payReason => 'Reason';
+
+  @override
+  String get payReasonRequired => 'Enter a reason.';
+
+  @override
+  String get payStatus => 'Status';
+
+  @override
+  String get payApplied => 'Applied to invoices';
+
+  @override
+  String get payUnapplied => 'Not yet applied';
+
+  @override
+  String get payAppliedTo => 'Applied to';
+
+  @override
+  String get payReversedOn => 'Reversed on';
+
+  @override
+  String get payReversedBy => 'By';
+
+  @override
+  String get payAnySettlement => 'Any';
+
+  @override
+  String payOpenRecord(String kind) {
+    return 'Open the $kind';
+  }
+
+  @override
+  String paySettlementTitle(String number) {
+    return 'Payment $number';
+  }
+
+  @override
+  String get paymentsEmpty => 'No money recorded yet.';
+
+  @override
+  String get paymentAnswersClaim => 'Answers claim';
+
+  @override
+  String get paymentNoClaim => 'None';
+
+  @override
+  String get shareOverOutstanding => 'More than this invoice\'s outstanding.';
+
+  @override
+  String get sharesTitle => 'Apply to invoices (optional)';
+
+  @override
+  String get sharesHelp => 'What you don\'t apply now stays with the customer, to apply later.';
+
+  @override
+  String get sharesRemove => 'Remove';
+
+  @override
+  String sharesOver(String amount) {
+    return 'Together more than $amount.';
+  }
+
+  @override
+  String sharesLeft(String amount) {
+    return '$amount left to apply later.';
+  }
+
+  @override
+  String get sharesAdd => 'Add invoice';
+
+  @override
+  String get claimsHelp =>
+      'A claim is the customer\'s word that they paid. It doesn\'t lower what they owe until the money arrives.';
+
+  @override
+  String get claimsEmpty => 'No claims here.';
+
+  @override
+  String get claimsNoneToPick => 'This customer has no open claim for this kind of payment.';
+
+  @override
+  String get claimChoose => 'Choose the claim';
+
+  @override
+  String get claimNew => 'New claim';
+
+  @override
+  String get claimMethod => 'Paid by';
+
+  @override
+  String get claimReference => 'Reference';
+
+  @override
+  String get claimReferenceNeeded => 'Reference (UTR or cheque number)';
+
+  @override
+  String get claimReferenceHelp => 'As shown in the bank app or on the cheque.';
+
+  @override
+  String get claimReferenceRequired => 'Enter the reference for this kind of payment.';
+
+  @override
+  String get claimPaidOn => 'Paid on';
+
+  @override
+  String get claimInvoices => 'Which invoices (optional)';
+
+  @override
+  String get claimInvoicesHelp => 'A hint for whoever applies the money; nothing is applied now.';
+
+  @override
+  String get claimSubmit => 'Submit claim';
+
+  @override
+  String get claimNotMoney => 'This is only a claim. The customer\'s balance changes once the money is recorded.';
+
+  @override
+  String get claimSubmittedBy => 'Submitted by';
+
+  @override
+  String get claimWithdrawTitle => 'Withdraw this claim?';
+
+  @override
+  String get claimWithdrawBody => 'It stays in the history but no money can answer it.';
+
+  @override
+  String get claimWithdraw => 'Withdraw';
+
+  @override
+  String get claimWithdrawn => 'Claim withdrawn.';
+
+  @override
+  String get claimWithdrawNote => 'Why withdrawn';
+
+  @override
+  String get proofsTitle => 'Screenshots';
+
+  @override
+  String get proofsEmpty => 'No screenshot yet.';
+
+  @override
+  String get proofAdd => 'Add screenshot';
+
+  @override
+  String get proofAdded => 'Screenshot added.';
+
+  @override
+  String proofRejectedBecause(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get cashEmpty => 'No cash receipts here.';
+
+  @override
+  String get cashNew => 'Record cash';
+
+  @override
+  String get cashHelp => 'Cash counts toward what the customer owes as soon as it is recorded.';
+
+  @override
+  String get cashReceivedOn => 'Received on';
+
+  @override
+  String get cashReceivedBy => 'Received by';
+
+  @override
+  String get cashRecord => 'Record cash';
+
+  @override
+  String cashReverseTitle(String number) {
+    return 'Reverse $number?';
+  }
+
+  @override
+  String cashReverseBody(String amount) {
+    return '$amount will stop counting and anything applied from it is undone.';
+  }
+
+  @override
+  String get cashReverse => 'Reverse';
+
+  @override
+  String get cashReversed => 'Cash receipt reversed.';
+
+  @override
+  String get cashReversalTitle => 'Reversal';
+
+  @override
+  String get chequesEmpty => 'No cheques here.';
+
+  @override
+  String get chequeNew => 'Record cheque';
+
+  @override
+  String get chequeHelp => 'A cheque counts toward what the customer owes only once it clears.';
+
+  @override
+  String get chequeRecord => 'Record cheque';
+
+  @override
+  String get chequeNumber => 'Cheque number';
+
+  @override
+  String chequeNumberShort(String number) {
+    return 'Cheque $number';
+  }
+
+  @override
+  String get chequeNumberInvalid => 'Enter the 6-digit cheque number.';
+
+  @override
+  String get chequeDate => 'Cheque date';
+
+  @override
+  String get chequeDateChoose => 'Choose the date on the cheque';
+
+  @override
+  String get chequeDateRequired => 'Choose the date on the cheque.';
+
+  @override
+  String get chequeBank => 'Bank (optional)';
+
+  @override
+  String get chequeBranch => 'Branch (optional)';
+
+  @override
+  String get chequeStale => 'Stale';
+
+  @override
+  String get chequeStaleNote => 'This cheque is more than three months old; the bank may not accept it.';
+
+  @override
+  String get chequePostDated => 'Post-dated: the date on the cheque is still to come.';
+
+  @override
+  String get chequePendingNote => 'Waiting for the bank. Clear it once the money is in the account.';
+
+  @override
+  String get chequePresentation => 'Times presented';
+
+  @override
+  String get chequeClear => 'Clear';
+
+  @override
+  String chequeClearHelp(String customer, String amount, String number) {
+    return '$customer\'s cheque $number for $amount reached the account.';
+  }
+
+  @override
+  String get chequeCleared => 'Cheque cleared.';
+
+  @override
+  String get chequeClearedOn => 'Cleared on';
+
+  @override
+  String get chequeClearedBy => 'Cleared by';
+
+  @override
+  String get chequeBankReference => 'Bank reference';
+
+  @override
+  String get chequeReferenceRequired => 'Enter the bank\'s reference for the credit.';
+
+  @override
+  String chequeClearanceTitle(int presentation) {
+    return 'Cleared (time $presentation)';
+  }
+
+  @override
+  String get chequeReturn => 'Returned';
+
+  @override
+  String get chequeReturnTitle => 'Record as returned?';
+
+  @override
+  String get chequeReturnBody => 'The bank sent the cheque back unpaid.';
+
+  @override
+  String get chequeReturnClearedBody =>
+      'The bank sent the cheque back after clearing it. Its money stops counting and anything applied from it is undone.';
+
+  @override
+  String get chequeReturned => 'Cheque recorded as returned.';
+
+  @override
+  String get chequeReturnedOn => 'Returned on';
+
+  @override
+  String chequeReturnedTitle(int presentation) {
+    return 'Returned (time $presentation)';
+  }
+
+  @override
+  String get chequeRepresent => 'Present again';
+
+  @override
+  String get chequeRepresented => 'Cheque is pending again.';
+
+  @override
+  String get bankAccounts => 'Accounts';
+
+  @override
+  String get bankAccount => 'Bank account';
+
+  @override
+  String get bankAccountsEmpty => 'No bank accounts yet. The owner adds them.';
+
+  @override
+  String get bankAccountsEmptyOwner => 'No bank accounts yet. Add the accounts customers pay into.';
+
+  @override
+  String get bankAdd => 'Add account';
+
+  @override
+  String get bankAccountName => 'Name';
+
+  @override
+  String get bankNameRequired => 'Enter a name for the account.';
+
+  @override
+  String get bankLast4 => 'Last 4 digits (optional)';
+
+  @override
+  String get bankLast4Invalid => 'Enter exactly 4 digits.';
+
+  @override
+  String get bankArchive => 'Archive';
+
+  @override
+  String get bankArchiveTitle => 'Archive this account?';
+
+  @override
+  String bankArchiveBody(String account) {
+    return 'No new statements can be imported into $account. Its credits stay.';
+  }
+
+  @override
+  String get bankArchived => 'Account archived.';
+
+  @override
+  String get bankArchivedLabel => 'Archived';
+
+  @override
+  String get bankImportStatement => 'Import statement';
+
+  @override
+  String get bankImportHelp =>
+      'Choose the account and the CSV statement downloaded from the bank. Each credit becomes money to give to a customer; nothing is saved until you import the checked rows.';
+
+  @override
+  String get bankImportNoAccount => 'Add a bank account first.';
+
+  @override
+  String get bankResultCredits => 'Credits';
+
+  @override
+  String get bankResultNeedsReview => 'Need review';
+
+  @override
+  String get bankResultCheques => 'Matched to cheques';
+
+  @override
+  String get bankResultDebits => 'Debits (ignored)';
+
+  @override
+  String get bankResultSkipped => 'Rows skipped';
+
+  @override
+  String get bankCreditsEmpty => 'No bank credits here.';
+
+  @override
+  String get bankNoCustomer => 'No customer yet';
+
+  @override
+  String get bankTxnDate => 'Credited on';
+
+  @override
+  String get bankReviewedBy => 'Reviewed by';
+
+  @override
+  String get bankPaymentsTitle => 'Payments';
+
+  @override
+  String bankNeedsReviewNote(String reason) {
+    return 'This may repeat another credit: $reason';
+  }
+
+  @override
+  String get bankUnassignedNote => 'Give this money to the customer who sent it.';
+
+  @override
+  String get bankConfirm => 'Not a duplicate';
+
+  @override
+  String get bankConfirmTitle => 'Keep this credit?';
+
+  @override
+  String get bankConfirmBody => 'It is money of its own, waiting for a customer.';
+
+  @override
+  String get bankConfirmed => 'Credit kept.';
+
+  @override
+  String get bankMarkDuplicate => 'Duplicate';
+
+  @override
+  String get bankMarkedDuplicate => 'Marked as duplicate.';
+
+  @override
+  String get bankChooseOriginal => 'Which credit does it repeat?';
+
+  @override
+  String get bankAssign => 'Give to customer';
+
+  @override
+  String bankAssignHelp(String amount, String reference) {
+    return '$amount credited with reference $reference.';
+  }
+
+  @override
+  String get bankAssigned => 'Given to the customer.';
+
+  @override
+  String get bankUnassign => 'Take back';
+
+  @override
+  String get bankUnassignTitle => 'Take this money back?';
+
+  @override
+  String bankUnassignBody(String customer) {
+    return 'It stops counting for $customer and anything applied from it is undone.';
+  }
+
+  @override
+  String get bankUnassigned => 'Money taken back.';
+
+  @override
+  String get errorDuplicatePaymentReference => 'A claim with this reference already exists.';
+
+  @override
+  String get errorProofLimitReached => 'This claim already has the most screenshots allowed.';
+
+  @override
+  String get errorInvalidClaimState => 'This claim has changed. Refresh and try again.';
+
+  @override
+  String get errorInvalidPaymentState => 'This money has changed. Refresh and try again.';
+
+  @override
+  String get errorOverAllocation => 'That is more than is left to apply, or more than an invoice\'s outstanding.';
+
+  @override
+  String get errorInvalidChequeState => 'This cheque has changed. Refresh and try again.';
+
+  @override
+  String get errorDuplicateCheque => 'This cheque is already recorded.';
+
+  @override
+  String get errorDuplicateBankReference => 'This bank reference is already used.';
+
+  @override
+  String get errorDuplicateBankAccount => 'An account with this name already exists.';
+
+  @override
+  String get errorInvalidCreditState => 'This bank credit has changed. Refresh and try again.';
 }

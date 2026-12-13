@@ -64,6 +64,15 @@ const _needs = <String, List<String>>{
   'INVOICE_MANAGE': ['INVOICE_READ', 'DISPATCH_READ'],
   // Credit notes and adjustments pick a customer and one of their invoices.
   'RECEIVABLE_ADJUST': ['INVOICE_READ', 'CUSTOMER_READ'],
+  // Claims, receipts and cheques are for a customer the worker picks.
+  'PAYMENT_CLAIM_SUBMIT': ['CUSTOMER_READ'],
+  'CASH_RECEIPT_RECORD': ['CUSTOMER_READ'],
+  'CASH_RECEIPT_REVERSE': ['PAYMENT_READ'],
+  'CHEQUE_MANAGE': ['CUSTOMER_READ'],
+  // A statement goes through the import screens; credits are then reviewed.
+  'STATEMENT_IMPORT': ['PAYMENT_READ', 'IMPORT_MANAGE'],
+  // Applying money means seeing it, the customer and their open invoices.
+  'ALLOCATION_MANAGE': ['PAYMENT_READ', 'INVOICE_READ', 'CUSTOMER_READ'],
 };
 
 /// Whether [permission] belongs to a feature that is not built yet: it can't

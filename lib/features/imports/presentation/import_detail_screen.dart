@@ -23,12 +23,19 @@ const importPollInterval = Duration(seconds: 2);
 /// its rows with their errors, and the actions that fit its status (import
 /// the rows, download the error report, start again).
 class ImportDetailScreen extends ConsumerStatefulWidget {
-  const ImportDetailScreen({super.key, required this.importId, this.type});
+  const ImportDetailScreen({super.key, required this.importId, this.type, this.restart, this.committed});
 
   final String importId;
 
   /// Known when opened from this phone; otherwise read from the import.
   final ImportType? type;
+
+  /// The screen that starts a new import of this kind; the general import
+  /// screen when null.
+  final Widget Function()? restart;
+
+  /// Shown under the outcome once the rows are saved.
+  final Widget Function(ImportView view)? committed;
 
   @override
   ConsumerState<ImportDetailScreen> createState() => _ImportDetailScreenState();
@@ -151,8 +158,9 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
     }
   }
 
-  void _startAgain() =>
-      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const NewImportScreen()));
+  void _startAgain() => Navigator.of(
+    context,
+  ).pushReplacement(MaterialPageRoute<void>(builder: (_) => widget.restart?.call() ?? const NewImportScreen()));
 
   ImportType? _typeOf(ImportView view) => widget.type ?? ImportType.fromWire(view.type?.json);
 
@@ -268,6 +276,7 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
             Expanded(child: Text(l10n.importDone(total))),
           ],
         ),
+        if (widget.committed case final committed?) committed(view),
       ],
       _ => const <Widget>[],
     };

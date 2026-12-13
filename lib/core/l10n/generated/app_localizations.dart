@@ -4927,6 +4927,1146 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings changed'**
   String get auditActionSettingsChanged;
+
+  /// No description provided for @featureBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get featureBank;
+
+  /// No description provided for @importTypeBankStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank statement'**
+  String get importTypeBankStatement;
+
+  /// No description provided for @importTypeBankStatementHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Money credited to one bank account, from the bank\'s CSV.'**
+  String get importTypeBankStatementHelp;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the file. Try again.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @invoiceOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get invoiceOpeningBalance;
+
+  /// No description provided for @payMethodUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get payMethodUpi;
+
+  /// No description provided for @payMethodBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get payMethodBankTransfer;
+
+  /// No description provided for @payMethodCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get payMethodCheque;
+
+  /// No description provided for @payMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payMethodCash;
+
+  /// No description provided for @payMethodOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get payMethodOther;
+
+  /// No description provided for @claimStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get claimStatusSubmitted;
+
+  /// No description provided for @claimStatusReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get claimStatusReceived;
+
+  /// No description provided for @claimStatusWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get claimStatusWithdrawn;
+
+  /// No description provided for @proofStatusAwaitingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get proofStatusAwaitingUpload;
+
+  /// No description provided for @proofStatusPendingScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get proofStatusPendingScan;
+
+  /// No description provided for @proofStatusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get proofStatusAvailable;
+
+  /// No description provided for @proofStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get proofStatusRejected;
+
+  /// No description provided for @proofStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not uploaded'**
+  String get proofStatusExpired;
+
+  /// No description provided for @cashStatusSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get cashStatusSettled;
+
+  /// No description provided for @cashStatusReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get cashStatusReversed;
+
+  /// No description provided for @chequeStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get chequeStatusPending;
+
+  /// No description provided for @chequeStatusCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get chequeStatusCleared;
+
+  /// No description provided for @chequeStatusReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get chequeStatusReturned;
+
+  /// No description provided for @bankCreditNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get bankCreditNeedsReview;
+
+  /// No description provided for @bankCreditUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer yet'**
+  String get bankCreditUnassigned;
+
+  /// No description provided for @bankCreditAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Given to customer'**
+  String get bankCreditAssigned;
+
+  /// No description provided for @bankCreditLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque money'**
+  String get bankCreditLinked;
+
+  /// No description provided for @bankCreditDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get bankCreditDuplicate;
+
+  /// No description provided for @paySourceCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paySourceCash;
+
+  /// No description provided for @paySourceCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get paySourceCheque;
+
+  /// No description provided for @paySourceBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank credit'**
+  String get paySourceBank;
+
+  /// No description provided for @payEvidenceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No claim'**
+  String get payEvidenceNone;
+
+  /// No description provided for @payEvidenceClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get payEvidenceClaimed;
+
+  /// No description provided for @payEvidenceVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get payEvidenceVerified;
+
+  /// No description provided for @payCaptureReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get payCaptureReceived;
+
+  /// No description provided for @payCapturePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting clearance'**
+  String get payCapturePending;
+
+  /// No description provided for @payCaptureCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get payCaptureCleared;
+
+  /// No description provided for @payCaptureReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get payCaptureReturned;
+
+  /// No description provided for @paySettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get paySettled;
+
+  /// No description provided for @payUnsettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not settled'**
+  String get payUnsettled;
+
+  /// No description provided for @payReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get payReversed;
+
+  /// No description provided for @payAllocatedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully applied'**
+  String get payAllocatedFull;
+
+  /// No description provided for @payAllocatedPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly applied'**
+  String get payAllocatedPartial;
+
+  /// No description provided for @payAllocatedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not applied'**
+  String get payAllocatedNone;
+
+  /// No description provided for @bankAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ••{last4}'**
+  String bankAccountLabel(String name, String last4);
+
+  /// No description provided for @payReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get payReason;
+
+  /// No description provided for @payReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason.'**
+  String get payReasonRequired;
+
+  /// No description provided for @payStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get payStatus;
+
+  /// No description provided for @payApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to invoices'**
+  String get payApplied;
+
+  /// No description provided for @payUnapplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet applied'**
+  String get payUnapplied;
+
+  /// No description provided for @payAppliedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to'**
+  String get payAppliedTo;
+
+  /// No description provided for @payReversedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed on'**
+  String get payReversedOn;
+
+  /// No description provided for @payReversedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get payReversedBy;
+
+  /// No description provided for @payAnySettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get payAnySettlement;
+
+  /// No description provided for @payOpenRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the {kind}'**
+  String payOpenRecord(String kind);
+
+  /// No description provided for @paySettlementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment {number}'**
+  String paySettlementTitle(String number);
+
+  /// No description provided for @paymentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No money recorded yet.'**
+  String get paymentsEmpty;
+
+  /// No description provided for @paymentAnswersClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers claim'**
+  String get paymentAnswersClaim;
+
+  /// No description provided for @paymentNoClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get paymentNoClaim;
+
+  /// No description provided for @shareOverOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'More than this invoice\'s outstanding.'**
+  String get shareOverOutstanding;
+
+  /// No description provided for @sharesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to invoices (optional)'**
+  String get sharesTitle;
+
+  /// No description provided for @sharesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What you don\'t apply now stays with the customer, to apply later.'**
+  String get sharesHelp;
+
+  /// No description provided for @sharesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get sharesRemove;
+
+  /// No description provided for @sharesOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Together more than {amount}.'**
+  String sharesOver(String amount);
+
+  /// No description provided for @sharesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left to apply later.'**
+  String sharesLeft(String amount);
+
+  /// No description provided for @sharesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add invoice'**
+  String get sharesAdd;
+
+  /// No description provided for @claimsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A claim is the customer\'s word that they paid. It doesn\'t lower what they owe until the money arrives.'**
+  String get claimsHelp;
+
+  /// No description provided for @claimsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No claims here.'**
+  String get claimsEmpty;
+
+  /// No description provided for @claimsNoneToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no open claim for this kind of payment.'**
+  String get claimsNoneToPick;
+
+  /// No description provided for @claimChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the claim'**
+  String get claimChoose;
+
+  /// No description provided for @claimNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New claim'**
+  String get claimNew;
+
+  /// No description provided for @claimMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get claimMethod;
+
+  /// No description provided for @claimReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get claimReference;
+
+  /// No description provided for @claimReferenceNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference (UTR or cheque number)'**
+  String get claimReferenceNeeded;
+
+  /// No description provided for @claimReferenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'As shown in the bank app or on the cheque.'**
+  String get claimReferenceHelp;
+
+  /// No description provided for @claimReferenceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the reference for this kind of payment.'**
+  String get claimReferenceRequired;
+
+  /// No description provided for @claimPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get claimPaidOn;
+
+  /// No description provided for @claimInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Which invoices (optional)'**
+  String get claimInvoices;
+
+  /// No description provided for @claimInvoicesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A hint for whoever applies the money; nothing is applied now.'**
+  String get claimInvoicesHelp;
+
+  /// No description provided for @claimSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit claim'**
+  String get claimSubmit;
+
+  /// No description provided for @claimNotMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'This is only a claim. The customer\'s balance changes once the money is recorded.'**
+  String get claimNotMoney;
+
+  /// No description provided for @claimSubmittedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted by'**
+  String get claimSubmittedBy;
+
+  /// No description provided for @claimWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this claim?'**
+  String get claimWithdrawTitle;
+
+  /// No description provided for @claimWithdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays in the history but no money can answer it.'**
+  String get claimWithdrawBody;
+
+  /// No description provided for @claimWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get claimWithdraw;
+
+  /// No description provided for @claimWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim withdrawn.'**
+  String get claimWithdrawn;
+
+  /// No description provided for @claimWithdrawNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Why withdrawn'**
+  String get claimWithdrawNote;
+
+  /// No description provided for @proofsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots'**
+  String get proofsTitle;
+
+  /// No description provided for @proofsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No screenshot yet.'**
+  String get proofsEmpty;
+
+  /// No description provided for @proofAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add screenshot'**
+  String get proofAdd;
+
+  /// No description provided for @proofAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot added.'**
+  String get proofAdded;
+
+  /// No description provided for @proofRejectedBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String proofRejectedBecause(String reason);
+
+  /// No description provided for @cashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cash receipts here.'**
+  String get cashEmpty;
+
+  /// No description provided for @cashNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash'**
+  String get cashNew;
+
+  /// No description provided for @cashHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash counts toward what the customer owes as soon as it is recorded.'**
+  String get cashHelp;
+
+  /// No description provided for @cashReceivedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Received on'**
+  String get cashReceivedOn;
+
+  /// No description provided for @cashReceivedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by'**
+  String get cashReceivedBy;
+
+  /// No description provided for @cashRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash'**
+  String get cashRecord;
+
+  /// No description provided for @cashReverseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse {number}?'**
+  String cashReverseTitle(String number);
+
+  /// No description provided for @cashReverseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will stop counting and anything applied from it is undone.'**
+  String cashReverseBody(String amount);
+
+  /// No description provided for @cashReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get cashReverse;
+
+  /// No description provided for @cashReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash receipt reversed.'**
+  String get cashReversed;
+
+  /// No description provided for @cashReversalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal'**
+  String get cashReversalTitle;
+
+  /// No description provided for @chequesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cheques here.'**
+  String get chequesEmpty;
+
+  /// No description provided for @chequeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cheque'**
+  String get chequeNew;
+
+  /// No description provided for @chequeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A cheque counts toward what the customer owes only once it clears.'**
+  String get chequeHelp;
+
+  /// No description provided for @chequeRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cheque'**
+  String get chequeRecord;
+
+  /// No description provided for @chequeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque number'**
+  String get chequeNumber;
+
+  /// No description provided for @chequeNumberShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque {number}'**
+  String chequeNumberShort(String number);
+
+  /// No description provided for @chequeNumberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit cheque number.'**
+  String get chequeNumberInvalid;
+
+  /// No description provided for @chequeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque date'**
+  String get chequeDate;
+
+  /// No description provided for @chequeDateChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date on the cheque'**
+  String get chequeDateChoose;
+
+  /// No description provided for @chequeDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date on the cheque.'**
+  String get chequeDateRequired;
+
+  /// No description provided for @chequeBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank (optional)'**
+  String get chequeBank;
+
+  /// No description provided for @chequeBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch (optional)'**
+  String get chequeBranch;
+
+  /// No description provided for @chequeStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale'**
+  String get chequeStale;
+
+  /// No description provided for @chequeStaleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This cheque is more than three months old; the bank may not accept it.'**
+  String get chequeStaleNote;
+
+  /// No description provided for @chequePostDated.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-dated: the date on the cheque is still to come.'**
+  String get chequePostDated;
+
+  /// No description provided for @chequePendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the bank. Clear it once the money is in the account.'**
+  String get chequePendingNote;
+
+  /// No description provided for @chequePresentation.
+  ///
+  /// In en, this message translates to:
+  /// **'Times presented'**
+  String get chequePresentation;
+
+  /// No description provided for @chequeClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get chequeClear;
+
+  /// No description provided for @chequeClearHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer}\'s cheque {number} for {amount} reached the account.'**
+  String chequeClearHelp(String customer, String amount, String number);
+
+  /// No description provided for @chequeCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque cleared.'**
+  String get chequeCleared;
+
+  /// No description provided for @chequeClearedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared on'**
+  String get chequeClearedOn;
+
+  /// No description provided for @chequeClearedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared by'**
+  String get chequeClearedBy;
+
+  /// No description provided for @chequeBankReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank reference'**
+  String get chequeBankReference;
+
+  /// No description provided for @chequeReferenceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the bank\'s reference for the credit.'**
+  String get chequeReferenceRequired;
+
+  /// No description provided for @chequeClearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared (time {presentation})'**
+  String chequeClearanceTitle(int presentation);
+
+  /// No description provided for @chequeReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get chequeReturn;
+
+  /// No description provided for @chequeReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record as returned?'**
+  String get chequeReturnTitle;
+
+  /// No description provided for @chequeReturnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank sent the cheque back unpaid.'**
+  String get chequeReturnBody;
+
+  /// No description provided for @chequeReturnClearedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank sent the cheque back after clearing it. Its money stops counting and anything applied from it is undone.'**
+  String get chequeReturnClearedBody;
+
+  /// No description provided for @chequeReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque recorded as returned.'**
+  String get chequeReturned;
+
+  /// No description provided for @chequeReturnedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned on'**
+  String get chequeReturnedOn;
+
+  /// No description provided for @chequeReturnedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned (time {presentation})'**
+  String chequeReturnedTitle(int presentation);
+
+  /// No description provided for @chequeRepresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present again'**
+  String get chequeRepresent;
+
+  /// No description provided for @chequeRepresented.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque is pending again.'**
+  String get chequeRepresented;
+
+  /// No description provided for @bankAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get bankAccounts;
+
+  /// No description provided for @bankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get bankAccount;
+
+  /// No description provided for @bankAccountsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank accounts yet. The owner adds them.'**
+  String get bankAccountsEmpty;
+
+  /// No description provided for @bankAccountsEmptyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank accounts yet. Add the accounts customers pay into.'**
+  String get bankAccountsEmptyOwner;
+
+  /// No description provided for @bankAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get bankAdd;
+
+  /// No description provided for @bankAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get bankAccountName;
+
+  /// No description provided for @bankNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the account.'**
+  String get bankNameRequired;
+
+  /// No description provided for @bankLast4.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 digits (optional)'**
+  String get bankLast4;
+
+  /// No description provided for @bankLast4Invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter exactly 4 digits.'**
+  String get bankLast4Invalid;
+
+  /// No description provided for @bankArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get bankArchive;
+
+  /// No description provided for @bankArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this account?'**
+  String get bankArchiveTitle;
+
+  /// No description provided for @bankArchiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No new statements can be imported into {account}. Its credits stay.'**
+  String bankArchiveBody(String account);
+
+  /// No description provided for @bankArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Account archived.'**
+  String get bankArchived;
+
+  /// No description provided for @bankArchivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get bankArchivedLabel;
+
+  /// No description provided for @bankImportStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Import statement'**
+  String get bankImportStatement;
+
+  /// No description provided for @bankImportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account and the CSV statement downloaded from the bank. Each credit becomes money to give to a customer; nothing is saved until you import the checked rows.'**
+  String get bankImportHelp;
+
+  /// No description provided for @bankImportNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bank account first.'**
+  String get bankImportNoAccount;
+
+  /// No description provided for @bankResultCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get bankResultCredits;
+
+  /// No description provided for @bankResultNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Need review'**
+  String get bankResultNeedsReview;
+
+  /// No description provided for @bankResultCheques.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched to cheques'**
+  String get bankResultCheques;
+
+  /// No description provided for @bankResultDebits.
+  ///
+  /// In en, this message translates to:
+  /// **'Debits (ignored)'**
+  String get bankResultDebits;
+
+  /// No description provided for @bankResultSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows skipped'**
+  String get bankResultSkipped;
+
+  /// No description provided for @bankCreditsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank credits here.'**
+  String get bankCreditsEmpty;
+
+  /// No description provided for @bankNoCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer yet'**
+  String get bankNoCustomer;
+
+  /// No description provided for @bankTxnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Credited on'**
+  String get bankTxnDate;
+
+  /// No description provided for @bankReviewedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed by'**
+  String get bankReviewedBy;
+
+  /// No description provided for @bankPaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get bankPaymentsTitle;
+
+  /// No description provided for @bankNeedsReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This may repeat another credit: {reason}'**
+  String bankNeedsReviewNote(String reason);
+
+  /// No description provided for @bankUnassignedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this money to the customer who sent it.'**
+  String get bankUnassignedNote;
+
+  /// No description provided for @bankConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a duplicate'**
+  String get bankConfirm;
+
+  /// No description provided for @bankConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this credit?'**
+  String get bankConfirmTitle;
+
+  /// No description provided for @bankConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is money of its own, waiting for a customer.'**
+  String get bankConfirmBody;
+
+  /// No description provided for @bankConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit kept.'**
+  String get bankConfirmed;
+
+  /// No description provided for @bankMarkDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get bankMarkDuplicate;
+
+  /// No description provided for @bankMarkedDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as duplicate.'**
+  String get bankMarkedDuplicate;
+
+  /// No description provided for @bankChooseOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Which credit does it repeat?'**
+  String get bankChooseOriginal;
+
+  /// No description provided for @bankAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to customer'**
+  String get bankAssign;
+
+  /// No description provided for @bankAssignHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} credited with reference {reference}.'**
+  String bankAssignHelp(String amount, String reference);
+
+  /// No description provided for @bankAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Given to the customer.'**
+  String get bankAssigned;
+
+  /// No description provided for @bankUnassign.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get bankUnassign;
+
+  /// No description provided for @bankUnassignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this money back?'**
+  String get bankUnassignTitle;
+
+  /// No description provided for @bankUnassignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stops counting for {customer} and anything applied from it is undone.'**
+  String bankUnassignBody(String customer);
+
+  /// No description provided for @bankUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Money taken back.'**
+  String get bankUnassigned;
+
+  /// No description provided for @errorDuplicatePaymentReference.
+  ///
+  /// In en, this message translates to:
+  /// **'A claim with this reference already exists.'**
+  String get errorDuplicatePaymentReference;
+
+  /// No description provided for @errorProofLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This claim already has the most screenshots allowed.'**
+  String get errorProofLimitReached;
+
+  /// No description provided for @errorInvalidClaimState.
+  ///
+  /// In en, this message translates to:
+  /// **'This claim has changed. Refresh and try again.'**
+  String get errorInvalidClaimState;
+
+  /// No description provided for @errorInvalidPaymentState.
+  ///
+  /// In en, this message translates to:
+  /// **'This money has changed. Refresh and try again.'**
+  String get errorInvalidPaymentState;
+
+  /// No description provided for @errorOverAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than is left to apply, or more than an invoice\'s outstanding.'**
+  String get errorOverAllocation;
+
+  /// No description provided for @errorInvalidChequeState.
+  ///
+  /// In en, this message translates to:
+  /// **'This cheque has changed. Refresh and try again.'**
+  String get errorInvalidChequeState;
+
+  /// No description provided for @errorDuplicateCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'This cheque is already recorded.'**
+  String get errorDuplicateCheque;
+
+  /// No description provided for @errorDuplicateBankReference.
+  ///
+  /// In en, this message translates to:
+  /// **'This bank reference is already used.'**
+  String get errorDuplicateBankReference;
+
+  /// No description provided for @errorDuplicateBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this name already exists.'**
+  String get errorDuplicateBankAccount;
+
+  /// No description provided for @errorInvalidCreditState.
+  ///
+  /// In en, this message translates to:
+  /// **'This bank credit has changed. Refresh and try again.'**
+  String get errorInvalidCreditState;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

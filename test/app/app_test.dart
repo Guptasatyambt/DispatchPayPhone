@@ -82,10 +82,10 @@ void main() {
     final unavailable = AppFeature.values.where((f) => !f.available).length;
     expect(find.text('Future update'), findsNWidgets(unavailable));
 
-    await tester.tap(find.text('Cash receipts'));
+    await tester.tap(find.text('Payment allocation'));
     await tester.pumpAndSettle();
     expect(
-      find.text('This is a future update. Cash receipts will be available in an upcoming version of DispatchPay.'),
+      find.text('This is a future update. Payment allocation will be available in an upcoming version of DispatchPay.'),
       findsOneWidget,
     );
   });

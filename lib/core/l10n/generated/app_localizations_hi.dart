@@ -2679,4 +2679,608 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get auditActionSettingsChanged => 'सेटिंग्स बदलीं';
+
+  @override
+  String get featureBank => 'बैंक';
+
+  @override
+  String get importTypeBankStatement => 'बैंक स्टेटमेंट';
+
+  @override
+  String get importTypeBankStatementHelp => 'एक बैंक खाते में आया पैसा, बैंक की CSV फ़ाइल से।';
+
+  @override
+  String get linkOpenFailed => 'फ़ाइल नहीं खुल सकी। फिर से कोशिश करें।';
+
+  @override
+  String get invoiceOpeningBalance => 'शुरुआती बकाया';
+
+  @override
+  String get payMethodUpi => 'UPI';
+
+  @override
+  String get payMethodBankTransfer => 'बैंक ट्रांसफ़र';
+
+  @override
+  String get payMethodCheque => 'चेक';
+
+  @override
+  String get payMethodCash => 'नकद';
+
+  @override
+  String get payMethodOther => 'अन्य';
+
+  @override
+  String get claimStatusSubmitted => 'खुला';
+
+  @override
+  String get claimStatusReceived => 'मिल गया';
+
+  @override
+  String get claimStatusWithdrawn => 'वापस लिया';
+
+  @override
+  String get proofStatusAwaitingUpload => 'अपलोड हो रहा है';
+
+  @override
+  String get proofStatusPendingScan => 'जाँच हो रही है';
+
+  @override
+  String get proofStatusAvailable => 'तैयार';
+
+  @override
+  String get proofStatusRejected => 'अस्वीकृत';
+
+  @override
+  String get proofStatusExpired => 'अपलोड नहीं हुआ';
+
+  @override
+  String get cashStatusSettled => 'मिल गया';
+
+  @override
+  String get cashStatusReversed => 'रद्द';
+
+  @override
+  String get chequeStatusPending => 'बाकी';
+
+  @override
+  String get chequeStatusCleared => 'क्लियर';
+
+  @override
+  String get chequeStatusReturned => 'लौटा';
+
+  @override
+  String get bankCreditNeedsReview => 'जाँच ज़रूरी';
+
+  @override
+  String get bankCreditUnassigned => 'ग्राहक नहीं चुना';
+
+  @override
+  String get bankCreditAssigned => 'ग्राहक को दिया';
+
+  @override
+  String get bankCreditLinked => 'चेक का पैसा';
+
+  @override
+  String get bankCreditDuplicate => 'दोहराया';
+
+  @override
+  String get paySourceCash => 'नकद';
+
+  @override
+  String get paySourceCheque => 'चेक';
+
+  @override
+  String get paySourceBank => 'बैंक जमा';
+
+  @override
+  String get payEvidenceNone => 'कोई दावा नहीं';
+
+  @override
+  String get payEvidenceClaimed => 'दावा किया';
+
+  @override
+  String get payEvidenceVerified => 'पुष्टि हुई';
+
+  @override
+  String get payCaptureReceived => 'पैसा मिला';
+
+  @override
+  String get payCapturePending => 'क्लियर होना बाकी';
+
+  @override
+  String get payCaptureCleared => 'क्लियर';
+
+  @override
+  String get payCaptureReturned => 'लौटा';
+
+  @override
+  String get paySettled => 'जमा हुआ';
+
+  @override
+  String get payUnsettled => 'जमा नहीं हुआ';
+
+  @override
+  String get payReversed => 'रद्द';
+
+  @override
+  String get payAllocatedFull => 'पूरा लगाया';
+
+  @override
+  String get payAllocatedPartial => 'कुछ लगाया';
+
+  @override
+  String get payAllocatedNone => 'नहीं लगाया';
+
+  @override
+  String bankAccountLabel(String name, String last4) {
+    return '$name ••$last4';
+  }
+
+  @override
+  String get payReason => 'कारण';
+
+  @override
+  String get payReasonRequired => 'कारण लिखें।';
+
+  @override
+  String get payStatus => 'स्थिति';
+
+  @override
+  String get payApplied => 'इनवॉइस पर लगाया';
+
+  @override
+  String get payUnapplied => 'अभी लगाना बाकी';
+
+  @override
+  String get payAppliedTo => 'इन पर लगाया';
+
+  @override
+  String get payReversedOn => 'रद्द करने की तारीख';
+
+  @override
+  String get payReversedBy => 'किसने';
+
+  @override
+  String get payAnySettlement => 'कोई भी';
+
+  @override
+  String payOpenRecord(String kind) {
+    return '$kind खोलें';
+  }
+
+  @override
+  String paySettlementTitle(String number) {
+    return 'भुगतान $number';
+  }
+
+  @override
+  String get paymentsEmpty => 'अभी कोई पैसा दर्ज नहीं है।';
+
+  @override
+  String get paymentAnswersClaim => 'किस दावे का पैसा';
+
+  @override
+  String get paymentNoClaim => 'कोई नहीं';
+
+  @override
+  String get shareOverOutstanding => 'इस इनवॉइस के बकाया से ज़्यादा।';
+
+  @override
+  String get sharesTitle => 'इनवॉइस पर लगाएँ (वैकल्पिक)';
+
+  @override
+  String get sharesHelp => 'जो अभी नहीं लगाएँगे, वह ग्राहक के खाते में रहेगा और बाद में लगाया जा सकेगा।';
+
+  @override
+  String get sharesRemove => 'हटाएँ';
+
+  @override
+  String sharesOver(String amount) {
+    return 'कुल मिलाकर $amount से ज़्यादा।';
+  }
+
+  @override
+  String sharesLeft(String amount) {
+    return '$amount बाद में लगाने के लिए बचा।';
+  }
+
+  @override
+  String get sharesAdd => 'इनवॉइस जोड़ें';
+
+  @override
+  String get claimsHelp => 'दावा ग्राहक का कहना है कि उन्होंने भुगतान किया। पैसा आने तक इससे उनका बकाया कम नहीं होता।';
+
+  @override
+  String get claimsEmpty => 'यहाँ कोई दावा नहीं।';
+
+  @override
+  String get claimsNoneToPick => 'इस ग्राहक का इस तरह के भुगतान का कोई खुला दावा नहीं है।';
+
+  @override
+  String get claimChoose => 'दावा चुनें';
+
+  @override
+  String get claimNew => 'नया दावा';
+
+  @override
+  String get claimMethod => 'भुगतान का तरीका';
+
+  @override
+  String get claimReference => 'रेफ़रेंस';
+
+  @override
+  String get claimReferenceNeeded => 'रेफ़रेंस (UTR या चेक नंबर)';
+
+  @override
+  String get claimReferenceHelp => 'जैसा बैंक ऐप या चेक पर लिखा है।';
+
+  @override
+  String get claimReferenceRequired => 'इस तरह के भुगतान का रेफ़रेंस डालें।';
+
+  @override
+  String get claimPaidOn => 'भुगतान की तारीख';
+
+  @override
+  String get claimInvoices => 'कौन से इनवॉइस (वैकल्पिक)';
+
+  @override
+  String get claimInvoicesHelp => 'पैसा लगाने वाले के लिए संकेत; अभी कुछ नहीं लगाया जाता।';
+
+  @override
+  String get claimSubmit => 'दावा भेजें';
+
+  @override
+  String get claimNotMoney => 'यह सिर्फ़ दावा है। पैसा दर्ज होने पर ही ग्राहक का बकाया बदलेगा।';
+
+  @override
+  String get claimSubmittedBy => 'किसने भेजा';
+
+  @override
+  String get claimWithdrawTitle => 'यह दावा वापस लें?';
+
+  @override
+  String get claimWithdrawBody => 'यह इतिहास में रहेगा, पर कोई पैसा इससे नहीं जुड़ेगा।';
+
+  @override
+  String get claimWithdraw => 'वापस लें';
+
+  @override
+  String get claimWithdrawn => 'दावा वापस लिया गया।';
+
+  @override
+  String get claimWithdrawNote => 'वापस लेने का कारण';
+
+  @override
+  String get proofsTitle => 'स्क्रीनशॉट';
+
+  @override
+  String get proofsEmpty => 'अभी कोई स्क्रीनशॉट नहीं।';
+
+  @override
+  String get proofAdd => 'स्क्रीनशॉट जोड़ें';
+
+  @override
+  String get proofAdded => 'स्क्रीनशॉट जोड़ा गया।';
+
+  @override
+  String proofRejectedBecause(String reason) {
+    return 'अस्वीकृत: $reason';
+  }
+
+  @override
+  String get cashEmpty => 'यहाँ कोई नकद रसीद नहीं।';
+
+  @override
+  String get cashNew => 'नकद दर्ज करें';
+
+  @override
+  String get cashHelp => 'नकद दर्ज होते ही ग्राहक के बकाया में गिना जाता है।';
+
+  @override
+  String get cashReceivedOn => 'मिलने की तारीख';
+
+  @override
+  String get cashReceivedBy => 'किसने लिया';
+
+  @override
+  String get cashRecord => 'नकद दर्ज करें';
+
+  @override
+  String cashReverseTitle(String number) {
+    return '$number रद्द करें?';
+  }
+
+  @override
+  String cashReverseBody(String amount) {
+    return '$amount अब नहीं गिना जाएगा और इससे लगाया गया सब हट जाएगा।';
+  }
+
+  @override
+  String get cashReverse => 'रद्द करें';
+
+  @override
+  String get cashReversed => 'नकद रसीद रद्द की गई।';
+
+  @override
+  String get cashReversalTitle => 'रद्दीकरण';
+
+  @override
+  String get chequesEmpty => 'यहाँ कोई चेक नहीं।';
+
+  @override
+  String get chequeNew => 'चेक दर्ज करें';
+
+  @override
+  String get chequeHelp => 'चेक क्लियर होने पर ही ग्राहक के बकाया में गिना जाता है।';
+
+  @override
+  String get chequeRecord => 'चेक दर्ज करें';
+
+  @override
+  String get chequeNumber => 'चेक नंबर';
+
+  @override
+  String chequeNumberShort(String number) {
+    return 'चेक $number';
+  }
+
+  @override
+  String get chequeNumberInvalid => '6 अंकों का चेक नंबर डालें।';
+
+  @override
+  String get chequeDate => 'चेक की तारीख';
+
+  @override
+  String get chequeDateChoose => 'चेक पर लिखी तारीख चुनें';
+
+  @override
+  String get chequeDateRequired => 'चेक पर लिखी तारीख चुनें।';
+
+  @override
+  String get chequeBank => 'बैंक (वैकल्पिक)';
+
+  @override
+  String get chequeBranch => 'शाखा (वैकल्पिक)';
+
+  @override
+  String get chequeStale => 'पुराना';
+
+  @override
+  String get chequeStaleNote => 'यह चेक तीन महीने से पुराना है; बैंक शायद इसे न ले।';
+
+  @override
+  String get chequePostDated => 'आगे की तारीख का चेक: तारीख अभी आनी है।';
+
+  @override
+  String get chequePendingNote => 'बैंक का इंतज़ार। पैसा खाते में आने पर इसे क्लियर करें।';
+
+  @override
+  String get chequePresentation => 'कितनी बार जमा किया';
+
+  @override
+  String get chequeClear => 'क्लियर करें';
+
+  @override
+  String chequeClearHelp(String customer, String amount, String number) {
+    return '$customer का $amount का चेक $number खाते में आ गया।';
+  }
+
+  @override
+  String get chequeCleared => 'चेक क्लियर हुआ।';
+
+  @override
+  String get chequeClearedOn => 'क्लियर होने की तारीख';
+
+  @override
+  String get chequeClearedBy => 'किसने क्लियर किया';
+
+  @override
+  String get chequeBankReference => 'बैंक रेफ़रेंस';
+
+  @override
+  String get chequeReferenceRequired => 'जमा का बैंक रेफ़रेंस डालें।';
+
+  @override
+  String chequeClearanceTitle(int presentation) {
+    return 'क्लियर (बार $presentation)';
+  }
+
+  @override
+  String get chequeReturn => 'लौटा';
+
+  @override
+  String get chequeReturnTitle => 'लौटा हुआ दर्ज करें?';
+
+  @override
+  String get chequeReturnBody => 'बैंक ने चेक बिना भुगतान के लौटा दिया।';
+
+  @override
+  String get chequeReturnClearedBody =>
+      'बैंक ने क्लियर होने के बाद चेक लौटा दिया। इसका पैसा अब नहीं गिना जाएगा और इससे लगाया गया सब हट जाएगा।';
+
+  @override
+  String get chequeReturned => 'चेक लौटा हुआ दर्ज किया गया।';
+
+  @override
+  String get chequeReturnedOn => 'लौटने की तारीख';
+
+  @override
+  String chequeReturnedTitle(int presentation) {
+    return 'लौटा (बार $presentation)';
+  }
+
+  @override
+  String get chequeRepresent => 'फिर से जमा करें';
+
+  @override
+  String get chequeRepresented => 'चेक फिर से बाकी में है।';
+
+  @override
+  String get bankAccounts => 'खाते';
+
+  @override
+  String get bankAccount => 'बैंक खाता';
+
+  @override
+  String get bankAccountsEmpty => 'अभी कोई बैंक खाता नहीं। मालिक इन्हें जोड़ते हैं।';
+
+  @override
+  String get bankAccountsEmptyOwner => 'अभी कोई बैंक खाता नहीं। वे खाते जोड़ें जिनमें ग्राहक पैसा भेजते हैं।';
+
+  @override
+  String get bankAdd => 'खाता जोड़ें';
+
+  @override
+  String get bankAccountName => 'नाम';
+
+  @override
+  String get bankNameRequired => 'खाते का नाम डालें।';
+
+  @override
+  String get bankLast4 => 'आखिरी 4 अंक (वैकल्पिक)';
+
+  @override
+  String get bankLast4Invalid => 'ठीक 4 अंक डालें।';
+
+  @override
+  String get bankArchive => 'संग्रहित करें';
+
+  @override
+  String get bankArchiveTitle => 'यह खाता संग्रहित करें?';
+
+  @override
+  String bankArchiveBody(String account) {
+    return '$account में नए स्टेटमेंट नहीं आ सकेंगे। उसकी जमा राशियाँ बनी रहेंगी।';
+  }
+
+  @override
+  String get bankArchived => 'खाता संग्रहित किया गया।';
+
+  @override
+  String get bankArchivedLabel => 'संग्रहित';
+
+  @override
+  String get bankImportStatement => 'स्टेटमेंट आयात करें';
+
+  @override
+  String get bankImportHelp =>
+      'खाता और बैंक से डाउनलोड की गई CSV स्टेटमेंट चुनें। हर जमा राशि ग्राहक को देने लायक पैसा बनेगी; जाँची गई पंक्तियाँ आयात करने तक कुछ सेव नहीं होता।';
+
+  @override
+  String get bankImportNoAccount => 'पहले एक बैंक खाता जोड़ें।';
+
+  @override
+  String get bankResultCredits => 'जमा राशियाँ';
+
+  @override
+  String get bankResultNeedsReview => 'जाँच ज़रूरी';
+
+  @override
+  String get bankResultCheques => 'चेक से मिलीं';
+
+  @override
+  String get bankResultDebits => 'निकासी (छोड़ी गई)';
+
+  @override
+  String get bankResultSkipped => 'छोड़ी गई पंक्तियाँ';
+
+  @override
+  String get bankCreditsEmpty => 'यहाँ कोई बैंक जमा नहीं।';
+
+  @override
+  String get bankNoCustomer => 'ग्राहक नहीं चुना';
+
+  @override
+  String get bankTxnDate => 'जमा होने की तारीख';
+
+  @override
+  String get bankReviewedBy => 'किसने जाँचा';
+
+  @override
+  String get bankPaymentsTitle => 'भुगतान';
+
+  @override
+  String bankNeedsReviewNote(String reason) {
+    return 'यह किसी दूसरी जमा राशि को दोहरा सकती है: $reason';
+  }
+
+  @override
+  String get bankUnassignedNote => 'यह पैसा उस ग्राहक को दें जिसने भेजा।';
+
+  @override
+  String get bankConfirm => 'दोहराया नहीं';
+
+  @override
+  String get bankConfirmTitle => 'यह जमा राशि रखें?';
+
+  @override
+  String get bankConfirmBody => 'यह अलग पैसा है, ग्राहक का इंतज़ार कर रहा है।';
+
+  @override
+  String get bankConfirmed => 'जमा राशि रखी गई।';
+
+  @override
+  String get bankMarkDuplicate => 'दोहराया';
+
+  @override
+  String get bankMarkedDuplicate => 'दोहराया हुआ चिह्नित किया।';
+
+  @override
+  String get bankChooseOriginal => 'यह किस जमा राशि को दोहराती है?';
+
+  @override
+  String get bankAssign => 'ग्राहक को दें';
+
+  @override
+  String bankAssignHelp(String amount, String reference) {
+    return '$amount रेफ़रेंस $reference के साथ जमा हुए।';
+  }
+
+  @override
+  String get bankAssigned => 'ग्राहक को दिया गया।';
+
+  @override
+  String get bankUnassign => 'वापस लें';
+
+  @override
+  String get bankUnassignTitle => 'यह पैसा वापस लें?';
+
+  @override
+  String bankUnassignBody(String customer) {
+    return 'यह $customer के लिए नहीं गिना जाएगा और इससे लगाया गया सब हट जाएगा।';
+  }
+
+  @override
+  String get bankUnassigned => 'पैसा वापस लिया गया।';
+
+  @override
+  String get errorDuplicatePaymentReference => 'इस रेफ़रेंस का दावा पहले से है।';
+
+  @override
+  String get errorProofLimitReached => 'इस दावे में पहले ही सबसे ज़्यादा स्क्रीनशॉट हैं।';
+
+  @override
+  String get errorInvalidClaimState => 'यह दावा बदल गया है। रीफ़्रेश करके फिर कोशिश करें।';
+
+  @override
+  String get errorInvalidPaymentState => 'यह पैसा बदल गया है। रीफ़्रेश करके फिर कोशिश करें।';
+
+  @override
+  String get errorOverAllocation => 'यह लगाने के लिए बचे पैसे से, या किसी इनवॉइस के बकाया से ज़्यादा है।';
+
+  @override
+  String get errorInvalidChequeState => 'यह चेक बदल गया है। रीफ़्रेश करके फिर कोशिश करें।';
+
+  @override
+  String get errorDuplicateCheque => 'यह चेक पहले से दर्ज है।';
+
+  @override
+  String get errorDuplicateBankReference => 'यह बैंक रेफ़रेंस पहले से इस्तेमाल हुआ है।';
+
+  @override
+  String get errorDuplicateBankAccount => 'इस नाम का खाता पहले से है।';
+
+  @override
+  String get errorInvalidCreditState => 'यह बैंक जमा बदल गई है। रीफ़्रेश करके फिर कोशिश करें।';
 }

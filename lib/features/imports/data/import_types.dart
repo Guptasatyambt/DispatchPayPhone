@@ -41,7 +41,11 @@ enum ImportType {
     'taxAmount',
     'otherCharges',
     'note',
-  ], 'sharma-stores,INV-1001,2026-11-02,2026-11-17,1000000,0,180000,0,');
+  ], 'sharma-stores,INV-1001,2026-11-02,2026-11-17,1000000,0,180000,0,'),
+
+  /// A bank statement for one account, started from the bank screen. Its
+  /// columns follow the bank's own export, so there is no template here.
+  bankStatement('BANK_STATEMENT', 'STATEMENT_IMPORT', [], '');
 
   const ImportType(this.wire, this.permission, this.columns, this.example);
 
@@ -57,6 +61,9 @@ enum ImportType {
 
   /// The header row of a file of this type.
   String get header => columns.map((c) => c.replaceAll('*', '')).join(',');
+
+  /// Whether it is started from the general import screen.
+  bool get startable => this != bankStatement;
 
   static ImportType? fromWire(String? wire) => values.where((t) => t.wire == wire).firstOrNull;
 }

@@ -8,6 +8,7 @@ part of 'invoice_view.dart';
 
 _InvoiceView _$InvoiceViewFromJson(Map<String, dynamic> json) => _InvoiceView(
   adjustedAmount: (json['adjustedAmount'] as num?)?.toInt(),
+  allocatedAmount: (json['allocatedAmount'] as num?)?.toInt(),
   charges: (json['charges'] as List<dynamic>?)
       ?.map((e) => InvoiceChargeView.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -41,6 +42,7 @@ _InvoiceView _$InvoiceViewFromJson(Map<String, dynamic> json) => _InvoiceView(
 
 Map<String, dynamic> _$InvoiceViewToJson(_InvoiceView instance) => <String, dynamic>{
   'adjustedAmount': instance.adjustedAmount,
+  'allocatedAmount': instance.allocatedAmount,
   'charges': instance.charges,
   'chargesAmount': instance.chargesAmount,
   'createdAt': instance.createdAt?.toIso8601String(),

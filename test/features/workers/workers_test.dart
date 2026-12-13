@@ -287,8 +287,8 @@ void main() {
     await openRavi(tester);
     await tester.tap(find.text('Change').first);
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('Record cash received'));
-    final tile = tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Record cash received'));
+    await reveal(tester, find.text('See reports'));
+    final tile = tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'See reports'));
     expect(tile.onChanged, isNull);
     expect(find.text('Future update'), findsWidgets);
   });
