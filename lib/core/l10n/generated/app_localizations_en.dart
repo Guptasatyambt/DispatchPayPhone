@@ -2474,4 +2474,212 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chargeNoQuantities => 'Enter product quantities first.';
+
+  @override
+  String get auditActivity => 'Activity';
+
+  @override
+  String get auditEmpty => 'No changes recorded yet.';
+
+  @override
+  String get auditSeeAll => 'See all activity';
+
+  @override
+  String get auditLoadFailed => 'Couldn\'t load the activity.';
+
+  @override
+  String get auditRecordHistory => 'All changes to this record';
+
+  @override
+  String auditEventTitle(String resource, String action) {
+    return '$resource: $action';
+  }
+
+  @override
+  String auditEventTitleNamed(String resource, String name, String action) {
+    return '$resource $name: $action';
+  }
+
+  @override
+  String auditByLine(String who, String when) {
+    return '$who · $when';
+  }
+
+  @override
+  String get auditByYou => 'You';
+
+  @override
+  String get auditByMember => 'A team member';
+
+  @override
+  String get auditBySystem => 'DispatchPay (automatic)';
+
+  @override
+  String auditBySystemFor(String name) {
+    return 'Automatic, for $name';
+  }
+
+  @override
+  String get auditWho => 'Who';
+
+  @override
+  String get auditWhen => 'When';
+
+  @override
+  String get auditHow => 'How';
+
+  @override
+  String get auditStartedBy => 'Started by';
+
+  @override
+  String get auditApprovedBy => 'Approved by';
+
+  @override
+  String get auditChanges => 'Changes';
+
+  @override
+  String get auditNoChanges => 'No field details for this change.';
+
+  @override
+  String auditChange(String before, String after) {
+    return '$before → $after';
+  }
+
+  @override
+  String get auditNoValue => '(none)';
+
+  @override
+  String get auditSourceManual => 'In the app';
+
+  @override
+  String get auditSourceVoice => 'By voice';
+
+  @override
+  String get auditSourceImport => 'From an import';
+
+  @override
+  String get auditSourceSync => 'Offline sync';
+
+  @override
+  String get auditSourceSystem => 'Automatic';
+
+  @override
+  String get auditResourceOrder => 'Order';
+
+  @override
+  String get auditResourceDispatch => 'Dispatch';
+
+  @override
+  String get auditResourceReturn => 'Return';
+
+  @override
+  String get auditResourceInvoice => 'Invoice';
+
+  @override
+  String get auditResourceStockEntry => 'Stock entry';
+
+  @override
+  String get auditResourceStockMovement => 'Stock movement';
+
+  @override
+  String get auditResourceBusiness => 'Business';
+
+  @override
+  String get auditResourceProduct => 'Product';
+
+  @override
+  String get auditResourceCustomer => 'Customer';
+
+  @override
+  String get auditResourceGodown => 'Godown';
+
+  @override
+  String get auditResourceWorker => 'Worker';
+
+  @override
+  String get auditResourceInvitation => 'Invitation';
+
+  @override
+  String get auditResourceImport => 'Import';
+
+  @override
+  String get auditResourceCreditNote => 'Credit note';
+
+  @override
+  String get auditResourceAdjustment => 'Adjustment';
+
+  @override
+  String get auditActionApproved => 'Approved';
+
+  @override
+  String get auditActionRejected => 'Rejected';
+
+  @override
+  String get auditActionSuspended => 'Suspended';
+
+  @override
+  String get auditActionReactivated => 'Reactivated';
+
+  @override
+  String get auditActionInvited => 'Invited';
+
+  @override
+  String get auditActionJoined => 'Joined';
+
+  @override
+  String get auditActionPermissionsChanged => 'Permissions changed';
+
+  @override
+  String get auditActionGodownsChanged => 'Godowns changed';
+
+  @override
+  String get auditActionAliasAdded => 'Other name added';
+
+  @override
+  String get auditActionConversionsChanged => 'Unit conversions changed';
+
+  @override
+  String get auditActionCheckStarted => 'Check started';
+
+  @override
+  String get auditActionChecked => 'Checked';
+
+  @override
+  String get auditActionImportStarted => 'Import started';
+
+  @override
+  String get auditActionImported => 'Imported';
+
+  @override
+  String get auditActionStockReceived => 'Stock received';
+
+  @override
+  String get auditActionOpeningStock => 'Opening stock';
+
+  @override
+  String get auditActionAdjusted => 'Adjusted';
+
+  @override
+  String get auditActionRecorded => 'Recorded';
+
+  @override
+  String get auditActionDispatched => 'Goods dispatched';
+
+  @override
+  String get auditActionDispatchReversed => 'Dispatch reversed';
+
+  @override
+  String get auditActionDispatchLinked => 'Dispatch linked';
+
+  @override
+  String get auditActionFlagged => 'Flagged for review';
+
+  @override
+  String get auditActionReviewCleared => 'Review cleared';
+
+  @override
+  String get auditActionOpeningBalance => 'Opening balance';
+
+  @override
+  String get auditActionSettingsChanged => 'Settings changed';
 }

@@ -11,6 +11,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/return_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/receivables_repository.dart';
@@ -209,6 +210,7 @@ class _CreditBody extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Text(l10n.creditOwnNeedsOther, style: theme.textTheme.bodySmall),
           ),
+        if (credit.id != null) AuditTimeline(resourceId: credit.id!, title: creditTitle(l10n, kind, credit.number)),
       ],
     );
   }

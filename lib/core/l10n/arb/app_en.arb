@@ -1437,5 +1437,121 @@
       }
     }
   },
-  "chargeNoQuantities": "Enter product quantities first."
+  "chargeNoQuantities": "Enter product quantities first.",
+  "auditActivity": "Activity",
+  "auditEmpty": "No changes recorded yet.",
+  "auditSeeAll": "See all activity",
+  "auditLoadFailed": "Couldn't load the activity.",
+  "auditRecordHistory": "All changes to this record",
+  "auditEventTitle": "{resource}: {action}",
+  "@auditEventTitle": {
+    "placeholders": {
+      "resource": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "auditEventTitleNamed": "{resource} {name}: {action}",
+  "@auditEventTitleNamed": {
+    "placeholders": {
+      "resource": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "auditByLine": "{who} · {when}",
+  "@auditByLine": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "auditByYou": "You",
+  "auditByMember": "A team member",
+  "auditBySystem": "DispatchPay (automatic)",
+  "auditBySystemFor": "Automatic, for {name}",
+  "@auditBySystemFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditWho": "Who",
+  "auditWhen": "When",
+  "auditHow": "How",
+  "auditStartedBy": "Started by",
+  "auditApprovedBy": "Approved by",
+  "auditChanges": "Changes",
+  "auditNoChanges": "No field details for this change.",
+  "auditChange": "{before} → {after}",
+  "@auditChange": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "auditNoValue": "(none)",
+  "auditSourceManual": "In the app",
+  "auditSourceVoice": "By voice",
+  "auditSourceImport": "From an import",
+  "auditSourceSync": "Offline sync",
+  "auditSourceSystem": "Automatic",
+  "auditResourceOrder": "Order",
+  "auditResourceDispatch": "Dispatch",
+  "auditResourceReturn": "Return",
+  "auditResourceInvoice": "Invoice",
+  "auditResourceStockEntry": "Stock entry",
+  "auditResourceStockMovement": "Stock movement",
+  "auditResourceBusiness": "Business",
+  "auditResourceProduct": "Product",
+  "auditResourceCustomer": "Customer",
+  "auditResourceGodown": "Godown",
+  "auditResourceWorker": "Worker",
+  "auditResourceInvitation": "Invitation",
+  "auditResourceImport": "Import",
+  "auditResourceCreditNote": "Credit note",
+  "auditResourceAdjustment": "Adjustment",
+  "auditActionApproved": "Approved",
+  "auditActionRejected": "Rejected",
+  "auditActionSuspended": "Suspended",
+  "auditActionReactivated": "Reactivated",
+  "auditActionInvited": "Invited",
+  "auditActionJoined": "Joined",
+  "auditActionPermissionsChanged": "Permissions changed",
+  "auditActionGodownsChanged": "Godowns changed",
+  "auditActionAliasAdded": "Other name added",
+  "auditActionConversionsChanged": "Unit conversions changed",
+  "auditActionCheckStarted": "Check started",
+  "auditActionChecked": "Checked",
+  "auditActionImportStarted": "Import started",
+  "auditActionImported": "Imported",
+  "auditActionStockReceived": "Stock received",
+  "auditActionOpeningStock": "Opening stock",
+  "auditActionAdjusted": "Adjusted",
+  "auditActionRecorded": "Recorded",
+  "auditActionDispatched": "Goods dispatched",
+  "auditActionDispatchReversed": "Dispatch reversed",
+  "auditActionDispatchLinked": "Dispatch linked",
+  "auditActionFlagged": "Flagged for review",
+  "auditActionReviewCleared": "Review cleared",
+  "auditActionOpeningBalance": "Opening balance",
+  "auditActionSettingsChanged": "Settings changed"
 }

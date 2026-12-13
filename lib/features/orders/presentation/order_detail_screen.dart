@@ -18,6 +18,7 @@ import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../dispatches/presentation/dispatch_texts.dart';
 import '../../master_data/presentation/common.dart';
@@ -313,6 +314,7 @@ class _OrderBody extends StatelessWidget {
               onTap: onOpenDispatch == null || d.id == null ? null : () => onOpenDispatch!(d.id!),
             ),
         ],
+        if (order.id != null) AuditTimeline(resourceId: order.id!, title: orderTitle(l10n, order.number)),
       ],
     );
   }

@@ -2471,4 +2471,212 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chargeNoQuantities => 'पहले प्रोडक्ट की मात्रा डालें।';
+
+  @override
+  String get auditActivity => 'गतिविधि';
+
+  @override
+  String get auditEmpty => 'अभी कोई बदलाव दर्ज नहीं है।';
+
+  @override
+  String get auditSeeAll => 'पूरी गतिविधि देखें';
+
+  @override
+  String get auditLoadFailed => 'गतिविधि लोड नहीं हो सकी।';
+
+  @override
+  String get auditRecordHistory => 'इस रिकॉर्ड के सभी बदलाव';
+
+  @override
+  String auditEventTitle(String resource, String action) {
+    return '$resource: $action';
+  }
+
+  @override
+  String auditEventTitleNamed(String resource, String name, String action) {
+    return '$resource $name: $action';
+  }
+
+  @override
+  String auditByLine(String who, String when) {
+    return '$who · $when';
+  }
+
+  @override
+  String get auditByYou => 'आप';
+
+  @override
+  String get auditByMember => 'टीम का एक सदस्य';
+
+  @override
+  String get auditBySystem => 'DispatchPay (अपने-आप)';
+
+  @override
+  String auditBySystemFor(String name) {
+    return 'अपने-आप, $name के लिए';
+  }
+
+  @override
+  String get auditWho => 'किसने';
+
+  @override
+  String get auditWhen => 'कब';
+
+  @override
+  String get auditHow => 'कैसे';
+
+  @override
+  String get auditStartedBy => 'शुरू किया';
+
+  @override
+  String get auditApprovedBy => 'मंज़ूर किया';
+
+  @override
+  String get auditChanges => 'बदलाव';
+
+  @override
+  String get auditNoChanges => 'इस बदलाव में किसी फ़ील्ड का ब्योरा नहीं है।';
+
+  @override
+  String auditChange(String before, String after) {
+    return '$before → $after';
+  }
+
+  @override
+  String get auditNoValue => '(कुछ नहीं)';
+
+  @override
+  String get auditSourceManual => 'ऐप में';
+
+  @override
+  String get auditSourceVoice => 'आवाज़ से';
+
+  @override
+  String get auditSourceImport => 'इम्पोर्ट से';
+
+  @override
+  String get auditSourceSync => 'ऑफ़लाइन सिंक';
+
+  @override
+  String get auditSourceSystem => 'अपने-आप';
+
+  @override
+  String get auditResourceOrder => 'ऑर्डर';
+
+  @override
+  String get auditResourceDispatch => 'डिस्पैच';
+
+  @override
+  String get auditResourceReturn => 'वापसी';
+
+  @override
+  String get auditResourceInvoice => 'इनवॉइस';
+
+  @override
+  String get auditResourceStockEntry => 'स्टॉक एंट्री';
+
+  @override
+  String get auditResourceStockMovement => 'स्टॉक मूवमेंट';
+
+  @override
+  String get auditResourceBusiness => 'बिज़नेस';
+
+  @override
+  String get auditResourceProduct => 'प्रोडक्ट';
+
+  @override
+  String get auditResourceCustomer => 'ग्राहक';
+
+  @override
+  String get auditResourceGodown => 'गोदाम';
+
+  @override
+  String get auditResourceWorker => 'कर्मचारी';
+
+  @override
+  String get auditResourceInvitation => 'आमंत्रण';
+
+  @override
+  String get auditResourceImport => 'इम्पोर्ट';
+
+  @override
+  String get auditResourceCreditNote => 'क्रेडिट नोट';
+
+  @override
+  String get auditResourceAdjustment => 'एडजस्टमेंट';
+
+  @override
+  String get auditActionApproved => 'मंज़ूर हुआ';
+
+  @override
+  String get auditActionRejected => 'नामंज़ूर हुआ';
+
+  @override
+  String get auditActionSuspended => 'निलंबित किया';
+
+  @override
+  String get auditActionReactivated => 'फिर से चालू किया';
+
+  @override
+  String get auditActionInvited => 'आमंत्रित किया';
+
+  @override
+  String get auditActionJoined => 'जुड़ गए';
+
+  @override
+  String get auditActionPermissionsChanged => 'अनुमतियाँ बदलीं';
+
+  @override
+  String get auditActionGodownsChanged => 'गोदाम बदले';
+
+  @override
+  String get auditActionAliasAdded => 'दूसरा नाम जोड़ा';
+
+  @override
+  String get auditActionConversionsChanged => 'यूनिट कन्वर्ज़न बदले';
+
+  @override
+  String get auditActionCheckStarted => 'जाँच शुरू हुई';
+
+  @override
+  String get auditActionChecked => 'जाँच पूरी हुई';
+
+  @override
+  String get auditActionImportStarted => 'इम्पोर्ट शुरू हुआ';
+
+  @override
+  String get auditActionImported => 'इम्पोर्ट हुआ';
+
+  @override
+  String get auditActionStockReceived => 'स्टॉक आया';
+
+  @override
+  String get auditActionOpeningStock => 'शुरुआती स्टॉक';
+
+  @override
+  String get auditActionAdjusted => 'एडजस्ट किया';
+
+  @override
+  String get auditActionRecorded => 'दर्ज किया';
+
+  @override
+  String get auditActionDispatched => 'माल भेजा';
+
+  @override
+  String get auditActionDispatchReversed => 'डिस्पैच पलटा';
+
+  @override
+  String get auditActionDispatchLinked => 'डिस्पैच जोड़ा';
+
+  @override
+  String get auditActionFlagged => 'जाँच के लिए चिह्नित';
+
+  @override
+  String get auditActionReviewCleared => 'जाँच पूरी';
+
+  @override
+  String get auditActionOpeningBalance => 'शुरुआती बकाया';
+
+  @override
+  String get auditActionSettingsChanged => 'सेटिंग्स बदलीं';
 }

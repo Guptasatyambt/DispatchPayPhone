@@ -339,6 +339,9 @@ void main() {
     await tester.pumpAndSettle();
     final suspend = h.backend.lastRequest('POST', '/v1/iam/workers/w1/suspend');
     expect(suspend.headers.containsKey('Idempotency-Key'), isFalse);
+    // Back to the top of the page, where the status is.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
     expect(find.text('Suspended'), findsOneWidget);
     expect(find.text('Change'), findsNothing);
 
@@ -356,6 +359,8 @@ void main() {
       'permissions': ['ORDER_READ'],
       'version': 5,
     });
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
     expect(find.text('Active'), findsOneWidget);
   });
 }

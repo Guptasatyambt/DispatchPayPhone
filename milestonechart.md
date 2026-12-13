@@ -1,34 +1,38 @@
 # DispatchPay app: milestone chart (phase 1)
 
-Phase 1 covers backend modules M00–M08. Every feature module appears in the app; features whose backend isn't built yet show "This is a future update".
+Phase 1 covers backend modules M00–M11. The backend now serves M09 payment evidence and receipts, M10 matching and allocation, and M11 voice commands (see the [live API](https://dispatchpay.onrender.com/swagger-ui/index.html?urls.primaryName=All+modules+%28M01%E2%80%93M11%29)), so the app gains milestones 12–15. Features whose backend isn't built yet still show "This is a future update".
 
-Status as of 9 Dec 2026.
+Status as of 13 Dec 2026. Step-by-step plan for milestones 11–16: [milestoneplan.md](milestoneplan.md).
 
 ## Chart
 
 Sizes are in weeks for one developer. Each `█` is half a week.
 
 ```
-#   Milestone                     Size        Status        Timeline (weeks 1 → 17)
-                                                            1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17
-0   Setup                         1 wk        ✅ Done       ██
-1   F01 Foundation                1.5 wk      ✅ Done         ███
-2   F02 Auth                      1 wk        ✅ Done            ██
-3   F03 Business and invites      1 wk        ✅ Done              ██
-4   F05 Master data               2 wk        ✅ Done                ████
-5   Imports                       1 wk        ✅ Done                     ██
-6   F04 Workers                   1 wk        ✅ Done                       ██
-7   F07a Stock                    1 wk        ✅ Done                         ██
-8   F06 Orders                    1.5–2 wk    ✅ Done                           ████
-9   F07b Dispatch and returns     1.5–2 wk    ✅ Done                               ████
-10  F08 Receivables               1.5 wk      ✅ Done                                   ███
-11  F14 Audit + future placeholders 0.5–1 wk  ⏭ Next                                      ██
-12  Hardening                     1–1.5 wk    ⬜ To do                                       ███
+#   Milestone                       Size        Status        Timeline (weeks 1 → 26)
+                                                            1   3   5   7   9   11  13  15  17  19  21  23  25
+0   Setup                           1 wk        ✅ Done      ██
+1   F01 Foundation                  1.5 wk      ✅ Done        ███
+2   F02 Auth                        1 wk        ✅ Done           ██
+3   F03 Business and invites        1 wk        ✅ Done             ██
+4   F05 Master data                 2 wk        ✅ Done               ████
+5   Imports                         1 wk        ✅ Done                   ██
+6   F04 Workers                     1 wk        ✅ Done                     ██
+7   F07a Stock                      1 wk        ✅ Done                       ██
+8   F06 Orders                      1.5–2 wk    ✅ Done                         ████
+9   F07b Dispatch and returns       1.5–2 wk    ✅ Done                             ████
+10  F08 Receivables                 1.5 wk      ✅ Done                                 ███
+11  F14 Audit + placeholders        0.5–1 wk    ✅ Done                                    ██
+12  F08b Payments and receipts      2–2.5 wk    ⏭ Next                                      █████
+13  F08c Matching and allocation    1.5 wk      ⬜ To do                                          ███
+14  F10–F12 Voice commands          1.5–2 wk    ⬜ To do                                             ████
+15  F09 On-phone speech-to-text     1.5–2 wk    ⬜ To do                                                 ████
+16  Hardening                       1–1.5 wk    ⬜ To do                                                     ███
 ```
 
-**Progress:** 11 of 13 milestones done (about 15.5 of 15–17 weeks).
+**Progress:** 12 of 17 milestones done (about 15.5–16 weeks of work). About 7.5–9.5 weeks remain.
 
-**Total:** about 14–17 weeks for one developer, or about 9–11 weeks for two once milestones 0–3 are done.
+**Total:** about 22–26 weeks for one developer. Milestones 12–13 (money) and 14–15 (voice) don't depend on each other, so two developers could finish in about 5–6 more weeks.
 
 ## Milestones
 
@@ -45,18 +49,21 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 | 8 | F06 Orders | Order list with search and status filters, draft editor (customer, godown, dates, units, price, discount, tax, charges, estimated total), confirm with credit check, partial cancel with reasons, order detail with sent, cancelled and left quantities, promised date and note after confirming, create dispatch draft | 1.5–2 wk | ✅ Done (checked on the live API) |
 | 9 | F07b Dispatch and returns | Dispatch list with search and status filters, direct dispatch drafts and editing of order drafts (units, transport details, dispatch date), confirm with a stock preview, cancel drafts with reasons, reversal (all or part) within the reversal window, returns against a dispatch, inspection with restock and write-off reasons, credit-note decision, history, owner setting for the reversal window, dispatches opened from orders | 1.5–2 wk | ✅ Done (checked on the live API) |
 | 10 | F08 Receivables | Invoice list (open, overdue, needs review, settled) and detail with amounts, credits and linked dispatches; linking a dispatch to a new external invoice (filled in from order prices) or an existing one; clearing review flags raised by reversals; credit notes (on account, against an invoice or for a return) and adjustments (TDS, discount, write-off, round-off) with approve/reject, owner-or-other-member approval; customer statement with date range. Creating invoices and payments marked future update | 1.5 wk | ✅ Done (checked on the live API) |
-| 11 | F14 Audit, plus placeholders for F09–F13 | Audit timeline on detail screens, audit screen with filters. Voice, offline sync, reports and exports marked future update | 0.5–1 wk | ⏭ Next |
-| 12 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⬜ To do |
+| 11 | F14 Audit, plus placeholders | Activity history screen (who, when, how; filter by kind of record and dates; each change's fields before and after; all changes to one record), Activity section on order, invoice, credit note, product, customer and worker pages (only with `AUDIT_READ`). Offline sync, reports, exports and reminders marked future update | 0.5–1 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
+| 12 | F08b Payments and receipts | Refresh the API spec and regenerate the client (46 new endpoints); turn on the payment and voice permissions in the worker permissions screen. Payment claims (UPI, bank transfer, cheque, cash, other) with screenshot upload and withdraw, never shown as received money; cash receipts and reversal with a reason; cheques (record, clear with the bank reference, returned unpaid, present again); bank accounts (owner only, archive); bank statement import into an account; bank credits to review (confirm, mark as duplicate, assign to a customer, unassign); payments list and detail showing claim, received, settled and allocated status separately | 2–2.5 wk | ⏭ Next |
+| 13 | F08c Matching and allocation | Suggested invoices for a payment with their rules and reasons (claim hint, invoice reference, oldest open, equal amount); approve or reject a suggestion with a reason and see past decisions; split and partial allocation to open invoices; allocation list and reversal; customer advances (unapplied payments and credit notes on account) and applying them to invoices; payments and allocations on the customer statement and invoice detail | 1.5 wk | ⬜ To do |
+| 14 | F10–F12 Voice commands | Typed or edited transcript sent with locale and capture time; poll for the proposal with backoff; proposal screen with the resolved customer, products, quantities, dates and exact effects; clarification by picking from the proposed candidates; confirm the exact revision (orders and dispatches are created as drafts); cancel; answers to questions; states for needs split, unsupported, failed and expired. Works with the keyboard until milestone 15 adds on-phone speech | 1.5–2 wk | ⬜ To do |
+| 15 | F09 On-phone speech-to-text | whisper.cpp bridge (load model, transcribe, cancel, release), microphone permission, Hindi and code-switched model, model download and integrity check, measurements on target phones (speed, memory, battery, accuracy). No audio kept by default | 1.5–2 wk | ⬜ To do (do a feasibility spike early: it is the riskiest milestone) |
+| 16 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⬜ To do |
 
 ## Future update (not in phase 1)
 
-These appear in the app with a "Future update" badge and wait on later backend modules:
+These appear in the app with a "Future update" badge and wait on backend work that isn't in the live API yet:
 
 - **F04:** ownership transfer (M01.S13–S14).
-- **F08:** payment claims, cash receipts, cheques, allocation, customer advances (M09–M10); creating or issuing invoices (M08.S06).
-- **F09–F12:** voice commands (M11).
+- **F08:** creating or issuing invoices (M08.S06, optional in the plan).
 - **F13:** offline queue and sync (M12).
-- **F14:** reports, exports, reminders, notifications (M13).
+- **F14:** reports, exports, reminders, notifications (M13). Their permissions (`REPORT_READ`, `EXPORT_CREATE`, `REMINDER_MANAGE`) already exist, so the permissions screen keeps showing them disabled.
 
 ## Open items
 
@@ -64,3 +71,6 @@ These appear in the app with a "Future update" badge and wait on later backend m
 - A native speaker to review the Hindi text before release.
 - Before release, remove the development-only sign-in code autofill (`devOtpAutofill`).
 - Invite links (`https://dispatchpay.onrender.com/invite/…`) open the app directly only once the backend serves `/.well-known/assetlinks.json` for the release key; until then the worker pastes the link in Join a business.
+- Which phones to support for on-phone speech, and how the whisper model reaches the phone (bundled or downloaded), before milestone 15.
+- Audit resource-type names for products, customers, godowns, workers, imports, credit notes and adjustments are not in the backend README; the app guesses their labels and shows unknown ones as named. Ask the backend for the list.
+- The API description still says "modules M00–M08"; the backend team may want to update it to M00–M11.
