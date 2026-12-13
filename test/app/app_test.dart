@@ -91,6 +91,9 @@ void main() {
   });
 
   testWidgets('available features without a screen yet show the pending message', (tester) async {
+    // Every available feature has its screen now; take one away to see the fallback.
+    final screen = featureScreens.remove(AppFeature.audit)!;
+    addTearDown(() => featureScreens[AppFeature.audit] = screen);
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
     app.container.read(routerProvider).go(AppFeature.audit.path);
     await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../audit/presentation/audit_timeline.dart';
 import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/permission_catalog.dart';
@@ -158,6 +159,7 @@ class _WorkerDetailScreenState extends ConsumerState<WorkerDetailScreen> {
                   label: Text(l10n.workerReactivate),
                 ),
         ),
+        if (worker.membershipId != null) AuditTimeline(resourceId: worker.membershipId!, title: worker.email ?? ''),
       ],
     );
   }

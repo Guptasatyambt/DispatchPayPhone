@@ -86,7 +86,7 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: _DateChip(
+                  child: DateFieldChip(
                     label: l10n.statementFrom,
                     value: _from?.format(locale) ?? l10n.statementFromStart,
                     onTap: () => _pick(from: true),
@@ -100,7 +100,7 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _DateChip(
+                  child: DateFieldChip(
                     label: l10n.statementTo,
                     value: _to?.format(locale) ?? l10n.creditToday,
                     onTap: () => _pick(from: false),
@@ -133,32 +133,6 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
       ),
     );
   }
-}
-
-class _DateChip extends StatelessWidget {
-  const _DateChip({required this.label, required this.value, required this.onTap, this.onClear});
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-  final VoidCallback? onClear;
-
-  @override
-  Widget build(BuildContext context) => InputDecorator(
-    decoration: InputDecoration(labelText: label, isDense: true),
-    child: InkWell(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Expanded(child: Text(value)),
-          if (onClear != null)
-            GestureDetector(onTap: onClear, child: const Icon(Icons.clear, size: 18))
-          else
-            const Icon(Icons.calendar_today_outlined, size: 18),
-        ],
-      ),
-    ),
-  );
 }
 
 class _StatementBody extends StatelessWidget {

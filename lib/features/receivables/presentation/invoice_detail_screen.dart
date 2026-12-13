@@ -12,6 +12,7 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/receivables_repository.dart';
@@ -247,6 +248,8 @@ class _InvoiceBody extends StatelessWidget {
           for (final c in invoice.credits ?? const <CreditRef>[])
             _CreditRefTile(credit: c, onTap: () => onOpenCredit(c)),
         ],
+        if (invoice.id != null)
+          AuditTimeline(resourceId: invoice.id!, title: invoiceTitle(l10n, invoice.number, invoice.kind?.json)),
       ],
     );
   }

@@ -286,3 +286,31 @@ class BusyButton extends StatelessWidget {
     child: busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(label),
   );
 }
+
+/// A date filter field: shows [value] and opens a picker on tap; with
+/// [onClear], a clear button replaces the calendar icon.
+class DateFieldChip extends StatelessWidget {
+  const DateFieldChip({super.key, required this.label, required this.value, required this.onTap, this.onClear});
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) => InputDecorator(
+    decoration: InputDecoration(labelText: label, isDense: true),
+    child: InkWell(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(child: Text(value)),
+          if (onClear != null)
+            GestureDetector(onTap: onClear, child: const Icon(Icons.clear, size: 18))
+          else
+            const Icon(Icons.calendar_today_outlined, size: 18),
+        ],
+      ),
+    ),
+  );
+}

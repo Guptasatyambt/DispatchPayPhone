@@ -4531,6 +4531,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter product quantities first.'**
   String get chargeNoQuantities;
+
+  /// No description provided for @auditActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get auditActivity;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes recorded yet.'**
+  String get auditEmpty;
+
+  /// No description provided for @auditSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all activity'**
+  String get auditSeeAll;
+
+  /// No description provided for @auditLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the activity.'**
+  String get auditLoadFailed;
+
+  /// No description provided for @auditRecordHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes to this record'**
+  String get auditRecordHistory;
+
+  /// No description provided for @auditEventTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{resource}: {action}'**
+  String auditEventTitle(String resource, String action);
+
+  /// No description provided for @auditEventTitleNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{resource} {name}: {action}'**
+  String auditEventTitleNamed(String resource, String name, String action);
+
+  /// No description provided for @auditByLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} · {when}'**
+  String auditByLine(String who, String when);
+
+  /// No description provided for @auditByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get auditByYou;
+
+  /// No description provided for @auditByMember.
+  ///
+  /// In en, this message translates to:
+  /// **'A team member'**
+  String get auditByMember;
+
+  /// No description provided for @auditBySystem.
+  ///
+  /// In en, this message translates to:
+  /// **'DispatchPay (automatic)'**
+  String get auditBySystem;
+
+  /// No description provided for @auditBySystemFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic, for {name}'**
+  String auditBySystemFor(String name);
+
+  /// No description provided for @auditWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get auditWho;
+
+  /// No description provided for @auditWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get auditWhen;
+
+  /// No description provided for @auditHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How'**
+  String get auditHow;
+
+  /// No description provided for @auditStartedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Started by'**
+  String get auditStartedBy;
+
+  /// No description provided for @auditApprovedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved by'**
+  String get auditApprovedBy;
+
+  /// No description provided for @auditChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get auditChanges;
+
+  /// No description provided for @auditNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No field details for this change.'**
+  String get auditNoChanges;
+
+  /// No description provided for @auditChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{before} → {after}'**
+  String auditChange(String before, String after);
+
+  /// No description provided for @auditNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'(none)'**
+  String get auditNoValue;
+
+  /// No description provided for @auditSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app'**
+  String get auditSourceManual;
+
+  /// No description provided for @auditSourceVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'By voice'**
+  String get auditSourceVoice;
+
+  /// No description provided for @auditSourceImport.
+  ///
+  /// In en, this message translates to:
+  /// **'From an import'**
+  String get auditSourceImport;
+
+  /// No description provided for @auditSourceSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline sync'**
+  String get auditSourceSync;
+
+  /// No description provided for @auditSourceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get auditSourceSystem;
+
+  /// No description provided for @auditResourceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get auditResourceOrder;
+
+  /// No description provided for @auditResourceDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get auditResourceDispatch;
+
+  /// No description provided for @auditResourceReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get auditResourceReturn;
+
+  /// No description provided for @auditResourceInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get auditResourceInvoice;
+
+  /// No description provided for @auditResourceStockEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock entry'**
+  String get auditResourceStockEntry;
+
+  /// No description provided for @auditResourceStockMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock movement'**
+  String get auditResourceStockMovement;
+
+  /// No description provided for @auditResourceBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get auditResourceBusiness;
+
+  /// No description provided for @auditResourceProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get auditResourceProduct;
+
+  /// No description provided for @auditResourceCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get auditResourceCustomer;
+
+  /// No description provided for @auditResourceGodown.
+  ///
+  /// In en, this message translates to:
+  /// **'Godown'**
+  String get auditResourceGodown;
+
+  /// No description provided for @auditResourceWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker'**
+  String get auditResourceWorker;
+
+  /// No description provided for @auditResourceInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation'**
+  String get auditResourceInvitation;
+
+  /// No description provided for @auditResourceImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get auditResourceImport;
+
+  /// No description provided for @auditResourceCreditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note'**
+  String get auditResourceCreditNote;
+
+  /// No description provided for @auditResourceAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get auditResourceAdjustment;
+
+  /// No description provided for @auditActionApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get auditActionApproved;
+
+  /// No description provided for @auditActionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get auditActionRejected;
+
+  /// No description provided for @auditActionSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get auditActionSuspended;
+
+  /// No description provided for @auditActionReactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivated'**
+  String get auditActionReactivated;
+
+  /// No description provided for @auditActionInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get auditActionInvited;
+
+  /// No description provided for @auditActionJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get auditActionJoined;
+
+  /// No description provided for @auditActionPermissionsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions changed'**
+  String get auditActionPermissionsChanged;
+
+  /// No description provided for @auditActionGodownsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Godowns changed'**
+  String get auditActionGodownsChanged;
+
+  /// No description provided for @auditActionAliasAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Other name added'**
+  String get auditActionAliasAdded;
+
+  /// No description provided for @auditActionConversionsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit conversions changed'**
+  String get auditActionConversionsChanged;
+
+  /// No description provided for @auditActionCheckStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Check started'**
+  String get auditActionCheckStarted;
+
+  /// No description provided for @auditActionChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get auditActionChecked;
+
+  /// No description provided for @auditActionImportStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Import started'**
+  String get auditActionImportStarted;
+
+  /// No description provided for @auditActionImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get auditActionImported;
+
+  /// No description provided for @auditActionStockReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock received'**
+  String get auditActionStockReceived;
+
+  /// No description provided for @auditActionOpeningStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get auditActionOpeningStock;
+
+  /// No description provided for @auditActionAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted'**
+  String get auditActionAdjusted;
+
+  /// No description provided for @auditActionRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get auditActionRecorded;
+
+  /// No description provided for @auditActionDispatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods dispatched'**
+  String get auditActionDispatched;
+
+  /// No description provided for @auditActionDispatchReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch reversed'**
+  String get auditActionDispatchReversed;
+
+  /// No description provided for @auditActionDispatchLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch linked'**
+  String get auditActionDispatchLinked;
+
+  /// No description provided for @auditActionFlagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Flagged for review'**
+  String get auditActionFlagged;
+
+  /// No description provided for @auditActionReviewCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Review cleared'**
+  String get auditActionReviewCleared;
+
+  /// No description provided for @auditActionOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get auditActionOpeningBalance;
+
+  /// No description provided for @auditActionSettingsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings changed'**
+  String get auditActionSettingsChanged;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

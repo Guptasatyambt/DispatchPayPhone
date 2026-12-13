@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/session_controller.dart';
 import '../core/features/feature_registry.dart';
 import '../core/tenancy/selected_business.dart';
+import '../features/audit/presentation/audit_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/business/data/invite_links.dart';
 import '../features/business/presentation/business_list_screen.dart';
@@ -42,6 +43,7 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.returns: (_) => const ReturnsScreen(),
   AppFeature.invoices: (_) => const InvoicesScreen(),
   AppFeature.creditNotes: (_) => const CreditsScreen(),
+  AppFeature.audit: (_) => const AuditScreen(),
 };
 
 /// Screens inside the business shell: they need a selected business.

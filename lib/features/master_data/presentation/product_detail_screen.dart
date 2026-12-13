@@ -9,6 +9,7 @@ import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../audit/presentation/audit_timeline.dart';
 import '../data/master_data_repository.dart';
 import '../data/units.dart';
 import 'common.dart';
@@ -210,6 +211,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   ),
           ),
         ],
+        if (product.id != null) AuditTimeline(resourceId: product.id!, title: product.name ?? ''),
       ],
     );
   }

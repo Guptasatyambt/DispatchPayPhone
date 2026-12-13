@@ -7,6 +7,7 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../audit/presentation/audit_timeline.dart';
 import '../../receivables/presentation/invoices_screen.dart';
 import '../../receivables/presentation/statement_screen.dart';
 import '../data/master_data_repository.dart';
@@ -161,6 +162,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
             children: [for (final alias in aliases) Chip(label: Text(alias.alias ?? ''))],
           ),
         ),
+        if (customer.id != null) AuditTimeline(resourceId: customer.id!, title: customer.name ?? ''),
       ],
     );
   }
