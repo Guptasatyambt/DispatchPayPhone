@@ -61,12 +61,20 @@ String creditTitle(AppLocalizations l10n, CreditKind? kind, String? number) =>
     number ?? (kind == CreditKind.adjustment ? l10n.adjustmentsTab : l10n.creditNote);
 
 /// A statement entry's kind: `OPENING_BALANCE`, `INVOICE`, `CREDIT_NOTE` or `ADJUSTMENT_<type>`.
+/// Whether a statement entry is money received (or its reversal); its id is
+/// then the cash receipt, cheque or bank credit.
+bool isReceiptEntry(String? type) => type != null && (type.endsWith('_RECEIPT') || type.endsWith('_RECEIPT_REVERSAL'));
+
 String statementTypeLabel(AppLocalizations l10n, String? type) {
   const adjustment = 'ADJUSTMENT_'; // l10n-ignore
   return switch (type) {
     InvoiceKind.openingBalance => l10n.customerOpeningBalance,
     InvoiceKind.invoice => l10n.creditInvoice,
     'CREDIT_NOTE' => l10n.creditNote, // l10n-ignore
+    'CASH_RECEIPT' => l10n.paySourceCash, // l10n-ignore
+    'CHEQUE_RECEIPT' => l10n.statementCheque, // l10n-ignore
+    'BANK_CREDIT_RECEIPT' => l10n.paySourceBank, // l10n-ignore
+    final t? when t.endsWith('_RECEIPT_REVERSAL') => l10n.statementReceiptReversed,
     final t? when t.startsWith(adjustment) => l10n.statementAdjustment(
       adjustmentTypeLabel(l10n, t.substring(adjustment.length)),
     ),

@@ -421,6 +421,8 @@ void main() {
       await openFeature(tester, '/f/customers');
       await tester.tap(find.text('Sharma Stores'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('15 days'), 100);
+      await tester.pumpAndSettle();
       expect(find.text('Credit limit'), findsOneWidget);
       expect(find.text('₹50,000.00'), findsOneWidget);
       expect(find.text('15 days'), findsOneWidget);
@@ -469,6 +471,8 @@ void main() {
       await tester.tap(find.text('Sharma Stores'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.widgetWithText(TextButton, 'Add'), 100);
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Add'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, '999.99');

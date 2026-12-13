@@ -3287,4 +3287,501 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorInvalidCreditState => 'This bank credit has changed. Refresh and try again.';
+
+  @override
+  String get matchTitle => 'Apply to invoices';
+
+  @override
+  String get matchOpen => 'Apply to invoices';
+
+  @override
+  String get matchLeft => 'Left to apply';
+
+  @override
+  String get matchNotAllocatable =>
+      'This money can be applied once it is verified and settled (for example, once a cheque clears).';
+
+  @override
+  String get matchAllApplied => 'All of this money is applied.';
+
+  @override
+  String get matchSuggestions => 'Suggested invoices';
+
+  @override
+  String get matchNoSuggestions => 'No invoice stands out. Apply it by hand.';
+
+  @override
+  String get matchStrong => 'Strong match';
+
+  @override
+  String get matchWeak => 'Weak match';
+
+  @override
+  String get matchWeakNote => 'Only the amount matches. Check with the customer before applying.';
+
+  @override
+  String get matchRuleClaimHint => 'Customer named this invoice';
+
+  @override
+  String get matchRuleInvoiceReference => 'Reference mentions this invoice';
+
+  @override
+  String get matchRuleOldestOpen => 'Oldest open invoice';
+
+  @override
+  String get matchRuleAmountEqual => 'Same amount';
+
+  @override
+  String matchDue(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String matchSuggested(String amount) {
+    return 'Suggested: $amount';
+  }
+
+  @override
+  String get matchApprove => 'Apply';
+
+  @override
+  String get matchApproveTitle => 'Apply to this invoice?';
+
+  @override
+  String matchApproveBody(String invoice) {
+    return 'How much of this money goes to $invoice?';
+  }
+
+  @override
+  String matchAtMost(String amount) {
+    return 'At most $amount.';
+  }
+
+  @override
+  String get matchApproved => 'Applied to the invoice.';
+
+  @override
+  String get matchReject => 'Not this one';
+
+  @override
+  String get matchRejectTitle => 'Reject this suggestion?';
+
+  @override
+  String matchRejectBody(String invoice) {
+    return '$invoice won\'t be suggested for this money again unless something changes.';
+  }
+
+  @override
+  String get matchRejected => 'Suggestion rejected.';
+
+  @override
+  String matchRejectedBecause(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get matchByHand => 'Apply by hand';
+
+  @override
+  String get matchDecisions => 'Decisions';
+
+  @override
+  String matchDecisionApproved(String invoice) {
+    return 'Applied to $invoice';
+  }
+
+  @override
+  String matchDecisionRejected(String invoice) {
+    return 'Rejected $invoice';
+  }
+
+  @override
+  String allocateHelp(String customer, String amount) {
+    return '$customer has $amount to apply. Choose the invoices and how much goes to each; the rest stays for later.';
+  }
+
+  @override
+  String get allocateOn => 'Applied on';
+
+  @override
+  String get allocateApply => 'Apply';
+
+  @override
+  String get allocateNothing => 'Add at least one invoice.';
+
+  @override
+  String get allocateDone => 'Applied to the invoices.';
+
+  @override
+  String get allocationsEmpty => 'Nothing applied here.';
+
+  @override
+  String get allocationActive => 'Applied';
+
+  @override
+  String allocationFrom(String number) {
+    return 'from $number';
+  }
+
+  @override
+  String get allocationToInvoice => 'Invoice';
+
+  @override
+  String get allocationFromMoney => 'Money received';
+
+  @override
+  String get allocationHow => 'How';
+
+  @override
+  String get allocationBy => 'By';
+
+  @override
+  String get allocationSourceReceipt => 'While recording the money';
+
+  @override
+  String get allocationSourceManual => 'By hand';
+
+  @override
+  String get allocationSourceMatching => 'From a suggestion';
+
+  @override
+  String get allocationReverse => 'Take back';
+
+  @override
+  String get allocationReverseTitle => 'Take this back?';
+
+  @override
+  String allocationReverseBody(String invoice) {
+    return '$invoice becomes open again by this amount, and the money waits to be applied.';
+  }
+
+  @override
+  String get allocationReversed => 'Taken back.';
+
+  @override
+  String get advancesTitle => 'Advances';
+
+  @override
+  String get advancesHelp => 'Money and credit notes a customer has that aren\'t applied to an invoice yet.';
+
+  @override
+  String get advancesEmpty => 'Nothing waiting to be applied.';
+
+  @override
+  String get advanceTypePayment => 'Money';
+
+  @override
+  String advanceOf(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get invoicePaid => 'Paid';
+
+  @override
+  String get invoicePaymentsApplied => 'Payments applied';
+
+  @override
+  String get statementCheque => 'Cheque';
+
+  @override
+  String get statementReceiptReversed => 'Payment reversed';
+
+  @override
+  String get errorInvalidAllocationState => 'This was already taken back. Refresh to see it.';
+
+  @override
+  String get voiceHelp =>
+      'Say or type what to do, for example “Ramesh se paanch hazaar cash mile”. Nothing happens until you check and confirm it.';
+
+  @override
+  String get voiceHindi => 'Hindi';
+
+  @override
+  String get voiceEnglish => 'English';
+
+  @override
+  String get voiceTranscript => 'What to do';
+
+  @override
+  String get voiceTranscriptHint => 'Sharma ji ko 10 carton Lux kal bhejna';
+
+  @override
+  String get voiceEmpty => 'Type what to do first.';
+
+  @override
+  String get voiceSend => 'Send';
+
+  @override
+  String get voiceRecent => 'Recent';
+
+  @override
+  String get voiceStatusReceived => 'Reading';
+
+  @override
+  String get voiceStatusNeedsClarification => 'Needs answers';
+
+  @override
+  String get voiceStatusReady => 'Ready to confirm';
+
+  @override
+  String get voiceStatusAnswered => 'Answered';
+
+  @override
+  String get voiceStatusNeedsSplit => 'Too many things';
+
+  @override
+  String get voiceStatusUnsupported => 'Not supported';
+
+  @override
+  String get voiceStatusFailed => 'Failed';
+
+  @override
+  String get voiceStatusExecuted => 'Done';
+
+  @override
+  String get voiceStatusCancelled => 'Cancelled';
+
+  @override
+  String get voiceStatusExpired => 'Expired';
+
+  @override
+  String get voiceIntentCreateOrder => 'New order';
+
+  @override
+  String get voiceIntentCreateDispatch => 'Send goods';
+
+  @override
+  String get voiceIntentCashReceipt => 'Cash received';
+
+  @override
+  String get voiceIntentPaymentClaim => 'Payment claim';
+
+  @override
+  String get voiceIntentUnknown => 'Voice command';
+
+  @override
+  String get voiceEffectOrder => 'Confirming creates a draft order. You can still edit it before confirming the order.';
+
+  @override
+  String get voiceEffectDispatch =>
+      'Confirming creates a draft dispatch. Stock moves only when the dispatch is confirmed.';
+
+  @override
+  String get voiceEffectCash => 'Confirming records this cash as received from the customer.';
+
+  @override
+  String get voiceEffectClaim => 'Confirming records the customer\'s claim. It is not money received.';
+
+  @override
+  String voiceEffectOther(String action) {
+    return 'Confirming does this: $action.';
+  }
+
+  @override
+  String get voiceNothingYet => 'Nothing has happened yet.';
+
+  @override
+  String get voiceAnswerFirst => 'Answer the questions below first.';
+
+  @override
+  String get voiceOpenItems => 'Questions';
+
+  @override
+  String voiceHeard(String words) {
+    return 'Heard “$words”';
+  }
+
+  @override
+  String get voiceReasonMultiple => 'More than one match';
+
+  @override
+  String get voiceReasonNotFound => 'Not found';
+
+  @override
+  String get voiceReasonMissing => 'Not said';
+
+  @override
+  String get voiceReasonConfirmUnit => 'Confirm the unit';
+
+  @override
+  String get voiceRestate => 'This can\'t be fixed here. Cancel and say it again, or enter it by hand.';
+
+  @override
+  String get voiceAnswer => 'Save answers';
+
+  @override
+  String get voiceConfirm => 'Confirm';
+
+  @override
+  String get voiceCancel => 'Cancel command';
+
+  @override
+  String get voiceKeep => 'Keep';
+
+  @override
+  String get voiceCancelTitle => 'Cancel this command?';
+
+  @override
+  String get voiceCancelBody => 'Nothing will be created.';
+
+  @override
+  String get voiceCancelled => 'Command cancelled.';
+
+  @override
+  String get voiceCancelledNote => 'This command was cancelled. Nothing was created.';
+
+  @override
+  String get voiceReading => 'Understanding what you said…';
+
+  @override
+  String get voiceCheckAgain => 'Check again';
+
+  @override
+  String voiceExpires(String time) {
+    return 'Confirm before $time.';
+  }
+
+  @override
+  String get voiceProposalChanged => 'The proposal changed. Here is the latest one.';
+
+  @override
+  String get voiceDone => 'Done. Here is what was created.';
+
+  @override
+  String get voiceCreated => 'Created by this command';
+
+  @override
+  String get voiceAnswerTitle => 'Answer';
+
+  @override
+  String get voiceNoAnswer => 'The answer couldn\'t be read. Try again later.';
+
+  @override
+  String get voiceSplit => 'That was more than one thing. Say one thing at a time.';
+
+  @override
+  String get voiceUnsupported => 'This can\'t be done by voice yet.';
+
+  @override
+  String get voiceExpired => 'This command waited too long and expired. Nothing was created.';
+
+  @override
+  String get voiceFailed => 'This command couldn\'t be understood. Nothing was created.';
+
+  @override
+  String get voiceEditResend => 'Edit and send again';
+
+  @override
+  String get voiceOrByHand => 'Or enter it by hand from the menu.';
+
+  @override
+  String get errorInvalidVoiceState => 'This command has already moved on. Refresh to see where it is.';
+
+  @override
+  String get speechSpeak => 'Speak';
+
+  @override
+  String get speechDiscard => 'Discard';
+
+  @override
+  String speechListening(int seconds) {
+    return 'Listening… $seconds s. Tap Done when you finish.';
+  }
+
+  @override
+  String get speechTranscribing => 'Writing down what you said, on this phone…';
+
+  @override
+  String get speechPreparing => 'Getting speech ready…';
+
+  @override
+  String get speechTooShort => 'That was too short. Speak a little longer and try again.';
+
+  @override
+  String get speechNothingHeard => 'Nothing was heard. Try again closer to the phone, or type instead.';
+
+  @override
+  String get speechFailed => 'Speech couldn\'t be turned into text. Try again or type instead.';
+
+  @override
+  String get speechUnsupported => 'Speaking isn\'t available on this phone. Type what to do instead.';
+
+  @override
+  String get speechMicTitle => 'Use the microphone?';
+
+  @override
+  String get speechMicBody =>
+      'DispatchPay listens only while you speak a command. Your voice is turned into text on this phone. The recording is not sent anywhere and is not kept.';
+
+  @override
+  String get speechContinue => 'Continue';
+
+  @override
+  String get speechNotNow => 'Not now';
+
+  @override
+  String get speechMicBlocked =>
+      'The microphone is off for DispatchPay. Turn it on in Settings to speak commands, or type them instead.';
+
+  @override
+  String get speechOpenSettings => 'Open settings';
+
+  @override
+  String get speechDownloadTitle => 'Download speech once?';
+
+  @override
+  String speechDownloadBody(String size) {
+    return 'Speaking needs a one-time download of $size. After that, speech works on this phone without internet.';
+  }
+
+  @override
+  String get speechMobileData => 'You are on mobile data. Use Wi-Fi if you can.';
+
+  @override
+  String get speechDownload => 'Download';
+
+  @override
+  String speechDownloading(int percent) {
+    return 'Downloading speech… $percent%';
+  }
+
+  @override
+  String get speechDamaged => 'The download was damaged, so it was deleted. Try again.';
+
+  @override
+  String get speechDownloadFailed => 'The download stopped. Try again; it continues where it left off.';
+
+  @override
+  String get speechStoppedInBackground => 'Recording stopped because you left the app. Nothing was kept.';
+
+  @override
+  String get speechSettings => 'Speech settings';
+
+  @override
+  String get speechModelsHelp =>
+      'Choose how speech is turned into text. More accurate choices are bigger downloads and take longer. Everything runs on this phone.';
+
+  @override
+  String get speechModelFast => 'Fast';
+
+  @override
+  String get speechModelBalanced => 'Balanced';
+
+  @override
+  String get speechModelAccurate => 'Most accurate';
+
+  @override
+  String speechMegabytes(int count) {
+    return '$count MB';
+  }
+
+  @override
+  String get speechDownloaded => 'Downloaded';
+
+  @override
+  String get speechDelete => 'Delete download';
+
+  @override
+  String get speechDeleted => 'Deleted.';
 }

@@ -3283,4 +3283,499 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorInvalidCreditState => 'यह बैंक जमा बदल गई है। रीफ़्रेश करके फिर कोशिश करें।';
+
+  @override
+  String get matchTitle => 'इनवॉइस पर लगाएँ';
+
+  @override
+  String get matchOpen => 'इनवॉइस पर लगाएँ';
+
+  @override
+  String get matchLeft => 'लगाना बाकी';
+
+  @override
+  String get matchNotAllocatable => 'यह पैसा पुष्टि और जमा होने के बाद ही लगाया जा सकता है (जैसे चेक क्लियर होने पर)।';
+
+  @override
+  String get matchAllApplied => 'यह सारा पैसा लगाया जा चुका है।';
+
+  @override
+  String get matchSuggestions => 'सुझाए गए इनवॉइस';
+
+  @override
+  String get matchNoSuggestions => 'कोई इनवॉइस साफ़ नहीं दिखता। हाथ से लगाएँ।';
+
+  @override
+  String get matchStrong => 'पक्का मेल';
+
+  @override
+  String get matchWeak => 'कमज़ोर मेल';
+
+  @override
+  String get matchWeakNote => 'सिर्फ़ रकम मिलती है। लगाने से पहले ग्राहक से पूछ लें।';
+
+  @override
+  String get matchRuleClaimHint => 'ग्राहक ने यह इनवॉइस बताया';
+
+  @override
+  String get matchRuleInvoiceReference => 'रेफ़रेंस में यह इनवॉइस है';
+
+  @override
+  String get matchRuleOldestOpen => 'सबसे पुराना खुला इनवॉइस';
+
+  @override
+  String get matchRuleAmountEqual => 'रकम बराबर';
+
+  @override
+  String matchDue(String date) {
+    return 'देय $date';
+  }
+
+  @override
+  String matchSuggested(String amount) {
+    return 'सुझाव: $amount';
+  }
+
+  @override
+  String get matchApprove => 'लगाएँ';
+
+  @override
+  String get matchApproveTitle => 'इस इनवॉइस पर लगाएँ?';
+
+  @override
+  String matchApproveBody(String invoice) {
+    return 'इस पैसे में से कितना $invoice पर लगेगा?';
+  }
+
+  @override
+  String matchAtMost(String amount) {
+    return 'ज़्यादा से ज़्यादा $amount।';
+  }
+
+  @override
+  String get matchApproved => 'इनवॉइस पर लगाया गया।';
+
+  @override
+  String get matchReject => 'यह नहीं';
+
+  @override
+  String get matchRejectTitle => 'यह सुझाव ठुकराएँ?';
+
+  @override
+  String matchRejectBody(String invoice) {
+    return 'जब तक कुछ बदले नहीं, $invoice इस पैसे के लिए फिर नहीं सुझाया जाएगा।';
+  }
+
+  @override
+  String get matchRejected => 'सुझाव ठुकराया गया।';
+
+  @override
+  String matchRejectedBecause(String reason) {
+    return 'ठुकराया: $reason';
+  }
+
+  @override
+  String get matchByHand => 'हाथ से लगाएँ';
+
+  @override
+  String get matchDecisions => 'फ़ैसले';
+
+  @override
+  String matchDecisionApproved(String invoice) {
+    return '$invoice पर लगाया';
+  }
+
+  @override
+  String matchDecisionRejected(String invoice) {
+    return '$invoice ठुकराया';
+  }
+
+  @override
+  String allocateHelp(String customer, String amount) {
+    return '$customer के पास लगाने के लिए $amount हैं। इनवॉइस और हर एक पर रकम चुनें; बाकी बाद के लिए रहेगा।';
+  }
+
+  @override
+  String get allocateOn => 'लगाने की तारीख';
+
+  @override
+  String get allocateApply => 'लगाएँ';
+
+  @override
+  String get allocateNothing => 'कम से कम एक इनवॉइस जोड़ें।';
+
+  @override
+  String get allocateDone => 'इनवॉइस पर लगाया गया।';
+
+  @override
+  String get allocationsEmpty => 'यहाँ कुछ नहीं लगाया गया।';
+
+  @override
+  String get allocationActive => 'लगाया';
+
+  @override
+  String allocationFrom(String number) {
+    return '$number से';
+  }
+
+  @override
+  String get allocationToInvoice => 'इनवॉइस';
+
+  @override
+  String get allocationFromMoney => 'मिला पैसा';
+
+  @override
+  String get allocationHow => 'कैसे';
+
+  @override
+  String get allocationBy => 'किसने';
+
+  @override
+  String get allocationSourceReceipt => 'पैसा दर्ज करते समय';
+
+  @override
+  String get allocationSourceManual => 'हाथ से';
+
+  @override
+  String get allocationSourceMatching => 'सुझाव से';
+
+  @override
+  String get allocationReverse => 'वापस लें';
+
+  @override
+  String get allocationReverseTitle => 'इसे वापस लें?';
+
+  @override
+  String allocationReverseBody(String invoice) {
+    return '$invoice पर इतनी रकम फिर बकाया हो जाएगी, और पैसा फिर लगाने के लिए रहेगा।';
+  }
+
+  @override
+  String get allocationReversed => 'वापस लिया गया।';
+
+  @override
+  String get advancesTitle => 'अग्रिम';
+
+  @override
+  String get advancesHelp => 'ग्राहक का वह पैसा और क्रेडिट नोट जो अभी किसी इनवॉइस पर नहीं लगे।';
+
+  @override
+  String get advancesEmpty => 'लगाने के लिए कुछ बाकी नहीं।';
+
+  @override
+  String get advanceTypePayment => 'पैसा';
+
+  @override
+  String advanceOf(String amount) {
+    return '$amount में से';
+  }
+
+  @override
+  String get invoicePaid => 'भुगतान हुआ';
+
+  @override
+  String get invoicePaymentsApplied => 'लगाए गए भुगतान';
+
+  @override
+  String get statementCheque => 'चेक';
+
+  @override
+  String get statementReceiptReversed => 'भुगतान रद्द';
+
+  @override
+  String get errorInvalidAllocationState => 'यह पहले ही वापस लिया जा चुका है। देखने के लिए रीफ़्रेश करें।';
+
+  @override
+  String get voiceHelp =>
+      'बोलें या टाइप करें कि क्या करना है, जैसे “रमेश से पाँच हज़ार कैश मिले”। आप जाँच कर पक्का करें, तभी कुछ होगा।';
+
+  @override
+  String get voiceHindi => 'हिंदी';
+
+  @override
+  String get voiceEnglish => 'अंग्रेज़ी';
+
+  @override
+  String get voiceTranscript => 'क्या करना है';
+
+  @override
+  String get voiceTranscriptHint => 'शर्मा जी को कल 10 कार्टन लक्स भेजना';
+
+  @override
+  String get voiceEmpty => 'पहले लिखें कि क्या करना है।';
+
+  @override
+  String get voiceSend => 'भेजें';
+
+  @override
+  String get voiceRecent => 'हाल के';
+
+  @override
+  String get voiceStatusReceived => 'पढ़ा जा रहा है';
+
+  @override
+  String get voiceStatusNeedsClarification => 'जवाब चाहिए';
+
+  @override
+  String get voiceStatusReady => 'पक्का करने को तैयार';
+
+  @override
+  String get voiceStatusAnswered => 'जवाब मिला';
+
+  @override
+  String get voiceStatusNeedsSplit => 'कई काम एक साथ';
+
+  @override
+  String get voiceStatusUnsupported => 'समर्थित नहीं';
+
+  @override
+  String get voiceStatusFailed => 'विफल';
+
+  @override
+  String get voiceStatusExecuted => 'हो गया';
+
+  @override
+  String get voiceStatusCancelled => 'रद्द';
+
+  @override
+  String get voiceStatusExpired => 'समय खत्म';
+
+  @override
+  String get voiceIntentCreateOrder => 'नया ऑर्डर';
+
+  @override
+  String get voiceIntentCreateDispatch => 'माल भेजना';
+
+  @override
+  String get voiceIntentCashReceipt => 'नकद मिला';
+
+  @override
+  String get voiceIntentPaymentClaim => 'भुगतान दावा';
+
+  @override
+  String get voiceIntentUnknown => 'वॉइस कमांड';
+
+  @override
+  String get voiceEffectOrder => 'पक्का करने पर एक ड्राफ़्ट ऑर्डर बनेगा। ऑर्डर पक्का करने से पहले आप उसे बदल सकते हैं।';
+
+  @override
+  String get voiceEffectDispatch => 'पक्का करने पर एक ड्राफ़्ट डिस्पैच बनेगा। स्टॉक तभी घटेगा जब डिस्पैच पक्का होगा।';
+
+  @override
+  String get voiceEffectCash => 'पक्का करने पर यह नकद ग्राहक से मिला दर्ज होगा।';
+
+  @override
+  String get voiceEffectClaim => 'पक्का करने पर ग्राहक का दावा दर्ज होगा। यह मिला हुआ पैसा नहीं है।';
+
+  @override
+  String voiceEffectOther(String action) {
+    return 'पक्का करने पर यह होगा: $action।';
+  }
+
+  @override
+  String get voiceNothingYet => 'अभी कुछ नहीं हुआ है।';
+
+  @override
+  String get voiceAnswerFirst => 'पहले नीचे के सवालों के जवाब दें।';
+
+  @override
+  String get voiceOpenItems => 'सवाल';
+
+  @override
+  String voiceHeard(String words) {
+    return 'सुना “$words”';
+  }
+
+  @override
+  String get voiceReasonMultiple => 'एक से ज़्यादा मेल';
+
+  @override
+  String get voiceReasonNotFound => 'नहीं मिला';
+
+  @override
+  String get voiceReasonMissing => 'बताया नहीं गया';
+
+  @override
+  String get voiceReasonConfirmUnit => 'इकाई पक्की करें';
+
+  @override
+  String get voiceRestate => 'इसे यहाँ ठीक नहीं किया जा सकता। रद्द करके फिर से बोलें, या हाथ से दर्ज करें।';
+
+  @override
+  String get voiceAnswer => 'जवाब सेव करें';
+
+  @override
+  String get voiceConfirm => 'पक्का करें';
+
+  @override
+  String get voiceCancel => 'कमांड रद्द करें';
+
+  @override
+  String get voiceKeep => 'रहने दें';
+
+  @override
+  String get voiceCancelTitle => 'यह कमांड रद्द करें?';
+
+  @override
+  String get voiceCancelBody => 'कुछ भी नहीं बनेगा।';
+
+  @override
+  String get voiceCancelled => 'कमांड रद्द हुई।';
+
+  @override
+  String get voiceCancelledNote => 'यह कमांड रद्द हुई। कुछ नहीं बना।';
+
+  @override
+  String get voiceReading => 'आपकी बात समझी जा रही है…';
+
+  @override
+  String get voiceCheckAgain => 'फिर देखें';
+
+  @override
+  String voiceExpires(String time) {
+    return '$time से पहले पक्का करें।';
+  }
+
+  @override
+  String get voiceProposalChanged => 'प्रस्ताव बदल गया। यह नया वाला है।';
+
+  @override
+  String get voiceDone => 'हो गया। यह बना है।';
+
+  @override
+  String get voiceCreated => 'इस कमांड से बना';
+
+  @override
+  String get voiceAnswerTitle => 'जवाब';
+
+  @override
+  String get voiceNoAnswer => 'जवाब पढ़ा नहीं जा सका। बाद में कोशिश करें।';
+
+  @override
+  String get voiceSplit => 'इसमें एक से ज़्यादा काम थे। एक बार में एक बात कहें।';
+
+  @override
+  String get voiceUnsupported => 'यह अभी आवाज़ से नहीं हो सकता।';
+
+  @override
+  String get voiceExpired => 'यह कमांड बहुत देर रुकी रही और खत्म हो गई। कुछ नहीं बना।';
+
+  @override
+  String get voiceFailed => 'यह कमांड समझी नहीं जा सकी। कुछ नहीं बना।';
+
+  @override
+  String get voiceEditResend => 'बदलकर फिर भेजें';
+
+  @override
+  String get voiceOrByHand => 'या मेनू से हाथ से दर्ज करें।';
+
+  @override
+  String get errorInvalidVoiceState => 'यह कमांड आगे बढ़ चुकी है। देखने के लिए रीफ़्रेश करें।';
+
+  @override
+  String get speechSpeak => 'बोलें';
+
+  @override
+  String get speechDiscard => 'हटाएँ';
+
+  @override
+  String speechListening(int seconds) {
+    return 'सुन रहे हैं… $seconds सेकंड। बोल लें तो हो गया दबाएँ।';
+  }
+
+  @override
+  String get speechTranscribing => 'आपकी बात इसी फ़ोन पर लिखी जा रही है…';
+
+  @override
+  String get speechPreparing => 'बोलने की सुविधा तैयार हो रही है…';
+
+  @override
+  String get speechTooShort => 'यह बहुत छोटा था। थोड़ा ज़्यादा बोलकर फिर कोशिश करें।';
+
+  @override
+  String get speechNothingHeard => 'कुछ सुनाई नहीं दिया। फ़ोन के पास बोलकर फिर कोशिश करें, या टाइप करें।';
+
+  @override
+  String get speechFailed => 'बोली गई बात लिखी नहीं जा सकी। फिर कोशिश करें या टाइप करें।';
+
+  @override
+  String get speechUnsupported => 'इस फ़ोन पर बोलने की सुविधा नहीं है। क्या करना है, टाइप करें।';
+
+  @override
+  String get speechMicTitle => 'माइक्रोफ़ोन इस्तेमाल करें?';
+
+  @override
+  String get speechMicBody =>
+      'DispatchPay सिर्फ़ तभी सुनता है जब आप कोई निर्देश बोलते हैं। आपकी आवाज़ इसी फ़ोन पर लिखी जाती है। रिकॉर्डिंग कहीं भेजी नहीं जाती और रखी भी नहीं जाती।';
+
+  @override
+  String get speechContinue => 'आगे बढ़ें';
+
+  @override
+  String get speechNotNow => 'अभी नहीं';
+
+  @override
+  String get speechMicBlocked =>
+      'DispatchPay के लिए माइक्रोफ़ोन बंद है। निर्देश बोलने के लिए सेटिंग में इसे चालू करें, या टाइप करें।';
+
+  @override
+  String get speechOpenSettings => 'सेटिंग खोलें';
+
+  @override
+  String get speechDownloadTitle => 'बोलने की सुविधा एक बार डाउनलोड करें?';
+
+  @override
+  String speechDownloadBody(String size) {
+    return 'बोलने के लिए एक बार $size डाउनलोड करना होगा। उसके बाद यह इस फ़ोन पर बिना इंटरनेट के चलेगा।';
+  }
+
+  @override
+  String get speechMobileData => 'आप मोबाइल डेटा पर हैं। हो सके तो Wi-Fi इस्तेमाल करें।';
+
+  @override
+  String get speechDownload => 'डाउनलोड करें';
+
+  @override
+  String speechDownloading(int percent) {
+    return 'बोलने की सुविधा डाउनलोड हो रही है… $percent%';
+  }
+
+  @override
+  String get speechDamaged => 'डाउनलोड खराब था, इसलिए हटा दिया गया। फिर कोशिश करें।';
+
+  @override
+  String get speechDownloadFailed => 'डाउनलोड रुक गया। फिर कोशिश करें; यह वहीं से आगे चलेगा।';
+
+  @override
+  String get speechStoppedInBackground => 'ऐप छोड़ने से रिकॉर्डिंग रुक गई। कुछ भी रखा नहीं गया।';
+
+  @override
+  String get speechSettings => 'बोलने की सेटिंग';
+
+  @override
+  String get speechModelsHelp =>
+      'चुनें कि बोली गई बात कैसे लिखी जाए। ज़्यादा सटीक विकल्प बड़े होते हैं और ज़्यादा समय लेते हैं। सब कुछ इसी फ़ोन पर चलता है।';
+
+  @override
+  String get speechModelFast => 'तेज़';
+
+  @override
+  String get speechModelBalanced => 'संतुलित';
+
+  @override
+  String get speechModelAccurate => 'सबसे सटीक';
+
+  @override
+  String speechMegabytes(int count) {
+    return '$count MB';
+  }
+
+  @override
+  String get speechDownloaded => 'डाउनलोड हो चुका';
+
+  @override
+  String get speechDelete => 'डाउनलोड हटाएँ';
+
+  @override
+  String get speechDeleted => 'हटा दिया गया।';
 }

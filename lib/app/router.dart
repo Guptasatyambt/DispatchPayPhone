@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/session_controller.dart';
 import '../core/features/feature_registry.dart';
 import '../core/tenancy/selected_business.dart';
+import '../features/allocations/presentation/allocations_screen.dart';
 import '../features/audit/presentation/audit_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/business/data/invite_links.dart';
@@ -31,6 +32,7 @@ import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_screen.dart';
 import '../features/stock/presentation/stock_screen.dart';
+import '../features/voice/presentation/voice_screen.dart';
 import '../features/workers/presentation/workers_screen.dart';
 
 /// Screens for available features, filled in by later milestones. A feature
@@ -54,6 +56,8 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.cashReceipts: (_) => const CashReceiptsScreen(),
   AppFeature.cheques: (_) => const ChequesScreen(),
   AppFeature.bank: (_) => const BankScreen(),
+  AppFeature.allocations: (_) => const AllocationsScreen(),
+  AppFeature.voiceCommands: (_) => const VoiceScreen(embedded: true),
 };
 
 /// Screens inside the business shell: they need a selected business.

@@ -36,6 +36,29 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // On-phone speech (whisper.cpp) is built for 64-bit ARM phones only.
+        externalNativeBuild {
+            cmake {
+                abiFilters += "arm64-v8a"
+                arguments += listOf("-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    // ggml picks the CPU variant of its speech library at run time by looking
+    // in the installed native library folder, so the libraries must be unpacked.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
     // Each environment is a separate installable app with its own id, name and

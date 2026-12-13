@@ -6067,6 +6067,912 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bank credit has changed. Refresh and try again.'**
   String get errorInvalidCreditState;
+
+  /// No description provided for @matchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to invoices'**
+  String get matchTitle;
+
+  /// No description provided for @matchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to invoices'**
+  String get matchOpen;
+
+  /// No description provided for @matchLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to apply'**
+  String get matchLeft;
+
+  /// No description provided for @matchNotAllocatable.
+  ///
+  /// In en, this message translates to:
+  /// **'This money can be applied once it is verified and settled (for example, once a cheque clears).'**
+  String get matchNotAllocatable;
+
+  /// No description provided for @matchAllApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'All of this money is applied.'**
+  String get matchAllApplied;
+
+  /// No description provided for @matchSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested invoices'**
+  String get matchSuggestions;
+
+  /// No description provided for @matchNoSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoice stands out. Apply it by hand.'**
+  String get matchNoSuggestions;
+
+  /// No description provided for @matchStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong match'**
+  String get matchStrong;
+
+  /// No description provided for @matchWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak match'**
+  String get matchWeak;
+
+  /// No description provided for @matchWeakNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the amount matches. Check with the customer before applying.'**
+  String get matchWeakNote;
+
+  /// No description provided for @matchRuleClaimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer named this invoice'**
+  String get matchRuleClaimHint;
+
+  /// No description provided for @matchRuleInvoiceReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference mentions this invoice'**
+  String get matchRuleInvoiceReference;
+
+  /// No description provided for @matchRuleOldestOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest open invoice'**
+  String get matchRuleOldestOpen;
+
+  /// No description provided for @matchRuleAmountEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Same amount'**
+  String get matchRuleAmountEqual;
+
+  /// No description provided for @matchDue.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String matchDue(String date);
+
+  /// No description provided for @matchSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {amount}'**
+  String matchSuggested(String amount);
+
+  /// No description provided for @matchApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get matchApprove;
+
+  /// No description provided for @matchApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to this invoice?'**
+  String get matchApproveTitle;
+
+  /// No description provided for @matchApproveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of this money goes to {invoice}?'**
+  String matchApproveBody(String invoice);
+
+  /// No description provided for @matchAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {amount}.'**
+  String matchAtMost(String amount);
+
+  /// No description provided for @matchApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to the invoice.'**
+  String get matchApproved;
+
+  /// No description provided for @matchReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one'**
+  String get matchReject;
+
+  /// No description provided for @matchRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this suggestion?'**
+  String get matchRejectTitle;
+
+  /// No description provided for @matchRejectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{invoice} won\'t be suggested for this money again unless something changes.'**
+  String matchRejectBody(String invoice);
+
+  /// No description provided for @matchRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion rejected.'**
+  String get matchRejected;
+
+  /// No description provided for @matchRejectedBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String matchRejectedBecause(String reason);
+
+  /// No description provided for @matchByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply by hand'**
+  String get matchByHand;
+
+  /// No description provided for @matchDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions'**
+  String get matchDecisions;
+
+  /// No description provided for @matchDecisionApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to {invoice}'**
+  String matchDecisionApproved(String invoice);
+
+  /// No description provided for @matchDecisionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected {invoice}'**
+  String matchDecisionRejected(String invoice);
+
+  /// No description provided for @allocateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} has {amount} to apply. Choose the invoices and how much goes to each; the rest stays for later.'**
+  String allocateHelp(String customer, String amount);
+
+  /// No description provided for @allocateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied on'**
+  String get allocateOn;
+
+  /// No description provided for @allocateApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get allocateApply;
+
+  /// No description provided for @allocateNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one invoice.'**
+  String get allocateNothing;
+
+  /// No description provided for @allocateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to the invoices.'**
+  String get allocateDone;
+
+  /// No description provided for @allocationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing applied here.'**
+  String get allocationsEmpty;
+
+  /// No description provided for @allocationActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get allocationActive;
+
+  /// No description provided for @allocationFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {number}'**
+  String allocationFrom(String number);
+
+  /// No description provided for @allocationToInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get allocationToInvoice;
+
+  /// No description provided for @allocationFromMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get allocationFromMoney;
+
+  /// No description provided for @allocationHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How'**
+  String get allocationHow;
+
+  /// No description provided for @allocationBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get allocationBy;
+
+  /// No description provided for @allocationSourceReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'While recording the money'**
+  String get allocationSourceReceipt;
+
+  /// No description provided for @allocationSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'By hand'**
+  String get allocationSourceManual;
+
+  /// No description provided for @allocationSourceMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'From a suggestion'**
+  String get allocationSourceMatching;
+
+  /// No description provided for @allocationReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get allocationReverse;
+
+  /// No description provided for @allocationReverseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this back?'**
+  String get allocationReverseTitle;
+
+  /// No description provided for @allocationReverseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{invoice} becomes open again by this amount, and the money waits to be applied.'**
+  String allocationReverseBody(String invoice);
+
+  /// No description provided for @allocationReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back.'**
+  String get allocationReversed;
+
+  /// No description provided for @advancesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advances'**
+  String get advancesTitle;
+
+  /// No description provided for @advancesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and credit notes a customer has that aren\'t applied to an invoice yet.'**
+  String get advancesHelp;
+
+  /// No description provided for @advancesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting to be applied.'**
+  String get advancesEmpty;
+
+  /// No description provided for @advanceTypePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get advanceTypePayment;
+
+  /// No description provided for @advanceOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount}'**
+  String advanceOf(String amount);
+
+  /// No description provided for @invoicePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get invoicePaid;
+
+  /// No description provided for @invoicePaymentsApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments applied'**
+  String get invoicePaymentsApplied;
+
+  /// No description provided for @statementCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get statementCheque;
+
+  /// No description provided for @statementReceiptReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reversed'**
+  String get statementReceiptReversed;
+
+  /// No description provided for @errorInvalidAllocationState.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already taken back. Refresh to see it.'**
+  String get errorInvalidAllocationState;
+
+  /// No description provided for @voiceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Say or type what to do, for example “Ramesh se paanch hazaar cash mile”. Nothing happens until you check and confirm it.'**
+  String get voiceHelp;
+
+  /// No description provided for @voiceHindi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hindi'**
+  String get voiceHindi;
+
+  /// No description provided for @voiceEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get voiceEnglish;
+
+  /// No description provided for @voiceTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get voiceTranscript;
+
+  /// No description provided for @voiceTranscriptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharma ji ko 10 carton Lux kal bhejna'**
+  String get voiceTranscriptHint;
+
+  /// No description provided for @voiceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what to do first.'**
+  String get voiceEmpty;
+
+  /// No description provided for @voiceSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get voiceSend;
+
+  /// No description provided for @voiceRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get voiceRecent;
+
+  /// No description provided for @voiceStatusReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get voiceStatusReceived;
+
+  /// No description provided for @voiceStatusNeedsClarification.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs answers'**
+  String get voiceStatusNeedsClarification;
+
+  /// No description provided for @voiceStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to confirm'**
+  String get voiceStatusReady;
+
+  /// No description provided for @voiceStatusAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get voiceStatusAnswered;
+
+  /// No description provided for @voiceStatusNeedsSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many things'**
+  String get voiceStatusNeedsSplit;
+
+  /// No description provided for @voiceStatusUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported'**
+  String get voiceStatusUnsupported;
+
+  /// No description provided for @voiceStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get voiceStatusFailed;
+
+  /// No description provided for @voiceStatusExecuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get voiceStatusExecuted;
+
+  /// No description provided for @voiceStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get voiceStatusCancelled;
+
+  /// No description provided for @voiceStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get voiceStatusExpired;
+
+  /// No description provided for @voiceIntentCreateOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'New order'**
+  String get voiceIntentCreateOrder;
+
+  /// No description provided for @voiceIntentCreateDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Send goods'**
+  String get voiceIntentCreateDispatch;
+
+  /// No description provided for @voiceIntentCashReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get voiceIntentCashReceipt;
+
+  /// No description provided for @voiceIntentPaymentClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment claim'**
+  String get voiceIntentPaymentClaim;
+
+  /// No description provided for @voiceIntentUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice command'**
+  String get voiceIntentUnknown;
+
+  /// No description provided for @voiceEffectOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming creates a draft order. You can still edit it before confirming the order.'**
+  String get voiceEffectOrder;
+
+  /// No description provided for @voiceEffectDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming creates a draft dispatch. Stock moves only when the dispatch is confirmed.'**
+  String get voiceEffectDispatch;
+
+  /// No description provided for @voiceEffectCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming records this cash as received from the customer.'**
+  String get voiceEffectCash;
+
+  /// No description provided for @voiceEffectClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming records the customer\'s claim. It is not money received.'**
+  String get voiceEffectClaim;
+
+  /// No description provided for @voiceEffectOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming does this: {action}.'**
+  String voiceEffectOther(String action);
+
+  /// No description provided for @voiceNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has happened yet.'**
+  String get voiceNothingYet;
+
+  /// No description provided for @voiceAnswerFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer the questions below first.'**
+  String get voiceAnswerFirst;
+
+  /// No description provided for @voiceOpenItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get voiceOpenItems;
+
+  /// No description provided for @voiceHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard “{words}”'**
+  String voiceHeard(String words);
+
+  /// No description provided for @voiceReasonMultiple.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one match'**
+  String get voiceReasonMultiple;
+
+  /// No description provided for @voiceReasonNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get voiceReasonNotFound;
+
+  /// No description provided for @voiceReasonMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not said'**
+  String get voiceReasonMissing;
+
+  /// No description provided for @voiceReasonConfirmUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the unit'**
+  String get voiceReasonConfirmUnit;
+
+  /// No description provided for @voiceRestate.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be fixed here. Cancel and say it again, or enter it by hand.'**
+  String get voiceRestate;
+
+  /// No description provided for @voiceAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Save answers'**
+  String get voiceAnswer;
+
+  /// No description provided for @voiceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get voiceConfirm;
+
+  /// No description provided for @voiceCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel command'**
+  String get voiceCancel;
+
+  /// No description provided for @voiceKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get voiceKeep;
+
+  /// No description provided for @voiceCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this command?'**
+  String get voiceCancelTitle;
+
+  /// No description provided for @voiceCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing will be created.'**
+  String get voiceCancelBody;
+
+  /// No description provided for @voiceCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Command cancelled.'**
+  String get voiceCancelled;
+
+  /// No description provided for @voiceCancelledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This command was cancelled. Nothing was created.'**
+  String get voiceCancelledNote;
+
+  /// No description provided for @voiceReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Understanding what you said…'**
+  String get voiceReading;
+
+  /// No description provided for @voiceCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get voiceCheckAgain;
+
+  /// No description provided for @voiceExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm before {time}.'**
+  String voiceExpires(String time);
+
+  /// No description provided for @voiceProposalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The proposal changed. Here is the latest one.'**
+  String get voiceProposalChanged;
+
+  /// No description provided for @voiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Here is what was created.'**
+  String get voiceDone;
+
+  /// No description provided for @voiceCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by this command'**
+  String get voiceCreated;
+
+  /// No description provided for @voiceAnswerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get voiceAnswerTitle;
+
+  /// No description provided for @voiceNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer couldn\'t be read. Try again later.'**
+  String get voiceNoAnswer;
+
+  /// No description provided for @voiceSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'That was more than one thing. Say one thing at a time.'**
+  String get voiceSplit;
+
+  /// No description provided for @voiceUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be done by voice yet.'**
+  String get voiceUnsupported;
+
+  /// No description provided for @voiceExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This command waited too long and expired. Nothing was created.'**
+  String get voiceExpired;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This command couldn\'t be understood. Nothing was created.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceEditResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit and send again'**
+  String get voiceEditResend;
+
+  /// No description provided for @voiceOrByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Or enter it by hand from the menu.'**
+  String get voiceOrByHand;
+
+  /// No description provided for @errorInvalidVoiceState.
+  ///
+  /// In en, this message translates to:
+  /// **'This command has already moved on. Refresh to see where it is.'**
+  String get errorInvalidVoiceState;
+
+  /// No description provided for @speechSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get speechSpeak;
+
+  /// No description provided for @speechDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get speechDiscard;
+
+  /// No description provided for @speechListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… {seconds} s. Tap Done when you finish.'**
+  String speechListening(int seconds);
+
+  /// No description provided for @speechTranscribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing down what you said, on this phone…'**
+  String get speechTranscribing;
+
+  /// No description provided for @speechPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting speech ready…'**
+  String get speechPreparing;
+
+  /// No description provided for @speechTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'That was too short. Speak a little longer and try again.'**
+  String get speechTooShort;
+
+  /// No description provided for @speechNothingHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was heard. Try again closer to the phone, or type instead.'**
+  String get speechNothingHeard;
+
+  /// No description provided for @speechFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech couldn\'t be turned into text. Try again or type instead.'**
+  String get speechFailed;
+
+  /// No description provided for @speechUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking isn\'t available on this phone. Type what to do instead.'**
+  String get speechUnsupported;
+
+  /// No description provided for @speechMicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the microphone?'**
+  String get speechMicTitle;
+
+  /// No description provided for @speechMicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'DispatchPay listens only while you speak a command. Your voice is turned into text on this phone. The recording is not sent anywhere and is not kept.'**
+  String get speechMicBody;
+
+  /// No description provided for @speechContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get speechContinue;
+
+  /// No description provided for @speechNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get speechNotNow;
+
+  /// No description provided for @speechMicBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is off for DispatchPay. Turn it on in Settings to speak commands, or type them instead.'**
+  String get speechMicBlocked;
+
+  /// No description provided for @speechOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get speechOpenSettings;
+
+  /// No description provided for @speechDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download speech once?'**
+  String get speechDownloadTitle;
+
+  /// No description provided for @speechDownloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking needs a one-time download of {size}. After that, speech works on this phone without internet.'**
+  String speechDownloadBody(String size);
+
+  /// No description provided for @speechMobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on mobile data. Use Wi-Fi if you can.'**
+  String get speechMobileData;
+
+  /// No description provided for @speechDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get speechDownload;
+
+  /// No description provided for @speechDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading speech… {percent}%'**
+  String speechDownloading(int percent);
+
+  /// No description provided for @speechDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The download was damaged, so it was deleted. Try again.'**
+  String get speechDamaged;
+
+  /// No description provided for @speechDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Try again; it continues where it left off.'**
+  String get speechDownloadFailed;
+
+  /// No description provided for @speechStoppedInBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped because you left the app. Nothing was kept.'**
+  String get speechStoppedInBackground;
+
+  /// No description provided for @speechSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech settings'**
+  String get speechSettings;
+
+  /// No description provided for @speechModelsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how speech is turned into text. More accurate choices are bigger downloads and take longer. Everything runs on this phone.'**
+  String get speechModelsHelp;
+
+  /// No description provided for @speechModelFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get speechModelFast;
+
+  /// No description provided for @speechModelBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get speechModelBalanced;
+
+  /// No description provided for @speechModelAccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Most accurate'**
+  String get speechModelAccurate;
+
+  /// No description provided for @speechMegabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} MB'**
+  String speechMegabytes(int count);
+
+  /// No description provided for @speechDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get speechDownloaded;
+
+  /// No description provided for @speechDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete download'**
+  String get speechDelete;
+
+  /// No description provided for @speechDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get speechDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

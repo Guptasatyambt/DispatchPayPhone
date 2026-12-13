@@ -1,0 +1,312 @@
+import 'package:dio/dio.dart';
+import 'package:dispatchpay/app/router.dart';
+import 'package:dispatchpay/core/features/feature_registry.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/app_harness.dart';
+import '../../support/fake_adapter.dart';
+import '../payments/payments_test.dart' show reveal;
+
+/// The voice backend for one command: it is read after [readsUntilProposal]
+/// checks, asks which customer was meant, then waits for confirmation.
+class FakeVoice {
+  FakeVoice({this.readsUntilProposal = 1, this.finalStatus});
+
+  final int readsUntilProposal;
+
+  /// When set, reading ends in this status instead of a proposal.
+  final String? finalStatus;
+
+  final commands = <String, Map<String, Object?>>{};
+  final operations = <String, String>{};
+  final confirmKeys = <String>{};
+  int drafts = 0;
+  int reads = 0;
+
+  /// When set, the next confirm runs but its answer is lost on the way back.
+  bool loseNextConfirm = false;
+
+  Map<String, Object?> get _command => commands['v1']!;
+
+  Map<String, Object?> _proposal({required int revision, required bool ready}) => {
+    'revision': revision,
+    'hash': 'h$revision',
+    'intent': 'CREATE_ORDER',
+    'readyToConfirm': ready,
+    'slots': {
+      'customer': {'label': ready ? 'Sharma Stores' : 'Sharma?', 'value': ready ? 'c1' : null},
+      'product': {'label': 'Lux Soap 100 g', 'value': 'p9'},
+      'quantity': {'label': '10 CARTON', 'value': '10'},
+      'deliveryDate': {'label': 'kal → 2026-12-15', 'value': '2026-12-15'},
+    },
+    'openItems': ready
+        ? <Object>[]
+        : [
+            {
+              'field': 'customer',
+              'kind': 'PICK',
+              'mention': 'Sharma ji',
+              'reason': 'MULTIPLE_MATCHES',
+              'candidates': [
+                {'id': 'c1', 'label': 'Sharma Stores'},
+                {'id': 'c2', 'label': 'Sharma Traders'},
+              ],
+            },
+          ],
+  };
+
+  Future<FakeResponse?> handle(RequestOptions o) async {
+    switch ((o.method, o.path)) {
+      case ('POST', '/v1/voice-commands'):
+        final body = requestBody(o);
+        final op = body['clientOperationId']! as String;
+        if (operations[op] case final id?) return FakeResponse(202, commands[id]);
+        final id = 'v${commands.length + 1}';
+        operations[op] = id;
+        commands[id] = {
+          'id': id,
+          'clientOperationId': op,
+          'transcript': body['transcript'],
+          'locale': body['locale'],
+          'status': 'RECEIVED',
+          'createdAt': '2026-12-14T09:00:00Z',
+          'expiresAt': '2026-12-14T10:00:00Z',
+        };
+        return FakeResponse(202, commands[id]);
+      case ('GET', '/v1/voice-commands/v1'):
+        if (_command['status'] == 'RECEIVED' && ++reads >= readsUntilProposal) {
+          if (finalStatus != null) {
+            _command['status'] = finalStatus;
+          } else {
+            _command
+              ..['status'] = 'NEEDS_CLARIFICATION'
+              ..['intent'] = 'CREATE_ORDER'
+              ..['proposal'] = _proposal(revision: 1, ready: false);
+          }
+        }
+        return FakeResponse(200, _command);
+      case ('POST', '/v1/voice-commands/v1/clarifications'):
+        final body = requestBody(o);
+        final revision = (_command['proposal']! as Map<String, Object?>)['revision'];
+        if (body['revision'] != revision) return FakeResponse(409, problem(409, 'VERSION_CONFLICT'));
+        _command
+          ..['status'] = 'READY_TO_CONFIRM'
+          ..['proposal'] = _proposal(revision: 2, ready: true);
+        return FakeResponse(200, _command);
+      case ('POST', '/v1/voice-commands/v1/confirm'):
+        final key = o.headers['Idempotency-Key']! as String;
+        if (confirmKeys.add(key)) {
+          drafts++;
+          _command
+            ..['status'] = 'EXECUTED'
+            ..['result'] = {'id': 'o77', 'type': 'sales_order'};
+        }
+        if (loseNextConfirm) {
+          loseNextConfirm = false;
+          throw DioException.connectionError(requestOptions: o, reason: 'lost');
+        }
+        return FakeResponse(200, _command);
+      case ('POST', '/v1/voice-commands/v1/cancel'):
+        _command['status'] = 'CANCELLED';
+        return FakeResponse(200, _command);
+    }
+    return null;
+  }
+}
+
+Future<(AppHarness, FakeVoice)> openVoice(
+  WidgetTester tester, {
+  FakeVoice? voice,
+  String role = 'OWNER',
+  List<String> permissions = const [],
+}) async {
+  voice ??= FakeVoice();
+  final backend = FakeBackend(
+    memberships: [membership('b1', 'Sharma Traders', role: role)],
+    workerPermissions: {'b1': permissions},
+  )..onRequest = voice.handle;
+  final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
+  h.container.read(routerProvider).go(AppFeature.voiceCommands.path);
+  await tester.pumpAndSettle();
+  return (h, voice);
+}
+
+/// Types and sends a command, then lets the first check answer.
+Future<void> send(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.tap(find.text('Send'));
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('a typed command becomes a proposal, is clarified, and confirmed once', (tester) async {
+    final (h, voice) = await openVoice(tester);
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(find.text('Type what to do first.'), findsOneWidget);
+
+    await send(tester, 'Sharma ji ko 10 carton Lux kal bhejna');
+    final submit = requestBody(h.backend.lastRequest('POST', '/v1/voice-commands'));
+    expect(submit['transcript'], 'Sharma ji ko 10 carton Lux kal bhejna');
+    expect(submit['locale'], 'en-IN');
+    expect(submit['asrVersion'], 'keyboard');
+    expect(submit['capturedAt'], endsWith('Z'));
+    expect(submit['clientOperationId'], isNotNull);
+
+    // The proposal in plain words, what will happen, and the open question.
+    expect(find.text('New order'), findsOneWidget);
+    expect(find.text('Lux Soap 100 g'), findsOneWidget);
+    expect(find.text('kal → 2026-12-15'), findsOneWidget);
+    expect(find.textContaining('creates a draft order'), findsOneWidget);
+    expect(find.text('Confirm'), findsNothing);
+    await reveal(tester, find.text('Sharma Traders'));
+    expect(find.textContaining('Heard “Sharma ji”'), findsOneWidget);
+    expect(find.textContaining('More than one match'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Sharma Stores'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save answers'));
+    await tester.pumpAndSettle();
+    final clarify = requestBody(h.backend.lastRequest('POST', '/v1/voice-commands/v1/clarifications'));
+    expect(clarify['revision'], 1);
+    expect(clarify['answers'], [
+      {'field': 'customer', 'candidateId': 'c1', 'value': null},
+    ]);
+
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    final confirm = h.backend.lastRequest('POST', '/v1/voice-commands/v1/confirm');
+    expect(requestBody(confirm), {'revision': 2, 'hash': 'h2'});
+    expect(voice.drafts, 1);
+    expect(find.text('Done. Here is what was created.'), findsOneWidget);
+    expect(find.text('Order'), findsOneWidget);
+  });
+
+  testWidgets('a lost answer after confirming, then a retry, creates exactly one draft', (tester) async {
+    final (h, voice) = await openVoice(tester);
+    await send(tester, 'Sharma ji ko 10 carton Lux kal bhejna');
+    await reveal(tester, find.widgetWithText(ChoiceChip, 'Sharma Stores'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Sharma Stores'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save answers'));
+    await tester.pumpAndSettle();
+
+    voice.loseNextConfirm = true;
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget); // can't tell whether it ran
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+
+    final confirms = h.backend.requests.where((r) => r.path == '/v1/voice-commands/v1/confirm').toList();
+    expect(confirms, hasLength(2));
+    expect(confirms[0].headers['Idempotency-Key'], confirms[1].headers['Idempotency-Key']);
+    expect(voice.drafts, 1);
+    expect(find.text('Done. Here is what was created.'), findsOneWidget);
+  });
+
+  testWidgets('a lost answer after sending, then sending again, makes one command', (tester) async {
+    final voice = FakeVoice();
+    var lost = false;
+    final backend = FakeBackend(memberships: [membership('b1', 'Sharma Traders')])
+      ..onRequest = (o) async {
+        if (o.path == '/v1/voice-commands' && !lost) {
+          lost = true;
+          await voice.handle(o); // the command is made, but the answer never arrives
+          throw DioException.connectionError(requestOptions: o, reason: 'lost');
+        }
+        return voice.handle(o);
+      };
+    final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
+    h.container.read(routerProvider).go(AppFeature.voiceCommands.path);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Ramesh se paanch hazaar cash mile');
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    final sent = h.backend.requests.where((r) => r.path == '/v1/voice-commands').toList();
+    expect(sent, hasLength(2));
+    expect(requestBody(sent[0])['clientOperationId'], requestBody(sent[1])['clientOperationId']);
+    expect(voice.commands, hasLength(1));
+  });
+
+  testWidgets('a stale answer reloads the latest proposal', (tester) async {
+    final (h, voice) = await openVoice(tester);
+    await send(tester, 'Sharma ji ko 10 carton Lux kal bhejna');
+    // Meanwhile the proposal moved on to a new revision.
+    (voice.commands['v1']!['proposal']! as Map<String, Object?>)['revision'] = 5;
+    await reveal(tester, find.widgetWithText(ChoiceChip, 'Sharma Stores'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Sharma Stores'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save answers'));
+    await tester.pumpAndSettle();
+    expect(find.text('The proposal changed. Here is the latest one.'), findsOneWidget);
+    expect(h.backend.requests.where((r) => r.method == 'GET' && r.path == '/v1/voice-commands/v1'), hasLength(2));
+  });
+
+  testWidgets('keeps checking with growing waits while the backend reads', (tester) async {
+    final (h, _) = await openVoice(tester, voice: FakeVoice(readsUntilProposal: 3));
+    await tester.enterText(find.byType(TextField), 'Sharma ji ko 10 carton');
+    await tester.tap(find.text('Send'));
+    // Not pumpAndSettle: that would run the clock past every check.
+    final reading = find.text('Understanding what you said…');
+    for (var i = 0; i < 20 && reading.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 50)); // the answer arrives and the page opens
+    }
+    expect(reading, findsOneWidget);
+    int reads() => h.backend.requests.where((r) => r.path == '/v1/voice-commands/v1').length;
+    expect(reads(), 0);
+    await tester.pump(const Duration(milliseconds: 1100)); // the first check, after 1 s
+    expect(reads(), 1);
+    await tester.pump(const Duration(milliseconds: 1500)); // ~2.6 s: the next wait is 2 s
+    expect(reads(), 1);
+    await tester.pump(const Duration(seconds: 1)); // ~3.6 s
+    expect(reads(), 2);
+    await tester.pump(const Duration(seconds: 4)); // ~7.6 s: then 4 s
+    await tester.pumpAndSettle();
+    expect(reads(), 3);
+    expect(find.text('New order'), findsOneWidget);
+  });
+
+  testWidgets('too many things at once asks to say one at a time, and can be edited and resent', (tester) async {
+    await openVoice(tester, voice: FakeVoice(finalStatus: 'NEEDS_SPLIT'));
+    await send(tester, 'Sharma ko 10 carton bhejo aur Ramesh se 5000 cash mile');
+    expect(find.text('That was more than one thing. Say one thing at a time.'), findsOneWidget);
+    await tester.tap(find.text('Edit and send again'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Sharma ko 10 carton bhejo aur Ramesh se 5000 cash mile'), findsOneWidget);
+  });
+
+  testWidgets('a command that has not run can be cancelled', (tester) async {
+    final (h, voice) = await openVoice(tester);
+    await send(tester, 'Sharma ji ko 10 carton Lux kal bhejna');
+    await tester.tap(find.text('Cancel command'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancel command'));
+    await tester.pumpAndSettle();
+    expect(h.backend.lastRequest('POST', '/v1/voice-commands/v1/cancel').headers['Idempotency-Key'], isNotNull);
+    expect(find.textContaining('Nothing was created.'), findsOneWidget);
+    expect(voice.drafts, 0);
+  });
+
+  testWidgets('recent commands are listed and reopen', (tester) async {
+    await openVoice(tester);
+    await send(tester, 'Sharma ji ko 12 carton Lux bhejna');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Recent'), findsOneWidget);
+    await reveal(tester, find.text('Sharma ji ko 12 carton Lux bhejna'));
+    await tester.tap(find.text('Sharma ji ko 12 carton Lux bhejna'));
+    await tester.pumpAndSettle();
+    expect(find.text('New order'), findsOneWidget);
+  });
+}

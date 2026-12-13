@@ -99,8 +99,8 @@ enum AppFeature {
   allocations(
     NavSection.payments,
     Icons.call_split_outlined,
-    available: false,
-    anyOf: {'ALLOCATION_MANAGE'},
+    available: true,
+    anyOf: {'PAYMENT_READ'},
     backendModule: 'M10',
   ),
 
@@ -134,7 +134,7 @@ enum AppFeature {
   voiceCommands(
     NavSection.overview,
     Icons.mic_none_outlined,
-    available: false,
+    available: true,
     anyOf: {'VOICE_COMMAND_USE'},
     backendModule: 'M11',
   ),
@@ -213,7 +213,6 @@ enum AppFeature {
 /// The worker-permission screen shows them disabled with a future-update tag,
 /// so nobody is granted access to a feature before it has been reviewed.
 const futurePermissions = <String, AppFeature>{
-  'VOICE_COMMAND_USE': AppFeature.voiceCommands,
   'REPORT_READ': AppFeature.reports,
   'EXPORT_CREATE': AppFeature.exports,
   'REMINDER_MANAGE': AppFeature.reminders,

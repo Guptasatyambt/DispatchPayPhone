@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
+import '../../allocations/presentation/apply_screen.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/payments_repository.dart';
 import 'bank_screen.dart';
@@ -189,6 +190,18 @@ class PaymentDetailScreen extends ConsumerWidget {
                     label: Text(l10n.payOpenRecord(sourceLabel(l10n, item.source?.json))),
                   ),
                 ),
+                if ((item.allocatable ?? false) && (item.unappliedAmount ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        await pushPage<void>(context, ApplyMoneyScreen(recordId: recordId));
+                        ref.invalidate(paymentProvider(recordId));
+                      },
+                      icon: const Icon(Icons.call_split_outlined),
+                      label: Text(l10n.matchOpen),
+                    ),
+                  ),
               ],
               for (final s in value.settlements ?? const <SettlementView>[]) _Settlement(settlement: s),
             ],

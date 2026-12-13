@@ -82,10 +82,10 @@ void main() {
     final unavailable = AppFeature.values.where((f) => !f.available).length;
     expect(find.text('Future update'), findsNWidgets(unavailable));
 
-    await tester.tap(find.text('Payment allocation'));
+    await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
     expect(
-      find.text('This is a future update. Payment allocation will be available in an upcoming version of DispatchPay.'),
+      find.text('This is a future update. Reports will be available in an upcoming version of DispatchPay.'),
       findsOneWidget,
     );
   });
@@ -113,11 +113,26 @@ void main() {
     }
   });
 
-  testWidgets('the microphone explains voice commands are a future update', (tester) async {
+  testWidgets('the microphone opens voice commands for those who may use them', (tester) async {
     await pumpApp(tester, session: harnessSession(), selected: 'b1');
     await tester.tap(find.byTooltip('Voice command'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Voice commands will be available'), findsOneWidget);
+    expect(find.text('Send'), findsOneWidget);
+  });
+
+  testWidgets('a worker without voice commands sees no microphone', (tester) async {
+    await pumpApp(
+      tester,
+      session: harnessSession(),
+      selected: 'b1',
+      backend: FakeBackend(
+        memberships: [membership('b1', 'Sharma Traders', role: 'WORKER')],
+        workerPermissions: {
+          'b1': ['ORDER_READ'],
+        },
+      ),
+    );
+    expect(find.byTooltip('Voice command'), findsNothing);
   });
 
   testWidgets('Hindi is used when chosen, and the choice is remembered', (tester) async {

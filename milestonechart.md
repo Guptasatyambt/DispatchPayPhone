@@ -24,13 +24,13 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 10  F08 Receivables                 1.5 wk      ✅ Done                                 ███
 11  F14 Audit + placeholders        0.5–1 wk    ✅ Done                                    ██
 12  F08b Payments and receipts      2–2.5 wk    ✅ Done                                      █████
-13  F08c Matching and allocation    1.5 wk      ⏭ Next                                           ███
-14  F10–F12 Voice commands          1.5–2 wk    ⬜ To do                                             ████
-15  F09 On-phone speech-to-text     1.5–2 wk    ⬜ To do                                                 ████
-16  Hardening                       1–1.5 wk    ⬜ To do                                                     ███
+13  F08c Matching and allocation    1.5 wk      ✅ Done                                           ███
+14  F10–F12 Voice commands          1.5–2 wk    ✅ Done                                              ████
+15  F09 On-phone speech-to-text     1.5–2 wk    ✅ Done                                                  ████
+16  Hardening                       1–1.5 wk    ⏭ Next                                                      ███
 ```
 
-**Progress:** 13 of 17 milestones done (about 17.5–18.5 weeks of work). About 5.5–7 weeks remain.
+**Progress:** 16 of 17 milestones done (about 22–24 weeks of work). About 1–1.5 weeks remain, plus real Hindi speech measurements.
 
 **Total:** about 22–26 weeks for one developer. Milestones 12–13 (money) and 14–15 (voice) don't depend on each other, so two developers could finish in about 5–6 more weeks.
 
@@ -51,10 +51,10 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 | 10 | F08 Receivables | Invoice list (open, overdue, needs review, settled) and detail with amounts, credits and linked dispatches; linking a dispatch to a new external invoice (filled in from order prices) or an existing one; clearing review flags raised by reversals; credit notes (on account, against an invoice or for a return) and adjustments (TDS, discount, write-off, round-off) with approve/reject, owner-or-other-member approval; customer statement with date range. Creating invoices and payments marked future update | 1.5 wk | ✅ Done (checked on the live API) |
 | 11 | F14 Audit, plus placeholders | Activity history screen (who, when, how; filter by kind of record and dates; each change's fields before and after; all changes to one record), Activity section on order, invoice, credit note, product, customer and worker pages (only with `AUDIT_READ`). Offline sync, reports, exports and reminders marked future update | 0.5–1 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 12 | F08b Payments and receipts | Refresh the API spec and regenerate the client (46 new endpoints); turn on the payment permissions in the worker permissions screen (voice stays off until milestone 14). Payment claims (UPI, bank transfer, cheque, cash, other) with screenshot upload and withdraw, never shown as received money; cash receipts and reversal with a reason; cheques (record, clear with the bank reference, returned unpaid, present again); bank accounts (owner only, archive); bank statement import into an account; bank credits to review (confirm, mark as duplicate, assign to a customer, unassign); payments list and detail showing claim, received, settled and allocated status separately | 2–2.5 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
-| 13 | F08c Matching and allocation | Suggested invoices for a payment with their rules and reasons (claim hint, invoice reference, oldest open, equal amount); approve or reject a suggestion with a reason and see past decisions; split and partial allocation to open invoices; allocation list and reversal; customer advances (unapplied payments and credit notes on account) and applying them to invoices; payments and allocations on the customer statement and invoice detail | 1.5 wk | ⏭ Next |
-| 14 | F10–F12 Voice commands | Typed or edited transcript sent with locale and capture time; poll for the proposal with backoff; proposal screen with the resolved customer, products, quantities, dates and exact effects; clarification by picking from the proposed candidates; confirm the exact revision (orders and dispatches are created as drafts); cancel; answers to questions; states for needs split, unsupported, failed and expired. Works with the keyboard until milestone 15 adds on-phone speech | 1.5–2 wk | ⬜ To do |
-| 15 | F09 On-phone speech-to-text | whisper.cpp bridge (load model, transcribe, cancel, release), microphone permission, Hindi and code-switched model, model download and integrity check, measurements on target phones (speed, memory, battery, accuracy). No audio kept by default | 1.5–2 wk | ⬜ To do (do a feasibility spike early: it is the riskiest milestone) |
-| 16 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⬜ To do |
+| 13 | F08c Matching and allocation | Suggested invoices for a payment with their rules and reasons (claim hint, invoice reference, oldest open, equal amount); approve or reject a suggestion with a reason and see past decisions; split and partial allocation to open invoices; allocation list and reversal; customer advances (unapplied payments and credit notes on account) and applying them to invoices; payments and allocations on the customer statement and invoice detail | 1.5 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
+| 14 | F10–F12 Voice commands | Typed or edited transcript sent with locale and capture time; poll for the proposal with backoff; proposal screen with the resolved customer, products, quantities, dates and exact effects; clarification by picking from the proposed candidates; confirm the exact revision (orders and dispatches are created as drafts); cancel; answers to questions; states for needs split, unsupported, failed and expired. Works with the keyboard until milestone 15 adds on-phone speech | 1.5–2 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
+| 15 | F09 On-phone speech-to-text | whisper.cpp bridge (load model, transcribe, cancel, release), microphone permission, Hindi and code-switched model, model download and integrity check, measurements on target phones (speed, memory, battery, accuracy). No audio kept by default | 1.5–2 wk | ✅ Built (tests pass; measured on one phone, see below; real Hindi recordings and 2 more target phones pending) |
+| 16 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⏭ Next |
 
 ## Future update (not in phase 1)
 
@@ -75,3 +75,18 @@ These appear in the app with a "Future update" badge and wait on backend work th
 - Audit resource-type names for products, customers, godowns, workers, imports, credit notes and adjustments are not in the backend README; the app guesses their labels and shows unknown ones as named. Ask the backend for the list.
 - The bank statement CSV columns aren't documented, so the app shows no template for statement imports. Ask the backend for a sample file.
 - The API description still says "modules M00–M08"; the backend team may want to update it to M00–M11.
+
+## Speech measurements (milestone 15)
+
+Phone: Realme RMX3241 (Dimensity 700, 8 GB RAM), whisper.cpp 1.9.6, CPU only, 4 threads. Clips: one 11-second English sample, and 12 Hinglish commands (3–6 seconds) read by the two Windows en-IN voices. Each clip is padded to whisper's 30-second window, so the time per clip barely depends on its length. Word error rate is strict: "kartan" for "carton" counts as wrong.
+
+| Model | Download | Model memory | Time per clip | Error rate, English mode (Roman Hinglish) | English sample |
+|---|---|---|---|---|---|
+| tiny-q5_1 (Fast) | 32 MB | +60 MB | ~2 s | 0.82 (no prompt) | correct |
+| base-q5_1 (Balanced, default) | 60 MB | +100 MB | ~4 s | 0.57 | correct |
+| small-q5_1 (Most accurate) | 190 MB | +280 MB | ~15 s | 0.38 | correct |
+
+- Peak app memory: 560–800 MB. The models download over Wi-Fi in 35 s, 75 s and 290 s.
+- Hindi mode (hi-IN, Devanagari) cannot be judged from synthetic English voices: the output was poor. Without a prompt, base also wrote Urdu script. The app now passes a short Devanagari prompt for Hindi and a Roman Hinglish one for English, and caps the output at 96 tokens, so a repeating loop stops after at most ~18 s.
+- Still to do: 30–50 real Hindi and mixed recordings from the target users, 2 more target phones, and a battery reading. Run `integration_test/speech_benchmark_test.dart` (the instructions are at the top of the file).
+- Possible later gains: shrink whisper's audio window for short clips (a large speed-up), and add the business's customer and product names to the prompt.

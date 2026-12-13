@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/payments_screen.dart';
 import '../data/receivables_repository.dart';
 import 'credit_detail_screen.dart';
 import 'invoice_detail_screen.dart';
@@ -62,6 +63,9 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
     if (type == InvoiceKind.invoice || type == InvoiceKind.openingBalance) {
       if (!holds(ref, 'INVOICE_READ')) return;
       page = InvoiceDetailScreen(invoiceId: id);
+    } else if (isReceiptEntry(type)) {
+      if (!holds(ref, 'PAYMENT_READ')) return;
+      page = PaymentDetailScreen(recordId: id);
     } else {
       page = CreditDetailScreen(
         kind: type == CreditKind.creditNote.json ? CreditKind.creditNote : CreditKind.adjustment,

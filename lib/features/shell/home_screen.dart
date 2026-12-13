@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/features/feature_registry.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/tenancy/business_access.dart';
-import '../../core/ui/future_update.dart';
+import '../master_data/presentation/common.dart';
+import '../voice/presentation/voice_screen.dart';
 
-/// Landing screen of a business. The microphone is the entry point for voice
-/// commands (F09–F12), which are a future update.
+/// Landing screen of a business. The microphone opens voice commands for
+/// members who may use them.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -42,15 +43,16 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
         ),
-        Positioned(
-          right: 16,
-          bottom: 16,
-          child: FloatingActionButton(
-            tooltip: l10n.homeVoiceTooltip,
-            onPressed: () => showFutureUpdateSheet(context, AppFeature.voiceCommands),
-            child: const Icon(Icons.mic_none),
+        if (access != null && access.canSee(AppFeature.voiceCommands))
+          Positioned(
+            right: 16,
+            bottom: 16,
+            child: FloatingActionButton(
+              tooltip: l10n.homeVoiceTooltip,
+              onPressed: () => pushPage<void>(context, const VoiceScreen()),
+              child: const Icon(Icons.mic_none),
+            ),
           ),
-        ),
       ],
     );
   }

@@ -12,6 +12,7 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../allocations/presentation/allocations_screen.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
@@ -129,6 +130,15 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 ? (id) => pushPage<void>(context, DispatchDetailScreen(dispatchId: id))
                 : null,
             onOpenCredit: _openCredit,
+            onOpenPayments: holds(ref, 'PAYMENT_READ')
+                ? () => pushPage<void>(
+                    context,
+                    AllocationsScreen(
+                      invoiceId: value.id,
+                      title: invoiceTitle(context.l10n, value.number, value.kind?.json),
+                    ),
+                  )
+                : null,
           ),
         ),
         AsyncError(:final error) => ErrorView(error: error, onRetry: _reload),
@@ -162,12 +172,21 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
 }
 
 class _InvoiceBody extends StatelessWidget {
-  const _InvoiceBody({required this.invoice, required this.onOpenCredit, this.onResolveReview, this.onOpenDispatch});
+  const _InvoiceBody({
+    required this.invoice,
+    required this.onOpenCredit,
+    this.onResolveReview,
+    this.onOpenDispatch,
+    this.onOpenPayments,
+  });
 
   final InvoiceView invoice;
   final VoidCallback? onResolveReview;
   final ValueChanged<String>? onOpenDispatch;
   final ValueChanged<CreditRef> onOpenCredit;
+
+  /// Lists the money and credit notes on account applied to this invoice.
+  final VoidCallback? onOpenPayments;
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +250,16 @@ class _InvoiceBody extends StatelessWidget {
           DetailRow(l10n.creditNotesTab, MoneyText(-(invoice.creditedAmount ?? 0))),
         if ((invoice.adjustedAmount ?? 0) != 0)
           DetailRow(l10n.adjustmentsTab, MoneyText(-(invoice.adjustedAmount ?? 0))),
+        if ((invoice.allocatedAmount ?? 0) != 0)
+          DetailRow(l10n.invoicePaid, MoneyText(-(invoice.allocatedAmount ?? 0))),
         DetailRow(l10n.invoiceOutstanding, MoneyText(invoice.outstandingAmount ?? 0, style: bold)),
+        if (onOpenPayments != null)
+          ListTile(
+            leading: const Icon(Icons.call_split_outlined),
+            title: Text(l10n.invoicePaymentsApplied),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onOpenPayments,
+          ),
         if ((invoice.dispatches ?? const []).isNotEmpty) ...[
           SectionHeader(l10n.orderDispatches),
           for (final d in invoice.dispatches ?? const <DispatchLinkView>[])

@@ -34,6 +34,8 @@ final _commandsWithoutKey = <RegExp>[
   RegExp(r'^/v1/sessions/revoke$'),
   RegExp(r'^/v1/iam/me/mobile$'),
   RegExp(r'^/v1/iam/workers/[^/]+/suspend$'),
+  // Deduplicated by the body's clientOperationId instead (reused on retry).
+  RegExp(r'^/v1/voice-commands$'),
 ];
 
 /// Every request gets an `X-Correlation-Id`, kept across retries of the same
