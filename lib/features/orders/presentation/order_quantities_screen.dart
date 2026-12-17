@@ -11,6 +11,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../master_data/presentation/common.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/order_repository.dart';
 import 'order_texts.dart';
 
@@ -147,7 +148,13 @@ class _OrderQuantitiesScreenState extends ConsumerState<OrderQuantitiesScreen> {
       if (_cancelling) {
         await repository.cancel(widget.order, reason: _reason!, note: _note.text, quantities: quantities, key: _key);
       } else {
-        await repository.draftDispatch(widget.order, quantities: quantities, note: _note.text, key: _key);
+        final drafted = await repository.draftDispatch(
+          widget.order,
+          quantities: quantities,
+          note: _note.text,
+          key: _key,
+        );
+        if (mounted) await noticeIfQueued(ref, context, drafted.id);
       }
       _key.reset();
       if (mounted) Navigator.of(context).pop(true);

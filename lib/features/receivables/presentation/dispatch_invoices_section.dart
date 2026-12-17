@@ -11,8 +11,10 @@ import 'invoice_detail_screen.dart';
 import 'invoices_screen.dart';
 import 'link_invoice_screen.dart';
 
-/// The invoices a dispatched dispatch is linked to, and linking one, on the
-/// dispatch's page. Shown to members who can see invoices.
+/// The invoices a dispatched dispatch is linked to, on the dispatch's page.
+/// Confirming a dispatch invoices it; a dispatch confirmed before that has
+/// no invoice and is linked to one made elsewhere here (never twice).
+/// Shown to members who can see invoices.
 class DispatchInvoicesSection extends ConsumerWidget {
   const DispatchInvoicesSection({super.key, required this.dispatch});
 
@@ -39,8 +41,9 @@ class DispatchInvoicesSection extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final suggestion = ref.watch(invoiceSuggestionProvider(dispatch.id!));
-    final canLink = status == DispatchStatus.confirmed && holds(ref, 'INVOICE_MANAGE');
     final linked = suggestion.value?.linkedInvoices ?? const [];
+    final canLink =
+        status == DispatchStatus.confirmed && holds(ref, 'INVOICE_MANAGE') && suggestion.hasValue && linked.isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

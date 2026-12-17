@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/session.dart';
 import '../auth/session_controller.dart';
 import '../config/app_config.dart';
+import '../sync/connection_status.dart';
 import '../tenancy/selected_business.dart';
 import '../time/clock.dart';
 import 'generated/dispatch_pay_api.dart';
@@ -57,6 +58,10 @@ final dioProvider = Provider<Dio>((ref) {
   final dio = Dio(_baseOptions(config));
   dio.interceptors.addAll([
     CorrelationIdInterceptor(),
+    ReachabilityInterceptor(
+      onReachable: () => ref.read(connectionStatusProvider.notifier).reachable(),
+      onUnreachable: () => ref.read(connectionStatusProvider.notifier).unreachable(),
+    ),
     BusinessHeaderInterceptor(() => ref.read(selectedBusinessProvider)),
     IdempotencyGuardInterceptor(),
     AuthInterceptor(

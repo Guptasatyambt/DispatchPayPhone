@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/invoice_summary.dart';
+import '../../../core/api/generated/models/invoice_view.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
@@ -10,10 +11,12 @@ import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/receivables_repository.dart';
 import 'invoice_detail_screen.dart';
+import 'issue_invoice_screen.dart';
 import 'receivable_texts.dart';
 
 /// Invoices, newest first: open ones by default, with filters for overdue,
-/// flagged for review and settled, and a search by number. With a customer
+/// flagged for review, waiting for prices and settled, and a search by
+/// number. Members who manage invoices issue new ones here. With a customer
 /// it shows that customer's invoices only, as a page of its own.
 class InvoicesScreen extends ConsumerStatefulWidget {
   const InvoicesScreen({super.key, this.customerId, this.customerName});
@@ -25,7 +28,7 @@ class InvoicesScreen extends ConsumerStatefulWidget {
   ConsumerState<InvoicesScreen> createState() => _InvoicesScreenState();
 }
 
-enum _Filter { open, overdue, review, settled, all }
+enum _Filter { open, overdue, review, pricePending, settled, all }
 
 class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   String _query = '';
@@ -36,6 +39,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
     _Filter.open => l10n.invoicesFilterOpen,
     _Filter.overdue => l10n.invoicesFilterOverdue,
     _Filter.review => l10n.invoicesFilterReview,
+    _Filter.pricePending => l10n.invoicesFilterPricePending,
     _Filter.settled => l10n.invoicesFilterSettled,
     _Filter.all => l10n.stockAllTypes,
   };
@@ -43,6 +47,23 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   Future<void> _open(String id) async {
     await pushPage<void>(context, InvoiceDetailScreen(invoiceId: id));
     if (mounted) setState(() => _generation++);
+  }
+
+  Future<void> _issue() async {
+    final l10n = context.l10n;
+    final issued = await pushPage<InvoiceView>(
+      context,
+      IssueInvoiceScreen(customerId: widget.customerId, customerName: widget.customerName),
+    );
+    if (issued == null || !mounted) return;
+    setState(() {
+      _filter = issued.status?.json == InvoiceStatus.pricePending ? _Filter.pricePending : _Filter.open;
+      _generation++;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.invoiceIssued(issued.number ?? ''))));
+    await _open(issued.id!);
   }
 
   @override
@@ -80,6 +101,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
               next,
               status: switch (filter) {
                 _Filter.open => InvoiceStatus.open,
+                _Filter.pricePending => InvoiceStatus.pricePending,
                 _Filter.settled => InvoiceStatus.settled,
                 _ => null,
               },
@@ -94,10 +116,13 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
         ),
       ],
     );
-    if (widget.customerName == null) return body;
+    final fab = holds(ref, 'INVOICE_MANAGE')
+        ? FloatingActionButton.extended(onPressed: _issue, icon: const Icon(Icons.add), label: Text(l10n.invoiceNew))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.customerName!)),
+      appBar: widget.customerName == null ? null : AppBar(title: Text(widget.customerName!)),
       body: body,
+      floatingActionButton: fab,
     );
   }
 }
@@ -122,6 +147,7 @@ class InvoiceTile extends StatelessWidget {
       reviewStatus: invoice.reviewStatus?.json,
     );
     final outstanding = invoice.outstandingAmount ?? 0;
+    final pricePending = invoice.status?.json == InvoiceStatus.pricePending;
     return ListTile(
       onTap: onTap,
       leading: const Icon(Icons.request_quote_outlined),
@@ -137,10 +163,12 @@ class InvoiceTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          MoneyText(
-            invoice.status?.json == InvoiceStatus.settled ? invoice.totalAmount ?? 0 : outstanding,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+          // Nothing is owed while prices are missing.
+          if (!pricePending)
+            MoneyText(
+              invoice.status?.json == InvoiceStatus.settled ? invoice.totalAmount ?? 0 : outstanding,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
           StatusChip(label: state, tone: tone),
         ],
       ),

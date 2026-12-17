@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -39,7 +40,11 @@ class SpeechPanel extends ConsumerStatefulWidget {
 
 class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingObserver {
   late final SpeechEngine _engine = ref.read(speechEngineProvider);
-  late final AudioCapture _capture = ref.read(audioCaptureProvider);
+
+  /// Made on the first Speak (so just opening the screen never touches the
+  /// microphone) and disposed with the panel.
+  AudioCapture? _recorder;
+  AudioCapture get _capture => _recorder ??= ref.read(audioCaptureProvider)();
   _Phase _phase = _Phase.idle;
   String? _message;
   double _progress = 0;
@@ -60,7 +65,7 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
     WidgetsBinding.instance.removeObserver(this);
     _download?.cancel();
     _stopMeters();
-    if (_phase == _Phase.recording) unawaited(_capture.discard());
+    if (_recorder case final recorder?) unawaited(recorder.dispose()); // also drops a recording in progress
     // Leaving voice commands frees the model's memory; it loads again next time.
     unawaited(_engine.release());
     super.dispose();
@@ -221,14 +226,24 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
 
   Future<void> _discard() async {
     _stopMeters();
-    await _capture.discard();
+    try {
+      await _capture.discard();
+    } on Object {
+      // The recording is gone either way.
+    }
     _set(_Phase.idle);
   }
 
   Future<void> _finish() async {
     final l10n = context.l10n;
     _stopMeters();
-    final samples = await _capture.stop();
+    final Float32List samples;
+    try {
+      samples = await _capture.stop();
+    } on Object {
+      _set(_Phase.idle, message: l10n.speechFailed);
+      return;
+    }
     if (samples.length < _minSamples) {
       _set(_Phase.idle, message: l10n.speechTooShort);
       return;

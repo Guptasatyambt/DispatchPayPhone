@@ -1,8 +1,10 @@
-# DispatchPay app: milestone chart (phase 1)
+# DispatchPay app: milestone chart
 
 Phase 1 covers backend modules M00–M11. The backend now serves M09 payment evidence and receipts, M10 matching and allocation, and M11 voice commands (see the [live API](https://dispatchpay.onrender.com/swagger-ui/index.html?urls.primaryName=All+modules+%28M01%E2%80%93M11%29)), so the app gains milestones 12–15. Features whose backend isn't built yet still show "This is a future update".
 
-Status as of 13 Dec 2026. Step-by-step plan for milestones 11–16: [milestoneplan.md](milestoneplan.md).
+On 17 Dec 2026 the backend added automatic invoicing, notifications, offline sync (M12) and reports, exports and reminders (M13); see pages 91–105 of the API reference (`project.pdf`). These became milestones 17–22, done before hardening (16).
+
+Status as of 18 Dec 2026. Step-by-step plan for milestones 11–22: [milestoneplan.md](milestoneplan.md).
 
 ## Chart
 
@@ -30,9 +32,23 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 16  Hardening                       1–1.5 wk    ⏭ Next                                                      ███
 ```
 
-**Progress:** 16 of 17 milestones done (about 22–24 weeks of work). About 1–1.5 weeks remain, plus real Hindi speech measurements.
+Phase 2 (backend changes of 17 Dec 2026), done before milestone 16:
 
-**Total:** about 22–26 weeks for one developer. Milestones 12–13 (money) and 14–15 (voice) don't depend on each other, so two developers could finish in about 5–6 more weeks.
+```
+#   Milestone                       Size        Status        Timeline (weeks 1 → 9)
+                                                            1   2   3   4   5   6   7   8   9
+17  API refresh + price-pending     0.5 day     ✅ Done      █
+18  Automatic invoicing             1.5 wk      ✅ Done      ███
+19  In-app notifications            0.5 wk      ✅ Done        █
+20  Reports and exports             1 wk        ✅ Done          ██
+21  SMS reminders                   1 wk        ✅ Done            ██
+22  Offline sync (M12)              3–4 wk      ✅ Done              ███████
+16  Hardening                       1–1.5 wk    ⏭ Next                     ███
+```
+
+**Progress:** 22 of 23 milestones done. About 1–1.5 weeks remain (milestone 16), plus real Hindi speech measurements.
+
+**Total:** about 30–35 weeks for one developer. Milestones 20–21 don't depend on 18–19, and 22 doesn't depend on 18–21, so a second developer could take offline sync in parallel and finish about 3 weeks sooner.
 
 ## Milestones
 
@@ -55,15 +71,20 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 | 14 | F10–F12 Voice commands | Typed or edited transcript sent with locale and capture time; poll for the proposal with backoff; proposal screen with the resolved customer, products, quantities, dates and exact effects; clarification by picking from the proposed candidates; confirm the exact revision (orders and dispatches are created as drafts); cancel; answers to questions; states for needs split, unsupported, failed and expired. Works with the keyboard until milestone 15 adds on-phone speech | 1.5–2 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 15 | F09 On-phone speech-to-text | whisper.cpp bridge (load model, transcribe, cancel, release), microphone permission, Hindi and code-switched model, model download and integrity check, measurements on target phones (speed, memory, battery, accuracy). No audio kept by default | 1.5–2 wk | ✅ Built (tests pass; measured on one phone, see below; real Hindi recordings and 2 more target phones pending) |
 | 16 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⏭ Next |
+| 17 | API refresh + price-pending | Client regenerated from the live API (M12, M13, invoicing changes); "Needs prices" invoice status; dispatch and issued invoice sources | 0.5 day | ✅ Done (tests pass) |
+| 18 | Automatic invoicing | Invoice lines and tax on invoice detail; "Needs prices" filter; price a pending invoice; issue an invoice by hand with product lines; dispatch shows the invoice created on confirm, manual link only for older dispatches; return credit notes built on inspection, with line prices editable until approved | 1.5 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
+| 19 | In-app notifications | Bell with unread count; list, mark read, mark all read; opening the invoice, dispatch or credit note it is about | 0.5 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
+| 20 | Reports and exports | Summary, aging and unmatched reports as of a date (`REPORT_READ`); CSV exports queued, polled and downloaded (`EXPORT_CREATE`) | 1 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
+| 21 | SMS reminders | Reminder rules, quiet hours, customer SMS consent, SMS delivery log with attempts (`REMINDER_MANAGE`) | 1 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
+| 22 | Offline sync (M12) | Local cache from snapshot and change feed; all 8 offline command types queued with app-chosen ids and sent in batches; pending never shown as done; conflict and rejected handling; resync on scope change | 3–4 wk | ✅ Done |
 
-## Future update (not in phase 1)
+## Future update
 
 These appear in the app with a "Future update" badge and wait on backend work that isn't in the live API yet:
 
 - **F04:** ownership transfer (M01.S13–S14).
-- **F08:** creating or issuing invoices (M08.S06, optional in the plan).
-- **F13:** offline queue and sync (M12).
-- **F14:** reports, exports, reminders, notifications (M13). Their permissions (`REPORT_READ`, `EXPORT_CREATE`, `REMINDER_MANAGE`) already exist, so the permissions screen keeps showing them disabled.
+
+Invoice issuance, offline sync, reports, exports, reminders and notifications from the live API are turned on (milestones 18–22).
 
 ## Open items
 

@@ -14,6 +14,10 @@ enum InvoiceViewSource {
   valueExternal('EXTERNAL'),
   @JsonValue('MANUAL')
   manual('MANUAL'),
+  @JsonValue('DISPATCH')
+  dispatch('DISPATCH'),
+  @JsonValue('ISSUED')
+  issued('ISSUED'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

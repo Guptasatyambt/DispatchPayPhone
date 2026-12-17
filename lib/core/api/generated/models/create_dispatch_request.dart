@@ -17,6 +17,7 @@ abstract class CreateDispatchRequest with _$CreateDispatchRequest {
     String? driverName,
     String? driverPhone,
     String? godownId,
+    String? id,
     List<DispatchLineRequest>? lines,
     String? note,
 

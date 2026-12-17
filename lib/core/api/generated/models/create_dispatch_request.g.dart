@@ -12,6 +12,7 @@ _CreateDispatchRequest _$CreateDispatchRequestFromJson(Map<String, dynamic> json
   driverName: json['driverName'] as String?,
   driverPhone: json['driverPhone'] as String?,
   godownId: json['godownId'] as String?,
+  id: json['id'] as String?,
   lines: (json['lines'] as List<dynamic>?)
       ?.map((e) => DispatchLineRequest.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -27,6 +28,7 @@ Map<String, dynamic> _$CreateDispatchRequestToJson(_CreateDispatchRequest instan
   'driverName': instance.driverName,
   'driverPhone': instance.driverPhone,
   'godownId': instance.godownId,
+  'id': instance.id,
   'lines': instance.lines,
   'note': instance.note,
   'orderId': instance.orderId,

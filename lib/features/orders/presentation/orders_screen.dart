@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/order_repository.dart';
 import 'order_detail_screen.dart';
 import 'order_editor_screen.dart';
@@ -122,8 +123,9 @@ class OrderTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       title: Text(order.customer?.name ?? ''),
-      subtitle: Text(
-        [
+      subtitle: PendingSyncSubtitle(
+        recordId: order.id,
+        text: [
           orderTitle(l10n, order.number),
           ?order.godownName,
           if (requested != null) requested.format(locale),

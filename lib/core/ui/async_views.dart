@@ -21,8 +21,9 @@ class EmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Scrollable so a short space (half a hub, large font sizes) never overflows.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -50,8 +51,9 @@ class ErrorView extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final failure = AppFailure.from(error);
+    // Scrollable so a short space (half a hub, large font sizes) never overflows.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

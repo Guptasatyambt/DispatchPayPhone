@@ -139,15 +139,7 @@ class WhisperEngine implements SpeechEngine {
   Future<void> load(String path) async {
     if (_context != 0 && _path == path) return;
     await release();
-    final address = await Isolate.run(() {
-      final native = _Native.open();
-      final p = path.toNativeUtf8();
-      try {
-        return native.init(p).address;
-      } finally {
-        malloc.free(p);
-      }
-    });
+    final address = await _initInIsolate(path);
     if (address == 0) throw StateError('Could not read the speech model');
     _context = address;
     _path = path;
@@ -174,19 +166,7 @@ class WhisperEngine implements SpeechEngine {
       prompt.address,
       out.address,
     );
-    final job = Isolate.run(
-      () => _Native.open().transcribe(
-        Pointer.fromAddress(context),
-        Pointer.fromAddress(audioAt),
-        count,
-        Pointer.fromAddress(langAt),
-        Pointer.fromAddress(promptAt),
-        threads,
-        Pointer.fromAddress(cancelAt),
-        Pointer.fromAddress(outAt),
-        _outCapacity,
-      ),
-    );
+    final job = _transcribeInIsolate(context, audioAt, count, langAt, promptAt, threads, cancelAt, outAt);
     _running = job;
     try {
       final result = await job;
@@ -226,3 +206,39 @@ class WhisperEngine implements SpeechEngine {
 /// text, leaving bytes that are not valid UTF-8: keep the rest of the text.
 String decodeSpeechText(List<int> bytes) =>
     utf8.decode(bytes, allowMalformed: true).replaceAll('\uFFFD', '').replaceAll(RegExp(r'\s+'), ' ').trim();
+
+// The isolate calls live outside the class on purpose: a closure sends its
+// whole scope to the new isolate, and a scope holding a callback or the
+// engine itself cannot be sent. These take only numbers and strings.
+
+Future<int> _initInIsolate(String path) => Isolate.run(() {
+  final p = path.toNativeUtf8();
+  try {
+    return _Native.open().init(p).address;
+  } finally {
+    malloc.free(p);
+  }
+});
+
+Future<int> _transcribeInIsolate(
+  int context,
+  int audio,
+  int count,
+  int language,
+  int prompt,
+  int threads,
+  int cancel,
+  int out,
+) => Isolate.run(
+  () => _Native.open().transcribe(
+    Pointer.fromAddress(context),
+    Pointer.fromAddress(audio),
+    count,
+    Pointer.fromAddress(language),
+    Pointer.fromAddress(prompt),
+    threads,
+    Pointer.fromAddress(cancel),
+    Pointer.fromAddress(out),
+    _outCapacity,
+  ),
+);

@@ -191,13 +191,13 @@ abstract class AppLocalizations {
   /// No description provided for @navSectionSales.
   ///
   /// In en, this message translates to:
-  /// **'Sales and dispatch'**
+  /// **'Sales'**
   String get navSectionSales;
 
   /// No description provided for @navSectionReceivables.
   ///
   /// In en, this message translates to:
-  /// **'Receivables'**
+  /// **'Invoices'**
   String get navSectionReceivables;
 
   /// No description provided for @navSectionPayments.
@@ -397,6 +397,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice command'**
   String get homeVoiceTooltip;
+
+  /// No description provided for @homeNoTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the menu to open the screens you have access to.'**
+  String get homeNoTabs;
+
+  /// No description provided for @hubSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get hubSeeAll;
+
+  /// No description provided for @hubHistoryPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get hubHistoryPayments;
+
+  /// No description provided for @hubHistoryInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent invoices'**
+  String get hubHistoryInvoices;
+
+  /// No description provided for @hubHistoryOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent orders'**
+  String get hubHistoryOrders;
+
+  /// No description provided for @hubHistoryActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get hubHistoryActivity;
+
+  /// No description provided for @accountTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTooltip;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -3545,7 +3587,7 @@ abstract class AppLocalizations {
   /// No description provided for @dispatchConfirmHelp.
   ///
   /// In en, this message translates to:
-  /// **'Stock leaves the godown now. A confirmed dispatch can\'t be edited; a mistake is reversed.'**
+  /// **'Stock leaves the godown now and the invoice is created. A confirmed dispatch can\'t be edited; a mistake is reversed.'**
   String get dispatchConfirmHelp;
 
   /// No description provided for @dispatchStockAfter.
@@ -4034,6 +4076,12 @@ abstract class AppLocalizations {
   /// **'Settled'**
   String get invoicesFilterSettled;
 
+  /// No description provided for @invoicesFilterPricePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs prices'**
+  String get invoicesFilterPricePending;
+
   /// No description provided for @invoiceDue.
   ///
   /// In en, this message translates to:
@@ -4099,6 +4147,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported'**
   String get invoiceSourceImported;
+
+  /// No description provided for @invoiceSourceDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'From a dispatch'**
+  String get invoiceSourceDispatch;
+
+  /// No description provided for @invoiceSourceIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued in DispatchPay'**
+  String get invoiceSourceIssued;
 
   /// No description provided for @invoiceReviewHelp.
   ///
@@ -6644,6 +6704,60 @@ abstract class AppLocalizations {
   /// **'This can\'t be fixed here. Cancel and say it again, or enter it by hand.'**
   String get voiceRestate;
 
+  /// No description provided for @voiceRestateItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items were heard. Edit the words to add them (for example “10 kg rice”) and send again.'**
+  String get voiceRestateItems;
+
+  /// No description provided for @voiceNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No match found in your records.'**
+  String get voiceNoMatch;
+
+  /// No description provided for @voiceAddCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this customer'**
+  String get voiceAddCustomer;
+
+  /// No description provided for @voiceAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this product'**
+  String get voiceAddProduct;
+
+  /// No description provided for @voiceNotInListCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the list? Add the customer'**
+  String get voiceNotInListCustomer;
+
+  /// No description provided for @voiceNotInListProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the list? Add the product'**
+  String get voiceNotInListProduct;
+
+  /// No description provided for @voiceAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}. Read the command again so it uses it.'**
+  String voiceAdded(String name);
+
+  /// No description provided for @voiceReadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get voiceReadAgain;
+
+  /// No description provided for @voiceAskToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to add it, then send the command again.'**
+  String get voiceAskToAdd;
+
   /// No description provided for @voiceAnswer.
   ///
   /// In en, this message translates to:
@@ -6973,6 +7087,1170 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted.'**
   String get speechDeleted;
+
+  /// No description provided for @invoicePricePendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for prices'**
+  String get invoicePricePendingTitle;
+
+  /// No description provided for @invoicePricePendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line has no price yet} other{{count} lines have no price yet}}. Nothing is owed on this invoice until every line is priced.'**
+  String invoicePricePendingBody(int count);
+
+  /// No description provided for @invoiceAddPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Add prices'**
+  String get invoiceAddPrices;
+
+  /// No description provided for @invoiceLineNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet'**
+  String get invoiceLineNoPrice;
+
+  /// No description provided for @invoiceLineQuantityPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} {unit} × {price}'**
+  String invoiceLineQuantityPrice(String quantity, String unit, String price);
+
+  /// No description provided for @invoiceLineRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount {discount}% · Tax {tax}%'**
+  String invoiceLineRates(String discount, String tax);
+
+  /// No description provided for @invoicePriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add prices'**
+  String get invoicePriceTitle;
+
+  /// No description provided for @invoicePriceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices are per each line\'s unit. Once every line has a price the invoice is owed; after that it changes only through credit notes and adjustments.'**
+  String get invoicePriceHelp;
+
+  /// No description provided for @invoicePriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price'**
+  String get invoicePriceRequired;
+
+  /// No description provided for @invoicePriceSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save prices'**
+  String get invoicePriceSave;
+
+  /// No description provided for @invoicePricesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices saved'**
+  String get invoicePricesSaved;
+
+  /// No description provided for @invoiceNowOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {number} is priced and now owed'**
+  String invoiceNowOwed(String number);
+
+  /// No description provided for @invoiceTotalZero.
+  ///
+  /// In en, this message translates to:
+  /// **'The total can\'t be zero'**
+  String get invoiceTotalZero;
+
+  /// No description provided for @invoiceNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New invoice'**
+  String get invoiceNew;
+
+  /// No description provided for @invoiceIssueHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered like dispatch invoices. A line without a price takes the product\'s price; if the product has none, the invoice waits for prices.'**
+  String get invoiceIssueHelp;
+
+  /// No description provided for @invoiceIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue invoice'**
+  String get invoiceIssue;
+
+  /// No description provided for @invoiceIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {number} issued'**
+  String invoiceIssued(String number);
+
+  /// No description provided for @invoiceDueFromTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'From payment terms'**
+  String get invoiceDueFromTerms;
+
+  /// No description provided for @invoiceDueBeforeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The due date can\'t be before the invoice date'**
+  String get invoiceDueBeforeDate;
+
+  /// No description provided for @invoiceFromDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced automatically when the dispatch was confirmed.'**
+  String get invoiceFromDispatch;
+
+  /// No description provided for @creditSourceReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built from a return'**
+  String get creditSourceReturn;
+
+  /// No description provided for @creditReturnedGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned goods'**
+  String get creditReturnedGoods;
+
+  /// No description provided for @creditReprice.
+  ///
+  /// In en, this message translates to:
+  /// **'Change prices'**
+  String get creditReprice;
+
+  /// No description provided for @creditRepriceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each returned item is priced from its invoice line. Change a price here until the credit note is approved; the amount follows.'**
+  String get creditRepriceHelp;
+
+  /// No description provided for @creditRepriced.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices changed'**
+  String get creditRepriced;
+
+  /// No description provided for @returnCreditNoteBuilt.
+  ///
+  /// In en, this message translates to:
+  /// **'A credit note was built for these goods'**
+  String get returnCreditNoteBuilt;
+
+  /// No description provided for @inspectCreditNoteAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'A credit note for the returned goods is built from the invoice prices when you save, and waits for approval.'**
+  String get inspectCreditNoteAuto;
+
+  /// No description provided for @notificationsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notificationsAll;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationsUnread;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsUnreadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread notifications.'**
+  String get notificationsUnreadEmpty;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsMarkedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing was unread} =1{1 notification marked read} other{{count} notifications marked read}}'**
+  String notificationsMarkedAll(int count);
+
+  /// No description provided for @notificationsUnreadTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread notification} other{{count} unread notifications}}'**
+  String notificationsUnreadTooltip(int count);
+
+  /// No description provided for @reportsAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date}'**
+  String reportsAsOf(String date);
+
+  /// No description provided for @reportsAsOfToday.
+  ///
+  /// In en, this message translates to:
+  /// **'As of today'**
+  String get reportsAsOfToday;
+
+  /// No description provided for @reportsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get reportsToday;
+
+  /// No description provided for @reportSummaryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get reportSummaryTab;
+
+  /// No description provided for @reportAgingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Aging'**
+  String get reportAgingTab;
+
+  /// No description provided for @reportUnmatchedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmatched money'**
+  String get reportUnmatchedTab;
+
+  /// No description provided for @reportSummaryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers owe at the end of the day. Invoices still waiting for prices are left out.'**
+  String get reportSummaryHelp;
+
+  /// No description provided for @reportTotalOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Total owed'**
+  String get reportTotalOutstanding;
+
+  /// No description provided for @reportOverdueAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get reportOverdueAmount;
+
+  /// No description provided for @reportOpenInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Open invoices'**
+  String get reportOpenInvoices;
+
+  /// No description provided for @reportOverdueInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue invoices'**
+  String get reportOverdueInvoices;
+
+  /// No description provided for @reportCustomersOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who owe'**
+  String get reportCustomersOwing;
+
+  /// No description provided for @agingNotDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not due'**
+  String get agingNotDue;
+
+  /// No description provided for @aging1To30.
+  ///
+  /// In en, this message translates to:
+  /// **'1–30 days late'**
+  String get aging1To30;
+
+  /// No description provided for @aging31To60.
+  ///
+  /// In en, this message translates to:
+  /// **'31–60 days late'**
+  String get aging31To60;
+
+  /// No description provided for @aging61To90.
+  ///
+  /// In en, this message translates to:
+  /// **'61–90 days late'**
+  String get aging61To90;
+
+  /// No description provided for @agingOver90.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 90 days late'**
+  String get agingOver90;
+
+  /// No description provided for @agingAllCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'All customers'**
+  String get agingAllCustomers;
+
+  /// No description provided for @agingOpenInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open invoice} other{{count} open invoices}}'**
+  String agingOpenInvoices(int count);
+
+  /// No description provided for @agingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer owes anything.'**
+  String get agingEmpty;
+
+  /// No description provided for @unmatchedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received or claimed that is not yet matched to invoices.'**
+  String get unmatchedHelp;
+
+  /// No description provided for @unmatchedPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments not yet applied'**
+  String get unmatchedPayments;
+
+  /// No description provided for @unmatchedBankCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank credits without a customer'**
+  String get unmatchedBankCredits;
+
+  /// No description provided for @unmatchedClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'Open payment claims'**
+  String get unmatchedClaims;
+
+  /// No description provided for @unmatchedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None.'**
+  String get unmatchedNone;
+
+  /// No description provided for @unmatchedUnappliedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{unapplied} of {amount} not applied'**
+  String unmatchedUnappliedOf(String unapplied, String amount);
+
+  /// No description provided for @reportExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get reportExport;
+
+  /// No description provided for @exportsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet files of a report, made in the background. Each file is kept 7 days.'**
+  String get exportsHelp;
+
+  /// No description provided for @exportsReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get exportsReport;
+
+  /// No description provided for @exportsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create export'**
+  String get exportsCreate;
+
+  /// No description provided for @exportsStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Export started'**
+  String get exportsStarted;
+
+  /// No description provided for @exportsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports from this phone'**
+  String get exportsRecent;
+
+  /// No description provided for @exportsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No exports yet.'**
+  String get exportsEmpty;
+
+  /// No description provided for @exportStatusQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get exportStatusQueued;
+
+  /// No description provided for @exportStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Being made'**
+  String get exportStatusRunning;
+
+  /// No description provided for @exportStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get exportStatusReady;
+
+  /// No description provided for @exportStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get exportStatusFailed;
+
+  /// No description provided for @exportStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get exportStatusExpired;
+
+  /// No description provided for @exportDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get exportDownload;
+
+  /// No description provided for @exportRows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row} other{{count} rows}}'**
+  String exportRows(int count);
+
+  /// No description provided for @exportKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept until'**
+  String get exportKept;
+
+  /// No description provided for @exportWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is being made. This page updates by itself.'**
+  String get exportWorking;
+
+  /// No description provided for @exportExpiredHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is no longer kept. Export the report again.'**
+  String get exportExpiredHelp;
+
+  /// No description provided for @exportFailedAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'No file was made: you can no longer export reports.'**
+  String get exportFailedAccess;
+
+  /// No description provided for @exportFailedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be made.'**
+  String get exportFailedHelp;
+
+  /// No description provided for @exportAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Export again'**
+  String get exportAgain;
+
+  /// No description provided for @exportOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file couldn\'t be opened.'**
+  String get exportOpenFailed;
+
+  /// No description provided for @reportsAsOfLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'As of'**
+  String get reportsAsOfLabel;
+
+  /// No description provided for @exportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get exportFile;
+
+  /// No description provided for @remindersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders go by SMS only to customers who agreed to them. Record a customer\'s agreement on their page.'**
+  String get remindersHelp;
+
+  /// No description provided for @remindersQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get remindersQuietHours;
+
+  /// No description provided for @remindersQuietBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders from {start} to {end}'**
+  String remindersQuietBetween(String start, String end);
+
+  /// No description provided for @remindersNoQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'No quiet hours: reminders can go at any time'**
+  String get remindersNoQuiet;
+
+  /// No description provided for @remindersQuietHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders due in quiet hours wait until they end. A customer gets at most one SMS a day.'**
+  String get remindersQuietHelp;
+
+  /// No description provided for @remindersRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get remindersRules;
+
+  /// No description provided for @remindersRuleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get remindersRuleNew;
+
+  /// No description provided for @remindersRulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet. Add one to start sending reminders.'**
+  String get remindersRulesEmpty;
+
+  /// No description provided for @remindersRuleOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get remindersRuleOn;
+
+  /// No description provided for @remindersRuleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get remindersRuleOff;
+
+  /// No description provided for @remindersMinAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when {amount} or more is owed'**
+  String remindersMinAmount(String amount);
+
+  /// No description provided for @reminderOnDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'on the due date'**
+  String get reminderOnDueDate;
+
+  /// No description provided for @reminderDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day before} other{{count} days before}}'**
+  String reminderDaysBefore(int count);
+
+  /// No description provided for @reminderDaysAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day after} other{{count} days after}}'**
+  String reminderDaysAfter(int count);
+
+  /// No description provided for @quietHoursOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep quiet hours'**
+  String get quietHoursOn;
+
+  /// No description provided for @quietHoursFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get quietHoursFrom;
+
+  /// No description provided for @quietHoursUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get quietHoursUntil;
+
+  /// No description provided for @quietHoursSameTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick two different times, or turn quiet hours off.'**
+  String get quietHoursSameTime;
+
+  /// No description provided for @reminderRuleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New reminder rule'**
+  String get reminderRuleNew;
+
+  /// No description provided for @reminderRuleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder rule'**
+  String get reminderRuleEdit;
+
+  /// No description provided for @reminderRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get reminderRuleName;
+
+  /// No description provided for @reminderRuleOffsets.
+  ///
+  /// In en, this message translates to:
+  /// **'Days from the due date'**
+  String get reminderRuleOffsets;
+
+  /// No description provided for @reminderRuleOffsetsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 10, separated by commas. Use minus for days before the due date, like -3, 0, 7, 15.'**
+  String get reminderRuleOffsetsHelp;
+
+  /// No description provided for @reminderRuleOffsetsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 10 whole days from -30 to 365, separated by commas.'**
+  String get reminderRuleOffsetsInvalid;
+
+  /// No description provided for @reminderRuleTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS template ID'**
+  String get reminderRuleTemplate;
+
+  /// No description provided for @reminderRuleTemplateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The DLT-registered template ID from your SMS provider. The message can use customer, amount, invoice, dueDate and business.'**
+  String get reminderRuleTemplateHelp;
+
+  /// No description provided for @reminderRuleTemplateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use only letters, digits, dot, underscore and hyphen.'**
+  String get reminderRuleTemplateInvalid;
+
+  /// No description provided for @reminderRuleMinAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum amount owed'**
+  String get reminderRuleMinAmount;
+
+  /// No description provided for @reminderRuleMinAmountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder goes when less is owed. Leave blank for any amount.'**
+  String get reminderRuleMinAmountHelp;
+
+  /// No description provided for @reminderRuleActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reminders for this rule'**
+  String get reminderRuleActive;
+
+  /// No description provided for @reminderRuleSendsAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you save, reminders for this rule go out in your name while you may send reminders.'**
+  String get reminderRuleSendsAs;
+
+  /// No description provided for @reminderRuleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule saved'**
+  String get reminderRuleSaved;
+
+  /// No description provided for @deliveriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder messages'**
+  String get deliveriesTitle;
+
+  /// No description provided for @deliveriesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What was sent, what is waiting and what was skipped'**
+  String get deliveriesHelp;
+
+  /// No description provided for @deliveriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder messages.'**
+  String get deliveriesEmpty;
+
+  /// No description provided for @deliveryStatusPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get deliveryStatusPlanned;
+
+  /// No description provided for @deliveryStatusHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get deliveryStatusHeld;
+
+  /// No description provided for @deliveryStatusSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get deliveryStatusSending;
+
+  /// No description provided for @deliveryStatusRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying again'**
+  String get deliveryStatusRetrying;
+
+  /// No description provided for @deliveryStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get deliveryStatusSent;
+
+  /// No description provided for @deliveryStatusDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Not delivered'**
+  String get deliveryStatusDead;
+
+  /// No description provided for @deliveryStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get deliveryStatusSkipped;
+
+  /// No description provided for @deliveryReasonQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for quiet hours to end'**
+  String get deliveryReasonQuietHours;
+
+  /// No description provided for @deliveryReasonDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer already got an SMS today'**
+  String get deliveryReasonDailyLimit;
+
+  /// No description provided for @deliveryReasonRuleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule is off'**
+  String get deliveryReasonRuleOff;
+
+  /// No description provided for @deliveryReasonNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever last saved the rule can no longer send reminders'**
+  String get deliveryReasonNoPermission;
+
+  /// No description provided for @deliveryReasonInvoiceClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The invoice is no longer open'**
+  String get deliveryReasonInvoiceClosed;
+
+  /// No description provided for @deliveryReasonPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Already paid'**
+  String get deliveryReasonPaid;
+
+  /// No description provided for @deliveryReasonBelowMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes less than the rule\'s minimum'**
+  String get deliveryReasonBelowMinimum;
+
+  /// No description provided for @deliveryReasonNoConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer hasn\'t agreed to SMS reminders'**
+  String get deliveryReasonNoConsent;
+
+  /// No description provided for @deliveryReasonNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer has no phone number'**
+  String get deliveryReasonNoPhone;
+
+  /// No description provided for @deliveryReasonInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone number isn\'t a valid Indian mobile number'**
+  String get deliveryReasonInvalidPhone;
+
+  /// No description provided for @deliveryAttemptRetryable.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed, will try again'**
+  String get deliveryAttemptRetryable;
+
+  /// No description provided for @deliveryAttemptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get deliveryAttemptFailed;
+
+  /// No description provided for @deliveryPlannedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get deliveryPlannedFor;
+
+  /// No description provided for @deliverySentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get deliverySentAt;
+
+  /// No description provided for @deliveryNextTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Next try'**
+  String get deliveryNextTry;
+
+  /// No description provided for @deliveryProviderStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider status'**
+  String get deliveryProviderStatus;
+
+  /// No description provided for @deliveryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get deliveryError;
+
+  /// No description provided for @deliveryAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No attempts yet} =1{1 attempt} other{{count} attempts}}'**
+  String deliveryAttempts(int count);
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS reminders'**
+  String get consentTitle;
+
+  /// No description provided for @consentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not asked yet: no reminders are sent'**
+  String get consentNone;
+
+  /// No description provided for @consentOptedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed to SMS reminders'**
+  String get consentOptedIn;
+
+  /// No description provided for @consentOptedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Said no: no reminders are sent'**
+  String get consentOptedOut;
+
+  /// No description provided for @consentSourceVerbal.
+  ///
+  /// In en, this message translates to:
+  /// **'Told us'**
+  String get consentSourceVerbal;
+
+  /// No description provided for @consentSourceWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'In writing'**
+  String get consentSourceWritten;
+
+  /// No description provided for @consentSourceApp.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app'**
+  String get consentSourceApp;
+
+  /// No description provided for @consentNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no phone number, so no SMS can go to them.'**
+  String get consentNoPhone;
+
+  /// No description provided for @consentOptIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer agreed'**
+  String get consentOptIn;
+
+  /// No description provided for @consentOptOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reminders'**
+  String get consentOptOut;
+
+  /// No description provided for @consentOptInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer agreed to SMS reminders'**
+  String get consentOptInTitle;
+
+  /// No description provided for @consentHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How did they agree?'**
+  String get consentHow;
+
+  /// No description provided for @consentOptOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop SMS reminders?'**
+  String get consentOptOutTitle;
+
+  /// No description provided for @consentOptOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No more reminders will go to this customer, including ones already planned.'**
+  String get consentOptOutBody;
+
+  /// No description provided for @syncCmdOrderCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New order draft'**
+  String get syncCmdOrderCreate;
+
+  /// No description provided for @syncCmdOrderUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change to an order draft'**
+  String get syncCmdOrderUpdate;
+
+  /// No description provided for @syncCmdDispatchCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New dispatch draft'**
+  String get syncCmdDispatchCreate;
+
+  /// No description provided for @syncCmdDispatchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm a dispatch'**
+  String get syncCmdDispatchConfirm;
+
+  /// No description provided for @syncCmdStockInward.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock inward'**
+  String get syncCmdStockInward;
+
+  /// No description provided for @syncCmdReturnRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a return'**
+  String get syncCmdReturnRecord;
+
+  /// No description provided for @syncCmdReturnInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect a return'**
+  String get syncCmdReturnInspect;
+
+  /// No description provided for @syncCmdVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice command'**
+  String get syncCmdVoice;
+
+  /// No description provided for @syncDependencyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier change to the same record was not accepted.'**
+  String get syncDependencyFailed;
+
+  /// No description provided for @syncOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get syncOnline;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get syncOffline;
+
+  /// No description provided for @syncNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved on this phone yet. It downloads when you\'re online.'**
+  String get syncNotDownloaded;
+
+  /// No description provided for @syncDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone'**
+  String get syncDownloaded;
+
+  /// No description provided for @syncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String syncLastSynced(String time);
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncDownloadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Download again'**
+  String get syncDownloadAgain;
+
+  /// No description provided for @syncDownloadAgainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The copy saved on this phone is replaced with a fresh one. Actions waiting to be sent are kept.'**
+  String get syncDownloadAgainBody;
+
+  /// No description provided for @syncHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders, dispatches, returns, products, customers and godowns are saved on this phone, so you can see them and keep working offline. Stock balances, invoices and payments need a connection.'**
+  String get syncHelp;
+
+  /// No description provided for @syncQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent'**
+  String get syncQueue;
+
+  /// No description provided for @syncQueueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting. Everything done on this phone has reached the server.'**
+  String get syncQueueEmpty;
+
+  /// No description provided for @syncStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get syncStatusPending;
+
+  /// No description provided for @syncStatusHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on an earlier change'**
+  String get syncStatusHeld;
+
+  /// No description provided for @syncStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get syncStatusRejected;
+
+  /// No description provided for @syncStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a look'**
+  String get syncStatusConflict;
+
+  /// No description provided for @syncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get syncRetry;
+
+  /// No description provided for @syncRetryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends it again over the record as it is on the server now.'**
+  String get syncRetryHelp;
+
+  /// No description provided for @syncDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it up'**
+  String get syncDiscard;
+
+  /// No description provided for @syncDiscardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes it from this phone. Nothing of it reaches the server.'**
+  String get syncDiscardHelp;
+
+  /// No description provided for @syncBannerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: showing what is saved on this phone.'**
+  String get syncBannerOffline;
+
+  /// No description provided for @syncBannerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 action waits to be sent.} other{{count} actions wait to be sent.}}'**
+  String syncBannerPending(int count);
+
+  /// No description provided for @syncBannerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 action was not accepted.} other{{count} actions were not accepted.}}'**
+  String syncBannerFailed(int count);
+
+  /// No description provided for @syncPendingChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get syncPendingChip;
+
+  /// No description provided for @syncPendingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone, not yet on the server. It isn\'t done until it syncs.'**
+  String get syncPendingBanner;
+
+  /// No description provided for @syncFailedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept a change made offline. Open sync to deal with it.'**
+  String get syncFailedBanner;
+
+  /// No description provided for @syncQueuedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. It will be sent when you\'re back online.'**
+  String get syncQueuedOffline;
+
+  /// No description provided for @syncNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t saved on this phone. Connect to the internet to see it.'**
+  String get syncNotOnPhone;
+
+  /// No description provided for @syncOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sync'**
+  String get syncOpen;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

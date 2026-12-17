@@ -48,4 +48,85 @@ void main() {
     expect(await db.draft(b, 'd2'), isNull);
     expect(await db.cached(b, 'x'), isNull);
   });
+
+  test('a synced record keeps its local copy over the server copy until it is dropped', () async {
+    await db.putServerRecord(a, 'ORDER', 'o1', '{"v":"server"}', now);
+    await db.putLocalRecord(a, 'ORDER', 'o1', '{"v":"local"}', now);
+    await db.putServerRecord(a, 'ORDER', 'o1', '{"v":"server2"}', now);
+    var row = (await db.record(a, 'ORDER', 'o1'))!;
+    expect((row.serverJson, row.localJson), ('{"v":"server2"}', '{"v":"local"}'));
+    expect(await db.record(b, 'ORDER', 'o1'), isNull);
+
+    // Deleted on the server while a local action waits: the local copy stays.
+    await db.dropServerRecord(a, 'ORDER', 'o1', now);
+    row = (await db.record(a, 'ORDER', 'o1'))!;
+    expect((row.serverJson, row.localJson), (null, '{"v":"local"}'));
+    await db.dropLocalRecord(a, 'ORDER', 'o1', now);
+    expect(await db.record(a, 'ORDER', 'o1'), isNull);
+  });
+
+  test('a reset drops server copies and cursors but keeps unsent local copies', () async {
+    await db.putServerRecord(a, 'PRODUCT', 'p1', '{}', now);
+    await db.putServerRecord(a, 'ORDER', 'o1', '{"v":1}', now);
+    await db.putLocalRecord(a, 'ORDER', 'o1', '{"v":2}', now);
+    await db.putServerRecord(b, 'PRODUCT', 'p1', '{}', now);
+    await db.saveSyncCursor(a, changesCursor: 'c1', snapshotCursor: null, lastSyncedAt: now);
+
+    await db.resetServerRecords(a);
+    expect(await db.records(a, 'PRODUCT'), isEmpty);
+    final order = (await db.record(a, 'ORDER', 'o1'))!;
+    expect((order.serverJson, order.localJson), (null, '{"v":2}'));
+    expect(await db.syncCursor(a), isNull);
+    expect(await db.records(b, 'PRODUCT'), hasLength(1));
+  });
+
+  test('queued commands keep their order, and a refused one can be queued again under a new id', () async {
+    for (final id in ['c-000001', 'c-000002']) {
+      await db.enqueueCommand(a, clientCommandId: id, type: 'STOCK_INWARD', payloadJson: '{}', occurredAt: now);
+    }
+    await db.enqueueCommand(b, clientCommandId: 'c-000003', type: 'STOCK_INWARD', payloadJson: '{}', occurredAt: now);
+    expect([for (final c in await db.queuedCommands(a)) c.clientCommandId], ['c-000001', 'c-000002']);
+
+    await db.markCommand(a, 'c-000001', status: 'CONFLICT', errorCode: 'VERSION_CONFLICT', errorMessage: 'old');
+    await db.requeueCommand(a, 'c-000001', newClientCommandId: 'c-000004', expectedVersion: 3);
+    final first = (await db.queuedCommands(a)).first;
+    expect(
+      (first.clientCommandId, first.status, first.errorCode, first.expectedVersion),
+      ('c-000004', 'PENDING', null, 3),
+    );
+
+    await db.removeCommand(a, 'c-000004');
+    expect(await db.queuedCommands(a), hasLength(1));
+    await db.wipe();
+    expect(await db.queuedCommands(b), isEmpty);
+  });
+
+  test('a version 1 database gains the sync tables and keeps its drafts', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute(
+              'CREATE TABLE drafts (id TEXT NOT NULL PRIMARY KEY, user_id TEXT NOT NULL, business_id TEXT NOT NULL, '
+              'kind TEXT NOT NULL, payload_json TEXT NOT NULL, command_key_json TEXT NULL, created_at INTEGER NOT NULL, '
+              'updated_at INTEGER NOT NULL)',
+            )
+            ..execute(
+              'CREATE TABLE cache_entries (user_id TEXT NOT NULL, business_id TEXT NOT NULL, cache_key TEXT NOT NULL, '
+              'json TEXT NOT NULL, fetched_at INTEGER NOT NULL, PRIMARY KEY (user_id, business_id, cache_key))',
+            )
+            ..execute(
+              "INSERT INTO drafts VALUES ('d1', 'u1', 'b1', 'k', '{}', NULL, '${now.toIso8601String()}', "
+              "'${now.toIso8601String()}')",
+            )
+            ..userVersion = 1;
+        },
+      ),
+    );
+    addTearDown(old.close);
+    expect(await old.draft(a, 'd1'), isNotNull);
+    await old.enqueueCommand(a, clientCommandId: 'c-000001', type: 'STOCK_INWARD', payloadJson: '{}', occurredAt: now);
+    await old.putServerRecord(a, 'GODOWN', 'g1', '{}', now);
+    expect(await old.queuedCommands(a), hasLength(1));
+  });
 }

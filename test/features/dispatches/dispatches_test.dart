@@ -486,6 +486,7 @@ void main() {
     await enter(tester, 'Lux soap', '1');
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Record return'));
     expect(requestBody(h.backend.lastRequest('POST', '/v1/returns')), {
+      'id': null, // the server picks the id; app-chosen ids come with offline sync
       'dispatchId': 'd2',
       'lines': [
         {'dispatchLineId': 'dl2', 'quantity': '1'},

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -72,14 +73,23 @@ class FakeEngine implements SpeechEngine {
   }
 }
 
+/// Behaves like the real recorder: once disposed, it refuses everything.
 class FakeCapture implements AudioCapture {
+  bool disposed = false;
   int starts = 0;
   int discards = 0;
   Float32List samples = Float32List(speechSampleRate * 3);
   final _limit = Completer<void>();
 
   @override
-  Future<void> start() async => starts++;
+  Future<void> start() async {
+    _alive();
+    starts++;
+  }
+
+  void _alive() {
+    if (disposed) throw StateError('Recorder has not yet been created or has already been disposed.');
+  }
 
   @override
   Stream<double> get level => const Stream.empty();
@@ -90,13 +100,19 @@ class FakeCapture implements AudioCapture {
   void hitLimit() => _limit.complete();
 
   @override
-  Future<Float32List> stop() async => samples;
+  Future<Float32List> stop() async {
+    _alive();
+    return samples;
+  }
 
   @override
-  Future<void> discard() async => discards++;
+  Future<void> discard() async {
+    _alive();
+    discards++;
+  }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async => disposed = true;
 }
 
 class FakeMic extends MicPermission {
@@ -185,7 +201,7 @@ Future<Speech> openSpeech(
     backend: backend,
     overrides: [
       speechEngineProvider.overrideWithValue(fakes.$1),
-      audioCaptureProvider.overrideWithValue(fakes.$2),
+      audioCaptureProvider.overrideWithValue(() => fakes.$2),
       micPermissionProvider.overrideWithValue(fakes.$3),
       speechModelStoreProvider.overrideWithValue(fakes.$4),
       onUnmeteredNetworkProvider.overrideWithValue(() async => wifi),
@@ -352,9 +368,12 @@ void main() {
     expect(find.text('Send'), findsOneWidget);
 
     final s = await openSpeech(tester);
+    await tester.tap(find.text('Speak'));
+    await tester.pumpAndSettle();
     s.h.container.read(routerProvider).go(AppFeature.home.path);
     await tester.pumpAndSettle();
     expect(s.engine.releases, greaterThanOrEqualTo(1));
+    expect(s.capture.disposed, isTrue);
   });
 
   testWidgets('speech settings choose a model and delete a download', (tester) async {
@@ -407,6 +426,22 @@ void main() {
       expect(file.readAsBytesSync(), bytes);
       expect(await s.installed(model), isNotNull);
       expect(File('${dir.path}/ggml-test.bin.part').existsSync(), isFalse);
+    });
+
+    test('progress shown on a screen (not sendable to an isolate) does not break the check', () async {
+      final screen = ReceivePort(); // stands in for the State the app's progress callback holds
+      addTearDown(screen.close);
+      final seen = <double>[];
+      final s = store((_) => bytes, []);
+      final file = await s.download(
+        model,
+        onProgress: (p) {
+          screen.hashCode;
+          seen.add(p);
+        },
+      );
+      expect(file.readAsBytesSync(), bytes);
+      expect(seen.last, 1.0);
     });
 
     test('a file that does not match its checksum is deleted, never installed', () async {

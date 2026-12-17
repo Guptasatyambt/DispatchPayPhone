@@ -6,6 +6,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 @JsonEnum()
 enum InvoiceSummaryStatus {
+  @JsonValue('PRICE_PENDING')
+  pricePending('PRICE_PENDING'),
   @JsonValue('OPEN')
   open('OPEN'),
   @JsonValue('SETTLED')

@@ -96,8 +96,7 @@ class SpeechModelStore {
         onReceiveProgress: (received, _) => onProgress?.call(((have + received) / model.bytes).clamp(0, 1)),
       );
     }
-    final path = part.path;
-    final digest = await Isolate.run(() async => (await sha256.bind(File(path).openRead()).first).toString());
+    final digest = await _sha256Of(part.path);
     if (digest != model.sha256) {
       await part.delete();
       throw const ModelChecksumMismatch();
@@ -111,3 +110,9 @@ class SpeechModelStore {
     }
   }
 }
+
+/// SHA-256 of a file, read on another isolate. Kept apart from [SpeechModelStore.download]:
+/// a closure there would share its scope, so the isolate would be sent the
+/// download's progress callback too, which holds the screen and cannot be sent.
+Future<String> _sha256Of(String path) =>
+    Isolate.run(() async => (await sha256.bind(File(path).openRead()).first).toString());

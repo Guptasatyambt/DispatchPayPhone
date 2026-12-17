@@ -1,14 +1,19 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/decimal_wire.dart';
 import '../../../core/api/generated/models/credit_ref.dart';
 import '../../../core/api/generated/models/dispatch_link_view.dart';
 import '../../../core/api/generated/models/invoice_charge_view.dart';
+import '../../../core/api/generated/models/invoice_line_view.dart';
 import '../../../core/api/generated/models/invoice_view.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/format/local_date.dart';
+import '../../../core/format/money.dart';
+import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
@@ -16,9 +21,11 @@ import '../../allocations/presentation/allocations_screen.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
+import '../../notifications/data/notifications_repository.dart';
 import '../data/receivables_repository.dart';
 import 'credit_detail_screen.dart';
 import 'credit_editor_screen.dart';
+import 'price_invoice_screen.dart';
 import 'receivable_texts.dart';
 import 'statement_screen.dart';
 
@@ -92,6 +99,21 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     if (mounted) _reload();
   }
 
+  Future<void> _addPrices(InvoiceView invoice) async {
+    final l10n = context.l10n;
+    final priced = await pushPage<InvoiceView>(context, PriceInvoiceScreen(invoice: invoice));
+    if (priced == null || !mounted) return;
+    _reload();
+    // Pricing resolves the invoice's price notifications.
+    ref.invalidate(unreadNotificationsProvider);
+    final owed = priced.status?.json != InvoiceStatus.pricePending;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(owed ? l10n.invoiceNowOwed(priced.number ?? '') : l10n.invoicePricesSaved)),
+      );
+  }
+
   Future<void> _openCredit(CreditRef credit) async {
     final kind = CreditKind.fromJson(credit.kind);
     if (kind == null || credit.id == null) return;
@@ -126,6 +148,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
           child: _InvoiceBody(
             invoice: value,
             onResolveReview: holds(ref, 'INVOICE_MANAGE') && !_busy ? () => _resolveReview(value) : null,
+            onAddPrices: holds(ref, 'INVOICE_MANAGE') && !_busy ? () => _addPrices(value) : null,
             onOpenDispatch: holds(ref, 'DISPATCH_READ')
                 ? (id) => pushPage<void>(context, DispatchDetailScreen(dispatchId: id))
                 : null,
@@ -176,12 +199,16 @@ class _InvoiceBody extends StatelessWidget {
     required this.invoice,
     required this.onOpenCredit,
     this.onResolveReview,
+    this.onAddPrices,
     this.onOpenDispatch,
     this.onOpenPayments,
   });
 
   final InvoiceView invoice;
   final VoidCallback? onResolveReview;
+
+  /// Opens the pricing of an invoice waiting for prices.
+  final VoidCallback? onAddPrices;
   final ValueChanged<String>? onOpenDispatch;
   final ValueChanged<CreditRef> onOpenCredit;
 
@@ -202,6 +229,8 @@ class _InvoiceBody extends StatelessWidget {
     final date = LocalDate.tryParse(invoice.invoiceDate);
     final due = LocalDate.tryParse(invoice.dueDate);
     final needsReview = invoice.reviewStatus?.json == ReviewStatus.needsReview;
+    final pricePending = invoice.status?.json == InvoiceStatus.pricePending;
+    final lines = invoice.lines ?? const <InvoiceLineView>[];
     final bold = theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
     String day(DateTime at) => LocalDate.fromDateTime(at.toLocal()).format(locale);
 
@@ -213,6 +242,27 @@ class _InvoiceBody extends StatelessWidget {
           subtitle: invoice.source == null ? null : Text(invoiceSourceLabel(l10n, invoice.source?.json)),
           trailing: StatusChip(label: state, tone: tone),
         ),
+        if (pricePending)
+          Card(
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            color: theme.colorScheme.tertiaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.invoicePricePendingTitle, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(l10n.invoicePricePendingBody(invoice.unpricedLines ?? 0), style: theme.textTheme.bodySmall),
+                  if (onAddPrices != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(onPressed: onAddPrices, child: Text(l10n.invoiceAddPrices)),
+                    ),
+                ],
+              ),
+            ),
+          ),
         if (needsReview)
           Card(
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -239,10 +289,15 @@ class _InvoiceBody extends StatelessWidget {
         if (date != null) DetailRow(l10n.invoiceDate, Text(date.format(locale))),
         if (due != null) DetailRow(l10n.invoiceDueDate, Text(due.format(locale))),
         if (invoice.note != null) DetailRow(l10n.stockNote, Text(invoice.note!)),
+        if (lines.isNotEmpty) ...[
+          SectionHeader(l10n.stockProducts),
+          for (final line in lines) InvoiceLineTile(line: line),
+        ],
         SectionHeader(l10n.orderTotals),
         DetailRow(l10n.invoiceGoods, MoneyText(invoice.goodsAmount ?? 0)),
         if ((invoice.discountAmount ?? 0) != 0)
           DetailRow(l10n.orderDiscount, MoneyText(-(invoice.discountAmount ?? 0))),
+        if ((invoice.taxAmount ?? 0) != 0) DetailRow(l10n.orderTax, MoneyText(invoice.taxAmount ?? 0)),
         for (final charge in invoice.charges ?? const <InvoiceChargeView>[])
           DetailRow(charge.label ?? '', MoneyText(charge.amount ?? 0)),
         DetailRow(l10n.orderTotal, MoneyText(invoice.totalAmount ?? 0, style: bold)),
@@ -252,7 +307,8 @@ class _InvoiceBody extends StatelessWidget {
           DetailRow(l10n.adjustmentsTab, MoneyText(-(invoice.adjustedAmount ?? 0))),
         if ((invoice.allocatedAmount ?? 0) != 0)
           DetailRow(l10n.invoicePaid, MoneyText(-(invoice.allocatedAmount ?? 0))),
-        DetailRow(l10n.invoiceOutstanding, MoneyText(invoice.outstandingAmount ?? 0, style: bold)),
+        // Nothing is owed while prices are missing.
+        if (!pricePending) DetailRow(l10n.invoiceOutstanding, MoneyText(invoice.outstandingAmount ?? 0, style: bold)),
         if (onOpenPayments != null)
           ListTile(
             leading: const Icon(Icons.call_split_outlined),
@@ -279,6 +335,43 @@ class _InvoiceBody extends StatelessWidget {
         if (invoice.id != null)
           AuditTimeline(resourceId: invoice.id!, title: invoiceTitle(l10n, invoice.number, invoice.kind?.json)),
       ],
+    );
+  }
+}
+
+/// One product line of an invoice DispatchPay issued: quantity, price,
+/// discount and tax, and its total, or that it has no price yet.
+class InvoiceLineTile extends StatelessWidget {
+  const InvoiceLineTile({super.key, required this.line});
+
+  final InvoiceLineView line;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final quantity = line.quantity.toDecimalOrNull();
+    final quantityText = quantity == null ? line.quantity ?? '' : Quantity.format(quantity, locale: locale);
+    final price = line.unitPrice;
+    String percent(String? wire) => wire.toDecimalOrNull()?.toString() ?? '0';
+    final hasRates =
+        (line.discountPercent.toDecimalOrNull() ?? Decimal.zero) != Decimal.zero ||
+        (line.taxRate.toDecimalOrNull() ?? Decimal.zero) != Decimal.zero;
+    return ListTile(
+      title: Text(line.productName ?? line.sku ?? ''),
+      subtitle: Text(
+        [
+          if (price == null)
+            '$quantityText ${line.unit ?? ''} · ${l10n.invoiceLineNoPrice}'
+          else
+            l10n.invoiceLineQuantityPrice(quantityText, line.unit ?? '', Money.format(price, locale: locale)),
+          if (hasRates) l10n.invoiceLineRates(percent(line.discountPercent), percent(line.taxRate)),
+        ].join('\n'),
+      ),
+      trailing: line.totalAmount == null
+          ? Icon(Icons.error_outline, color: theme.colorScheme.tertiary)
+          : MoneyText(line.totalAmount!),
     );
   }
 }

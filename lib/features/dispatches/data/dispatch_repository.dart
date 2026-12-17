@@ -8,6 +8,7 @@ import '../../../core/api/generated/models/create_dispatch_request.dart';
 import '../../../core/api/generated/models/dispatch_cancel_request.dart';
 import '../../../core/api/generated/models/dispatch_confirm_request.dart';
 import '../../../core/api/generated/models/dispatch_line_request.dart';
+import '../../../core/api/generated/models/dispatch_line_view.dart';
 import '../../../core/api/generated/models/dispatch_settings.dart';
 import '../../../core/api/generated/models/dispatch_summary.dart';
 import '../../../core/api/generated/models/dispatch_view.dart';
@@ -21,6 +22,8 @@ import '../../../core/api/generated/models/reverse_line_request.dart';
 import '../../../core/api/generated/models/reverse_request.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/format/local_date.dart';
+import '../../../core/sync/offline_reader.dart';
+import '../../../core/sync/sync_store.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/tenancy/selected_business.dart';
 import '../../../core/ui/paged_list.dart';
@@ -139,24 +142,44 @@ class DispatchDetails {
 /// business's window) or goods come back as a return, restocked only after
 /// inspection. Commands carry an `Idempotency-Key`; changes carry `version`.
 class DispatchRepository {
-  DispatchRepository(this._api);
+  DispatchRepository(this._api, {OfflineReader? offline}) : _offline = offline;
 
   final M07DispatchReturnsClient _api;
 
+  /// Reads from the phone's copy when the server can't be reached.
+  final OfflineReader? _offline;
+
+  Future<T> _read<T>(Future<T> Function() fetch, Future<T?> Function(OfflineStore store) local) =>
+      _offline?.read(fetch, local) ?? fetch();
+
   static const pageSize = 30;
 
-  Future<PageChunk<DispatchSummary>> dispatches(String? next, {List<String>? statuses, String? query}) async {
-    final q = query?.trim();
-    final result = await _api.dispatchList(
-      size: pageSize,
-      cursor: next,
-      status: statuses == null || statuses.isEmpty ? null : [statuses.join(',')],
-      q: q == null || q.isEmpty ? null : q,
-    );
-    return PageChunk.fromCursor(result.items ?? const [], nextCursor: result.nextCursor);
-  }
+  Future<PageChunk<DispatchSummary>> dispatches(String? next, {List<String>? statuses, String? query}) => _read(
+    () async {
+      final q = query?.trim();
+      final result = await _api.dispatchList(
+        size: pageSize,
+        cursor: next,
+        status: statuses == null || statuses.isEmpty ? null : [statuses.join(',')],
+        q: q == null || q.isEmpty ? null : q,
+      );
+      return PageChunk.fromCursor(result.items ?? const [], nextCursor: result.nextCursor);
+    },
+    (store) async => localPage([
+      for (final d in newestFirst(await store.all(SyncType.dispatch), 'createdAt'))
+        if ((statuses == null || statuses.isEmpty || statuses.contains(d['status'])) &&
+            matchesQuery(query, [d['number'], d['orderNumber'], nameOf(d['customer'])]))
+          DispatchSummary.fromJson({...d, 'lineCount': (d['lines'] as List?)?.length ?? 0}),
+    ]),
+  );
 
-  Future<DispatchView> dispatch(String id) => _api.dispatchGet(id: id);
+  Future<DispatchView> dispatch(String id) => _read(
+    () => _api.dispatchGet(id: id),
+    (store) async => switch (await store.one(SyncType.dispatch, id)) {
+      final json? => DispatchView.fromJson(json),
+      null => null,
+    },
+  );
 
   /// A dispatch that is not for an order.
   Future<DispatchView> createDirect({
@@ -165,7 +188,11 @@ class DispatchRepository {
     required List<DispatchLineDraft> lines,
     required DispatchDetails details,
     required CommandKey key,
-  }) {
+  }) async {
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      return _createDirectOffline(store, customerId: customerId, godownId: godownId, lines: lines, details: details);
+    }
     final body = CreateDispatchRequest(
       customerId: customerId,
       godownId: godownId,
@@ -206,7 +233,20 @@ class DispatchRepository {
 
   /// Posts the stock movements; nothing is posted when stock or the order's
   /// remaining quantity falls short.
-  Future<DispatchView> confirm(DispatchView dispatch, CommandKey key) {
+  Future<DispatchView> confirm(DispatchView dispatch, CommandKey key) async {
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      // Not shown as confirmed: stock is only checked once the server has it.
+      await store.queue(
+        type: SyncCommandType.dispatchConfirm,
+        payload: {'dispatchId': dispatch.id},
+        expectedVersion: dispatch.version,
+        target: (SyncType.dispatch, dispatch.id!),
+        label: dispatch.number ?? dispatch.customer?.name ?? '',
+      );
+      _offline!.queued();
+      return dispatch;
+    }
     final body = DispatchConfirmRequest(version: dispatch.version!);
     return _api.dispatchConfirm(
       id: dispatch.id!,
@@ -255,16 +295,29 @@ class DispatchRepository {
     return _api.dispatchUpdateSettings(body: body, idempotencyKey: key.keyFor(['settings', body]));
   }
 
-  Future<PageChunk<ReturnSummary>> returns(String? next, {List<String>? statuses}) async {
-    final result = await _api.returnList(
-      size: pageSize,
-      cursor: next,
-      status: statuses == null || statuses.isEmpty ? null : [statuses.join(',')],
-    );
-    return PageChunk.fromCursor(result.items ?? const [], nextCursor: result.nextCursor);
-  }
+  Future<PageChunk<ReturnSummary>> returns(String? next, {List<String>? statuses}) => _read(
+    () async {
+      final result = await _api.returnList(
+        size: pageSize,
+        cursor: next,
+        status: statuses == null || statuses.isEmpty ? null : [statuses.join(',')],
+      );
+      return PageChunk.fromCursor(result.items ?? const [], nextCursor: result.nextCursor);
+    },
+    (store) async => localPage([
+      for (final r in newestFirst(await store.all(SyncType.returned), 'receivedAt'))
+        if (statuses == null || statuses.isEmpty || statuses.contains(r['status']))
+          ReturnSummary.fromJson({...r, 'lineCount': (r['lines'] as List?)?.length ?? 0}),
+    ]),
+  );
 
-  Future<ReturnView> returnOf(String id) => _api.returnGet(id: id);
+  Future<ReturnView> returnOf(String id) => _read(
+    () => _api.returnGet(id: id),
+    (store) async => switch (await store.one(SyncType.returned, id)) {
+      final json? => ReturnView.fromJson(json),
+      null => null,
+    },
+  );
 
   /// Records goods received back; no stock moves until inspection.
   Future<ReturnView> recordReturn(
@@ -273,7 +326,11 @@ class DispatchRepository {
     String? note,
     String? creditNoteDecision,
     required CommandKey key,
-  }) {
+  }) async {
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      return _recordReturnOffline(store, dispatch, quantities, _blankToNull(note), creditNoteDecision);
+    }
     final body = RecordReturnRequest(
       dispatchId: dispatch.id!,
       note: _blankToNull(note),
@@ -291,7 +348,32 @@ class DispatchRepository {
     String? note,
     String? creditNoteDecision,
     required CommandKey key,
-  }) {
+  }) async {
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      // Nothing is restocked until the server has the inspection.
+      await store.queue(
+        type: SyncCommandType.returnInspect,
+        payload: {
+          'returnId': returned.id,
+          'note': _blankToNull(note),
+          'creditNoteDecision': creditNoteDecision,
+          'lines': [
+            for (final e in lines.entries)
+              {
+                'returnLineId': e.key,
+                'restockQuantity': e.value.restock.toWire(),
+                'writeOffReason': e.value.writeOffReason,
+              },
+          ],
+        },
+        expectedVersion: returned.version,
+        target: (SyncType.returned, returned.id!),
+        label: returned.number ?? returned.customer?.name ?? '',
+      );
+      _offline!.queued();
+      return returned;
+    }
     final body = InspectRequest(
       version: returned.version!,
       note: _blankToNull(note),
@@ -318,8 +400,121 @@ class DispatchRepository {
   }
 }
 
+extension on DispatchRepository {
+  /// A direct dispatch made offline: the app chooses its id.
+  Future<DispatchView> _createDirectOffline(
+    OfflineStore store, {
+    required String customerId,
+    required String godownId,
+    required List<DispatchLineDraft> lines,
+    required DispatchDetails details,
+  }) async {
+    final id = newClientId();
+    final customer = await store.one(SyncType.customer, customerId);
+    final godown = await store.one(SyncType.godown, godownId);
+    final now = store.now().toUtc().toIso8601String();
+    final local = <String, Object?>{
+      ...details.toJson(),
+      'id': id,
+      'status': 'DRAFT',
+      'customer': {'id': customerId, 'name': customer?['name']},
+      'godownId': godownId,
+      'godownName': godown?['name'],
+      'lines': [
+        for (final (i, l) in lines.indexed)
+          if (await store.one(SyncType.product, l.productId ?? '') case final product)
+            {
+              'id': 'local-${i + 1}',
+              'line': i + 1,
+              'productId': l.productId,
+              'productName': product?['name'],
+              'sku': product?['sku'],
+              'baseUnit': product?['baseUnit'],
+              'unit': l.unit ?? product?['baseUnit'],
+              'quantity': l.quantity.toWire(),
+            },
+      ],
+      'version': 0,
+      'createdAt': now,
+      'updatedAt': now,
+    };
+    await store.queue(
+      type: SyncCommandType.dispatchDraftCreate,
+      payload: {
+        ...details.toJson(),
+        'id': id,
+        'customerId': customerId,
+        'godownId': godownId,
+        'lines': [for (final l in lines) l.toRequest().toJson()],
+      },
+      target: (SyncType.dispatch, id),
+      local: local,
+      label: customer?['name']?.toString() ?? '',
+    );
+    _offline!.queued();
+    return DispatchView.fromJson(local);
+  }
+
+  /// A return recorded offline: shown as received, restocking nothing.
+  Future<ReturnView> _recordReturnOffline(
+    OfflineStore store,
+    DispatchView dispatch,
+    Map<String, Decimal> quantities,
+    String? note,
+    String? creditNoteDecision,
+  ) async {
+    final id = newClientId();
+    final now = store.now().toUtc().toIso8601String();
+    final byId = {for (final l in dispatch.lines ?? const <DispatchLineView>[]) l.id: l};
+    final local = <String, Object?>{
+      'id': id,
+      'status': ReturnStatus.received,
+      'customer': jsonOf(dispatch.customer?.toJson()),
+      'dispatch': {'id': dispatch.id, 'number': dispatch.number},
+      'godownId': dispatch.godownId,
+      'godownName': dispatch.godownName,
+      'note': note,
+      'creditNoteDecision': creditNoteDecision,
+      'receivedAt': now,
+      'lines': [
+        for (final (i, e) in quantities.entries.indexed)
+          {
+            'id': 'local-${i + 1}',
+            'line': i + 1,
+            'dispatchLineId': e.key,
+            'productId': byId[e.key]?.productId,
+            'productName': byId[e.key]?.productName,
+            'sku': byId[e.key]?.sku,
+            'baseUnit': byId[e.key]?.baseUnit,
+            'unit': byId[e.key]?.unit,
+            'quantity': e.value.toWire(),
+          },
+      ],
+      'version': 0,
+      'updatedAt': now,
+    };
+    await store.queue(
+      type: SyncCommandType.returnRecord,
+      payload: {
+        'id': id,
+        'dispatchId': dispatch.id,
+        'note': note,
+        'creditNoteDecision': creditNoteDecision,
+        'lines': [
+          for (final e in quantities.entries) {'dispatchLineId': e.key, 'quantity': e.value.toWire()},
+        ],
+      },
+      target: (SyncType.returned, id),
+      local: local,
+      label: dispatch.number ?? dispatch.customer?.name ?? '',
+    );
+    _offline!.queued();
+    return ReturnView.fromJson(local);
+  }
+}
+
 final dispatchRepositoryProvider = Provider<DispatchRepository>(
-  (ref) => DispatchRepository(ref.watch(apiProvider).m07DispatchReturns),
+  (ref) => DispatchRepository(ref.watch(apiProvider).m07DispatchReturns, offline: ref.watch(offlineReaderProvider)),
 );
 
 /// One dispatch, reloaded for each business.

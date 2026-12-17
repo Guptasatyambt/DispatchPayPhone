@@ -6,8 +6,10 @@ import '../data/receivables_repository.dart';
 String invoiceTitle(AppLocalizations l10n, String? number, String? kind) =>
     number ?? (kind == InvoiceKind.openingBalance ? l10n.customerOpeningBalance : l10n.creditInvoice);
 
-/// The invoice's state, most pressing first: needs review, overdue, open or settled.
+/// The invoice's state, most pressing first: needs prices, needs review,
+/// overdue, open or settled.
 (String, StatusTone) invoiceState(AppLocalizations l10n, {String? status, bool? overdue, String? reviewStatus}) {
+  if (status == InvoiceStatus.pricePending) return (l10n.invoicesFilterPricePending, StatusTone.warning);
   if (reviewStatus == ReviewStatus.needsReview) return (l10n.invoicesFilterReview, StatusTone.warning);
   if (status == InvoiceStatus.settled) return (l10n.invoicesFilterSettled, StatusTone.success);
   if (overdue ?? false) return (l10n.invoicesFilterOverdue, StatusTone.danger);
@@ -18,6 +20,8 @@ String invoiceSourceLabel(AppLocalizations l10n, String? source) => switch (sour
   'MANUAL' => l10n.invoiceSourceManual, // l10n-ignore
   'EXTERNAL' => l10n.invoiceSourceExternal, // l10n-ignore
   'IMPORTED' => l10n.invoiceSourceImported, // l10n-ignore
+  'DISPATCH' => l10n.invoiceSourceDispatch, // l10n-ignore
+  'ISSUED' => l10n.invoiceSourceIssued, // l10n-ignore
   _ => source ?? '',
 };
 

@@ -12,6 +12,7 @@ import '../../../core/errors/failure_messages.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../master_data/presentation/common.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_texts.dart';
 
@@ -122,6 +123,7 @@ class _InspectScreenState extends ConsumerState<InspectScreen> {
             key: _key,
           );
       _key.reset();
+      if (mounted) await noticeIfQueued(ref, context, widget.returned.id);
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (!outcomeUnknown(error)) _key.reset();
@@ -223,6 +225,11 @@ class _InspectScreenState extends ConsumerState<InspectScreen> {
             ],
             onChanged: _busy ? null : (d) => setState(() => _creditNote = d ?? CreditNoteDecision.pending),
           ),
+          if (_creditNote == CreditNoteDecision.required)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l10n.inspectCreditNoteAuto, style: Theme.of(context).textTheme.bodySmall),
+            ),
           gap,
           TextField(
             controller: _note,

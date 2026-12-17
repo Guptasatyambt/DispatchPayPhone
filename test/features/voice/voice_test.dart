@@ -309,4 +309,161 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New order'), findsOneWidget);
   });
+
+  testWidgets('a customer not found can be added, then the command is read again', (tester) async {
+    final voice = FakeVoice();
+    final backend = FakeBackend(memberships: [membership('b1', 'Sharma Traders')])
+      ..onRequest = (o) async {
+        switch ((o.method, o.path)) {
+          case ('GET', '/v1/voice-commands/v1'):
+            final answer = await voice.handle(o);
+            // The backend knows no one called Upendra.
+            final proposal = voice.commands['v1']!['proposal'] as Map<String, Object?>?;
+            proposal?['openItems'] = [
+              {
+                'field': 'customer',
+                'kind': 'PICK',
+                'mention': 'Upendra',
+                'reason': 'NOT_FOUND',
+                'candidates': <Object>[],
+              },
+            ];
+            return answer;
+          case ('POST', '/v1/customers'):
+            final body = requestBody(o);
+            return FakeResponse(201, {'id': 'c9', 'username': body['username'], 'name': body['name'], 'version': 0});
+          case ('GET', '/v1/voice-commands/v2'):
+            // Read again, the new customer is found.
+            return FakeResponse(200, {
+              ...voice.commands['v2']!,
+              'status': 'READY_TO_CONFIRM',
+              'intent': 'CREATE_ORDER',
+              'proposal': {
+                'revision': 1,
+                'hash': 'h1',
+                'intent': 'CREATE_ORDER',
+                'readyToConfirm': true,
+                'slots': {
+                  'customer': {'label': 'Upendra Kumar', 'value': 'c9'},
+                },
+                'openItems': <Object>[],
+              },
+            });
+        }
+        return voice.handle(o);
+      };
+    final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
+    h.container.read(routerProvider).go(AppFeature.voiceCommands.path);
+    await tester.pumpAndSettle();
+    await send(tester, 'Upendra ko 10 bag DAP bhejna');
+
+    // Nothing to pick, so no Answer button: the way forward is adding the customer.
+    expect(find.text('Save answers'), findsNothing);
+    await reveal(tester, find.text('Add this customer'));
+    expect(find.text('No match found in your records.'), findsOneWidget);
+    await tester.tap(find.text('Add this customer'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Upendra'), findsOneWidget, reason: 'the heard name is filled in');
+    await tester.enterText(find.widgetWithText(TextField, 'Upendra'), 'Upendra Kumar');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Username'), 'upendra');
+    await tester.scrollUntilVisible(find.text('Save'), 100, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(requestBody(h.backend.lastRequest('POST', '/v1/customers'))['name'], 'Upendra Kumar');
+
+    await reveal(tester, find.text('Added Upendra Kumar. Read the command again so it uses it.'));
+    await tester.tap(find.text('Read again'));
+    await tester.pumpAndSettle();
+    expect(h.backend.lastRequest('POST', '/v1/voice-commands/v1/cancel'), isNotNull);
+    final sent = h.backend.requests.where((r) => r.path == '/v1/voice-commands').toList();
+    expect(sent, hasLength(2));
+    expect(requestBody(sent[1])['transcript'], 'Upendra ko 10 bag DAP bhejna');
+    expect(requestBody(sent[1])['clientOperationId'], isNot(requestBody(sent[0])['clientOperationId']));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Upendra Kumar'), findsOneWidget);
+    expect(find.text('Confirm'), findsOneWidget);
+  });
+
+  testWidgets('a member who cannot add customers is told to ask the owner', (tester) async {
+    final voice = FakeVoice();
+    final backend =
+        FakeBackend(
+            memberships: [membership('b1', 'Sharma Traders', role: 'WORKER')],
+            workerPermissions: {
+              'b1': ['VOICE_COMMAND_USE'],
+            },
+          )
+          ..onRequest = (o) async {
+            final answer = await voice.handle(o);
+            if (o.method == 'GET') {
+              (voice.commands['v1']!['proposal'] as Map<String, Object?>?)?['openItems'] = [
+                {'field': 'items[0].product', 'kind': 'RESTATE', 'mention': 'sobori', 'reason': 'NOT_FOUND'},
+              ];
+            }
+            return answer;
+          };
+    final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
+    h.container.read(routerProvider).go(AppFeature.voiceCommands.path);
+    await tester.pumpAndSettle();
+    await send(tester, 'Upendra ko sobori bhejna');
+    await reveal(tester, find.text('Ask the owner to add it, then send the command again.'));
+    expect(find.text('Add this product'), findsNothing);
+  });
+
+  /// Opens the voice screen with the backend's open items replaced by [items].
+  Future<(AppHarness, FakeVoice)> openWithItems(WidgetTester tester, List<Map<String, Object?>> items) async {
+    final voice = FakeVoice();
+    final backend = FakeBackend(memberships: [membership('b1', 'Sharma Traders', role: 'OWNER')])
+      ..onRequest = (o) async {
+        final answer = await voice.handle(o);
+        final proposal = voice.commands['v1']?['proposal'] as Map<String, Object?>?;
+        if (o.method == 'GET' && proposal?['revision'] == 1) proposal!['openItems'] = items;
+        return answer;
+      };
+    final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
+    h.container.read(routerProvider).go(AppFeature.voiceCommands.path);
+    await tester.pumpAndSettle();
+    return (h, voice);
+  }
+
+  testWidgets('a missing date is picked on a calendar and sent as yyyy-MM-dd', (tester) async {
+    final (h, _) = await openWithItems(tester, [
+      {'field': 'requestedDate', 'kind': 'VALUE', 'reason': 'MISSING'},
+    ]);
+    await send(tester, 'Sharma ji ko 10 carton Lux bhejna');
+    await reveal(tester, find.byIcon(Icons.calendar_today_outlined));
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save answers'));
+    await tester.pumpAndSettle();
+    final clarify = requestBody(h.backend.lastRequest('POST', '/v1/voice-commands/v1/clarifications'));
+    final answer = (clarify['answers']! as List).single as Map<String, Object?>;
+    expect(answer['field'], 'requestedDate');
+    expect(answer['value'], matches(RegExp(r'^\d{4}-\d{2}-20$')));
+  });
+
+  testWidgets('no items heard offers to edit the words and send again', (tester) async {
+    final (h, _) = await openWithItems(tester, [
+      {'field': 'items', 'kind': 'RESTATE', 'reason': 'MISSING'},
+    ]);
+    await send(tester, 'Sharma ji ko kal bhejna');
+    await reveal(tester, find.textContaining('No items were heard.'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Edit and send again'));
+    await tester.pumpAndSettle();
+    expect(h.backend.lastRequest('POST', '/v1/voice-commands/v1/cancel'), isNotNull);
+    expect(find.widgetWithText(TextField, 'Sharma ji ko kal bhejna'), findsOneWidget);
+  });
+
+  testWidgets('several matches also offer to add the one that is missing', (tester) async {
+    await openVoice(tester);
+    await send(tester, 'Sharma ji ko 10 carton Lux kal bhejna');
+    await reveal(tester, find.text('Not in the list? Add the customer'));
+    await tester.tap(find.text('Not in the list? Add the customer'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Sharma ji'), findsOneWidget);
+  });
 }

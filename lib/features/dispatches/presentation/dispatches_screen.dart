@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_detail_screen.dart';
 import 'dispatch_editor_screen.dart';
@@ -127,8 +128,9 @@ class DispatchTile extends StatelessWidget {
       onTap: onTap,
       leading: const Icon(Icons.local_shipping_outlined),
       title: Text(dispatch.customer?.name ?? ''),
-      subtitle: Text(
-        [
+      subtitle: PendingSyncSubtitle(
+        recordId: dispatch.id,
+        text: [
           dispatchTitle(l10n, dispatch.number),
           dispatch.orderNumber == null ? l10n.dispatchDirect : l10n.dispatchForOrder(dispatch.orderNumber!),
           ?dispatch.godownName,

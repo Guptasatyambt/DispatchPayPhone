@@ -15,9 +15,12 @@ import 'common.dart';
 /// the backend never changes it, so stock history keeps its meaning.
 /// Pops with the saved [ProductDetail].
 class ProductFormScreen extends ConsumerStatefulWidget {
-  const ProductFormScreen({super.key, this.existing});
+  const ProductFormScreen({super.key, this.existing, this.initialName});
 
   final ProductDetail? existing;
+
+  /// For a new one: the name to start from (e.g. what a voice command heard).
+  final String? initialName;
 
   @override
   ConsumerState<ProductFormScreen> createState() => _ProductFormScreenState();
@@ -26,7 +29,7 @@ class ProductFormScreen extends ConsumerStatefulWidget {
 class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _form = GlobalKey<FormState>();
   late final _sku = TextEditingController(text: widget.existing?.sku);
-  late final _name = TextEditingController(text: widget.existing?.name);
+  late final _name = TextEditingController(text: widget.existing?.name ?? widget.initialName);
   late final _brand = TextEditingController(text: widget.existing?.brand);
   late final _packSize = TextEditingController(text: widget.existing?.packSize);
   late final _price = TextEditingController(

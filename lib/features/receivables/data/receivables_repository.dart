@@ -1,17 +1,25 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/api/decimal_wire.dart';
 import '../../../core/api/generated/clients/m08_invoices_receivables_client.dart';
+import '../../../core/api/generated/models/create_invoice_request.dart';
 import '../../../core/api/generated/models/credit_adjustment_request.dart';
+import '../../../core/api/generated/models/credit_note_line_price_request.dart';
+import '../../../core/api/generated/models/credit_note_reprice_request.dart';
 import '../../../core/api/generated/models/credit_note_request.dart';
 import '../../../core/api/generated/models/credit_view.dart';
 import '../../../core/api/generated/models/decision_request.dart';
 import '../../../core/api/generated/models/invoice_charge_request.dart';
+import '../../../core/api/generated/models/invoice_line_price_request.dart';
 import '../../../core/api/generated/models/invoice_request.dart';
 import '../../../core/api/generated/models/invoice_suggestion.dart';
 import '../../../core/api/generated/models/invoice_summary.dart';
 import '../../../core/api/generated/models/invoice_view.dart';
+import '../../../core/api/generated/models/issue_line_request.dart';
 import '../../../core/api/generated/models/link_request.dart';
+import '../../../core/api/generated/models/price_invoice_request.dart';
 import '../../../core/api/generated/models/resolve_review_request.dart';
 import '../../../core/api/generated/models/statement.dart';
 import '../../../core/api/idempotency.dart';
@@ -19,11 +27,35 @@ import '../../../core/format/local_date.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/tenancy/selected_business.dart';
 import '../../../core/ui/paged_list.dart';
+import '../../orders/data/order_repository.dart';
 
-/// Invoice statuses: open while something is outstanding.
+/// Invoice statuses: open while something is outstanding. A price-pending
+/// invoice (from a dispatch or issued by hand, with a line still unpriced) is
+/// owed nowhere until every line has a price.
 abstract final class InvoiceStatus {
+  static const pricePending = 'PRICE_PENDING';
   static const open = 'OPEN';
   static const settled = 'SETTLED';
+}
+
+/// Where an invoice came from. DispatchPay issues [dispatch] invoices when a
+/// dispatch is confirmed and [issued] ones entered by hand; the others keep
+/// their own numbers.
+abstract final class InvoiceSource {
+  static const dispatch = 'DISPATCH';
+  static const issued = 'ISSUED';
+  static const manual = 'MANUAL';
+  static const external = 'EXTERNAL';
+  static const imported = 'IMPORTED';
+
+  /// Whether DispatchPay issued it (so it has product lines and can be priced).
+  static bool isOwn(String? source) => source == dispatch || source == issued;
+}
+
+/// Where a credit note came from: entered by hand, or built from an inspected return.
+abstract final class CreditSource {
+  static const manual = 'MANUAL';
+  static const returned = 'RETURN';
 }
 
 /// An invoice proper, or a customer's opening balance kept as one.
@@ -124,11 +156,60 @@ class ExternalInvoice {
   );
 }
 
+/// An invoice entered by hand with product lines (`ISSUED`). Lines without a
+/// price take the product's; with neither the invoice waits for prices.
+class IssuedInvoice {
+  const IssuedInvoice({
+    required this.customerId,
+    this.invoiceDate,
+    this.dueDate,
+    required this.lines,
+    this.charges = const [],
+    this.note,
+  });
+
+  final String customerId;
+
+  /// Null: today.
+  final LocalDate? invoiceDate;
+
+  /// Null: the customer's payment terms decide.
+  final LocalDate? dueDate;
+  final List<OrderLineDraft> lines;
+  final List<InvoiceCharge> charges;
+  final String? note;
+
+  CreateInvoiceRequest toRequest() => CreateInvoiceRequest(
+    customerId: customerId,
+    invoiceDate: invoiceDate?.toWire(),
+    dueDate: dueDate?.toWire(),
+    lines: [
+      for (final l in lines)
+        IssueLineRequest(
+          productId: l.productId,
+          quantity: l.quantity.toWire(),
+          unit: l.unit,
+          unitPrice: l.unitPrice,
+          discountPercent: l.discountPercent?.toWire(),
+          taxRate: l.taxRate?.toWire(),
+        ),
+    ],
+    charges: charges.isEmpty
+        ? null
+        : [for (final c in charges) InvoiceChargeRequest(type: c.type, label: c.label, amount: c.amount)],
+    note: note,
+  );
+}
+
+/// The price of one line of a pending invoice; null fields keep what it has.
+typedef InvoiceLinePrice = ({String invoiceLineId, int? unitPrice, Decimal? discountPercent, Decimal? taxRate});
+
 /// Invoices, credit notes, adjustments and statements (backend module M08).
-/// Invoices are recorded by linking dispatches to them (or come from
-/// imports and opening balances); issuing invoices is a later backend
-/// module. Credit notes and adjustments wait for approval. Commands carry
-/// an `Idempotency-Key`.
+/// DispatchPay issues an invoice when a dispatch is confirmed, and by hand;
+/// one with an unpriced line waits for prices and is owed nowhere until then.
+/// Older dispatches are linked to invoices made elsewhere. Credit notes
+/// (some built from inspected returns) and adjustments wait for approval.
+/// Commands carry an `Idempotency-Key`.
 class ReceivablesRepository {
   ReceivablesRepository(this._api);
 
@@ -177,6 +258,47 @@ class ReceivablesRepository {
       id: dispatchId,
       body: body,
       idempotencyKey: key.keyFor(['link', dispatchId, body.toJson()]),
+    );
+  }
+
+  /// Issues an invoice by hand; it is numbered like dispatch invoices.
+  Future<InvoiceView> issue(IssuedInvoice invoice, CommandKey key) {
+    final body = invoice.toRequest();
+    return _api.invoiceCreate(body: body, idempotencyKey: key.keyFor(['issue', body.toJson()]));
+  }
+
+  /// Prices a pending invoice last read at its version. [charges], when
+  /// given, replace all of its charges. It becomes open once every line with
+  /// a quantity has a price.
+  Future<InvoiceView> price(
+    InvoiceView invoice, {
+    required List<InvoiceLinePrice> lines,
+    List<InvoiceCharge>? charges,
+    LocalDate? dueDate,
+    String? note,
+    required CommandKey key,
+  }) {
+    final body = PriceInvoiceRequest(
+      version: invoice.version ?? 0,
+      lines: [
+        for (final l in lines)
+          InvoiceLinePriceRequest(
+            invoiceLineId: l.invoiceLineId,
+            unitPrice: l.unitPrice,
+            discountPercent: l.discountPercent?.toWire(),
+            taxRate: l.taxRate?.toWire(),
+          ),
+      ],
+      charges: charges == null
+          ? null
+          : [for (final c in charges) InvoiceChargeRequest(type: c.type, label: c.label, amount: c.amount)],
+      dueDate: dueDate?.toWire(),
+      note: _blankToNull(note),
+    );
+    return _api.invoicePrice(
+      id: invoice.id!,
+      body: body,
+      idempotencyKey: key.keyFor(['price', invoice.id, body.toJson()]),
     );
   }
 
@@ -260,6 +382,27 @@ class ReceivablesRepository {
     return _api.creditCreateAdjustment(body: body, idempotencyKey: key.keyFor(['adjustment', body.toJson()]));
   }
 
+  /// Changes line prices (paise per the line's price unit) of a pending
+  /// credit note built from a return; its amount follows.
+  Future<CreditView> repriceCreditNote(CreditView credit, Map<String, int> prices, CommandKey key) {
+    final body = CreditNoteRepriceRequest(
+      version: credit.version ?? 0,
+      lines: [for (final e in prices.entries) CreditNoteLinePriceRequest(creditNoteLineId: e.key, unitPrice: e.value)],
+    );
+    return _api.creditRepriceCreditNote(
+      id: credit.id!,
+      body: body,
+      idempotencyKey: key.keyFor(['reprice', credit.id, body.toJson()]),
+    );
+  }
+
+  /// The credit note built from (or given for) a return, looked up among the
+  /// customer's latest credit notes; null when there is none.
+  Future<CreditView?> creditNoteForReturn({required String customerId, required String returnId}) async {
+    final page = await _api.creditListCreditNotes(size: 100, customerId: customerId);
+    return (page.items ?? const <CreditView>[]).where((c) => c.returnId == returnId).firstOrNull;
+  }
+
   /// Approves or rejects a pending credit note or adjustment.
   Future<CreditView> decide(CreditView credit, {required bool approve, String? note, required CommandKey key}) {
     final kind = CreditKind.fromJson(credit.kind?.json) ?? CreditKind.creditNote;
@@ -309,6 +452,14 @@ final invoiceProvider = FutureProvider.family<InvoiceView, String>((ref, id) {
 final creditProvider = FutureProvider.family<CreditView, (CreditKind, String)>((ref, key) {
   ref.watch(selectedBusinessProvider);
   return ref.watch(receivablesRepositoryProvider).credit(key.$1, key.$2);
+}, retry: noAutomaticRetry);
+
+/// The credit note of a return, if any, reloaded for each business.
+final returnCreditNoteProvider = FutureProvider.family<CreditView?, ({String customerId, String returnId})>((ref, key) {
+  ref.watch(selectedBusinessProvider);
+  return ref
+      .watch(receivablesRepositoryProvider)
+      .creditNoteForReturn(customerId: key.customerId, returnId: key.returnId);
 }, retry: noAutomaticRetry);
 
 /// What a dispatch is worth and its linked invoices, reloaded for each business.

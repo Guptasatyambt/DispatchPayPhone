@@ -19,9 +19,12 @@ import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../notifications/data/notifications_repository.dart';
 import '../../orders/presentation/order_detail_screen.dart';
+import '../../receivables/data/receivables_repository.dart';
 import '../../receivables/presentation/dispatch_invoices_section.dart';
 import '../../stock/data/stock_repository.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_editor_screen.dart';
 import 'dispatch_quantities_screen.dart';
@@ -99,6 +102,13 @@ class _DispatchDetailScreenState extends ConsumerState<DispatchDetailScreen> {
       final result = await ref.read(dispatchRepositoryProvider).confirm(dispatch, _confirmKey);
       _confirmKey.reset();
       _reload();
+      // Saved on this phone: not confirmed until it syncs.
+      if (mounted && await noticeIfQueued(ref, context, dispatch.id)) return;
+      // Confirming created the dispatch's invoice.
+      ref
+        ..invalidate(invoiceSuggestionProvider(widget.dispatchId))
+        // An invoice without prices, or a dispatch not invoiced, notifies.
+        ..invalidate(unreadNotificationsProvider);
       if (mounted) _snack(l10n.dispatchConfirmed(result.number ?? ''));
     } on Object catch (error) {
       if (!outcomeUnknown(error)) _confirmKey.reset();
@@ -245,6 +255,7 @@ class _DispatchBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        if (dispatch.id != null) PendingSyncBanner(recordId: dispatch.id!),
         ListTile(
           title: Text(dispatch.customer?.name ?? '', style: theme.textTheme.titleLarge),
           subtitle: Text(dispatch.godownName ?? ''),

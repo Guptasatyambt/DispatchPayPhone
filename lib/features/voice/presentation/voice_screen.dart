@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/candidate.dart';
+import '../../../core/api/generated/models/customer_detail.dart';
 import '../../../core/api/generated/models/open_item.dart';
+import '../../../core/api/generated/models/product_detail.dart';
 import '../../../core/api/generated/models/slot.dart';
 import '../../../core/api/generated/models/voice_command_view.dart';
 import '../../../core/api/idempotency.dart';
@@ -17,7 +19,10 @@ import '../../../core/ui/value_text.dart';
 import '../../audit/presentation/audit_texts.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
+import '../../master_data/presentation/customer_form_screen.dart';
+import '../../master_data/presentation/product_form_screen.dart';
 import '../../orders/presentation/order_detail_screen.dart';
+import '../../orders/presentation/product_lines.dart' show DateField;
 import '../../payments/presentation/cash_receipts_screen.dart';
 import '../../payments/presentation/cheques_screen.dart';
 import '../../payments/presentation/claim_detail_screen.dart';
@@ -101,6 +106,16 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
             asrVersion: _asrVersion ?? typedAsrVersion,
           );
       _key.reset();
+      if (command.id == null) {
+        // Saved on this phone: it joins the recent commands once it syncs.
+        if (!mounted) return;
+        _text.clear();
+        setState(() => _busy = false);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.syncQueuedOffline)));
+        return;
+      }
       await ref.read(voiceHistoryProvider.notifier).add(command);
       if (!mounted) return;
       _text.clear();
@@ -213,6 +228,11 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
   final _clarifyKey = CommandKey();
   final _confirmKey = CommandKey();
   final _cancelKey = CommandKey();
+  final _rereadKey = CommandKey();
+
+  /// Customers and products added from this screen for open items, by field:
+  /// the backend only finds them when it reads the command again.
+  final _added = <String, String>{};
 
   /// The member's answers to open items, by field: a candidate id or a value.
   final _picks = <String, String>{};
@@ -274,6 +294,7 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     if (view.proposal?.revision != oldRevision) {
       // A new revision: earlier answers were for the old one.
       _picks.clear();
+      _added.clear();
       for (final item in view.proposal?.openItems ?? const <OpenItem>[]) {
         if (item.kind == OpenItemKind.pick && item.suggested != null) _picks[item.field ?? ''] = item.suggested!;
       }
@@ -363,6 +384,60 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     );
   }
 
+  /// Opens the form to add the customer or product an open item names, with
+  /// the words heard as its name.
+  Future<void> _add(OpenItem item, _Missing missing) async {
+    final name = item.mention?.trim();
+    final Object? saved = await pushPage<Object>(context, switch (missing) {
+      _Missing.customer => CustomerFormScreen(initialName: name),
+      _Missing.product => ProductFormScreen(initialName: name),
+    });
+    if (saved == null || !mounted) return;
+    final savedName = switch (saved) {
+      final CustomerDetail c => c.name,
+      final ProductDetail p => p.name,
+      _ => null,
+    };
+    setState(() => _added[item.field ?? ''] = savedName ?? name ?? '');
+  }
+
+  /// Cancels this command and sends its words again as a new one, so the
+  /// backend finds what was just added. Answers to this command cannot name a
+  /// record it did not propose.
+  Future<void> _readAgain(VoiceCommandView view) async {
+    final repository = ref.read(voiceRepositoryProvider);
+    setState(() => _busy = true);
+    try {
+      if (VoiceStatus.cancellable(view.status?.json)) {
+        try {
+          await repository.cancel(widget.commandId, _cancelKey);
+        } on Object {
+          // It may have expired or ended meanwhile; the new command stands on its own.
+        }
+      }
+      final command = await repository.submit(
+        transcript: view.transcript ?? '',
+        locale: view.locale ?? VoiceLocale.english,
+        capturedAt: view.capturedAt ?? ref.read(clockProvider)(),
+        asrVersion: view.asrVersion ?? typedAsrVersion,
+        key: _rereadKey,
+      );
+      _rereadKey.reset();
+      await ref.read(voiceHistoryProvider.notifier).add(command);
+      if (!mounted) return;
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => VoiceCommandScreen(commandId: command.id!, initial: command),
+        ),
+      );
+    } on Object catch (error) {
+      if (!outcomeUnknown(error)) _rereadKey.reset();
+      if (!mounted) return;
+      setState(() => _busy = false);
+      showFailureSnackBar(context, error);
+    }
+  }
+
   void _resend(VoiceCommandView view) => Navigator.of(context).pushReplacement(
     MaterialPageRoute<void>(
       builder: (_) => VoiceScreen(initialText: view.transcript, initialLocale: view.locale),
@@ -376,11 +451,20 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     final status = view?.status?.json;
     final proposal = view?.proposal;
     final open = proposal?.openItems ?? const <OpenItem>[];
-    final answerable = open.any((i) => i.kind != OpenItemKind.restate);
+    final answerable = open.any(
+      (i) => i.kind == OpenItemKind.value || (i.kind == OpenItemKind.pick && (i.candidates?.isNotEmpty ?? false)),
+    );
+    final readAgain = _added.isNotEmpty && view != null && view.transcript != null && !VoiceStatus.isFinal(status);
     final actions = <Widget>[
       if (view != null && VoiceStatus.cancellable(status))
         TextButton(onPressed: _busy ? null : _cancel, child: Text(l10n.voiceCancel)),
-      if (status == VoiceStatus.needsClarification && answerable)
+      if (readAgain)
+        FilledButton.icon(
+          onPressed: _busy ? null : () => _readAgain(view),
+          icon: const Icon(Icons.replay),
+          label: Text(l10n.voiceReadAgain),
+        )
+      else if (status == VoiceStatus.needsClarification && answerable)
         FilledButton(onPressed: _busy ? null : () => _clarify(view!), child: Text(l10n.voiceAnswer)),
       if (status == VoiceStatus.readyToConfirm && (proposal?.readyToConfirm ?? false))
         FilledButton.icon(
@@ -489,6 +573,16 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     final theme = Theme.of(context);
     final field = item.field ?? '';
     final reason = openReasonText(l10n, item.reason);
+    final candidates = item.candidates ?? const <Candidate>[];
+    final missing = _Missing.of(field);
+    final notFound =
+        item.reason == 'NOT_FOUND' || (item.kind == OpenItemKind.pick && candidates.isEmpty); // l10n-ignore
+    final canAdd = switch (missing) {
+      _Missing.customer => holds(ref, 'CUSTOMER_MANAGE'),
+      _Missing.product => holds(ref, 'PRODUCT_MANAGE'),
+      null => false,
+    };
+    final added = _added[field];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: Column(
@@ -500,29 +594,125 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 6),
-          switch (item.kind) {
-            OpenItemKind.pick => Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final c in item.candidates ?? const <Candidate>[])
-                  ChoiceChip(
-                    label: Text(c.label ?? c.id ?? ''),
-                    selected: _picks[field] == c.id,
-                    onSelected: _busy || c.id == null ? null : (_) => setState(() => _picks[field] = c.id!),
-                  ),
-              ],
+          if (added != null)
+            Card(
+              margin: EdgeInsets.zero,
+              color: theme.colorScheme.secondaryContainer,
+              child: ListTile(leading: const Icon(Icons.check_circle_outline), title: Text(l10n.voiceAdded(added))),
+            )
+          else if (missing != null && notFound) ...[
+            if (candidates.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(l10n.voiceNoMatch)),
+            if (canAdd)
+              FilledButton.tonalIcon(
+                onPressed: _busy ? null : () => _add(item, missing),
+                icon: Icon(missing == _Missing.customer ? Icons.person_add_alt : Icons.add_box_outlined),
+                label: Text(missing == _Missing.customer ? l10n.voiceAddCustomer : l10n.voiceAddProduct),
+              )
+            else
+              Text(l10n.voiceAskToAdd, style: theme.textTheme.bodySmall),
+          ] else if (item.kind == OpenItemKind.pick && candidates.isEmpty)
+            Text(l10n.voiceNoMatch)
+          else
+            switch (item.kind) {
+              OpenItemKind.pick => Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final c in item.candidates ?? const <Candidate>[])
+                    ChoiceChip(
+                      label: Text(c.label ?? c.id ?? ''),
+                      selected: _picks[field] == c.id,
+                      onSelected: _busy || c.id == null ? null : (_) => setState(() => _picks[field] = c.id!),
+                    ),
+                ],
+              ),
+              OpenItemKind.value when _isDate(field) => _dateValue(field),
+              OpenItemKind.value => TextField(
+                controller: _values.putIfAbsent(field, TextEditingController.new),
+                enabled: !_busy,
+                decoration: InputDecoration(labelText: slotLabel(field)),
+              ),
+              _ => _restate(field),
+            },
+          // The right one may be missing from several matches: offer to add it too.
+          if (added == null && !notFound && canAdd && item.kind == OpenItemKind.pick && missing != null)
+            TextButton.icon(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+              onPressed: _busy ? null : () => _add(item, missing),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(missing == _Missing.customer ? l10n.voiceNotInListCustomer : l10n.voiceNotInListProduct),
             ),
-            OpenItemKind.value => TextField(
-              controller: _values.putIfAbsent(field, TextEditingController.new),
-              enabled: !_busy,
-              decoration: InputDecoration(labelText: slotLabel(field)),
-            ),
-            _ => Text(l10n.voiceRestate, style: TextStyle(color: theme.colorScheme.error)),
-          },
         ],
       ),
     );
+  }
+
+  /// A date the backend asks for: picked on a calendar and sent as yyyy-MM-dd,
+  /// the only form it accepts.
+  static bool _isDate(String field) => field.toLowerCase().contains('date');
+
+  Widget _dateValue(String field) {
+    final controller = _values.putIfAbsent(field, TextEditingController.new);
+    final picked = LocalDate.tryParse(controller.text);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return DateField(
+      label: slotLabel(field),
+      value: picked?.format(locale) ?? '',
+      onTap: _busy
+          ? null
+          : () async {
+              final today = ref.read(clockProvider)();
+              final initial = picked == null ? today : DateTime(picked.year, picked.month, picked.day);
+              final date = await showDatePicker(
+                context: context,
+                initialDate: initial,
+                firstDate: DateTime(today.year - 1),
+                lastDate: DateTime(today.year + 2, 12, 31),
+              );
+              if (date == null || !mounted) return;
+              setState(() => controller.text = LocalDate.fromDateTime(date).toWire());
+            },
+    );
+  }
+
+  /// An item the backend cannot take as an answer (no items heard, say): the
+  /// words must be sent again, so offer that right here.
+  Widget _restate(String field) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final view = _view;
+    final items = RegExp(r'^(items|lines|products?)$').hasMatch(field.toLowerCase());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(items ? l10n.voiceRestateItems : l10n.voiceRestate, style: TextStyle(color: theme.colorScheme.error)),
+        if (view != null && view.transcript != null && !VoiceStatus.isFinal(view.status?.json))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: OutlinedButton.icon(
+              onPressed: _busy ? null : () => _restateAgain(view),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l10n.voiceEditResend),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Cancels this command (it cannot be finished) and opens its words to edit and send again.
+  Future<void> _restateAgain(VoiceCommandView view) async {
+    if (VoiceStatus.cancellable(view.status?.json)) {
+      setState(() => _busy = true);
+      try {
+        await ref.read(voiceRepositoryProvider).cancel(widget.commandId, _cancelKey);
+        _cancelKey.reset();
+      } on Object {
+        // It may have expired meanwhile; the new command stands on its own.
+      }
+      if (!mounted) return;
+      setState(() => _busy = false);
+    }
+    _resend(view);
   }
 
   List<Widget> _executed(VoiceCommandView view) {
@@ -607,5 +797,20 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
         ),
       ),
     ];
+  }
+}
+
+/// What an open item asks for that can be added from the voice screen.
+enum _Missing {
+  customer,
+  product;
+
+  /// From the item's field ("customer", "items[0].product" …).
+  static _Missing? of(String field) {
+    final f = field.toLowerCase();
+    if (f.contains('customer')) return customer;
+    if (RegExp(r'quantity|unit|price|amount|rate|discount|date').hasMatch(f)) return null;
+    if (f.contains('product') || f.contains('item') || f.contains('sku')) return product;
+    return null;
   }
 }

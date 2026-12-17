@@ -12,6 +12,8 @@ import '../../../core/api/generated/models/voice_confirm_request.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/sync/offline_reader.dart';
+import '../../../core/sync/sync_store.dart';
 import '../../../core/tenancy/selected_business.dart';
 import '../../../core/time/clock.dart';
 
@@ -79,9 +81,10 @@ const voicePollDelays = [
 /// on retry, and confirming reuses its `Idempotency-Key`, so a lost answer
 /// followed by a retry never makes a second command or a second draft.
 class VoiceRepository {
-  VoiceRepository(this._api);
+  VoiceRepository(this._api, {OfflineReader? offline}) : _offline = offline;
 
   final M11VoiceCommandsClient _api;
+  final OfflineReader? _offline;
 
   Future<VoiceCommandView> submit({
     required String transcript,
@@ -89,17 +92,28 @@ class VoiceRepository {
     required DateTime capturedAt,
     required CommandKey key,
     String asrVersion = typedAsrVersion,
-  }) {
+  }) async {
     final text = transcript.trim();
-    return _api.voiceCommandSubmit(
-      body: SubmitRequest(
-        transcript: text,
-        locale: locale,
-        capturedAt: capturedAt.toUtc().toIso8601String(),
-        asrVersion: asrVersion,
-        clientOperationId: key.keyFor(['voice', text, locale]),
-      ),
+    final body = SubmitRequest(
+      transcript: text,
+      locale: locale,
+      capturedAt: capturedAt.toUtc().toIso8601String(),
+      asrVersion: asrVersion,
+      clientOperationId: key.keyFor(['voice', text, locale]),
     );
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      // Offline: sent when back online, then clarified and confirmed there.
+      // The command has no id until the server has it.
+      await store.queue(
+        type: SyncCommandType.voiceCommandSubmit,
+        payload: jsonOf(body.toJson())!,
+        label: text.length > 60 ? '${text.substring(0, 60)}…' : text,
+      );
+      _offline!.queued();
+      return VoiceCommandView(transcript: text, createdAt: capturedAt);
+    }
+    return _api.voiceCommandSubmit(body: body);
   }
 
   Future<VoiceCommandView> get(String id) => _api.voiceCommandGet(id: id);
@@ -133,7 +147,7 @@ class VoiceRepository {
 }
 
 final voiceRepositoryProvider = Provider<VoiceRepository>(
-  (ref) => VoiceRepository(ref.watch(apiProvider).m11VoiceCommands),
+  (ref) => VoiceRepository(ref.watch(apiProvider).m11VoiceCommands, offline: ref.watch(offlineReaderProvider)),
 );
 
 /// A command the user sent from this phone. The backend has no list of

@@ -282,15 +282,17 @@ void main() {
     expect(requestBody(h.backend.lastRequest('PUT', '/v1/iam/workers/w1/permissions'))['permissions'], isEmpty);
   });
 
-  testWidgets('permissions of future features are shown but cannot be granted', (tester) async {
+  testWidgets('the reports and reminders permissions can be granted', (tester) async {
     await openWorkers(tester);
     await openRavi(tester);
     await tester.tap(find.text('Change').first);
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('See reports'));
-    final tile = tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'See reports'));
-    expect(tile.onChanged, isNull);
-    expect(find.text('Future update'), findsWidgets);
+    await reveal(tester, find.text('Send reminders'));
+    for (final label in ['See reports', 'Send reminders']) {
+      final tile = tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, label));
+      expect(tile.onChanged, isNotNull, reason: label);
+    }
+    expect(find.text('Future update'), findsNothing);
   });
 
   testWidgets('a version conflict explains and reloads the worker', (tester) async {

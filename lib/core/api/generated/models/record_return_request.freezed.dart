@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 mixin _$RecordReturnRequest {
 
  String get dispatchId;/// one of {@link CreditNoteDecision CreditNoteDecision}; <code>PENDING</code> when omitted
- String? get creditNoteDecision; List<ReturnLineRequest>? get lines; String? get note;
+ String? get creditNoteDecision; String? get id; List<ReturnLineRequest>? get lines; String? get note;
 /// Create a copy of RecordReturnRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,16 @@ $RecordReturnRequestCopyWith<RecordReturnRequest> get copyWith => _$RecordReturn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecordReturnRequest&&(identical(other.dispatchId, dispatchId) || other.dispatchId == dispatchId)&&(identical(other.creditNoteDecision, creditNoteDecision) || other.creditNoteDecision == creditNoteDecision)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecordReturnRequest&&(identical(other.dispatchId, dispatchId) || other.dispatchId == dispatchId)&&(identical(other.creditNoteDecision, creditNoteDecision) || other.creditNoteDecision == creditNoteDecision)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dispatchId,creditNoteDecision,const DeepCollectionEquality().hash(lines),note);
+int get hashCode => Object.hash(runtimeType,dispatchId,creditNoteDecision,id,const DeepCollectionEquality().hash(lines),note);
 
 @override
 String toString() {
-  return 'RecordReturnRequest(dispatchId: $dispatchId, creditNoteDecision: $creditNoteDecision, lines: $lines, note: $note)';
+  return 'RecordReturnRequest(dispatchId: $dispatchId, creditNoteDecision: $creditNoteDecision, id: $id, lines: $lines, note: $note)';
 }
 
 
@@ -49,7 +49,7 @@ abstract mixin class $RecordReturnRequestCopyWith<$Res>  {
   factory $RecordReturnRequestCopyWith(RecordReturnRequest value, $Res Function(RecordReturnRequest) _then) = _$RecordReturnRequestCopyWithImpl;
 @useResult
 $Res call({
- String dispatchId, String? creditNoteDecision, List<ReturnLineRequest>? lines, String? note
+ String dispatchId, String? creditNoteDecision, String? id, List<ReturnLineRequest>? lines, String? note
 });
 
 
@@ -66,10 +66,11 @@ class _$RecordReturnRequestCopyWithImpl<$Res>
 
 /// Create a copy of RecordReturnRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? dispatchId = null,Object? creditNoteDecision = freezed,Object? lines = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dispatchId = null,Object? creditNoteDecision = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,}) {
   return _then(_self.copyWith(
 dispatchId: null == dispatchId ? _self.dispatchId : dispatchId // ignore: cast_nullable_to_non_nullable
 as String,creditNoteDecision: freezed == creditNoteDecision ? _self.creditNoteDecision : creditNoteDecision // ignore: cast_nullable_to_non_nullable
+as String?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,lines: freezed == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
 as List<ReturnLineRequest>?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String dispatchId,  String? creditNoteDecision,  List<ReturnLineRequest>? lines,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String dispatchId,  String? creditNoteDecision,  String? id,  List<ReturnLineRequest>? lines,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RecordReturnRequest() when $default != null:
-return $default(_that.dispatchId,_that.creditNoteDecision,_that.lines,_that.note);case _:
+return $default(_that.dispatchId,_that.creditNoteDecision,_that.id,_that.lines,_that.note);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.dispatchId,_that.creditNoteDecision,_that.lines,_that.note
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String dispatchId,  String? creditNoteDecision,  List<ReturnLineRequest>? lines,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String dispatchId,  String? creditNoteDecision,  String? id,  List<ReturnLineRequest>? lines,  String? note)  $default,) {final _that = this;
 switch (_that) {
 case _RecordReturnRequest():
-return $default(_that.dispatchId,_that.creditNoteDecision,_that.lines,_that.note);case _:
+return $default(_that.dispatchId,_that.creditNoteDecision,_that.id,_that.lines,_that.note);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.dispatchId,_that.creditNoteDecision,_that.lines,_that.note
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String dispatchId,  String? creditNoteDecision,  List<ReturnLineRequest>? lines,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String dispatchId,  String? creditNoteDecision,  String? id,  List<ReturnLineRequest>? lines,  String? note)?  $default,) {final _that = this;
 switch (_that) {
 case _RecordReturnRequest() when $default != null:
-return $default(_that.dispatchId,_that.creditNoteDecision,_that.lines,_that.note);case _:
+return $default(_that.dispatchId,_that.creditNoteDecision,_that.id,_that.lines,_that.note);case _:
   return null;
 
 }
@@ -213,12 +214,13 @@ return $default(_that.dispatchId,_that.creditNoteDecision,_that.lines,_that.note
 @JsonSerializable()
 
 class _RecordReturnRequest implements RecordReturnRequest {
-  const _RecordReturnRequest({required this.dispatchId, this.creditNoteDecision, final  List<ReturnLineRequest>? lines, this.note}): _lines = lines;
+  const _RecordReturnRequest({required this.dispatchId, this.creditNoteDecision, this.id, final  List<ReturnLineRequest>? lines, this.note}): _lines = lines;
   factory _RecordReturnRequest.fromJson(Map<String, dynamic> json) => _$RecordReturnRequestFromJson(json);
 
 @override final  String dispatchId;
 /// one of {@link CreditNoteDecision CreditNoteDecision}; <code>PENDING</code> when omitted
 @override final  String? creditNoteDecision;
+@override final  String? id;
  final  List<ReturnLineRequest>? _lines;
 @override List<ReturnLineRequest>? get lines {
   final value = _lines;
@@ -243,16 +245,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecordReturnRequest&&(identical(other.dispatchId, dispatchId) || other.dispatchId == dispatchId)&&(identical(other.creditNoteDecision, creditNoteDecision) || other.creditNoteDecision == creditNoteDecision)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecordReturnRequest&&(identical(other.dispatchId, dispatchId) || other.dispatchId == dispatchId)&&(identical(other.creditNoteDecision, creditNoteDecision) || other.creditNoteDecision == creditNoteDecision)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dispatchId,creditNoteDecision,const DeepCollectionEquality().hash(_lines),note);
+int get hashCode => Object.hash(runtimeType,dispatchId,creditNoteDecision,id,const DeepCollectionEquality().hash(_lines),note);
 
 @override
 String toString() {
-  return 'RecordReturnRequest(dispatchId: $dispatchId, creditNoteDecision: $creditNoteDecision, lines: $lines, note: $note)';
+  return 'RecordReturnRequest(dispatchId: $dispatchId, creditNoteDecision: $creditNoteDecision, id: $id, lines: $lines, note: $note)';
 }
 
 
@@ -263,7 +265,7 @@ abstract mixin class _$RecordReturnRequestCopyWith<$Res> implements $RecordRetur
   factory _$RecordReturnRequestCopyWith(_RecordReturnRequest value, $Res Function(_RecordReturnRequest) _then) = __$RecordReturnRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String dispatchId, String? creditNoteDecision, List<ReturnLineRequest>? lines, String? note
+ String dispatchId, String? creditNoteDecision, String? id, List<ReturnLineRequest>? lines, String? note
 });
 
 
@@ -280,10 +282,11 @@ class __$RecordReturnRequestCopyWithImpl<$Res>
 
 /// Create a copy of RecordReturnRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? dispatchId = null,Object? creditNoteDecision = freezed,Object? lines = freezed,Object? note = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dispatchId = null,Object? creditNoteDecision = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,}) {
   return _then(_RecordReturnRequest(
 dispatchId: null == dispatchId ? _self.dispatchId : dispatchId // ignore: cast_nullable_to_non_nullable
 as String,creditNoteDecision: freezed == creditNoteDecision ? _self.creditNoteDecision : creditNoteDecision // ignore: cast_nullable_to_non_nullable
+as String?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,lines: freezed == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
 as List<ReturnLineRequest>?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,

@@ -17,6 +17,7 @@ import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/data/units.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/products_screen.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/stock_repository.dart';
 import 'stock_texts.dart';
 
@@ -186,7 +187,8 @@ class _StockDocumentScreenState extends ConsumerState<StockDocumentScreen> {
       _key.reset();
       if (!mounted) return;
       setState(() => _busy = false);
-      await _showPosted(document);
+      // Saved on this phone: not posted (and no balances) until it syncs.
+      if (!await noticeIfQueued(ref, context, document.id)) await _showPosted(document);
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (!outcomeUnknown(error)) _key.reset();

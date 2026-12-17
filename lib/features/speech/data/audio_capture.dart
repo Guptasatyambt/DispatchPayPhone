@@ -28,11 +28,10 @@ abstract class AudioCapture {
   Future<void> dispose();
 }
 
-final audioCaptureProvider = Provider.autoDispose<AudioCapture>((ref) {
-  final capture = RecordAudioCapture();
-  ref.onDispose(capture.dispose);
-  return capture;
-});
+/// Makes a recorder. The screen that records owns it and disposes it when it
+/// closes (a provider that disposed it itself did so as soon as nothing
+/// watched it, killing the recorder in the middle of a recording).
+final audioCaptureProvider = Provider<AudioCapture Function()>((ref) => RecordAudioCapture.new);
 
 class RecordAudioCapture implements AudioCapture {
   final _recorder = AudioRecorder();
@@ -92,7 +91,11 @@ class RecordAudioCapture implements AudioCapture {
 
   @override
   Future<void> dispose() async {
-    await discard();
+    try {
+      await discard();
+    } on Object {
+      // Not recording: nothing to stop.
+    }
     await _recorder.dispose();
   }
 }

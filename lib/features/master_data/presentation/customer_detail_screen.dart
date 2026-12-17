@@ -13,6 +13,7 @@ import '../../payments/presentation/claims_screen.dart';
 import '../../payments/presentation/payments_screen.dart';
 import '../../receivables/presentation/invoices_screen.dart';
 import '../../receivables/presentation/statement_screen.dart';
+import '../../reminders/presentation/sms_consent_section.dart';
 import '../data/master_data_repository.dart';
 import 'common.dart';
 import 'customer_form_screen.dart';
@@ -147,6 +148,8 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                 pushPage<void>(context, AdvancesScreen(customerId: customer.id, customerName: customer.name ?? '')),
           ),
         ],
+        if (holds(ref, 'REMINDER_MANAGE') && customer.id != null)
+          SmsConsentSection(customerId: customer.id!, customerName: customer.name ?? ''),
         if (canSeeCredit && credit != null) ...[
           SectionHeader(l10n.customerCredit),
           DetailRow(

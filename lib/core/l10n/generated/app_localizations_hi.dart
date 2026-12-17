@@ -63,10 +63,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navSectionInventory => 'इन्वेंटरी';
 
   @override
-  String get navSectionSales => 'बिक्री और डिस्पैच';
+  String get navSectionSales => 'बिक्री';
 
   @override
-  String get navSectionReceivables => 'बकाया वसूली';
+  String get navSectionReceivables => 'इनवॉइस';
 
   @override
   String get navSectionPayments => 'भुगतान';
@@ -166,6 +166,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeVoiceTooltip => 'वॉइस कमांड';
+
+  @override
+  String get homeNoTabs => 'जिन स्क्रीन की आपको अनुमति है, उन्हें मेनू से खोलें।';
+
+  @override
+  String get hubSeeAll => 'सभी देखें';
+
+  @override
+  String get hubHistoryPayments => 'प्राप्त भुगतान';
+
+  @override
+  String get hubHistoryInvoices => 'हाल के इनवॉइस';
+
+  @override
+  String get hubHistoryOrders => 'हाल के ऑर्डर';
+
+  @override
+  String get hubHistoryActivity => 'हाल की गतिविधि';
+
+  @override
+  String get accountTooltip => 'खाता';
 
   @override
   String get settingsLanguage => 'भाषा';
@@ -1910,7 +1931,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dispatchConfirmHelp =>
-      'स्टॉक अभी गोदाम से घटेगा। पक्का डिस्पैच बदला नहीं जा सकता; गलती होने पर उसे वापस लिया जाता है।';
+      'स्टॉक अभी गोदाम से घटेगा और बिल बनेगा। पक्का डिस्पैच बदला नहीं जा सकता; गलती होने पर उसे वापस लिया जाता है।';
 
   @override
   String dispatchStockAfter(String now, String after) {
@@ -2192,6 +2213,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoicesFilterSettled => 'चुकता';
 
   @override
+  String get invoicesFilterPricePending => 'दाम बाकी';
+
+  @override
   String invoiceDue(String date) {
     return '$date तक देय';
   }
@@ -2227,6 +2251,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get invoiceSourceImported => 'इम्पोर्ट किया';
+
+  @override
+  String get invoiceSourceDispatch => 'डिस्पैच से';
+
+  @override
+  String get invoiceSourceIssued => 'डिस्पैचपे में बनाया';
 
   @override
   String get invoiceReviewHelp =>
@@ -3602,6 +3632,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get voiceRestate => 'इसे यहाँ ठीक नहीं किया जा सकता। रद्द करके फिर से बोलें, या हाथ से दर्ज करें।';
 
   @override
+  String get voiceRestateItems =>
+      'कोई आइटम सुनाई नहीं दिया। शब्दों में आइटम जोड़ें (जैसे “10 किलो चावल”) और फिर भेजें।';
+
+  @override
+  String get voiceNoMatch => 'आपके रिकॉर्ड में कोई मिलान नहीं मिला।';
+
+  @override
+  String get voiceAddCustomer => 'यह ग्राहक जोड़ें';
+
+  @override
+  String get voiceAddProduct => 'यह प्रोडक्ट जोड़ें';
+
+  @override
+  String get voiceNotInListCustomer => 'सूची में नहीं है? ग्राहक जोड़ें';
+
+  @override
+  String get voiceNotInListProduct => 'सूची में नहीं है? प्रोडक्ट जोड़ें';
+
+  @override
+  String voiceAdded(String name) {
+    return '$name जोड़ा गया। इसे इस्तेमाल करने के लिए कमांड दोबारा पढ़वाएँ।';
+  }
+
+  @override
+  String get voiceReadAgain => 'दोबारा पढ़ें';
+
+  @override
+  String get voiceAskToAdd => 'मालिक से इसे जोड़ने को कहें, फिर कमांड दोबारा भेजें।';
+
+  @override
   String get voiceAnswer => 'जवाब सेव करें';
 
   @override
@@ -3778,4 +3838,678 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get speechDeleted => 'हटा दिया गया।';
+
+  @override
+  String get invoicePricePendingTitle => 'दाम बाकी हैं';
+
+  @override
+  String invoicePricePendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लाइनों का दाम अभी नहीं है',
+      one: '1 लाइन का दाम अभी नहीं है',
+    );
+    return '$_temp0। हर लाइन का दाम भरने तक इस बिल पर कुछ बकाया नहीं है।';
+  }
+
+  @override
+  String get invoiceAddPrices => 'दाम भरें';
+
+  @override
+  String get invoiceLineNoPrice => 'दाम अभी नहीं';
+
+  @override
+  String invoiceLineQuantityPrice(String quantity, String unit, String price) {
+    return '$quantity $unit × $price';
+  }
+
+  @override
+  String invoiceLineRates(String discount, String tax) {
+    return 'छूट $discount% · टैक्स $tax%';
+  }
+
+  @override
+  String get invoicePriceTitle => 'दाम भरें';
+
+  @override
+  String get invoicePriceHelp =>
+      'दाम हर लाइन की इकाई के हिसाब से हैं। हर लाइन का दाम भरते ही बिल बकाया हो जाता है; उसके बाद यह सिर्फ़ क्रेडिट नोट और एडजस्टमेंट से बदलता है।';
+
+  @override
+  String get invoicePriceRequired => 'दाम भरें';
+
+  @override
+  String get invoicePriceSave => 'दाम सेव करें';
+
+  @override
+  String get invoicePricesSaved => 'दाम सेव हुए';
+
+  @override
+  String invoiceNowOwed(String number) {
+    return 'बिल $number के दाम भर गए, अब यह बकाया है';
+  }
+
+  @override
+  String get invoiceTotalZero => 'कुल शून्य नहीं हो सकता';
+
+  @override
+  String get invoiceNew => 'नया बिल';
+
+  @override
+  String get invoiceIssueHelp =>
+      'डिस्पैच के बिलों जैसा नंबर मिलता है। बिना दाम वाली लाइन प्रोडक्ट का दाम लेती है; प्रोडक्ट का भी दाम न हो तो बिल दाम का इंतज़ार करता है।';
+
+  @override
+  String get invoiceIssue => 'बिल बनाएँ';
+
+  @override
+  String invoiceIssued(String number) {
+    return 'बिल $number बना';
+  }
+
+  @override
+  String get invoiceDueFromTerms => 'भुगतान शर्तों से';
+
+  @override
+  String get invoiceDueBeforeDate => 'देय तिथि बिल की तारीख से पहले नहीं हो सकती';
+
+  @override
+  String get invoiceFromDispatch => 'डिस्पैच पक्का होते ही अपने-आप बिल बना।';
+
+  @override
+  String get creditSourceReturn => 'रिटर्न से बना';
+
+  @override
+  String get creditReturnedGoods => 'लौटाया माल';
+
+  @override
+  String get creditReprice => 'दाम बदलें';
+
+  @override
+  String get creditRepriceHelp =>
+      'लौटाए हर सामान का दाम उसकी बिल लाइन से लिया गया है। क्रेडिट नोट मंज़ूर होने तक यहाँ दाम बदलें; रकम उसी हिसाब से बदलेगी।';
+
+  @override
+  String get creditRepriced => 'दाम बदले';
+
+  @override
+  String get returnCreditNoteBuilt => 'इस माल के लिए क्रेडिट नोट बना';
+
+  @override
+  String get inspectCreditNoteAuto =>
+      'सेव करते ही लौटाए माल का क्रेडिट नोट बिल के दामों से बनेगा और मंज़ूरी का इंतज़ार करेगा।';
+
+  @override
+  String get notificationsAll => 'सभी';
+
+  @override
+  String get notificationsUnread => 'बिना पढ़े';
+
+  @override
+  String get notificationsEmpty => 'कोई सूचना नहीं।';
+
+  @override
+  String get notificationsUnreadEmpty => 'कोई बिना पढ़ी सूचना नहीं।';
+
+  @override
+  String get notificationsMarkAllRead => 'सब पढ़ा हुआ करें';
+
+  @override
+  String notificationsMarkedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सूचनाएँ पढ़ी हुई की गईं',
+      one: '1 सूचना पढ़ी हुई की गई',
+      zero: 'कुछ भी बिना पढ़ा नहीं था',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsUnreadTooltip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बिना पढ़ी सूचनाएँ',
+      one: '1 बिना पढ़ी सूचना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportsAsOf(String date) {
+    return '$date तक';
+  }
+
+  @override
+  String get reportsAsOfToday => 'आज तक';
+
+  @override
+  String get reportsToday => 'आज';
+
+  @override
+  String get reportSummaryTab => 'सारांश';
+
+  @override
+  String get reportAgingTab => 'बकाया की उम्र';
+
+  @override
+  String get reportUnmatchedTab => 'बिना मिलान की रकम';
+
+  @override
+  String get reportSummaryHelp =>
+      'दिन के अंत में ग्राहकों पर कितना बकाया है। जिन बिलों के दाम बाकी हैं, वे इसमें नहीं हैं।';
+
+  @override
+  String get reportTotalOutstanding => 'कुल बकाया';
+
+  @override
+  String get reportOverdueAmount => 'देय तिथि निकली';
+
+  @override
+  String get reportOpenInvoices => 'बकाया बिल';
+
+  @override
+  String get reportOverdueInvoices => 'देय तिथि निकले बिल';
+
+  @override
+  String get reportCustomersOwing => 'बकाया वाले ग्राहक';
+
+  @override
+  String get agingNotDue => 'अभी देय नहीं';
+
+  @override
+  String get aging1To30 => '1–30 दिन देर';
+
+  @override
+  String get aging31To60 => '31–60 दिन देर';
+
+  @override
+  String get aging61To90 => '61–90 दिन देर';
+
+  @override
+  String get agingOver90 => '90 दिन से ज़्यादा देर';
+
+  @override
+  String get agingAllCustomers => 'सभी ग्राहक';
+
+  @override
+  String agingOpenInvoices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count बकाया बिल', one: '1 बकाया बिल');
+    return '$_temp0';
+  }
+
+  @override
+  String get agingEmpty => 'किसी ग्राहक पर कुछ बकाया नहीं।';
+
+  @override
+  String get unmatchedHelp => 'मिली या दावा की गई रकम जो अभी बिलों से नहीं मिलाई गई।';
+
+  @override
+  String get unmatchedPayments => 'भुगतान जो अभी लगाए नहीं गए';
+
+  @override
+  String get unmatchedBankCredits => 'बिना ग्राहक वाले बैंक क्रेडिट';
+
+  @override
+  String get unmatchedClaims => 'खुले भुगतान दावे';
+
+  @override
+  String get unmatchedNone => 'कुछ नहीं।';
+
+  @override
+  String unmatchedUnappliedOf(String unapplied, String amount) {
+    return '$amount में से $unapplied नहीं लगाए';
+  }
+
+  @override
+  String get reportExport => 'CSV एक्सपोर्ट';
+
+  @override
+  String get exportsHelp => 'रिपोर्ट की स्प्रेडशीट फ़ाइलें, जो पीछे बनती हैं। हर फ़ाइल 7 दिन रखी जाती है।';
+
+  @override
+  String get exportsReport => 'रिपोर्ट';
+
+  @override
+  String get exportsCreate => 'एक्सपोर्ट बनाएँ';
+
+  @override
+  String get exportsStarted => 'एक्सपोर्ट शुरू हुआ';
+
+  @override
+  String get exportsRecent => 'इस फ़ोन से एक्सपोर्ट';
+
+  @override
+  String get exportsEmpty => 'अभी कोई एक्सपोर्ट नहीं।';
+
+  @override
+  String get exportStatusQueued => 'इंतज़ार में';
+
+  @override
+  String get exportStatusRunning => 'बन रहा है';
+
+  @override
+  String get exportStatusReady => 'तैयार';
+
+  @override
+  String get exportStatusFailed => 'नहीं बना';
+
+  @override
+  String get exportStatusExpired => 'समय खत्म';
+
+  @override
+  String get exportDownload => 'डाउनलोड';
+
+  @override
+  String exportRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count पंक्तियाँ', one: '1 पंक्ति');
+    return '$_temp0';
+  }
+
+  @override
+  String get exportKept => 'कब तक रखी जाएगी';
+
+  @override
+  String get exportWorking => 'फ़ाइल बन रही है। यह पेज अपने-आप अपडेट होगा।';
+
+  @override
+  String get exportExpiredHelp => 'फ़ाइल अब नहीं रखी है। रिपोर्ट दोबारा एक्सपोर्ट करें।';
+
+  @override
+  String get exportFailedAccess => 'फ़ाइल नहीं बनी: अब आप रिपोर्ट एक्सपोर्ट नहीं कर सकते।';
+
+  @override
+  String get exportFailedHelp => 'फ़ाइल नहीं बन सकी।';
+
+  @override
+  String get exportAgain => 'दोबारा एक्सपोर्ट करें';
+
+  @override
+  String get exportOpenFailed => 'फ़ाइल नहीं खुल सकी।';
+
+  @override
+  String get reportsAsOfLabel => 'किस तारीख तक';
+
+  @override
+  String get exportFile => 'फ़ाइल';
+
+  @override
+  String get remindersHelp =>
+      'रिमाइंडर SMS से सिर्फ़ उन ग्राहकों को जाते हैं जिन्होंने हाँ कहा है। ग्राहक की सहमति उनके पेज पर दर्ज करें।';
+
+  @override
+  String get remindersQuietHours => 'शांत समय';
+
+  @override
+  String remindersQuietBetween(String start, String end) {
+    return '$start से $end तक कोई रिमाइंडर नहीं';
+  }
+
+  @override
+  String get remindersNoQuiet => 'कोई शांत समय नहीं: रिमाइंडर कभी भी जा सकते हैं';
+
+  @override
+  String get remindersQuietHelp =>
+      'शांत समय में बनने वाले रिमाइंडर उसके ख़त्म होने तक रुकते हैं। एक ग्राहक को दिन में ज़्यादा से ज़्यादा एक SMS जाता है।';
+
+  @override
+  String get remindersRules => 'नियम';
+
+  @override
+  String get remindersRuleNew => 'नया नियम';
+
+  @override
+  String get remindersRulesEmpty => 'अभी कोई नियम नहीं। रिमाइंडर भेजना शुरू करने के लिए एक नियम जोड़ें।';
+
+  @override
+  String get remindersRuleOn => 'चालू';
+
+  @override
+  String get remindersRuleOff => 'बंद';
+
+  @override
+  String remindersMinAmount(String amount) {
+    return 'सिर्फ़ जब $amount या ज़्यादा बकाया हो';
+  }
+
+  @override
+  String get reminderOnDueDate => 'नियत तारीख को';
+
+  @override
+  String reminderDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count दिन पहले', one: '1 दिन पहले');
+    return '$_temp0';
+  }
+
+  @override
+  String reminderDaysAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count दिन बाद', one: '1 दिन बाद');
+    return '$_temp0';
+  }
+
+  @override
+  String get quietHoursOn => 'शांत समय रखें';
+
+  @override
+  String get quietHoursFrom => 'कब से';
+
+  @override
+  String get quietHoursUntil => 'कब तक';
+
+  @override
+  String get quietHoursSameTime => 'दो अलग समय चुनें, या शांत समय बंद करें।';
+
+  @override
+  String get reminderRuleNew => 'नया रिमाइंडर नियम';
+
+  @override
+  String get reminderRuleEdit => 'रिमाइंडर नियम बदलें';
+
+  @override
+  String get reminderRuleName => 'नाम';
+
+  @override
+  String get reminderRuleOffsets => 'नियत तारीख से दिन';
+
+  @override
+  String get reminderRuleOffsetsHelp =>
+      'ज़्यादा से ज़्यादा 10, कॉमा से अलग। नियत तारीख से पहले के दिनों के लिए माइनस लगाएँ, जैसे -3, 0, 7, 15।';
+
+  @override
+  String get reminderRuleOffsetsInvalid => '-30 से 365 तक 1 से 10 पूरे दिन लिखें, कॉमा से अलग।';
+
+  @override
+  String get reminderRuleTemplate => 'SMS टेम्पलेट ID';
+
+  @override
+  String get reminderRuleTemplateHelp =>
+      'आपके SMS प्रदाता से DLT में दर्ज टेम्पलेट ID। संदेश में customer, amount, invoice, dueDate और business आ सकते हैं।';
+
+  @override
+  String get reminderRuleTemplateInvalid => 'सिर्फ़ अक्षर, अंक, बिंदु, अंडरस्कोर और हाइफ़न लिखें।';
+
+  @override
+  String get reminderRuleMinAmount => 'कम से कम बकाया राशि';
+
+  @override
+  String get reminderRuleMinAmountHelp => 'इससे कम बकाया होने पर रिमाइंडर नहीं जाता। किसी भी राशि के लिए खाली छोड़ें।';
+
+  @override
+  String get reminderRuleActive => 'इस नियम के रिमाइंडर भेजें';
+
+  @override
+  String get reminderRuleSendsAs =>
+      'सेव करने के बाद, इस नियम के रिमाइंडर आपके नाम से जाते हैं, जब तक आपके पास रिमाइंडर भेजने की अनुमति है।';
+
+  @override
+  String get reminderRuleSaved => 'नियम सेव हुआ';
+
+  @override
+  String get deliveriesTitle => 'रिमाइंडर संदेश';
+
+  @override
+  String get deliveriesHelp => 'क्या भेजा गया, क्या रुका है और क्या छोड़ा गया';
+
+  @override
+  String get deliveriesEmpty => 'कोई रिमाइंडर संदेश नहीं।';
+
+  @override
+  String get deliveryStatusPlanned => 'तय';
+
+  @override
+  String get deliveryStatusHeld => 'रुका है';
+
+  @override
+  String get deliveryStatusSending => 'भेजा जा रहा';
+
+  @override
+  String get deliveryStatusRetrying => 'फिर से कोशिश';
+
+  @override
+  String get deliveryStatusSent => 'भेजा गया';
+
+  @override
+  String get deliveryStatusDead => 'नहीं पहुँचा';
+
+  @override
+  String get deliveryStatusSkipped => 'छोड़ा गया';
+
+  @override
+  String get deliveryReasonQuietHours => 'शांत समय ख़त्म होने का इंतज़ार';
+
+  @override
+  String get deliveryReasonDailyLimit => 'इस ग्राहक को आज एक SMS जा चुका है';
+
+  @override
+  String get deliveryReasonRuleOff => 'नियम बंद है';
+
+  @override
+  String get deliveryReasonNoPermission => 'नियम आख़िरी बार सेव करने वाला अब रिमाइंडर नहीं भेज सकता';
+
+  @override
+  String get deliveryReasonInvoiceClosed => 'इनवॉइस अब खुला नहीं है';
+
+  @override
+  String get deliveryReasonPaid => 'भुगतान हो चुका';
+
+  @override
+  String get deliveryReasonBelowMinimum => 'नियम की कम से कम राशि से कम बकाया';
+
+  @override
+  String get deliveryReasonNoConsent => 'ग्राहक ने SMS रिमाइंडर के लिए हाँ नहीं कहा है';
+
+  @override
+  String get deliveryReasonNoPhone => 'ग्राहक का कोई फ़ोन नंबर नहीं है';
+
+  @override
+  String get deliveryReasonInvalidPhone => 'फ़ोन नंबर सही भारतीय मोबाइल नंबर नहीं है';
+
+  @override
+  String get deliveryAttemptRetryable => 'नहीं गया, फिर कोशिश होगी';
+
+  @override
+  String get deliveryAttemptFailed => 'नहीं गया';
+
+  @override
+  String get deliveryPlannedFor => 'किस दिन के लिए';
+
+  @override
+  String get deliverySentAt => 'भेजा गया';
+
+  @override
+  String get deliveryNextTry => 'अगली कोशिश';
+
+  @override
+  String get deliveryProviderStatus => 'प्रदाता की स्थिति';
+
+  @override
+  String get deliveryError => 'गड़बड़ी';
+
+  @override
+  String deliveryAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कोशिशें',
+      one: '1 कोशिश',
+      zero: 'अभी कोई कोशिश नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get consentTitle => 'SMS रिमाइंडर';
+
+  @override
+  String get consentNone => 'अभी पूछा नहीं: कोई रिमाइंडर नहीं जाता';
+
+  @override
+  String get consentOptedIn => 'SMS रिमाइंडर के लिए हाँ कहा';
+
+  @override
+  String get consentOptedOut => 'मना किया: कोई रिमाइंडर नहीं जाता';
+
+  @override
+  String get consentSourceVerbal => 'बोलकर बताया';
+
+  @override
+  String get consentSourceWritten => 'लिखकर दिया';
+
+  @override
+  String get consentSourceApp => 'ऐप में';
+
+  @override
+  String get consentNoPhone => 'इस ग्राहक का कोई फ़ोन नंबर नहीं है, इसलिए SMS नहीं जा सकता।';
+
+  @override
+  String get consentOptIn => 'ग्राहक ने हाँ कहा';
+
+  @override
+  String get consentOptOut => 'रिमाइंडर बंद करें';
+
+  @override
+  String get consentOptInTitle => 'ग्राहक ने SMS रिमाइंडर के लिए हाँ कहा';
+
+  @override
+  String get consentHow => 'उन्होंने कैसे हाँ कहा?';
+
+  @override
+  String get consentOptOutTitle => 'SMS रिमाइंडर बंद करें?';
+
+  @override
+  String get consentOptOutBody => 'इस ग्राहक को अब कोई रिमाइंडर नहीं जाएगा, पहले से तय रिमाइंडर भी नहीं।';
+
+  @override
+  String get syncCmdOrderCreate => 'नया ऑर्डर ड्राफ़्ट';
+
+  @override
+  String get syncCmdOrderUpdate => 'ऑर्डर ड्राफ़्ट में बदलाव';
+
+  @override
+  String get syncCmdDispatchCreate => 'नया डिस्पैच ड्राफ़्ट';
+
+  @override
+  String get syncCmdDispatchConfirm => 'डिस्पैच पक्का करना';
+
+  @override
+  String get syncCmdStockInward => 'स्टॉक आवक';
+
+  @override
+  String get syncCmdReturnRecord => 'वापसी दर्ज करना';
+
+  @override
+  String get syncCmdReturnInspect => 'वापसी की जाँच';
+
+  @override
+  String get syncCmdVoice => 'आवाज़ से आदेश';
+
+  @override
+  String get syncDependencyFailed => 'इसी रिकॉर्ड का पहले का बदलाव स्वीकार नहीं हुआ।';
+
+  @override
+  String get syncOnline => 'ऑनलाइन';
+
+  @override
+  String get syncOffline => 'ऑफ़लाइन';
+
+  @override
+  String get syncNotDownloaded => 'इस फ़ोन पर अभी कुछ सेव नहीं है। ऑनलाइन होने पर डाउनलोड होगा।';
+
+  @override
+  String get syncDownloaded => 'इस फ़ोन पर सेव है';
+
+  @override
+  String syncLastSynced(String time) {
+    return 'आख़िरी सिंक $time';
+  }
+
+  @override
+  String get syncNow => 'अभी सिंक करें';
+
+  @override
+  String get syncDownloadAgain => 'फिर से डाउनलोड करें';
+
+  @override
+  String get syncDownloadAgainBody =>
+      'इस फ़ोन पर सेव कॉपी की जगह नई कॉपी आएगी। भेजे जाने के इंतज़ार वाले काम बने रहेंगे।';
+
+  @override
+  String get syncHelp =>
+      'ऑर्डर, डिस्पैच, वापसी, प्रोडक्ट, ग्राहक और गोदाम इस फ़ोन पर सेव रहते हैं, ताकि ऑफ़लाइन भी आप उन्हें देख सकें और काम कर सकें। स्टॉक बैलेंस, इनवॉइस और भुगतान के लिए इंटरनेट चाहिए।';
+
+  @override
+  String get syncQueue => 'भेजे जाने के इंतज़ार में';
+
+  @override
+  String get syncQueueEmpty => 'कुछ इंतज़ार में नहीं है। इस फ़ोन पर किया सब कुछ सर्वर तक पहुँच गया है।';
+
+  @override
+  String get syncStatusPending => 'सिंक का इंतज़ार';
+
+  @override
+  String get syncStatusHeld => 'पहले के बदलाव का इंतज़ार';
+
+  @override
+  String get syncStatusRejected => 'स्वीकार नहीं हुआ';
+
+  @override
+  String get syncStatusConflict => 'देखना ज़रूरी';
+
+  @override
+  String get syncRetry => 'फिर से भेजें';
+
+  @override
+  String get syncRetryHelp => 'सर्वर पर अभी जैसा रिकॉर्ड है, उस पर इसे फिर से भेजता है।';
+
+  @override
+  String get syncDiscard => 'इसे छोड़ दें';
+
+  @override
+  String get syncDiscardHelp => 'इसे इस फ़ोन से हटाता है। इसका कुछ भी सर्वर तक नहीं पहुँचेगा।';
+
+  @override
+  String get syncBannerOffline => 'ऑफ़लाइन: इस फ़ोन पर सेव जानकारी दिख रही है।';
+
+  @override
+  String syncBannerPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम भेजे जाने के इंतज़ार में हैं।',
+      one: '1 काम भेजे जाने के इंतज़ार में है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncBannerFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम स्वीकार नहीं हुए।',
+      one: '1 काम स्वीकार नहीं हुआ।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncPendingChip => 'सिंक का इंतज़ार';
+
+  @override
+  String get syncPendingBanner => 'इस फ़ोन पर सेव है, अभी सर्वर पर नहीं। सिंक होने तक यह पूरा नहीं हुआ है।';
+
+  @override
+  String get syncFailedBanner => 'ऑफ़लाइन किया एक बदलाव सर्वर ने स्वीकार नहीं किया। इसे देखने के लिए सिंक खोलें।';
+
+  @override
+  String get syncQueuedOffline => 'इस फ़ोन पर सेव हुआ। ऑनलाइन होने पर भेजा जाएगा।';
+
+  @override
+  String get syncNotOnPhone => 'यह इस फ़ोन पर सेव नहीं है। देखने के लिए इंटरनेट से जुड़ें।';
+
+  @override
+  String get syncOpen => 'सिंक खोलें';
 }

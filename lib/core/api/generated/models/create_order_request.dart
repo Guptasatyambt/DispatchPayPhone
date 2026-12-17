@@ -17,6 +17,7 @@ abstract class CreateOrderRequest with _$CreateOrderRequest {
     required String godownId,
     required List<OrderLineRequest> lines,
     List<OrderChargeRequest>? charges,
+    String? id,
     String? note,
     String? promisedDate,
     String? requestedDate,

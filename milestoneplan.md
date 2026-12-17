@@ -1,8 +1,8 @@
-# DispatchPay app: plan for the remaining milestones (11–16)
+# DispatchPay app: plan for the remaining milestones (11–22)
 
 How to finish phase 1, milestone by milestone. Sizes and status are in [milestonechart.md](milestonechart.md); the backend contract is the [live API](https://dispatchpay.onrender.com/swagger-ui/index.html?urls.primaryName=All+modules+%28M01%E2%80%93M11%29).
 
-Written 13 Dec 2026, for one developer starting Monday 14 Dec.
+Written 13 Dec 2026, for one developer starting Monday 14 Dec. Milestones 17–22 added on 17 Dec 2026 from pages 91–105 of the API reference (`project.pdf`); they come before hardening (16).
 
 ## Schedule
 
@@ -13,7 +13,17 @@ Written 13 Dec 2026, for one developer starting Monday 14 Dec.
 | 4–5 | 6–15 Jan | 13 Matching and allocation |
 | 6–7 | 18–29 Jan | 14 Voice commands (typed transcript) |
 | 8–9 | 1–12 Feb | 15 On-phone speech-to-text |
-| 10–11 | 15–24 Feb | 16 Hardening, release candidate |
+| 10–11 | 15–24 Feb | 16 Hardening, release candidate (moved after 22, see below) |
+
+Phase 2, from 17 Dec 2026:
+
+| Weeks | Work |
+|---|---|
+| 1–2 | 17 API refresh (done), 18 Automatic invoicing |
+| 2–3 | 19 Notifications, 20 Reports and exports |
+| 3–4 | 21 SMS reminders |
+| 5–8 | 22 Offline sync |
+| 9 | 16 Hardening, release candidate |
 
 Holidays and backend fixes are not in these dates; add them as they come. With two developers, one takes 12–13 and the other 14–15 after week 1, and phase 1 ends around 1 Feb.
 
@@ -119,6 +129,59 @@ Shape depends on the spike in week 1.
 3. Accessibility in both languages (screen reader labels, large text, contrast); native speaker review of the Hindi text.
 4. Crash reporting; remove `devOtpAutofill`; release signing key; `assetlinks.json` for invite links (backend).
 5. Update README (phase 1 covers M00–M11), signed release build, short release notes.
+
+## 17. API refresh and price-pending status (0.5 day) ✅
+
+1. `dart run tool/update_api.dart --url https://dispatchpay.onrender.com/v3/api-docs`; regenerated client compiles.
+2. `InvoiceStatus.pricePending` with a "Needs prices" warning badge; `DISPATCH` and `ISSUED` invoice sources labelled.
+3. Create requests for orders, dispatches and returns gained an optional `id`; the app sends `null` (server picks) until milestone 22.
+
+## 18. Automatic invoicing and return credit notes (1.5 wk) ✅
+
+Backend: changes to M07 and M08 (API reference pp. 91–94). Confirming a dispatch creates its invoice; a line without a price leaves it `PRICE_PENDING` (owed nowhere, all amounts 0). Invoice numbers look like `AN2612-00001`.
+
+1. Invoice list: "Needs prices" filter (`status=PRICE_PENDING`); such invoices show no outstanding or due date.
+2. Invoice detail: product lines (quantity, unit, price, discount, tax, total), tax amount, source, a "needs prices" banner with the unpriced line count; the dispatch it came from.
+3. Price a pending invoice (`PATCH /v1/invoices/{id}`, `INVOICE_MANAGE`): per-line price, discount and tax; charges (replace all), due date, note. Sends `version`; `VERSION_CONFLICT` reloads; a 0 total or missing price shows the backend message. Becomes OPEN once every line is priced.
+4. Issue an invoice by hand (`POST /v1/invoices`, `INVOICE_MANAGE`): customer, invoice and due date, 1–100 product lines (each product once; unit, price defaulting to the product price, discount, tax), up to 10 charges, note. 409 when dated on or before the opening balance. Turn on `invoiceIssuance`.
+5. Dispatch: after confirm, the detail shows the created invoice; "Link invoice" only for dispatches without one (confirmed before this change); handle its new 409/422.
+6. Returns: inspection with "credit note required" says one is built automatically; return detail and credit detail link each other.
+7. Credit notes: source (manual or return) and returned goods lines; while pending, a return credit note's line prices can be changed (`PATCH /v1/credit-notes/{id}`, `RECEIVABLE_ADJUST`); handle `OVER_ADJUSTMENT`, `INVALID_APPROVAL_STATE`, `VERSION_CONFLICT`.
+
+**Test:** a dispatch confirmed with one unpriced line → invoice PRICE_PENDING → priced → OPEN with the right totals.
+
+## 19. In-app notifications (0.5 wk) ✅
+
+1. Repository over `GET /v1/notifications` (unread filter, cursor), `POST /{id}/read`, `POST /read-all`. No permission needed.
+2. Bell with an unread badge in the app bar, refreshed on resume and after related actions.
+3. List screen; tapping opens the invoice, dispatch or credit note (`resourceType`/`resourceId`) and marks it read. Turn on `notifications`.
+
+## 20. Reports and exports (1 wk) ✅
+
+1. Reports (`REPORT_READ`): summary tiles, aging (per customer and total, 5 buckets), unmatched (unapplied payments, unassigned bank credits, open claims), each with an as-of date.
+2. Exports (`EXPORT_CREATE` + `REPORT_READ`): pick report and date, `POST /v1/exports` (202), poll `GET /v1/exports/{id}` with backoff; READY → download through the fresh 5-minute link; FAILED (`ACCESS_DENIED`) and EXPIRED states. Only the requester or owner sees an export.
+3. Remove `REPORT_READ` and `EXPORT_CREATE` from `futurePermissions`; turn on `reports` and `exports`.
+
+## 21. SMS reminders (1 wk) ✅
+
+All `REMINDER_MANAGE`.
+
+1. Rules: list, create, edit (name, offsets −30…365, DLT template id, minimum amount, active), `version` on edit.
+2. Quiet hours (`GET`/`PUT /v1/reminder-settings`).
+3. Customer SMS consent on customer detail: opt in with a source (verbal, written, app) and note; opt out; no-phone warning.
+4. Delivery log: `GET /v1/notifications?channel=SMS` with status and customer filters, attempts and provider status.
+5. Remove `REMINDER_MANAGE` from `futurePermissions`; turn on `reminders`.
+
+## 22. Offline sync (M12, 3–4 wk) ✅
+
+Scope: everything the backend allows, so all 8 command types (order draft create and update, dispatch draft create, dispatch confirm, stock inward, return record, return inspect, voice command submit).
+
+1. Database schema 2 (drift migration): cached records (type, id, JSON per user and business), sync state (changes cursor, snapshot cursor), command queue (client command id, type, payload, expected version, occurred at, status, error).
+2. Download: snapshot pages (resumable), then change feed; apply UPSERT and DELETE; always save `nextCursor`. 410 `RESYNC_REQUIRED` or `SCOPE_CHANGED` clears the cache and resnapshots.
+3. Send: app-chosen UUIDs for new orders, dispatches and returns; batches of up to 50 in order; resend the same batch after a lost response. ACCEPTED replaces the local draft; REJECTED shows the error; CONFLICT (incl. `DEPENDENCY_FAILED`) asks the user to refresh and resend with a new command id.
+4. Screens: orders, dispatches, returns, products, customers and godowns read from the cache offline; queued actions show "Pending sync", never done. Sync status screen (turn on `offlineSync`). Stock balances and money stay online only.
+
+**Test:** queue replay, dependency failure, scope change, interrupted snapshot; airplane-mode run on a phone.
 
 ## Waiting on others
 

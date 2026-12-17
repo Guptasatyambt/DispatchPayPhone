@@ -49,6 +49,8 @@ abstract final class ErrorCodes {
   static const businessNotSelected = 'BUSINESS_NOT_SELECTED';
   static const conflict = 'CONFLICT';
   static const versionConflict = 'VERSION_CONFLICT';
+  static const resyncRequired = 'RESYNC_REQUIRED';
+  static const dependencyFailed = 'DEPENDENCY_FAILED';
   static const idempotencyKeyReused = 'IDEMPOTENCY_KEY_REUSED';
   static const idempotencyKeyRequired = 'IDEMPOTENCY_KEY_REQUIRED';
   static const alreadyMember = 'ALREADY_MEMBER';
