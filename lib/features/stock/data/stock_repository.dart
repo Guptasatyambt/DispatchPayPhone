@@ -11,6 +11,8 @@ import '../../../core/api/generated/models/stock_adjustment_request.dart';
 import '../../../core/api/generated/models/stock_document_view.dart';
 import '../../../core/api/generated/models/stock_line_request.dart';
 import '../../../core/api/idempotency.dart';
+import '../../../core/sync/offline_reader.dart';
+import '../../../core/sync/sync_store.dart';
 import '../../../core/ui/paged_list.dart';
 
 /// Kinds of stock movement, as the backend names them.
@@ -63,9 +65,12 @@ const maxStockLines = 100;
 /// inward (including opening stock) and adjustments. Every posting carries
 /// an `Idempotency-Key`, so a retry never posts twice.
 class StockRepository {
-  StockRepository(this._api);
+  StockRepository(this._api, {OfflineReader? offline}) : _offline = offline;
 
   final M05StockLedgerClient _api;
+
+  /// Queues an inward while offline.
+  final OfflineReader? _offline;
 
   static const balancePageSize = 50;
   static const movementPageSize = 30;
@@ -107,7 +112,7 @@ class StockRepository {
     String? reference,
     String? note,
     required CommandKey key,
-  }) {
+  }) async {
     final body = InwardRequest(
       godownId: godownId,
       lines: [for (final l in lines) l.toRequest()],
@@ -115,6 +120,19 @@ class StockRepository {
       reference: _blankToNull(reference),
       note: _blankToNull(note),
     );
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      // No balances yet: the server posts it (and checks it) once it arrives.
+      final id = 'local-${newClientId()}';
+      await store.queue(
+        type: SyncCommandType.stockInward,
+        payload: jsonOf(body.toJson())!,
+        target: ('STOCK_DOCUMENT', id),
+        label: (await store.one(SyncType.godown, godownId))?['name']?.toString() ?? '',
+      );
+      _offline!.queued();
+      return StockDocumentView(id: id);
+    }
     return _api.stockInward(body: body, idempotencyKey: key.keyFor(['inward', body.toJson()]));
   }
 
@@ -142,5 +160,5 @@ class StockRepository {
 }
 
 final stockRepositoryProvider = Provider<StockRepository>(
-  (ref) => StockRepository(ref.watch(apiProvider).m05StockLedger),
+  (ref) => StockRepository(ref.watch(apiProvider).m05StockLedger, offline: ref.watch(offlineReaderProvider)),
 );

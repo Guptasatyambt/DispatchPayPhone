@@ -6,8 +6,10 @@ import '../data/receivables_repository.dart';
 String invoiceTitle(AppLocalizations l10n, String? number, String? kind) =>
     number ?? (kind == InvoiceKind.openingBalance ? l10n.customerOpeningBalance : l10n.creditInvoice);
 
-/// The invoice's state, most pressing first: needs review, overdue, open or settled.
+/// The invoice's state, most pressing first: needs prices, needs review,
+/// overdue, open or settled.
 (String, StatusTone) invoiceState(AppLocalizations l10n, {String? status, bool? overdue, String? reviewStatus}) {
+  if (status == InvoiceStatus.pricePending) return (l10n.invoicesFilterPricePending, StatusTone.warning);
   if (reviewStatus == ReviewStatus.needsReview) return (l10n.invoicesFilterReview, StatusTone.warning);
   if (status == InvoiceStatus.settled) return (l10n.invoicesFilterSettled, StatusTone.success);
   if (overdue ?? false) return (l10n.invoicesFilterOverdue, StatusTone.danger);
@@ -18,6 +20,8 @@ String invoiceSourceLabel(AppLocalizations l10n, String? source) => switch (sour
   'MANUAL' => l10n.invoiceSourceManual, // l10n-ignore
   'EXTERNAL' => l10n.invoiceSourceExternal, // l10n-ignore
   'IMPORTED' => l10n.invoiceSourceImported, // l10n-ignore
+  'DISPATCH' => l10n.invoiceSourceDispatch, // l10n-ignore
+  'ISSUED' => l10n.invoiceSourceIssued, // l10n-ignore
   _ => source ?? '',
 };
 
@@ -61,12 +65,20 @@ String creditTitle(AppLocalizations l10n, CreditKind? kind, String? number) =>
     number ?? (kind == CreditKind.adjustment ? l10n.adjustmentsTab : l10n.creditNote);
 
 /// A statement entry's kind: `OPENING_BALANCE`, `INVOICE`, `CREDIT_NOTE` or `ADJUSTMENT_<type>`.
+/// Whether a statement entry is money received (or its reversal); its id is
+/// then the cash receipt, cheque or bank credit.
+bool isReceiptEntry(String? type) => type != null && (type.endsWith('_RECEIPT') || type.endsWith('_RECEIPT_REVERSAL'));
+
 String statementTypeLabel(AppLocalizations l10n, String? type) {
   const adjustment = 'ADJUSTMENT_'; // l10n-ignore
   return switch (type) {
     InvoiceKind.openingBalance => l10n.customerOpeningBalance,
     InvoiceKind.invoice => l10n.creditInvoice,
     'CREDIT_NOTE' => l10n.creditNote, // l10n-ignore
+    'CASH_RECEIPT' => l10n.paySourceCash, // l10n-ignore
+    'CHEQUE_RECEIPT' => l10n.statementCheque, // l10n-ignore
+    'BANK_CREDIT_RECEIPT' => l10n.paySourceBank, // l10n-ignore
+    final t? when t.endsWith('_RECEIPT_REVERSAL') => l10n.statementReceiptReversed,
     final t? when t.startsWith(adjustment) => l10n.statementAdjustment(
       adjustmentTypeLabel(l10n, t.substring(adjustment.length)),
     ),

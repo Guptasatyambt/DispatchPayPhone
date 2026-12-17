@@ -49,6 +49,8 @@ abstract final class ErrorCodes {
   static const businessNotSelected = 'BUSINESS_NOT_SELECTED';
   static const conflict = 'CONFLICT';
   static const versionConflict = 'VERSION_CONFLICT';
+  static const resyncRequired = 'RESYNC_REQUIRED';
+  static const dependencyFailed = 'DEPENDENCY_FAILED';
   static const idempotencyKeyReused = 'IDEMPOTENCY_KEY_REUSED';
   static const idempotencyKeyRequired = 'IDEMPOTENCY_KEY_REQUIRED';
   static const alreadyMember = 'ALREADY_MEMBER';
@@ -72,6 +74,8 @@ abstract final class ErrorCodes {
   static const invalidClaimState = 'INVALID_CLAIM_STATE';
   static const invalidPaymentState = 'INVALID_PAYMENT_STATE';
   static const overAllocation = 'OVER_ALLOCATION';
+  static const invalidAllocationState = 'INVALID_ALLOCATION_STATE';
+  static const invalidVoiceState = 'INVALID_VOICE_STATE';
   static const invalidChequeState = 'INVALID_CHEQUE_STATE';
   static const duplicateCheque = 'DUPLICATE_CHEQUE';
   static const duplicateBankReference = 'DUPLICATE_BANK_REFERENCE';

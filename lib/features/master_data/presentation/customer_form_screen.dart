@@ -24,9 +24,12 @@ const maxPaymentTermsDays = 365;
 /// receivables (`CUSTOMER_RECEIVABLES_READ`). A new customer's opening
 /// balance needs `INVOICE_MANAGE`. Pops with the saved [CustomerDetail].
 class CustomerFormScreen extends ConsumerStatefulWidget {
-  const CustomerFormScreen({super.key, this.existing});
+  const CustomerFormScreen({super.key, this.existing, this.initialName});
 
   final CustomerDetail? existing;
+
+  /// For a new one: the name to start from (e.g. what a voice command heard).
+  final String? initialName;
 
   @override
   ConsumerState<CustomerFormScreen> createState() => _CustomerFormScreenState();
@@ -35,7 +38,7 @@ class CustomerFormScreen extends ConsumerStatefulWidget {
 class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   final _form = GlobalKey<FormState>();
   late final _username = TextEditingController(text: widget.existing?.username);
-  late final _name = TextEditingController(text: widget.existing?.name);
+  late final _name = TextEditingController(text: widget.existing?.name ?? widget.initialName);
   late final _contact = TextEditingController(text: widget.existing?.contactPerson);
   late final _phone = TextEditingController(text: widget.existing?.phone);
   late final _address = TextEditingController(text: widget.existing?.address);

@@ -18,6 +18,7 @@ import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
 import '../../master_data/presentation/products_screen.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 
 /// A line being written: of an order line (its unit is fixed), or of a
@@ -213,6 +214,7 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
           key: _key,
         );
         _key.reset();
+        if (mounted) await noticeIfQueued(ref, context, created.id);
         if (mounted) Navigator.of(context).pop(created.id);
       }
     } on Object catch (error) {

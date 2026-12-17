@@ -235,6 +235,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.location, '/home');
     expect(app.backend.lastRequest('GET', '/v1/iam/permissions').headers['X-Business-Id'], 'b2');
-    expect(find.text('Verma Stores'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Verma Stores'), findsOneWidget);
   });
 }

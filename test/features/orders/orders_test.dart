@@ -384,6 +384,7 @@ void main() {
     final request = h.backend.lastRequest('POST', '/v1/orders');
     expect(request.headers['Idempotency-Key'], isNotNull);
     expect(requestBody(request), {
+      'id': null, // the server picks the id; app-chosen ids come with offline sync
       'customerId': 'c1',
       'godownId': 'g2',
       'lines': [

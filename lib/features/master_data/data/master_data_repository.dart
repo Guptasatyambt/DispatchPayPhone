@@ -19,6 +19,8 @@ import '../../../core/api/generated/models/replace_conversions_request.dart';
 import '../../../core/api/generated/models/update_godown_request.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/format/local_date.dart';
+import '../../../core/sync/offline_reader.dart';
+import '../../../core/sync/sync_store.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/tenancy/selected_business.dart';
 import '../../../core/ui/paged_list.dart';
@@ -29,21 +31,27 @@ import '../../../core/ui/paged_list.dart';
 /// so a retry after a lost response is replayed by the backend instead of
 /// creating a second record.
 class MasterDataRepository {
-  MasterDataRepository(this._api, this._receivables);
+  MasterDataRepository(this._api, this._receivables, {OfflineReader? offline}) : _offline = offline;
 
   final M03GodownsProductsCustomersClient _api;
   final M08InvoicesReceivablesClient _receivables;
+
+  /// Reads from the phone's copy when the server can't be reached.
+  final OfflineReader? _offline;
+
+  Future<T> _read<T>(Future<T> Function() fetch, Future<T?> Function(OfflineStore store) local) =>
+      _offline?.read(fetch, local) ?? fetch();
 
   static const pageSize = 30;
 
   // Godowns ------------------------------------------------------------------
 
   /// The godowns in the member's scope (owner: all; worker: assigned ones).
-  Future<PageChunk<GodownView>> godowns(String? next) async {
+  Future<PageChunk<GodownView>> godowns(String? next) => _read(() async {
     final page = int.parse(next ?? '0');
     final result = await _api.godownList(page: page, size: pageSize);
     return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
-  }
+  }, (store) async => localPage([for (final g in byName(await store.all(SyncType.godown))) GodownView.fromJson(g)]));
 
   /// Every godown in the member's scope (owner: all), by name.
   Future<List<GodownView>> allGodowns() async {
@@ -70,18 +78,32 @@ class MasterDataRepository {
   // Products -----------------------------------------------------------------
 
   /// Search by SKU, name or approved alias; exact matches first.
-  Future<PageChunk<ProductSummary>> products(String? next, {String? query, bool includeInactive = false}) async {
-    final page = int.parse(next ?? '0');
-    final result = await _api.productSearch(
-      q: _query(query),
-      includeInactive: includeInactive,
-      page: page,
-      size: pageSize,
-    );
-    return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
-  }
+  Future<PageChunk<ProductSummary>> products(String? next, {String? query, bool includeInactive = false}) => _read(
+    () async {
+      final page = int.parse(next ?? '0');
+      final result = await _api.productSearch(
+        q: _query(query),
+        includeInactive: includeInactive,
+        page: page,
+        size: pageSize,
+      );
+      return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
+    },
+    (store) async => localPage([
+      for (final p in byName(await store.all(SyncType.product)))
+        if ((includeInactive || p['status'] == 'ACTIVE') &&
+            matchesQuery(query, [p['sku'], p['name'], p['brand'], ...aliasesOf(p)]))
+          ProductSummary.fromJson(p),
+    ]),
+  );
 
-  Future<ProductDetail> product(String id) => _api.productGet(id: id);
+  Future<ProductDetail> product(String id) => _read(
+    () => _api.productGet(id: id),
+    (store) async => switch (await store.one(SyncType.product, id)) {
+      final json? => ProductDetail.fromJson(json),
+      null => null,
+    },
+  );
 
   Future<ProductDetail> createProduct(CreateProductRequest body, CommandKey key) =>
       _api.productCreate(body: body, idempotencyKey: key.keyFor(body.toJson()));
@@ -111,13 +133,26 @@ class MasterDataRepository {
   // Customers ----------------------------------------------------------------
 
   /// Search by username, name, phone or approved alias; exact matches first.
-  Future<PageChunk<CustomerSummary>> customers(String? next, {String? query}) async {
-    final page = int.parse(next ?? '0');
-    final result = await _api.customerSearch(q: _query(query), page: page, size: pageSize);
-    return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
-  }
+  Future<PageChunk<CustomerSummary>> customers(String? next, {String? query}) => _read(
+    () async {
+      final page = int.parse(next ?? '0');
+      final result = await _api.customerSearch(q: _query(query), page: page, size: pageSize);
+      return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
+    },
+    (store) async => localPage([
+      for (final c in byName(await store.all(SyncType.customer)))
+        if (matchesQuery(query, [c['name'], c['username'], c['phone'], c['contactPerson'], ...aliasesOf(c)]))
+          CustomerSummary.fromJson(c),
+    ]),
+  );
 
-  Future<CustomerDetail> customer(String id) => _api.customerGet(id: id);
+  Future<CustomerDetail> customer(String id) => _read(
+    () => _api.customerGet(id: id),
+    (store) async => switch (await store.one(SyncType.customer, id)) {
+      final json? => CustomerDetail.fromJson(json),
+      null => null,
+    },
+  );
 
   Future<CustomerDetail> createCustomer(CreateCustomerRequest body, CommandKey key) =>
       _api.customerCreate(body: body, idempotencyKey: key.keyFor(body.toJson()));
@@ -151,7 +186,11 @@ class MasterDataRepository {
 
 final masterDataRepositoryProvider = Provider<MasterDataRepository>((ref) {
   final api = ref.watch(apiProvider);
-  return MasterDataRepository(api.m03GodownsProductsCustomers, api.m08InvoicesReceivables);
+  return MasterDataRepository(
+    api.m03GodownsProductsCustomers,
+    api.m08InvoicesReceivables,
+    offline: ref.watch(offlineReaderProvider),
+  );
 });
 
 /// The fields of [after] whose value differs from [before]: the body of a

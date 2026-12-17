@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'credit_customer_view.dart';
+import 'credit_line_view.dart';
 import 'credit_view_kind.dart';
 import 'credit_view_status.dart';
 
@@ -29,9 +30,15 @@ abstract class CreditView with _$CreditView {
     String? invoiceId,
     String? invoiceNumber,
     CreditViewKind? kind,
+
+    /// the returned goods of a <code>RETURN</code> credit note; empty otherwise
+    List<CreditLineView>? lines,
     String? note,
     String? number,
     String? returnId,
+
+    /// <code>MANUAL</code>, or <code>RETURN</code> for a credit note built from an inspected return
+    String? source,
     CreditViewStatus? status,
     String? type,
     int? version,

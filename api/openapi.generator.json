@@ -15,6 +15,72 @@
         ],
         "type": "object"
       },
+      "Aging": {
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "customers": {
+            "items": {
+              "$ref": "#/components/schemas/AgingCustomerRow"
+            },
+            "type": "array"
+          },
+          "total": {
+            "$ref": "#/components/schemas/AgingAmounts"
+          }
+        },
+        "type": "object"
+      },
+      "AgingAmounts": {
+        "description": "Outstanding paise per bucket; <code>total</code> is their sum.",
+        "properties": {
+          "days1To30": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "days31To60": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "days61To90": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "daysOver90": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "notDue": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "AgingCustomerRow": {
+        "properties": {
+          "amounts": {
+            "$ref": "#/components/schemas/AgingAmounts"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "openInvoices": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "AllocateRequest": {
         "properties": {
           "allocatedOn": {
@@ -269,6 +335,31 @@
             "type": "string"
           },
           "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AttemptView": {
+        "properties": {
+          "attempt": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "attemptedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "providerStatus": {
             "type": "string"
           }
         },
@@ -603,6 +694,21 @@
         },
         "type": "object"
       },
+      "BatchResult": {
+        "properties": {
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CommandResult"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "BusinessCreated": {
         "properties": {
           "createdAt": {
@@ -930,6 +1036,25 @@
           "version": {
             "format": "int64",
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ChangesPage": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/SyncChange"
+            },
+            "type": "array"
+          },
+          "hasMore": {
+            "description": "more changes are already waiting: ask again right away",
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "description": "pass back as <code>cursor</code>; it moves on even when nothing was returned",
+            "type": "string"
           }
         },
         "type": "object"
@@ -1267,6 +1392,55 @@
         },
         "type": "object"
       },
+      "CommandError": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CommandResult": {
+        "properties": {
+          "clientCommandId": {
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/CommandError"
+          },
+          "replayed": {
+            "description": "the outcome stored when the same command was applied before",
+            "type": "boolean"
+          },
+          "resourceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "resourceType": {
+            "description": "<code>ORDER</code>, <code>DISPATCH</code>, <code>RETURN</code>, <code>STOCK_DOCUMENT</code> or <code>VOICE_COMMAND</code>",
+            "type": "string"
+          },
+          "result": {
+            "description": "JSON object; see the operation description for its fields",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "ACCEPTED",
+              "REJECTED",
+              "CONFLICT"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ConversionRequest": {
         "properties": {
           "factor": {
@@ -1398,6 +1572,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/DispatchLineRequest"
@@ -1496,6 +1674,46 @@
         ],
         "type": "object"
       },
+      "CreateInvoiceRequest": {
+        "description": "An invoice entered by hand; its number is assigned (<code>AN2612-00001</code>).",
+        "properties": {
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceChargeRequest"
+            },
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "invoiceDate": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/IssueLineRequest"
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      },
       "CreateOrderRequest": {
         "properties": {
           "charges": {
@@ -1511,6 +1729,10 @@
             "type": "string"
           },
           "godownId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
             "format": "uuid",
             "type": "string"
           },
@@ -1724,6 +1946,130 @@
         },
         "type": "object"
       },
+      "CreditLineView": {
+        "description": "A returned line a <code>RETURN</code> credit note pays back: <code>quantity</code> in <code>unit</code> as\n returned; <code>unitPrice</code> paise per <code>priceUnit</code> (the invoice line's unit).",
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "baseQuantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "discountAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "discountPercent": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceLineId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "line": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "priceUnit": {
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "returnLineId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "taxAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "taxRate": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "totalAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "CreditNoteLinePriceRequest": {
+        "properties": {
+          "creditNoteLineId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "paise per the line's price unit",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "creditNoteLineId",
+          "unitPrice"
+        ],
+        "type": "object"
+      },
+      "CreditNoteRepriceRequest": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CreditNoteLinePriceRequest"
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
       "CreditNoteRequest": {
         "properties": {
           "amount": {
@@ -1844,6 +2190,13 @@
             ],
             "type": "string"
           },
+          "lines": {
+            "description": "the returned goods of a <code>RETURN</code> credit note; empty otherwise",
+            "items": {
+              "$ref": "#/components/schemas/CreditLineView"
+            },
+            "type": "array"
+          },
           "note": {
             "type": "string"
           },
@@ -1852,6 +2205,10 @@
           },
           "returnId": {
             "format": "uuid",
+            "type": "string"
+          },
+          "source": {
+            "description": "<code>MANUAL</code>, or <code>RETURN</code> for a credit note built from an inspected return",
             "type": "string"
           },
           "status": {
@@ -2799,6 +3156,85 @@
         },
         "type": "object"
       },
+      "ExportCreateRequest": {
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "report": {
+            "description": "<code>SUMMARY</code>, <code>AGING</code> or <code>UNMATCHED</code>",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ExportView": {
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "downloadUrl": {
+            "description": "a short-lived link while READY; <code>null</code> otherwise",
+            "type": "string"
+          },
+          "downloadUrlExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "report": {
+            "enum": [
+              "SUMMARY",
+              "AGING",
+              "UNMATCHED"
+            ],
+            "type": "string"
+          },
+          "requestedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rowCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "READY",
+              "FAILED",
+              "EXPIRED"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Failure": {
         "properties": {
           "code": {
@@ -3173,6 +3609,127 @@
         },
         "type": "object"
       },
+      "InvoiceLinePriceRequest": {
+        "description": "Omitted fields leave the line's value unchanged; an unpriced line needs <code>unitPrice</code>.",
+        "properties": {
+          "discountPercent": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "invoiceLineId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taxRate": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "unitPrice": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invoiceLineId"
+        ],
+        "type": "object"
+      },
+      "InvoiceLineView": {
+        "description": "A line of an invoice DispatchPay issued. Quantities in <code>unit</code> except <code>baseQuantity</code>;\n money in paise per <code>unit</code>, <code>null</code> while unpriced.",
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "baseQuantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "baseUnit": {
+            "type": "string"
+          },
+          "discountAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "discountPercent": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "dispatchLineId": {
+            "description": "the dispatch line it bills; <code>null</code> on an invoice entered by hand",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "line": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "taxAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "taxRate": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "totalAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unitFactor": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "unitPrice": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "InvoiceOpeningBalanceRequest": {
         "properties": {
           "amount": {
@@ -3307,6 +3864,7 @@
           },
           "status": {
             "enum": [
+              "PRICE_PENDING",
               "OPEN",
               "SETTLED"
             ],
@@ -3320,7 +3878,7 @@
         "type": "object"
       },
       "InvoiceView": {
-        "description": "Amounts in paise. <code>totalAmount = goodsAmount - discountAmount + chargesAmount</code>;\n <code>outstandingAmount = totalAmount - creditedAmount - adjustedAmount - allocatedAmount</code>, from\n approved credits and active allocations of payments only.",
+        "description": "Amounts in paise. <code>totalAmount = goodsAmount - discountAmount + taxAmount + chargesAmount</code>\n (<code>taxAmount</code> is the tax of the lines); <code>outstandingAmount = totalAmount - creditedAmount\n - adjustedAmount - allocatedAmount</code>, from approved credits and active allocations of payments\n only. While <code>PRICE_PENDING</code> the amounts cover the priced lines only and nothing is\n outstanding.",
         "properties": {
           "adjustedAmount": {
             "format": "int64",
@@ -3392,6 +3950,13 @@
             ],
             "type": "string"
           },
+          "lines": {
+            "description": "of an invoice DispatchPay issued (<code>source</code> DISPATCH or ISSUED); empty otherwise",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineView"
+            },
+            "type": "array"
+          },
           "note": {
             "type": "string"
           },
@@ -3419,19 +3984,31 @@
             "enum": [
               "IMPORTED",
               "EXTERNAL",
-              "MANUAL"
+              "MANUAL",
+              "DISPATCH",
+              "ISSUED"
             ],
             "type": "string"
           },
           "status": {
             "enum": [
+              "PRICE_PENDING",
               "OPEN",
               "SETTLED"
             ],
             "type": "string"
           },
+          "taxAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
           "totalAmount": {
             "format": "int64",
+            "type": "integer"
+          },
+          "unpricedLines": {
+            "description": "lines with a quantity and no price yet",
+            "format": "int32",
             "type": "integer"
           },
           "updatedAt": {
@@ -3478,6 +4055,50 @@
         "required": [
           "godownId",
           "lines"
+        ],
+        "type": "object"
+      },
+      "IssueLineRequest": {
+        "description": "<code>quantity</code> in <code>unit</code> (the product's base unit when omitted); <code>unitPrice</code> paise\n per that unit, the product's price when omitted; percentages 0 to 100 with 2 decimals.",
+        "properties": {
+          "discountPercent": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "taxRate": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          },
+          "unitPrice": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
         ],
         "type": "object"
       },
@@ -3705,6 +4326,71 @@
             "example": "12.5",
             "format": "decimal",
             "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "NotificationFeed": {
+        "description": "One page of a channel: <code>items</code> and <code>unreadCount</code> for <code>IN_APP</code>,\n <code>deliveries</code> for <code>SMS</code>.",
+        "properties": {
+          "channel": {
+            "enum": [
+              "IN_APP",
+              "SMS"
+            ],
+            "type": "string"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/SmsDeliveryView"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationView"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "unreadCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "NotificationView": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resourceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "resourceType": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
             "type": "string"
           }
         },
@@ -4823,6 +5509,43 @@
         },
         "type": "object"
       },
+      "PriceInvoiceRequest": {
+        "description": "Omitted fields are unchanged; <code>charges</code> replace all when given.",
+        "properties": {
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceChargeRequest"
+            },
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLinePriceRequest"
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
       "ProductAddAliasRequest": {
         "properties": {
           "alias": {
@@ -5086,6 +5809,15 @@
         },
         "type": "object"
       },
+      "ReadAllResponse": {
+        "properties": {
+          "marked": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "RecordReturnRequest": {
         "properties": {
           "creditNoteDecision": {
@@ -5093,6 +5825,10 @@
             "type": "string"
           },
           "dispatchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
             "format": "uuid",
             "type": "string"
           },
@@ -5144,6 +5880,98 @@
             "type": "string"
           },
           "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReminderRuleRequest": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "minAmount": {
+            "description": "paise still owed for a reminder to go out; 1 when omitted",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "offsets": {
+            "description": "days relative to the due date, e.g. <code>[-3, 0, 7, 15, 30]</code>",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array"
+          },
+          "templateId": {
+            "description": "the SMS provider's (DLT-registered) template; variables <code>customer</code>,\n                   <code>amount</code>, <code>invoice</code>, <code>dueDate</code>, <code>business</code>",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReminderRuleUpdateRequest": {
+        "description": "Omitted fields are unchanged; <code>version</code> is required.",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "minAmount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "offsets": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ReminderSettingsRequest": {
+        "properties": {
+          "quietEnd": {
+            "type": "string"
+          },
+          "quietStart": {
+            "description": "e.g. <code>21:00</code>; @param quietEnd e.g. <code>09:00</code> (business time zone)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReminderSettingsView": {
+        "description": "Times are in the business's time zone; the window may span midnight.",
+        "properties": {
+          "quietEnd": {
+            "format": "time-local",
+            "type": "string"
+          },
+          "quietStart": {
+            "format": "time-local",
             "type": "string"
           }
         },
@@ -5650,6 +6478,53 @@
         },
         "type": "object"
       },
+      "RuleView": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "managedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minAmount": {
+            "description": "paise still owed for a reminder to go out",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offsets": {
+            "description": "days relative to the due date: negative before it, 0 on it, positive after it",
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "SettledPaymentView": {
         "description": "A payment the credit settled: an assignment, or the cleared cheque it is linked to.",
         "properties": {
@@ -5741,6 +6616,179 @@
             "type": "string"
           },
           "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SmsConsentRequest": {
+        "properties": {
+          "consent": {
+            "description": "<code>OPTED_IN</code> or <code>OPTED_OUT</code>",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string"
+          },
+          "source": {
+            "description": "how the customer agreed: <code>VERBAL</code>, <code>WRITTEN</code> or <code>APP</code>; required to opt in",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SmsConsentView": {
+        "properties": {
+          "consent": {
+            "enum": [
+              "NONE",
+              "OPTED_IN",
+              "OPTED_OUT"
+            ],
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "hasPhone": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recordedByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "VERBAL",
+              "WRITTEN",
+              "APP"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SmsDeliveryView": {
+        "properties": {
+          "attemptLog": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptView"
+            },
+            "type": "array"
+          },
+          "attempts": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "nextAttemptAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "offsetDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "plannedFor": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "providerStatus": {
+            "type": "string"
+          },
+          "reason": {
+            "description": "why it is HELD (<code>QUIET_HOURS</code>, <code>DAILY_LIMIT</code>) or SKIPPED (<code>PAID</code>,\n               <code>NO_CONSENT</code>, <code>NO_PERMISSION</code>, ...)",
+            "type": "string"
+          },
+          "ruleId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ruleName": {
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PLANNED",
+              "HELD",
+              "SENDING",
+              "RETRYING",
+              "SENT",
+              "DEAD",
+              "SKIPPED"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SnapshotPage": {
+        "properties": {
+          "changesCursor": {
+            "description": "when done, the cursor of <code>GET /v1/sync/changes</code>: it picks up every\n                      change since the snapshot started",
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SyncChange"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "pass back as <code>cursor</code> for the next page; <code>null</code> once done",
             "type": "string"
           }
         },
@@ -5985,6 +7033,110 @@
         },
         "type": "object"
       },
+      "Summary": {
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "customersOwing": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "openInvoices": {
+            "description": "invoices with something outstanding",
+            "format": "int32",
+            "type": "integer"
+          },
+          "overdueAmount": {
+            "description": "outstanding on invoices due before <code>asOf</code>",
+            "format": "int64",
+            "type": "integer"
+          },
+          "overdueInvoices": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalOutstanding": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "SyncChange": {
+        "description": "One record to store (<code>UPSERT</code>, with <code>data</code>) or drop (<code>DELETE</code>); or\n <code>SCOPE_CHANGED</code> (no type or id): drop the whole cache and resync from a snapshot.",
+        "properties": {
+          "data": {
+            "description": "the record as its own GET endpoint returns it"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "UPSERT",
+              "DELETE",
+              "SCOPE_CHANGED"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "GODOWN",
+              "PRODUCT",
+              "CUSTOMER",
+              "ORDER",
+              "DISPATCH",
+              "RETURN"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SyncCommand": {
+        "properties": {
+          "clientCommandId": {
+            "description": "the device's id for this command: 8-128 letters, digits, <code>. _ : -</code>",
+            "type": "string"
+          },
+          "expectedVersion": {
+            "description": "the version of the record the device last saw (updates, confirms, inspections)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "occurredAt": {
+            "description": "when the action happened on the device",
+            "format": "date-time",
+            "type": "string"
+          },
+          "payload": {
+            "description": "JSON object; see the operation description for its fields",
+            "type": "object"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SyncCommandsRequest": {
+        "properties": {
+          "commands": {
+            "items": {
+              "$ref": "#/components/schemas/SyncCommand"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "commands"
+        ],
+        "type": "object"
+      },
       "TokenResponse": {
         "properties": {
           "accessToken": {
@@ -6035,6 +7187,135 @@
             "type": "integer"
           },
           "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Unmatched": {
+        "description": "Money not yet matched to invoices. Payments are as of the date (received and not reversed by\n then, less what was allocated by then); bank credits and claims are those dated by then that\n are still unassigned or unanswered now.",
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "openClaims": {
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedClaimRow"
+            },
+            "type": "array"
+          },
+          "openClaimsTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unappliedPayments": {
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedPaymentRow"
+            },
+            "type": "array"
+          },
+          "unappliedTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unassignedBankCredits": {
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedBankCreditRow"
+            },
+            "type": "array"
+          },
+          "unassignedTotal": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UnmatchedBankCreditRow": {
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "txnDate": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UnmatchedClaimRow": {
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paidOn": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UnmatchedPaymentRow": {
+        "properties": {
+          "amount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string"
+          },
+          "unappliedAmount": {
             "format": "int64",
             "type": "integer"
           }
@@ -8344,6 +9625,74 @@
         "tags": [
           "M08 Invoices & receivables"
         ]
+      },
+      "patch": {
+        "description": "Changes line prices of a pending credit note built from a return (by default each returned item\n is priced at its invoice line's price); the amount follows. Requires <code>RECEIVABLE_ADJUST</code>.",
+        "operationId": "creditRepriceCreditNote",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditNoteRepriceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Changes line prices of a pending credit note built from a return (by default each returned item\n is priced at its invoice line's price); the amount follows.",
+        "tags": [
+          "M08 Invoices & receivables"
+        ]
       }
     },
     "/v1/credit-notes/{id}/approve": {
@@ -9026,6 +10375,126 @@
         "summary": "For customers added before receivables; new customers give it when they are created.",
         "tags": [
           "M08 Invoices & receivables"
+        ]
+      }
+    },
+    "/v1/customers/{id}/sms-consent": {
+      "get": {
+        "description": "Returns the customer's SMS reminder consent.",
+        "operationId": "reminderGetConsent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsConsentView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns the customer's SMS reminder consent.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      },
+      "put": {
+        "description": "Records the customer's SMS reminder consent (<code>OPTED_IN</code> with its source) or opt-out.",
+        "operationId": "reminderSetConsent",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsConsentView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Records the customer's SMS reminder consent (<code>OPTED_IN</code> with its source) or opt-out.",
+        "tags": [
+          "M13 Reports, exports & reminders"
         ]
       }
     },
@@ -9840,6 +11309,120 @@
         "summary": "Reverses the given quantities of a confirmed dispatch, or everything not yet reversed or returned,\n within the business's reversal window.",
         "tags": [
           "M07 Dispatch & returns"
+        ]
+      }
+    },
+    "/v1/exports": {
+      "post": {
+        "description": "Queues a CSV export of a report (<code>202</code>); poll <code>GET /v1/exports/{id</code>} for its link.\n Requires <code>EXPORT_CREATE</code> and <code>REPORT_READ</code>, checked again when the file is built.",
+        "operationId": "reportCreateExport",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Queues a CSV export of a report (<code>202</code>); poll <code>GET /v1/exports/{id</code>} for its link.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/exports/{id}": {
+      "get": {
+        "description": "Returns an export with a short-lived download link once ready; only its requester or the owner sees it.",
+        "operationId": "reportGetExport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns an export with a short-lived download link once ready; only its requester or the owner sees it.",
+        "tags": [
+          "M13 Reports, exports & reminders"
         ]
       }
     },
@@ -11055,7 +12638,7 @@
             }
           },
           {
-            "description": "<code>OPEN</code> (something outstanding) or <code>SETTLED</code>",
+            "description": "<code>PRICE_PENDING</code> (lines to price), <code>OPEN</code> (something outstanding) or <code>SETTLED</code>",
             "in": "query",
             "name": "status",
             "required": false,
@@ -11170,11 +12753,71 @@
         "tags": [
           "M08 Invoices & receivables"
         ]
+      },
+      "post": {
+        "description": "Issues an invoice by hand, with product lines. Lines without a price (none given, none on the\n product) leave it <code>PRICE_PENDING</code>, not owed until priced.",
+        "operationId": "invoiceCreate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvoiceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Issues an invoice by hand, with product lines.",
+        "tags": [
+          "M08 Invoices & receivables"
+        ]
       }
     },
     "/v1/invoices/{id}": {
       "get": {
-        "description": "Returns an invoice with its amounts, linked dispatches, credits and outstanding balance.",
+        "description": "Returns an invoice with its amounts, lines, linked dispatches, credits and outstanding balance.",
         "operationId": "invoiceGet",
         "parameters": [
           {
@@ -11218,7 +12861,75 @@
             "description": "Error as RFC 9457 problem details; see the API description for status codes"
           }
         },
-        "summary": "Returns an invoice with its amounts, linked dispatches, credits and outstanding balance.",
+        "summary": "Returns an invoice with its amounts, lines, linked dispatches, credits and outstanding balance.",
+        "tags": [
+          "M08 Invoices & receivables"
+        ]
+      },
+      "patch": {
+        "description": "Prices a <code>PRICE_PENDING</code> invoice last read at <code>version</code>: line prices, discounts, tax\n rates, charges, due date and note. It turns <code>OPEN</code> (owed) once every line is priced; a\n priced invoice changes only through credit notes and adjustments (<code>409</code>).",
+        "operationId": "invoicePrice",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceInvoiceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Prices a <code>PRICE_PENDING</code> invoice last read at <code>version</code>: line prices, discounts, tax\n rates, charges, due date and note.",
         "tags": [
           "M08 Invoices & receivables"
         ]
@@ -11291,6 +13002,200 @@
         "summary": "Clears the review flag a reversed dispatch raised, with a note on what was done about it.",
         "tags": [
           "M08 Invoices & receivables"
+        ]
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "description": "Lists notifications newest first with cursor pagination: the caller's in-app messages with the\n unread count, or with <code>channel=SMS</code> the business's reminder deliveries.",
+        "operationId": "notificationList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "channel",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "in-app only: unread messages only",
+            "in": "query",
+            "name": "unread",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "SMS only: one delivery status (PLANNED, HELD, SENDING, RETRYING, SENT, DEAD, SKIPPED)",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "SMS only: one customer's deliveries",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationFeed"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists notifications newest first with cursor pagination: the caller's in-app messages with the\n unread count, or with <code>channel=SMS</code> the business's reminder deliveries.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/notifications/read-all": {
+      "post": {
+        "description": "Marks all of the caller's notifications read and returns how many were unread.",
+        "operationId": "notificationMarkAllRead",
+        "parameters": [
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadAllResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Marks all of the caller's notifications read and returns how many were unread.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/notifications/{id}/read": {
+      "post": {
+        "description": "Marks one of the caller's notifications read; marking it again changes nothing.",
+        "operationId": "notificationMarkRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Marks one of the caller's notifications read; marking it again changes nothing.",
+        "tags": [
+          "M13 Reports, exports & reminders"
         ]
       }
     },
@@ -13438,6 +15343,493 @@
         ]
       }
     },
+    "/v1/reminder-rules": {
+      "get": {
+        "description": "Lists the business's reminder rules, oldest first.",
+        "operationId": "reminderListRules",
+        "parameters": [
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuleView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists the business's reminder rules, oldest first.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      },
+      "post": {
+        "description": "Creates a reminder rule (<code>201</code>); reminders go out for the caller while they hold the permission.",
+        "operationId": "reminderCreateRule",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Creates a reminder rule (<code>201</code>); reminders go out for the caller while they hold the permission.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/reminder-rules/{id}": {
+      "get": {
+        "description": "Returns a reminder rule.",
+        "operationId": "reminderGetRule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns a reminder rule.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      },
+      "patch": {
+        "description": "Changes a rule (or turns it off) last read at <code>version</code>; the caller becomes the member it sends for.",
+        "operationId": "reminderUpdateRule",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderRuleUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Changes a rule (or turns it off) last read at <code>version</code>; the caller becomes the member it sends for.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/reminder-settings": {
+      "get": {
+        "description": "Returns the quiet hours during which no reminder is sent.",
+        "operationId": "reminderGetSettings",
+        "parameters": [
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns the quiet hours during which no reminder is sent.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      },
+      "put": {
+        "description": "Sets the quiet hours; reminders due inside them wait until they end.",
+        "operationId": "reminderUpdateSettings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Sets the quiet hours; reminders due inside them wait until they end.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/reports/aging": {
+      "get": {
+        "description": "Returns outstanding amounts per customer by days past due: not due, 1-30, 31-60, 61-90 and over 90.\n Requires <code>REPORT_READ</code>.",
+        "operationId": "reportAging",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "asOf",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Aging"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns outstanding amounts per customer by days past due: not due, 1-30, 31-60, 61-90 and over 90.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/reports/summary": {
+      "get": {
+        "description": "Returns what customers owe as of the date: outstanding, overdue and counts. Requires <code>REPORT_READ</code>.",
+        "operationId": "reportSummary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "asOf",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns what customers owe as of the date: outstanding, overdue and counts.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/reports/unmatched": {
+      "get": {
+        "description": "Returns money not yet matched to invoices: unapplied payments, unassigned bank credits and open\n payment claims. Requires <code>REPORT_READ</code>.",
+        "operationId": "reportUnmatched",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "asOf",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unmatched"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns money not yet matched to invoices: unapplied payments, unassigned bank credits and open\n payment claims.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
     "/v1/returns": {
       "get": {
         "description": "Lists returns, newest first, with cursor pagination.",
@@ -14195,6 +16587,184 @@
         ]
       }
     },
+    "/v1/sync/changes": {
+      "get": {
+        "description": "Returns the caller's changes after <code>cursor</code>, oldest first. <code>410 RESYNC_REQUIRED</code> when\n the cursor is older than the kept changes: download a snapshot instead.",
+        "operationId": "syncChanges",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns the caller's changes after <code>cursor</code>, oldest first.",
+        "tags": [
+          "M12 Offline sync"
+        ]
+      }
+    },
+    "/v1/sync/commands": {
+      "post": {
+        "description": "Applies queued commands in order, each on its own: <code>200</code> with an outcome per command\n (<code>ACCEPTED</code>, <code>REJECTED</code> or <code>CONFLICT</code>). Sending the batch again applies nothing twice.",
+        "operationId": "syncSubmit",
+        "parameters": [
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncCommandsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Applies queued commands in order, each on its own: <code>200</code> with an outcome per command\n (<code>ACCEPTED</code>, <code>REJECTED</code> or <code>CONFLICT</code>).",
+        "tags": [
+          "M12 Offline sync"
+        ]
+      }
+    },
+    "/v1/sync/snapshot": {
+      "get": {
+        "description": "Returns a page of every record the caller may cache, pinned to the watermark of its first page;\n pass <code>nextCursor</code> back until <code>done</code>, then follow <code>changesCursor</code> on the changes feed.",
+        "operationId": "syncSnapshot",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns a page of every record the caller may cache, pinned to the watermark of its first page;\n pass <code>nextCursor</code> back until <code>done</code>, then follow <code>changesCursor</code> on the changes feed.",
+        "tags": [
+          "M12 Offline sync"
+        ]
+      }
+    },
     "/v1/voice-commands": {
       "post": {
         "description": "Submits a transcript (<code>202</code>); poll <code>GET /v1/voice-commands/{id</code>} for the proposal.\n The same <code>clientOperationId</code> returns the existing command; <code>409</code> when it was used for\n another transcript.",
@@ -14559,6 +17129,18 @@
       "name": "M11 Voice commands"
     },
     {
+      "description": "Queued offline commands, the ordered change feed and paged snapshots of what a device may cache.",
+      "name": "M12 Offline sync"
+    },
+    {
+      "description": "Receivables reports as of a date, their CSV exports, SMS payment reminder rules, consent and quiet hours, and notifications (in-app messages and SMS delivery status).",
+      "name": "M13 Reports, exports & reminders"
+    },
+    {
+      "description": "SMS payment reminder set-up for the business selected with {@value BusinessAccess#HEADER}: rules,\n quiet hours and customer consent. Everything requires <code>REMINDER_MANAGE</code>; every change requires\n an <code>Idempotency-Key</code>.",
+      "name": "reminder-controller"
+    },
+    {
       "description": "Product catalog of the business selected with {@value BusinessAccess#HEADER}. Every change\n requires an <code>Idempotency-Key</code>; edits and conversion changes also require the product's\n current <code>version</code>.",
       "name": "product-controller"
     },
@@ -14577,6 +17159,10 @@
     {
       "description": "M11: voice commands of the business selected with {@value BusinessAccess#HEADER}. A submitted\n transcript is turned into a proposal in the background; nothing in the business changes until its\n member confirms the current revision. Every command needs <code>VOICE_COMMAND_USE</code>, and only the\n member who submitted it can see or act on it. Changes after submission require an\n <code>Idempotency-Key</code>.",
       "name": "voice-command-controller"
+    },
+    {
+      "description": "Offline sync for the business selected with {@value BusinessAccess#HEADER}: queued commands up,\n changes and snapshots down. Commands carry their own idempotency ids (<code>clientCommandId</code>), so\n no <code>Idempotency-Key</code> header is used.",
+      "name": "sync-controller"
     },
     {
       "description": "Stock of the business selected with {@value BusinessAccess#HEADER}: balances, movement history,\n opening/inward stock and adjustments. Posting requires an <code>Idempotency-Key</code>; a retried\n request returns the original document and posts nothing again.",
@@ -14619,6 +17205,10 @@
       "name": "order-controller"
     },
     {
+      "description": "Notifications in the business selected with {@value BusinessAccess#HEADER}: the caller's in-app\n messages (channel <code>IN_APP</code>, the default), or the business's SMS reminder deliveries with\n their attempts and provider status (channel <code>SMS</code>, requires <code>REMINDER_MANAGE</code>).\n Marking read is naturally idempotent, so it needs no <code>Idempotency-Key</code>.",
+      "name": "notification-controller"
+    },
+    {
       "description": "Invoices, dispatch invoice links, opening balances and statements of the business selected with\n {@value BusinessAccess#HEADER}. Money is integer paise; dates are ISO calendar dates. Every change\n requires an <code>Idempotency-Key</code>.",
       "name": "invoice-controller"
     },
@@ -14637,6 +17227,10 @@
     {
       "description": "Godowns of the business selected with {@value BusinessAccess#HEADER}. Creating and editing\n require an <code>Idempotency-Key</code>; editing also requires the godown's current <code>version</code>.",
       "name": "godown-controller"
+    },
+    {
+      "description": "Reports and their CSV exports for the business selected with {@value BusinessAccess#HEADER}. Every\n report is as of the end of <code>asOf</code> (today in the business's time zone when omitted); money is\n integer paise. Creating an export requires an <code>Idempotency-Key</code>.",
+      "name": "report-controller"
     },
     {
       "description": "Customers of the business selected with {@value BusinessAccess#HEADER}. Every change requires an\n <code>Idempotency-Key</code>; edits also require the customer's current <code>version</code>.",

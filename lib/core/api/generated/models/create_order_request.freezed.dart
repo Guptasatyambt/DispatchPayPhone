@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CreateOrderRequest {
 
- String get customerId; String get godownId; List<OrderLineRequest> get lines; List<OrderChargeRequest>? get charges; String? get note; String? get promisedDate; String? get requestedDate;
+ String get customerId; String get godownId; List<OrderLineRequest> get lines; List<OrderChargeRequest>? get charges; String? get id; String? get note; String? get promisedDate; String? get requestedDate;
 /// Create a copy of CreateOrderRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $CreateOrderRequestCopyWith<CreateOrderRequest> get copyWith => _$CreateOrderReq
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateOrderRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&const DeepCollectionEquality().equals(other.lines, lines)&&const DeepCollectionEquality().equals(other.charges, charges)&&(identical(other.note, note) || other.note == note)&&(identical(other.promisedDate, promisedDate) || other.promisedDate == promisedDate)&&(identical(other.requestedDate, requestedDate) || other.requestedDate == requestedDate));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateOrderRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&const DeepCollectionEquality().equals(other.lines, lines)&&const DeepCollectionEquality().equals(other.charges, charges)&&(identical(other.id, id) || other.id == id)&&(identical(other.note, note) || other.note == note)&&(identical(other.promisedDate, promisedDate) || other.promisedDate == promisedDate)&&(identical(other.requestedDate, requestedDate) || other.requestedDate == requestedDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,customerId,godownId,const DeepCollectionEquality().hash(lines),const DeepCollectionEquality().hash(charges),note,promisedDate,requestedDate);
+int get hashCode => Object.hash(runtimeType,customerId,godownId,const DeepCollectionEquality().hash(lines),const DeepCollectionEquality().hash(charges),id,note,promisedDate,requestedDate);
 
 @override
 String toString() {
-  return 'CreateOrderRequest(customerId: $customerId, godownId: $godownId, lines: $lines, charges: $charges, note: $note, promisedDate: $promisedDate, requestedDate: $requestedDate)';
+  return 'CreateOrderRequest(customerId: $customerId, godownId: $godownId, lines: $lines, charges: $charges, id: $id, note: $note, promisedDate: $promisedDate, requestedDate: $requestedDate)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $CreateOrderRequestCopyWith<$Res>  {
   factory $CreateOrderRequestCopyWith(CreateOrderRequest value, $Res Function(CreateOrderRequest) _then) = _$CreateOrderRequestCopyWithImpl;
 @useResult
 $Res call({
- String customerId, String godownId, List<OrderLineRequest> lines, List<OrderChargeRequest>? charges, String? note, String? promisedDate, String? requestedDate
+ String customerId, String godownId, List<OrderLineRequest> lines, List<OrderChargeRequest>? charges, String? id, String? note, String? promisedDate, String? requestedDate
 });
 
 
@@ -65,13 +65,14 @@ class _$CreateOrderRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateOrderRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? customerId = null,Object? godownId = null,Object? lines = null,Object? charges = freezed,Object? note = freezed,Object? promisedDate = freezed,Object? requestedDate = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? customerId = null,Object? godownId = null,Object? lines = null,Object? charges = freezed,Object? id = freezed,Object? note = freezed,Object? promisedDate = freezed,Object? requestedDate = freezed,}) {
   return _then(_self.copyWith(
 customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as String,godownId: null == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
 as String,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
 as List<OrderLineRequest>,charges: freezed == charges ? _self.charges : charges // ignore: cast_nullable_to_non_nullable
-as List<OrderChargeRequest>?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as List<OrderChargeRequest>?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,promisedDate: freezed == promisedDate ? _self.promisedDate : promisedDate // ignore: cast_nullable_to_non_nullable
 as String?,requestedDate: freezed == requestedDate ? _self.requestedDate : requestedDate // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String customerId,  String godownId,  List<OrderLineRequest> lines,  List<OrderChargeRequest>? charges,  String? note,  String? promisedDate,  String? requestedDate)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String customerId,  String godownId,  List<OrderLineRequest> lines,  List<OrderChargeRequest>? charges,  String? id,  String? note,  String? promisedDate,  String? requestedDate)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateOrderRequest() when $default != null:
-return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.note,_that.promisedDate,_that.requestedDate);case _:
+return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.id,_that.note,_that.promisedDate,_that.requestedDate);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String customerId,  String godownId,  List<OrderLineRequest> lines,  List<OrderChargeRequest>? charges,  String? note,  String? promisedDate,  String? requestedDate)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String customerId,  String godownId,  List<OrderLineRequest> lines,  List<OrderChargeRequest>? charges,  String? id,  String? note,  String? promisedDate,  String? requestedDate)  $default,) {final _that = this;
 switch (_that) {
 case _CreateOrderRequest():
-return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.note,_that.promisedDate,_that.requestedDate);case _:
+return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.id,_that.note,_that.promisedDate,_that.requestedDate);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String customerId,  String godownId,  List<OrderLineRequest> lines,  List<OrderChargeRequest>? charges,  String? note,  String? promisedDate,  String? requestedDate)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String customerId,  String godownId,  List<OrderLineRequest> lines,  List<OrderChargeRequest>? charges,  String? id,  String? note,  String? promisedDate,  String? requestedDate)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateOrderRequest() when $default != null:
-return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.note,_that.promisedDate,_that.requestedDate);case _:
+return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.id,_that.note,_that.promisedDate,_that.requestedDate);case _:
   return null;
 
 }
@@ -215,7 +216,7 @@ return $default(_that.customerId,_that.godownId,_that.lines,_that.charges,_that.
 @JsonSerializable()
 
 class _CreateOrderRequest implements CreateOrderRequest {
-  const _CreateOrderRequest({required this.customerId, required this.godownId, required final  List<OrderLineRequest> lines, final  List<OrderChargeRequest>? charges, this.note, this.promisedDate, this.requestedDate}): _lines = lines,_charges = charges;
+  const _CreateOrderRequest({required this.customerId, required this.godownId, required final  List<OrderLineRequest> lines, final  List<OrderChargeRequest>? charges, this.id, this.note, this.promisedDate, this.requestedDate}): _lines = lines,_charges = charges;
   factory _CreateOrderRequest.fromJson(Map<String, dynamic> json) => _$CreateOrderRequestFromJson(json);
 
 @override final  String customerId;
@@ -236,6 +237,7 @@ class _CreateOrderRequest implements CreateOrderRequest {
   return EqualUnmodifiableListView(value);
 }
 
+@override final  String? id;
 @override final  String? note;
 @override final  String? promisedDate;
 @override final  String? requestedDate;
@@ -253,16 +255,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateOrderRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&const DeepCollectionEquality().equals(other._lines, _lines)&&const DeepCollectionEquality().equals(other._charges, _charges)&&(identical(other.note, note) || other.note == note)&&(identical(other.promisedDate, promisedDate) || other.promisedDate == promisedDate)&&(identical(other.requestedDate, requestedDate) || other.requestedDate == requestedDate));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateOrderRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&const DeepCollectionEquality().equals(other._lines, _lines)&&const DeepCollectionEquality().equals(other._charges, _charges)&&(identical(other.id, id) || other.id == id)&&(identical(other.note, note) || other.note == note)&&(identical(other.promisedDate, promisedDate) || other.promisedDate == promisedDate)&&(identical(other.requestedDate, requestedDate) || other.requestedDate == requestedDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,customerId,godownId,const DeepCollectionEquality().hash(_lines),const DeepCollectionEquality().hash(_charges),note,promisedDate,requestedDate);
+int get hashCode => Object.hash(runtimeType,customerId,godownId,const DeepCollectionEquality().hash(_lines),const DeepCollectionEquality().hash(_charges),id,note,promisedDate,requestedDate);
 
 @override
 String toString() {
-  return 'CreateOrderRequest(customerId: $customerId, godownId: $godownId, lines: $lines, charges: $charges, note: $note, promisedDate: $promisedDate, requestedDate: $requestedDate)';
+  return 'CreateOrderRequest(customerId: $customerId, godownId: $godownId, lines: $lines, charges: $charges, id: $id, note: $note, promisedDate: $promisedDate, requestedDate: $requestedDate)';
 }
 
 
@@ -273,7 +275,7 @@ abstract mixin class _$CreateOrderRequestCopyWith<$Res> implements $CreateOrderR
   factory _$CreateOrderRequestCopyWith(_CreateOrderRequest value, $Res Function(_CreateOrderRequest) _then) = __$CreateOrderRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String customerId, String godownId, List<OrderLineRequest> lines, List<OrderChargeRequest>? charges, String? note, String? promisedDate, String? requestedDate
+ String customerId, String godownId, List<OrderLineRequest> lines, List<OrderChargeRequest>? charges, String? id, String? note, String? promisedDate, String? requestedDate
 });
 
 
@@ -290,13 +292,14 @@ class __$CreateOrderRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateOrderRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? customerId = null,Object? godownId = null,Object? lines = null,Object? charges = freezed,Object? note = freezed,Object? promisedDate = freezed,Object? requestedDate = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? customerId = null,Object? godownId = null,Object? lines = null,Object? charges = freezed,Object? id = freezed,Object? note = freezed,Object? promisedDate = freezed,Object? requestedDate = freezed,}) {
   return _then(_CreateOrderRequest(
 customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as String,godownId: null == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
 as String,lines: null == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
 as List<OrderLineRequest>,charges: freezed == charges ? _self._charges : charges // ignore: cast_nullable_to_non_nullable
-as List<OrderChargeRequest>?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as List<OrderChargeRequest>?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,promisedDate: freezed == promisedDate ? _self.promisedDate : promisedDate // ignore: cast_nullable_to_non_nullable
 as String?,requestedDate: freezed == requestedDate ? _self.requestedDate : requestedDate // ignore: cast_nullable_to_non_nullable
 as String?,

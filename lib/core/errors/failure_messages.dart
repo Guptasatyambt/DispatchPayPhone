@@ -31,6 +31,8 @@ String failureMessage(AppLocalizations l10n, AppFailure failure) {
     ErrorCodes.invalidClaimState => l10n.errorInvalidClaimState,
     ErrorCodes.invalidPaymentState => l10n.errorInvalidPaymentState,
     ErrorCodes.overAllocation => l10n.errorOverAllocation,
+    ErrorCodes.invalidAllocationState => l10n.errorInvalidAllocationState,
+    ErrorCodes.invalidVoiceState => l10n.errorInvalidVoiceState,
     ErrorCodes.invalidChequeState => l10n.errorInvalidChequeState,
     ErrorCodes.duplicateCheque => l10n.errorDuplicateCheque,
     ErrorCodes.duplicateBankReference => l10n.errorDuplicateBankReference,

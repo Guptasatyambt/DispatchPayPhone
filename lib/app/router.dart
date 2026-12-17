@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/session_controller.dart';
 import '../core/features/feature_registry.dart';
 import '../core/tenancy/selected_business.dart';
+import '../features/allocations/presentation/allocations_screen.dart';
 import '../features/audit/presentation/audit_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/business/data/invite_links.dart';
@@ -17,6 +18,7 @@ import '../features/imports/presentation/imports_screen.dart';
 import '../features/master_data/presentation/customers_screen.dart';
 import '../features/master_data/presentation/godowns_screen.dart';
 import '../features/master_data/presentation/products_screen.dart';
+import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
 import '../features/payments/presentation/bank_screen.dart';
 import '../features/payments/presentation/cash_receipts_screen.dart';
@@ -27,10 +29,17 @@ import '../features/profile/data/profile.dart';
 import '../features/profile/presentation/mobile_profile_screen.dart';
 import '../features/receivables/presentation/credits_screen.dart';
 import '../features/receivables/presentation/invoices_screen.dart';
+import '../features/receivables/presentation/issue_invoice_screen.dart';
+import '../features/reminders/presentation/reminders_screen.dart';
+import '../features/reports/presentation/exports_screen.dart';
+import '../features/reports/presentation/reports_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_screen.dart';
+import '../features/shell/section_hub_screen.dart';
 import '../features/stock/presentation/stock_screen.dart';
+import '../features/sync/presentation/sync_screen.dart';
+import '../features/voice/presentation/voice_screen.dart';
 import '../features/workers/presentation/workers_screen.dart';
 
 /// Screens for available features, filled in by later milestones. A feature
@@ -48,17 +57,25 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
   AppFeature.returns: (_) => const ReturnsScreen(),
   AppFeature.invoices: (_) => const InvoicesScreen(),
   AppFeature.creditNotes: (_) => const CreditsScreen(),
+  AppFeature.invoiceIssuance: (_) => const IssueInvoiceScreen(embedded: true),
   AppFeature.audit: (_) => const AuditScreen(),
   AppFeature.payments: (_) => const PaymentsScreen(),
   AppFeature.paymentClaims: (_) => const ClaimsScreen(),
   AppFeature.cashReceipts: (_) => const CashReceiptsScreen(),
   AppFeature.cheques: (_) => const ChequesScreen(),
   AppFeature.bank: (_) => const BankScreen(),
+  AppFeature.allocations: (_) => const AllocationsScreen(),
+  AppFeature.voiceCommands: (_) => const VoiceScreen(embedded: true),
+  AppFeature.notifications: (_) => const NotificationsScreen(embedded: true),
+  AppFeature.reports: (_) => const ReportsScreen(),
+  AppFeature.exports: (_) => const ExportsScreen(embedded: true),
+  AppFeature.reminders: (_) => const RemindersScreen(embedded: true),
+  AppFeature.offlineSync: (_) => const SyncScreen(embedded: true),
 };
 
 /// Screens inside the business shell: they need a selected business.
 bool isBusinessLocation(String location) =>
-    location == '/home' || location == '/settings' || location.startsWith('/f/');
+    location == '/home' || location == '/settings' || location.startsWith('/f/') || location.startsWith('/s/');
 
 /// Where the app may be, given the session, whether the profile still needs
 /// a mobile, whether a business is selected and whether an invite link is
@@ -121,6 +138,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(
+            path: '/s/:section',
+            redirect: (_, state) =>
+                NavSection.byName(state.pathParameters['section'])?.placement == NavPlacement.bottom ? null : '/home',
+            builder: (_, state) => SectionHubScreen(section: NavSection.byName(state.pathParameters['section'])!),
+          ),
           GoRoute(
             path: '/f/:feature',
             redirect: (_, state) => AppFeature.byName(state.pathParameters['feature']) == null ? '/home' : null,

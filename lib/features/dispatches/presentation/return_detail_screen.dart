@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/decimal_wire.dart';
 import '../../../core/api/generated/models/audit_summary.dart';
+import '../../../core/api/generated/models/credit_view.dart';
 import '../../../core/api/generated/models/return_line_view.dart';
 import '../../../core/api/generated/models/return_view.dart';
 import '../../../core/format/local_date.dart';
@@ -12,9 +13,12 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../notifications/data/notifications_repository.dart';
 import '../../receivables/data/receivables_repository.dart';
 import '../../receivables/presentation/credit_detail_screen.dart';
 import '../../receivables/presentation/credit_editor_screen.dart';
+import '../../receivables/presentation/receivable_texts.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_detail_screen.dart';
 import 'dispatch_texts.dart';
@@ -22,7 +26,9 @@ import 'inspect_screen.dart';
 
 /// One return: customer, dispatch, every line with what went back into
 /// stock and what was written off, notes and history. A received return is
-/// inspected from here.
+/// inspected from here. Inspecting it with a credit note needed builds the
+/// credit note, shown here; one is entered by hand only when there is none
+/// (returns inspected before credit notes were built).
 class ReturnDetailScreen extends ConsumerWidget {
   const ReturnDetailScreen({super.key, required this.returnId});
 
@@ -33,6 +39,10 @@ class ReturnDetailScreen extends ConsumerWidget {
     final done = await pushPage<bool>(context, InspectScreen(returned: returned));
     if (done == null || !context.mounted) return;
     ref.invalidate(returnProvider(returnId));
+    // Inspecting with a credit note needed builds one.
+    ref
+      ..invalidate(returnCreditNoteProvider)
+      ..invalidate(unreadNotificationsProvider);
     if (returned.dispatch?.id != null) ref.invalidate(dispatchProvider(returned.dispatch!.id!));
     if (done) {
       ScaffoldMessenger.of(context)
@@ -66,8 +76,19 @@ class ReturnDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final returned = ref.watch(returnProvider(returnId));
     final canInspect = returned.value?.status?.json == ReturnStatus.received && holds(ref, 'RETURN_RECORD');
+    final needsCredit = returned.value?.creditNoteDecision?.json == CreditNoteDecision.required;
+    final customerId = returned.value?.customer?.id;
+    final creditNoteKey =
+        needsCredit && customerId != null && (holds(ref, 'INVOICE_READ') || holds(ref, 'RECEIVABLE_ADJUST'))
+        ? (customerId: customerId, returnId: returnId)
+        : null;
+    final creditNote = creditNoteKey == null ? null : ref.watch(returnCreditNoteProvider(creditNoteKey));
     final canCredit =
-        returned.value?.creditNoteDecision?.json == CreditNoteDecision.required && holds(ref, 'RECEIVABLE_ADJUST');
+        needsCredit &&
+        holds(ref, 'RECEIVABLE_ADJUST') &&
+        creditNote != null &&
+        creditNote.hasValue &&
+        creditNote.value == null;
     final dispatchId = returned.value?.dispatch?.id;
     return Scaffold(
       appBar: AppBar(title: Text(returnTitle(l10n, returned.value?.number))),
@@ -76,6 +97,16 @@ class ReturnDetailScreen extends ConsumerWidget {
           onRefresh: () => ref.refresh(returnProvider(returnId).future),
           child: _ReturnBody(
             returned: value,
+            creditNote: creditNote?.value,
+            onOpenCreditNote: creditNote?.value?.id == null
+                ? null
+                : () async {
+                    await pushPage<void>(
+                      context,
+                      CreditDetailScreen(kind: CreditKind.creditNote, creditId: creditNote!.value!.id!),
+                    );
+                    if (creditNoteKey != null) ref.invalidate(returnCreditNoteProvider(creditNoteKey));
+                  },
             onOpenDispatch: dispatchId != null && holds(ref, 'DISPATCH_READ')
                 ? () => pushPage<void>(context, DispatchDetailScreen(dispatchId: dispatchId))
                 : null,
@@ -112,9 +143,13 @@ class ReturnDetailScreen extends ConsumerWidget {
 }
 
 class _ReturnBody extends StatelessWidget {
-  const _ReturnBody({required this.returned, this.onOpenDispatch});
+  const _ReturnBody({required this.returned, this.creditNote, this.onOpenCreditNote, this.onOpenDispatch});
 
   final ReturnView returned;
+
+  /// The credit note built for (or given for) the returned goods, if any.
+  final CreditView? creditNote;
+  final VoidCallback? onOpenCreditNote;
   final VoidCallback? onOpenDispatch;
 
   @override
@@ -128,6 +163,7 @@ class _ReturnBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        if (returned.id != null) PendingSyncBanner(recordId: returned.id!),
         ListTile(
           title: Text(returned.customer?.name ?? '', style: theme.textTheme.titleLarge),
           subtitle: Text(returned.godownName ?? ''),
@@ -143,6 +179,24 @@ class _ReturnBody extends StatelessWidget {
         if (returned.receivedAt != null) DetailRow(l10n.returnStatusReceived, Text(day(returned.receivedAt!))),
         if (returned.inspectedAt != null) DetailRow(l10n.returnStatusInspected, Text(day(returned.inspectedAt!))),
         DetailRow(l10n.creditNote, Text(creditNoteLabel(l10n, returned.creditNoteDecision?.json))),
+        if (creditNote case final credit?)
+          ListTile(
+            leading: const Icon(Icons.rule_outlined),
+            title: Text(creditTitle(l10n, CreditKind.creditNote, credit.number)),
+            subtitle: Text(l10n.returnCreditNoteBuilt),
+            trailing: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                MoneyText(credit.amount ?? 0),
+                StatusChip(
+                  label: creditStatusLabel(l10n, credit.status?.json),
+                  tone: creditStatusTone(credit.status?.json),
+                ),
+              ],
+            ),
+            onTap: onOpenCreditNote,
+          ),
         if (returned.note != null) DetailRow(l10n.stockNote, Text(returned.note!)),
         if (returned.inspectionNote != null) DetailRow(l10n.inspectNote, Text(returned.inspectionNote!)),
         if (!inspected)

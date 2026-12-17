@@ -109,6 +109,83 @@ class FakeReceivables {
     return id;
   }
 
+  /// Adds an invoice issued on confirming dispatch d2, with one line still
+  /// unpriced, and returns its id.
+  String addPricePendingInvoice() {
+    const id = 'i9';
+    invoices[id] = {
+      ..._invoice(id, number: 'SH2612-00003', total: 0, date: '2026-12-06', due: '2026-12-21'),
+      'source': 'DISPATCH',
+      'status': 'PRICE_PENDING',
+      'outstandingAmount': 0,
+      'taxAmount': 0,
+      'unpricedLines': 1,
+      'lines': [
+        {
+          'line': 1,
+          'id': 'il1',
+          'productId': 'p1',
+          'sku': 'LUX-100',
+          'productName': 'Lux soap',
+          'dispatchLineId': 'dl2',
+          'quantity': '3',
+          'unit': 'PCS',
+          'unitFactor': '1',
+          'baseQuantity': '3',
+          'baseUnit': 'PCS',
+          'unitPrice': null,
+          'discountPercent': '0.00',
+          'taxRate': '0.00',
+          'amount': null,
+          'discountAmount': null,
+          'taxAmount': null,
+          'totalAmount': null,
+        },
+      ],
+      'dispatches': [
+        {'dispatchId': 'd2', 'dispatchNumber': 'DSP-000002'},
+      ],
+    };
+    return id;
+  }
+
+  /// Adds a pending credit note built from return r1 and returns its id.
+  String addReturnCredit() {
+    final id = 'cn${credits.length + 1}';
+    credits[id] = {
+      'id': id,
+      'kind': 'CREDIT_NOTE',
+      'source': 'RETURN',
+      'number': 'CN-00000${credits.length + 1}',
+      'customer': {'id': 'c1', 'name': 'Ravi Stores'},
+      'invoiceId': 'i1',
+      'invoiceNumber': 'INV-101',
+      'returnId': 'r1',
+      'type': 'SALES_RETURN',
+      'amount': 1800,
+      'date': '2026-12-06',
+      'status': 'PENDING_APPROVAL',
+      'createdByMembershipId': 'm-someone',
+      'createdAt': '2026-12-06T10:00:00Z',
+      'lines': [
+        {
+          'line': 1,
+          'id': 'cl1',
+          'productName': 'Lux soap',
+          'sku': 'LUX-100',
+          'quantity': '2',
+          'unit': 'PCS',
+          'priceUnit': 'PCS',
+          'unitPrice': 900,
+          'amount': 1800,
+          'totalAmount': 1800,
+        },
+      ],
+      'version': 0,
+    };
+    return id;
+  }
+
   Future<FakeResponse?> handle(RequestOptions o) async {
     final segments = Uri.parse(o.path).pathSegments;
     switch ((o.method, o.path)) {
@@ -125,6 +202,24 @@ class FakeReceivables {
           ],
           'nextCursor': null,
         });
+      case ('POST', '/v1/invoices'):
+        final body = requestBody(o);
+        final id = 'i${invoices.length + 1}';
+        final lines = (body['lines']! as List<Object?>).cast<Map<String, Object?>>();
+        final priced = lines.every((l) => l['unitPrice'] != null);
+        invoices[id] = {
+          ..._invoice(
+            id,
+            number: 'SH2612-00001',
+            total: 10920,
+            date: body['invoiceDate']! as String,
+            due: '2027-01-05',
+          ),
+          'source': 'ISSUED',
+          'status': priced ? 'OPEN' : 'PRICE_PENDING',
+          'lines': <Object?>[],
+        };
+        return FakeResponse(201, invoices[id]);
       case ('GET', '/v1/credit-notes') || ('GET', '/v1/receivable-adjustments'):
         final kind = o.path.contains('credit-notes') ? 'CREDIT_NOTE' : 'ADJUSTMENT';
         final status = o.queryParameters['status'];
@@ -162,6 +257,21 @@ class FakeReceivables {
     if (segments.length >= 3 && segments[1] == 'invoices') {
       final invoice = invoices[segments[2]]!;
       if (o.method == 'GET') return FakeResponse(200, invoice);
+      if (o.method == 'PATCH') {
+        // Prices every line; the fake takes the first line's price.
+        final line = ((requestBody(o)['lines']! as List<Object?>).first! as Map<String, Object?>);
+        final price = line['unitPrice']! as int;
+        final total = price * 3 * 105 ~/ 100;
+        invoice
+          ..['status'] = 'OPEN'
+          ..['unpricedLines'] = 0
+          ..['goodsAmount'] = price * 3
+          ..['taxAmount'] = total - price * 3
+          ..['totalAmount'] = total
+          ..['outstandingAmount'] = total
+          ..['version'] = 1;
+        return FakeResponse(200, invoice);
+      }
       invoice
         ..['reviewStatus'] = 'NONE'
         ..['reviewNote'] = requestBody(o)['note']
@@ -171,6 +281,19 @@ class FakeReceivables {
     if (segments.length >= 3 && (segments[1] == 'credit-notes' || segments[1] == 'receivable-adjustments')) {
       final credit = credits[segments[2]]!;
       if (o.method == 'GET') return FakeResponse(200, credit);
+      if (o.method == 'PATCH') {
+        final price =
+            (((requestBody(o)['lines']! as List<Object?>).first! as Map<String, Object?>)['unitPrice']! as int);
+        final line = (credit['lines']! as List<Object?>).first! as Map<String, Object?>;
+        line
+          ..['unitPrice'] = price
+          ..['amount'] = price * 2
+          ..['totalAmount'] = price * 2;
+        credit
+          ..['amount'] = price * 2
+          ..['version'] = 1;
+        return FakeResponse(200, credit);
+      }
       final approve = segments[3] == 'approve';
       credit
         ..['status'] = approve ? 'APPROVED' : 'REJECTED'
@@ -555,5 +678,138 @@ void main() {
     await tapVisible(tester, find.text('Save'));
     final body = requestBody(h.backend.lastRequest('POST', '/v1/credit-notes'));
     expect((body['customerId'], body['returnId'], body['invoiceId']), ('c1', 'r1', null));
+  });
+
+  testWidgets('an invoice waiting for prices shows its lines and is priced', (tester) async {
+    final data = FakeReceivables()..addPricePendingInvoice();
+    final (h, _) = await openAt(tester, '/f/invoices', data: data);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Needs prices'));
+    await tester.pumpAndSettle();
+    expect(h.backend.lastRequest('GET', '/v1/invoices').queryParameters['status'], 'PRICE_PENDING');
+    await openInvoice(tester, 'SH2612-00003');
+
+    expect(find.text('From a dispatch'), findsOneWidget);
+    expect(find.text('Waiting for prices'), findsOneWidget);
+    expect(
+      find.text('1 line has no price yet. Nothing is owed on this invoice until every line is priced.'),
+      findsOneWidget,
+    );
+    await reveal(tester, find.text('3 PCS · No price yet'));
+    expect(find.text('Outstanding'), findsNothing);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Add prices'));
+    await tapVisible(tester, find.text('Save prices'));
+    expect(find.text('Enter a price'), findsOneWidget);
+    expect(h.backend.requests.where((r) => r.method == 'PATCH'), isEmpty);
+
+    await enter(tester, 'Price per PCS', '25');
+    await enter(tester, 'Tax', '5');
+    await reveal(tester, find.text('₹78.75'));
+    await tapVisible(tester, find.text('Save prices'));
+    final body = requestBody(h.backend.lastRequest('PATCH', '/v1/invoices/i9'));
+    expect(h.backend.lastRequest('PATCH', '/v1/invoices/i9').headers['Idempotency-Key'], isNotNull);
+    expect(body['version'], 0);
+    expect(body['lines'], [
+      {'invoiceLineId': 'il1', 'discountPercent': '0', 'taxRate': '5', 'unitPrice': 2500},
+    ]);
+    expect((body['charges'], body['dueDate'], body['note']), (null, null, null));
+
+    expect(find.text('Invoice SH2612-00003 is priced and now owed'), findsOneWidget);
+    expect(find.text('Waiting for prices'), findsNothing);
+    await reveal(tester, find.text('Outstanding'));
+  });
+
+  testWidgets('issues an invoice by hand with product lines', (tester) async {
+    final (h, data) = await openAt(tester, AppFeature.invoiceIssuance.path);
+    await tapVisible(tester, find.text('Issue invoice'));
+    expect(find.text('Choose a customer.'), findsOneWidget);
+    expect(find.text('Add at least one product.'), findsOneWidget);
+
+    await tapVisible(tester, find.text('Choose a customer'));
+    await tester.tap(find.text('Ravi Stores').last);
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Add product'));
+    await tester.tap(find.text('Lux soap').last);
+    await tester.pumpAndSettle();
+    await enter(tester, 'Quantity', '2');
+    await enter(tester, 'Price per PCS', '50');
+    await enter(tester, 'Discount', '10');
+    await enter(tester, 'Tax', '18');
+    await tapVisible(tester, find.text('Add charge'));
+    await enter(tester, 'Charge', 'Freight');
+    await enter(tester, 'Amount', '3');
+    await reveal(tester, find.text('₹109.20'));
+
+    await tapVisible(tester, find.text('Issue invoice'));
+    final request = h.backend.lastRequest('POST', '/v1/invoices');
+    expect(request.headers['Idempotency-Key'], isNotNull);
+    expect(requestBody(request), {
+      'customerId': 'c1',
+      'invoiceDate': '2026-12-06',
+      'dueDate': null,
+      'lines': [
+        {'productId': 'p1', 'quantity': '2', 'discountPercent': '10', 'taxRate': '18', 'unit': null, 'unitPrice': 5000},
+      ],
+      'charges': [
+        {'amount': 300, 'label': 'Freight', 'type': 'OTHER'},
+      ],
+      'note': null,
+    });
+
+    // The invoice opens; the form starts again behind it.
+    expect(data.invoices['i3']!['source'], 'ISSUED');
+    expect(find.text('SH2612-00001'), findsOneWidget);
+    expect(find.text('Issued in DispatchPay'), findsOneWidget);
+  });
+
+  testWidgets('a dispatch invoiced on confirming is not linked by hand', (tester) async {
+    final data = FakeReceivables()..addPricePendingInvoice();
+    await openAt(tester, '/f/dispatches', data: data);
+    await openDispatch(tester, 'Dispatched');
+    await reveal(tester, find.textContaining('SH2612-00003'));
+    expect(find.text('Link invoice'), findsNothing);
+  });
+
+  testWidgets('a credit note built from a return shows the goods and its prices can change', (tester) async {
+    final data = FakeReceivables()..addReturnCredit();
+    final (h, _) = await openAt(tester, AppFeature.creditNotes.path, data: data);
+    await tester.tap(find.textContaining('CN-000001').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Goods returned · Built from a return'), findsOneWidget);
+    await reveal(tester, find.text('2 PCS · Price per PCS ₹9.00'));
+
+    await tapVisible(tester, find.text('Change prices'));
+    await enter(tester, 'Price per PCS', '8');
+    await tapVisible(tester, find.text('Save'));
+    expect(requestBody(h.backend.lastRequest('PATCH', '/v1/credit-notes/cn1')), {
+      'version': 0,
+      'lines': [
+        {'creditNoteLineId': 'cl1', 'unitPrice': 800},
+      ],
+    });
+    expect(find.text('Prices changed'), findsOneWidget);
+    expect(find.text('₹16.00'), findsWidgets);
+  });
+
+  testWidgets('a return shows the credit note built for it instead of offering one', (tester) async {
+    final data = FakeReceivables()..addReturnCredit();
+    await openAt(tester, '/f/dispatches', data: data);
+    await openDispatch(tester, 'Dispatched');
+    await tester.tap(find.text('Record return'));
+    await tester.pumpAndSettle();
+    await enter(tester, 'Lux soap', '1');
+    await choose(tester, find.byType(DropdownButtonFormField<String>), 'Needed');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Record return'));
+    expect(find.text('RET-000001'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('A credit note was built for these goods'));
+    expect(find.text('New credit note'), findsNothing);
+    await tester.tap(find.text('A credit note was built for these goods'));
+    await tester.pumpAndSettle();
+    expect(find.text('Returned goods'), findsOneWidget);
   });
 }

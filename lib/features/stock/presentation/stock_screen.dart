@@ -51,31 +51,33 @@ class _StockScreenState extends ConsumerState<StockScreen> {
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (canInward) ...[
-              ListTile(
-                leading: const Icon(Icons.move_to_inbox_outlined),
-                title: Text(l10n.stockInwardTitle),
-                subtitle: Text(l10n.stockInwardHelp),
-                onTap: () => Navigator.of(context).pop(StockDocumentKind.inward),
-              ),
-              ListTile(
-                leading: const Icon(Icons.flag_outlined),
-                title: Text(l10n.stockOpeningTitle),
-                subtitle: Text(l10n.stockOpeningHelp),
-                onTap: () => Navigator.of(context).pop(StockDocumentKind.opening),
-              ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (canInward) ...[
+                ListTile(
+                  leading: const Icon(Icons.move_to_inbox_outlined),
+                  title: Text(l10n.stockInwardTitle),
+                  subtitle: Text(l10n.stockInwardHelp),
+                  onTap: () => Navigator.of(context).pop(StockDocumentKind.inward),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined),
+                  title: Text(l10n.stockOpeningTitle),
+                  subtitle: Text(l10n.stockOpeningHelp),
+                  onTap: () => Navigator.of(context).pop(StockDocumentKind.opening),
+                ),
+              ],
+              if (canAdjust)
+                ListTile(
+                  leading: const Icon(Icons.tune),
+                  title: Text(l10n.stockAdjustTitle),
+                  subtitle: Text(l10n.stockAdjustHelp),
+                  onTap: () => Navigator.of(context).pop(StockDocumentKind.adjustment),
+                ),
             ],
-            if (canAdjust)
-              ListTile(
-                leading: const Icon(Icons.tune),
-                title: Text(l10n.stockAdjustTitle),
-                subtitle: Text(l10n.stockAdjustHelp),
-                onTap: () => Navigator.of(context).pop(StockDocumentKind.adjustment),
-              ),
-          ],
+          ),
         ),
       ),
     );

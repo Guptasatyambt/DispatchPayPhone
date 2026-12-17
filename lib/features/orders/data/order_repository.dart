@@ -18,6 +18,8 @@ import '../../../core/api/generated/models/quantity_request.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/quantity.dart';
+import '../../../core/sync/offline_reader.dart';
+import '../../../core/sync/sync_store.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/tenancy/selected_business.dart';
 import '../../../core/ui/paged_list.dart';
@@ -159,32 +161,142 @@ Decimal? inLineUnit(Decimal base, Decimal factor) {
 /// `Idempotency-Key`; changes carry the order's `version`, so an edit based
 /// on an outdated order is refused instead of overwriting another.
 class OrderRepository {
-  OrderRepository(this._api);
+  OrderRepository(this._api, {OfflineReader? offline}) : _offline = offline;
 
   final M06SalesOrdersClient _api;
 
+  /// Reads from the phone's copy when the server can't be reached.
+  final OfflineReader? _offline;
+
+  Future<T> _read<T>(Future<T> Function() fetch, Future<T?> Function(OfflineStore store) local) =>
+      _offline?.read(fetch, local) ?? fetch();
+
   static const pageSize = 30;
 
-  Future<PageChunk<OrderSummary>> orders(String? next, {List<String>? statuses, String? query}) async {
-    final q = query?.trim();
-    final result = await _api.orderList(
-      size: pageSize,
-      cursor: next,
-      status: statuses == null || statuses.isEmpty ? null : [statuses.join(',')],
-      q: q == null || q.isEmpty ? null : q,
-    );
-    return PageChunk.fromCursor(result.items ?? const [], nextCursor: result.nextCursor);
-  }
+  Future<PageChunk<OrderSummary>> orders(String? next, {List<String>? statuses, String? query}) => _read(
+    () async {
+      final q = query?.trim();
+      final result = await _api.orderList(
+        size: pageSize,
+        cursor: next,
+        status: statuses == null || statuses.isEmpty ? null : [statuses.join(',')],
+        q: q == null || q.isEmpty ? null : q,
+      );
+      return PageChunk.fromCursor(result.items ?? const [], nextCursor: result.nextCursor);
+    },
+    (store) async => localPage([
+      for (final o in newestFirst(await store.all(SyncType.order), 'createdAt'))
+        if ((statuses == null || statuses.isEmpty || statuses.contains(o['status'])) &&
+            matchesQuery(query, [o['number'], nameOf(o['customer'])]))
+          orderSummaryOf(o),
+    ]),
+  );
 
-  Future<OrderView> order(String id) => _api.orderGet(id: id);
+  Future<OrderView> order(String id) => _read(
+    () => _api.orderGet(id: id),
+    (store) async => switch (await store.one(SyncType.order, id)) {
+      final json? => OrderView.fromJson(json),
+      null => null,
+    },
+  );
 
-  Future<OrderView> create(OrderDraft draft, CommandKey key) {
+  Future<OrderView> create(OrderDraft draft, CommandKey key) async {
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      // Offline: the app chooses the id, so later actions can refer to it.
+      final id = newClientId();
+      final local = await _localOrder(store, id, draft);
+      await store.queue(
+        type: SyncCommandType.orderDraftCreate,
+        payload: {...draft.toRequest().toJson(), 'id': id},
+        target: (SyncType.order, id),
+        local: local,
+        label: nameOf(local['customer'])?.toString() ?? '',
+      );
+      _offline!.queued();
+      return OrderView.fromJson(local);
+    }
     final body = draft.toRequest();
     return _api.orderCreate(body: body, idempotencyKey: key.keyFor(['order', body.toJson()]));
   }
 
+  /// The order as the phone shows it until the server has it: a draft with
+  /// the customer's and godown's names from the phone's copy, no number and
+  /// no totals (the server prices it).
+  Future<Map<String, Object?>> _localOrder(
+    OfflineStore store,
+    String id,
+    OrderDraft draft, {
+    Map<String, Object?>? base,
+  }) async {
+    final customer = await store.one(SyncType.customer, draft.customerId);
+    final godown = await store.one(SyncType.godown, draft.godownId);
+    final now = store.now().toUtc().toIso8601String();
+    return {
+      ...?base,
+      'id': id,
+      'status': OrderStatus.draft,
+      'customer': {'id': draft.customerId, 'name': customer?['name'] ?? nameOf(base?['customer'])},
+      'godownId': draft.godownId,
+      'godownName': godown?['name'] ?? base?['godownName'],
+      'requestedDate': draft.requestedDate.toWire(),
+      'promisedDate': draft.promisedDate?.toWire(),
+      'note': draft.note,
+      'lines': [
+        for (final (i, l) in draft.lines.indexed)
+          {
+            'id': 'local-${i + 1}',
+            'line': i + 1,
+            'productId': l.productId,
+            'productName': l.productName,
+            'sku': l.sku,
+            'baseUnit': l.baseUnit,
+            'quantity': l.quantity.toWire(),
+            'unit': l.unit ?? l.baseUnit,
+            'unitPrice': l.unitPrice,
+            'discountPercent': l.discountPercent?.toWire(),
+            'taxRate': l.taxRate?.toWire(),
+            'dispatchedQuantity': '0',
+            'cancelledQuantity': '0',
+            'remainingQuantity': l.quantity.toWire(),
+          },
+      ],
+      'charges': [
+        for (final c in draft.charges) {'label': c.label, 'amount': c.amount},
+      ],
+      'totals': null,
+      'version': base == null ? 0 : ((base['version'] as num?)?.toInt() ?? 0) + 1,
+      'createdAt': base?['createdAt'] ?? now,
+      'updatedAt': now,
+    };
+  }
+
   /// Replaces a draft's content; lines and charges replace the whole list.
-  Future<OrderView> updateDraft(OrderView order, OrderDraft draft, CommandKey key) {
+  Future<OrderView> updateDraft(OrderView order, OrderDraft draft, CommandKey key) async {
+    final store = await _offline?.queueStore();
+    if (store != null) {
+      final request = draft.toRequest();
+      final local = await _localOrder(store, order.id!, draft, base: jsonOf(order.toJson()));
+      await store.queue(
+        type: SyncCommandType.orderDraftUpdate,
+        payload: {
+          'orderId': order.id,
+          'customerId': request.customerId,
+          'godownId': request.godownId,
+          'requestedDate': request.requestedDate,
+          'promisedDate': request.promisedDate,
+          'note': request.note,
+          'lines': [for (final l in request.lines) l.toJson()],
+          'charges': [for (final c in request.charges ?? const <OrderChargeRequest>[]) c.toJson()],
+        },
+        expectedVersion: order.version,
+        target: (SyncType.order, order.id!),
+        local: local,
+        label: nameOf(local['customer'])?.toString() ?? '',
+      );
+      _offline!.queued();
+      return OrderView.fromJson(local);
+    }
     final request = draft.toRequest();
     final body = <String, Object?>{
       'customerId': request.customerId,
@@ -245,7 +357,9 @@ class OrderRepository {
     Map<String, Decimal>? quantities,
     String? note,
     required CommandKey key,
-  }) {
+  }) async {
+    final store = await _offline?.queueStore();
+    if (store != null) return _draftDispatchOffline(store, order, quantities, _blankToNull(note));
     final body = DispatchDraftRequest(
       note: _blankToNull(note),
       lines: quantities == null
@@ -259,6 +373,68 @@ class OrderRepository {
     );
   }
 
+  /// Offline, an order's dispatch goes as `DISPATCH_DRAFT_CREATE` with the
+  /// order's id; everything remaining when [quantities] is null.
+  Future<DispatchView> _draftDispatchOffline(
+    OfflineStore store,
+    OrderView order,
+    Map<String, Decimal>? quantities,
+    String? note,
+  ) async {
+    final id = newClientId();
+    final lines = [
+      for (final l in order.lines ?? const <OrderLineView>[])
+        if (quantities == null
+            ? (l.remainingQuantity.toDecimalOrNull() ?? Decimal.zero) > Decimal.zero
+            : quantities.containsKey(l.id))
+          (line: l, quantity: quantities?[l.id] ?? l.remainingQuantity.toDecimalOrNull()!),
+    ];
+    final now = store.now().toUtc().toIso8601String();
+    final local = <String, Object?>{
+      'id': id,
+      'status': 'DRAFT',
+      'orderId': order.id,
+      'orderNumber': order.number,
+      'customer': jsonOf(order.customer?.toJson()),
+      'godownId': order.godownId,
+      'godownName': order.godownName,
+      'note': note,
+      'lines': [
+        for (final (i, e) in lines.indexed)
+          {
+            'id': 'local-${i + 1}',
+            'line': i + 1,
+            'orderLineId': e.line.id,
+            'productId': e.line.productId,
+            'productName': e.line.productName,
+            'sku': e.line.sku,
+            'baseUnit': e.line.baseUnit,
+            'unit': e.line.unit,
+            'quantity': e.quantity.toWire(),
+          },
+      ],
+      'version': 0,
+      'createdAt': now,
+      'updatedAt': now,
+    };
+    await store.queue(
+      type: SyncCommandType.dispatchDraftCreate,
+      payload: {
+        'id': id,
+        'orderId': order.id,
+        'note': note,
+        'lines': [
+          for (final e in lines) {'orderLineId': e.line.id, 'quantity': e.quantity.toWire()},
+        ],
+      },
+      target: (SyncType.dispatch, id),
+      local: local,
+      label: order.number ?? order.customer?.name ?? '',
+    );
+    _offline!.queued();
+    return DispatchView.fromJson(local);
+  }
+
   static String? _blankToNull(String? text) {
     final trimmed = text?.trim();
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
@@ -266,8 +442,15 @@ class OrderRepository {
 }
 
 final orderRepositoryProvider = Provider<OrderRepository>(
-  (ref) => OrderRepository(ref.watch(apiProvider).m06SalesOrders),
+  (ref) => OrderRepository(ref.watch(apiProvider).m06SalesOrders, offline: ref.watch(offlineReaderProvider)),
 );
+
+/// A list row for a cached order (as `GET /v1/orders/{id}` returns it).
+OrderSummary orderSummaryOf(Map<String, Object?> order) => OrderSummary.fromJson({
+  ...order,
+  'lineCount': (order['lines'] as List?)?.length ?? 0,
+  'total': (order['totals'] as Map?)?['total'],
+});
 
 /// One order, reloaded for each business (never another tenant's).
 final orderProvider = FutureProvider.family<OrderView, String>((ref, id) {

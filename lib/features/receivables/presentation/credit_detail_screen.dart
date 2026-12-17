@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/decimal_wire.dart';
+import '../../../core/api/generated/models/credit_line_view.dart';
 import '../../../core/api/generated/models/credit_view.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
+import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/async_views.dart';
@@ -14,13 +17,16 @@ import '../../../core/ui/value_text.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/return_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
+import '../../notifications/data/notifications_repository.dart';
 import '../data/receivables_repository.dart';
 import 'invoice_detail_screen.dart';
 import 'receivable_texts.dart';
+import 'reprice_credit_screen.dart';
 
 /// One credit note or adjustment: what it is for, how much, and the
 /// decision. A pending one is approved or rejected here, by someone other
-/// than its creator unless they are the owner.
+/// than its creator unless they are the owner. A pending credit note built
+/// from a return shows the returned goods, whose prices can still change.
 class CreditDetailScreen extends ConsumerStatefulWidget {
   const CreditDetailScreen({super.key, required this.kind, required this.creditId});
 
@@ -61,6 +67,7 @@ class _CreditDetailScreenState extends ConsumerState<CreditDetailScreen> {
       _key.reset();
       _reload();
       if (credit.invoiceId != null) ref.invalidate(invoiceProvider(credit.invoiceId!));
+      ref.invalidate(unreadNotificationsProvider);
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -84,6 +91,18 @@ class _CreditDetailScreenState extends ConsumerState<CreditDetailScreen> {
     }
   }
 
+  Future<void> _reprice(CreditView credit) async {
+    final l10n = context.l10n;
+    final saved = await pushPage<CreditView>(context, RepriceCreditScreen(credit: credit));
+    if (!mounted) return;
+    _reload();
+    if (saved == null) return;
+    if (credit.invoiceId != null) ref.invalidate(invoiceProvider(credit.invoiceId!));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.creditRepriced)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -105,6 +124,10 @@ class _CreditDetailScreenState extends ConsumerState<CreditDetailScreen> {
             credit: value,
             kind: widget.kind,
             ownPending: pending && ownCredit,
+            onReprice:
+                pending && !_busy && value.source == CreditSource.returned && (value.lines ?? const []).isNotEmpty
+                ? () => _reprice(value)
+                : null,
             onOpenInvoice: holds(ref, 'INVOICE_READ') && value.invoiceId != null
                 ? () => pushPage<void>(context, InvoiceDetailScreen(invoiceId: value.invoiceId!))
                 : null,
@@ -148,11 +171,15 @@ class _CreditBody extends StatelessWidget {
     required this.ownPending,
     this.onOpenInvoice,
     this.onOpenReturn,
+    this.onReprice,
   });
 
   final CreditView credit;
   final CreditKind kind;
   final bool ownPending;
+
+  /// Changes the prices of the returned goods, while pending.
+  final VoidCallback? onReprice;
   final VoidCallback? onOpenInvoice;
   final VoidCallback? onOpenReturn;
 
@@ -169,7 +196,12 @@ class _CreditBody extends StatelessWidget {
       children: [
         ListTile(
           title: Text(credit.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: Text(creditTypeLabel(l10n, kind, credit.type)),
+          subtitle: Text(
+            [
+              creditTypeLabel(l10n, kind, credit.type),
+              if (credit.source == CreditSource.returned) l10n.creditSourceReturn,
+            ].join(' · '),
+          ),
           trailing: StatusChip(label: creditStatusLabel(l10n, status), tone: creditStatusTone(status)),
         ),
         DetailRow(
@@ -191,6 +223,13 @@ class _CreditBody extends StatelessWidget {
             onTap: onOpenReturn,
           ),
         if (credit.note != null) DetailRow(l10n.stockNote, Text(credit.note!)),
+        if ((credit.lines ?? const []).isNotEmpty) ...[
+          SectionHeader(
+            l10n.creditReturnedGoods,
+            action: onReprice == null ? null : TextButton(onPressed: onReprice, child: Text(l10n.creditReprice)),
+          ),
+          for (final line in credit.lines ?? const <CreditLineView>[]) _CreditLineTile(line: line),
+        ],
         SectionHeader(l10n.dispatchHistory),
         if (credit.createdAt != null)
           ListTile(
@@ -212,6 +251,31 @@ class _CreditBody extends StatelessWidget {
           ),
         if (credit.id != null) AuditTimeline(resourceId: credit.id!, title: creditTitle(l10n, kind, credit.number)),
       ],
+    );
+  }
+}
+
+/// A returned line: quantity as returned, its price per the invoice line's unit, and its total.
+class _CreditLineTile extends StatelessWidget {
+  const _CreditLineTile({required this.line});
+
+  final CreditLineView line;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    final quantity = line.quantity.toDecimalOrNull();
+    return ListTile(
+      title: Text(line.productName ?? line.sku ?? ''),
+      subtitle: Text(
+        [
+          if (quantity != null) Quantity.formatWithUnit(quantity, line.unit ?? '', locale: locale),
+          if (line.unitPrice != null)
+            '${l10n.orderPricePer(line.priceUnit ?? line.unit ?? '')} ${Money.format(line.unitPrice!, locale: locale)}',
+        ].join(' · '),
+      ),
+      trailing: MoneyText(line.totalAmount ?? line.amount ?? 0),
     );
   }
 }

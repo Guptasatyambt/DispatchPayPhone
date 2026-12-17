@@ -34,6 +34,13 @@ final _commandsWithoutKey = <RegExp>[
   RegExp(r'^/v1/sessions/revoke$'),
   RegExp(r'^/v1/iam/me/mobile$'),
   RegExp(r'^/v1/iam/workers/[^/]+/suspend$'),
+  // Deduplicated by the body's clientOperationId instead (reused on retry).
+  RegExp(r'^/v1/voice-commands$'),
+  // Marking read is naturally idempotent.
+  RegExp(r'^/v1/notifications/[^/]+/read$'),
+  RegExp(r'^/v1/notifications/read-all$'),
+  // Each command carries its own clientCommandId instead.
+  RegExp(r'^/v1/sync/commands$'),
 ];
 
 /// Every request gets an `X-Correlation-Id`, kept across retries of the same

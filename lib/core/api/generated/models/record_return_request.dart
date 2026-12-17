@@ -16,6 +16,7 @@ abstract class RecordReturnRequest with _$RecordReturnRequest {
 
     /// one of {@link CreditNoteDecision CreditNoteDecision}; <code>PENDING</code> when omitted
     String? creditNoteDecision,
+    String? id,
     List<ReturnLineRequest>? lines,
     String? note,
   }) = _RecordReturnRequest;

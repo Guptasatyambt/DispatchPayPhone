@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:dispatchpay/app/app.dart';
@@ -8,13 +9,18 @@ import 'package:dispatchpay/core/api/api_client.dart';
 import 'package:dispatchpay/core/auth/session.dart';
 import 'package:dispatchpay/core/auth/session_controller.dart';
 import 'package:dispatchpay/core/config/app_config.dart';
+import 'package:dispatchpay/core/db/app_database.dart';
 import 'package:dispatchpay/core/l10n/l10n.dart';
+import 'package:dispatchpay/core/sync/connection_status.dart';
+import 'package:dispatchpay/core/sync/sync_controller.dart';
 import 'package:dispatchpay/core/tenancy/selected_business.dart';
 import 'package:dispatchpay/core/time/clock.dart';
 import 'package:dispatchpay/features/business/data/invite_links.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -78,7 +84,11 @@ class FakeBackend {
     'memberships': memberships,
   };
 
+  /// When set, every request fails as if the phone had no connection.
+  bool unreachable = false;
+
   Future<FakeResponse> _handle(RequestOptions o) async {
+    if (unreachable) throw const SocketException('no route to host');
     switch ((o.method, o.path)) {
       case ('GET', '/v1/iam/me'):
         return FakeResponse(200, _me());
@@ -161,6 +171,8 @@ Future<AppHarness> pumpApp(
   List<Override> overrides = const [],
 }) async {
   backend ??= FakeBackend();
+  // Each test opens its own in-memory database.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   SharedPreferences.setMockInitialValues({...prefs, SelectedBusinessController.prefKey('u1'): ?selected});
   final preferences = await SharedPreferences.getInstance();
   final links = StreamController<Uri>.broadcast();
@@ -175,6 +187,13 @@ Future<AppHarness> pumpApp(
       sessionEndHooksProvider.overrideWithValue(hooks),
       clockProvider.overrideWithValue(clock ?? () => harnessNow),
       incomingLinksProvider.overrideWithValue(links.stream),
+      appDatabaseProvider.overrideWith((ref) {
+        final db = AppDatabase(NativeDatabase.memory());
+        ref.onDispose(db.close);
+        return db;
+      }),
+      networkChangesProvider.overrideWithValue(const Stream.empty()),
+      syncAutoStartProvider.overrideWithValue(false),
       ...overrides,
     ],
   );

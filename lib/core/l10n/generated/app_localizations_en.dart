@@ -63,10 +63,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSectionInventory => 'Inventory';
 
   @override
-  String get navSectionSales => 'Sales and dispatch';
+  String get navSectionSales => 'Sales';
 
   @override
-  String get navSectionReceivables => 'Receivables';
+  String get navSectionReceivables => 'Invoices';
 
   @override
   String get navSectionPayments => 'Payments';
@@ -166,6 +166,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeVoiceTooltip => 'Voice command';
+
+  @override
+  String get homeNoTabs => 'Use the menu to open the screens you have access to.';
+
+  @override
+  String get hubSeeAll => 'See all';
+
+  @override
+  String get hubHistoryPayments => 'Payments received';
+
+  @override
+  String get hubHistoryInvoices => 'Recent invoices';
+
+  @override
+  String get hubHistoryOrders => 'Recent orders';
+
+  @override
+  String get hubHistoryActivity => 'Recent activity';
+
+  @override
+  String get accountTooltip => 'Account';
 
   @override
   String get settingsLanguage => 'Language';
@@ -1911,7 +1932,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dispatchConfirmHelp =>
-      'Stock leaves the godown now. A confirmed dispatch can\'t be edited; a mistake is reversed.';
+      'Stock leaves the godown now and the invoice is created. A confirmed dispatch can\'t be edited; a mistake is reversed.';
 
   @override
   String dispatchStockAfter(String now, String after) {
@@ -2194,6 +2215,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoicesFilterSettled => 'Settled';
 
   @override
+  String get invoicesFilterPricePending => 'Needs prices';
+
+  @override
   String invoiceDue(String date) {
     return 'Due $date';
   }
@@ -2229,6 +2253,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceSourceImported => 'Imported';
+
+  @override
+  String get invoiceSourceDispatch => 'From a dispatch';
+
+  @override
+  String get invoiceSourceIssued => 'Issued in DispatchPay';
 
   @override
   String get invoiceReviewHelp =>
@@ -3287,4 +3317,1210 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorInvalidCreditState => 'This bank credit has changed. Refresh and try again.';
+
+  @override
+  String get matchTitle => 'Apply to invoices';
+
+  @override
+  String get matchOpen => 'Apply to invoices';
+
+  @override
+  String get matchLeft => 'Left to apply';
+
+  @override
+  String get matchNotAllocatable =>
+      'This money can be applied once it is verified and settled (for example, once a cheque clears).';
+
+  @override
+  String get matchAllApplied => 'All of this money is applied.';
+
+  @override
+  String get matchSuggestions => 'Suggested invoices';
+
+  @override
+  String get matchNoSuggestions => 'No invoice stands out. Apply it by hand.';
+
+  @override
+  String get matchStrong => 'Strong match';
+
+  @override
+  String get matchWeak => 'Weak match';
+
+  @override
+  String get matchWeakNote => 'Only the amount matches. Check with the customer before applying.';
+
+  @override
+  String get matchRuleClaimHint => 'Customer named this invoice';
+
+  @override
+  String get matchRuleInvoiceReference => 'Reference mentions this invoice';
+
+  @override
+  String get matchRuleOldestOpen => 'Oldest open invoice';
+
+  @override
+  String get matchRuleAmountEqual => 'Same amount';
+
+  @override
+  String matchDue(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String matchSuggested(String amount) {
+    return 'Suggested: $amount';
+  }
+
+  @override
+  String get matchApprove => 'Apply';
+
+  @override
+  String get matchApproveTitle => 'Apply to this invoice?';
+
+  @override
+  String matchApproveBody(String invoice) {
+    return 'How much of this money goes to $invoice?';
+  }
+
+  @override
+  String matchAtMost(String amount) {
+    return 'At most $amount.';
+  }
+
+  @override
+  String get matchApproved => 'Applied to the invoice.';
+
+  @override
+  String get matchReject => 'Not this one';
+
+  @override
+  String get matchRejectTitle => 'Reject this suggestion?';
+
+  @override
+  String matchRejectBody(String invoice) {
+    return '$invoice won\'t be suggested for this money again unless something changes.';
+  }
+
+  @override
+  String get matchRejected => 'Suggestion rejected.';
+
+  @override
+  String matchRejectedBecause(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get matchByHand => 'Apply by hand';
+
+  @override
+  String get matchDecisions => 'Decisions';
+
+  @override
+  String matchDecisionApproved(String invoice) {
+    return 'Applied to $invoice';
+  }
+
+  @override
+  String matchDecisionRejected(String invoice) {
+    return 'Rejected $invoice';
+  }
+
+  @override
+  String allocateHelp(String customer, String amount) {
+    return '$customer has $amount to apply. Choose the invoices and how much goes to each; the rest stays for later.';
+  }
+
+  @override
+  String get allocateOn => 'Applied on';
+
+  @override
+  String get allocateApply => 'Apply';
+
+  @override
+  String get allocateNothing => 'Add at least one invoice.';
+
+  @override
+  String get allocateDone => 'Applied to the invoices.';
+
+  @override
+  String get allocationsEmpty => 'Nothing applied here.';
+
+  @override
+  String get allocationActive => 'Applied';
+
+  @override
+  String allocationFrom(String number) {
+    return 'from $number';
+  }
+
+  @override
+  String get allocationToInvoice => 'Invoice';
+
+  @override
+  String get allocationFromMoney => 'Money received';
+
+  @override
+  String get allocationHow => 'How';
+
+  @override
+  String get allocationBy => 'By';
+
+  @override
+  String get allocationSourceReceipt => 'While recording the money';
+
+  @override
+  String get allocationSourceManual => 'By hand';
+
+  @override
+  String get allocationSourceMatching => 'From a suggestion';
+
+  @override
+  String get allocationReverse => 'Take back';
+
+  @override
+  String get allocationReverseTitle => 'Take this back?';
+
+  @override
+  String allocationReverseBody(String invoice) {
+    return '$invoice becomes open again by this amount, and the money waits to be applied.';
+  }
+
+  @override
+  String get allocationReversed => 'Taken back.';
+
+  @override
+  String get advancesTitle => 'Advances';
+
+  @override
+  String get advancesHelp => 'Money and credit notes a customer has that aren\'t applied to an invoice yet.';
+
+  @override
+  String get advancesEmpty => 'Nothing waiting to be applied.';
+
+  @override
+  String get advanceTypePayment => 'Money';
+
+  @override
+  String advanceOf(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get invoicePaid => 'Paid';
+
+  @override
+  String get invoicePaymentsApplied => 'Payments applied';
+
+  @override
+  String get statementCheque => 'Cheque';
+
+  @override
+  String get statementReceiptReversed => 'Payment reversed';
+
+  @override
+  String get errorInvalidAllocationState => 'This was already taken back. Refresh to see it.';
+
+  @override
+  String get voiceHelp =>
+      'Say or type what to do, for example “Ramesh se paanch hazaar cash mile”. Nothing happens until you check and confirm it.';
+
+  @override
+  String get voiceHindi => 'Hindi';
+
+  @override
+  String get voiceEnglish => 'English';
+
+  @override
+  String get voiceTranscript => 'What to do';
+
+  @override
+  String get voiceTranscriptHint => 'Sharma ji ko 10 carton Lux kal bhejna';
+
+  @override
+  String get voiceEmpty => 'Type what to do first.';
+
+  @override
+  String get voiceSend => 'Send';
+
+  @override
+  String get voiceRecent => 'Recent';
+
+  @override
+  String get voiceStatusReceived => 'Reading';
+
+  @override
+  String get voiceStatusNeedsClarification => 'Needs answers';
+
+  @override
+  String get voiceStatusReady => 'Ready to confirm';
+
+  @override
+  String get voiceStatusAnswered => 'Answered';
+
+  @override
+  String get voiceStatusNeedsSplit => 'Too many things';
+
+  @override
+  String get voiceStatusUnsupported => 'Not supported';
+
+  @override
+  String get voiceStatusFailed => 'Failed';
+
+  @override
+  String get voiceStatusExecuted => 'Done';
+
+  @override
+  String get voiceStatusCancelled => 'Cancelled';
+
+  @override
+  String get voiceStatusExpired => 'Expired';
+
+  @override
+  String get voiceIntentCreateOrder => 'New order';
+
+  @override
+  String get voiceIntentCreateDispatch => 'Send goods';
+
+  @override
+  String get voiceIntentCashReceipt => 'Cash received';
+
+  @override
+  String get voiceIntentPaymentClaim => 'Payment claim';
+
+  @override
+  String get voiceIntentUnknown => 'Voice command';
+
+  @override
+  String get voiceEffectOrder => 'Confirming creates a draft order. You can still edit it before confirming the order.';
+
+  @override
+  String get voiceEffectDispatch =>
+      'Confirming creates a draft dispatch. Stock moves only when the dispatch is confirmed.';
+
+  @override
+  String get voiceEffectCash => 'Confirming records this cash as received from the customer.';
+
+  @override
+  String get voiceEffectClaim => 'Confirming records the customer\'s claim. It is not money received.';
+
+  @override
+  String voiceEffectOther(String action) {
+    return 'Confirming does this: $action.';
+  }
+
+  @override
+  String get voiceNothingYet => 'Nothing has happened yet.';
+
+  @override
+  String get voiceAnswerFirst => 'Answer the questions below first.';
+
+  @override
+  String get voiceOpenItems => 'Questions';
+
+  @override
+  String voiceHeard(String words) {
+    return 'Heard “$words”';
+  }
+
+  @override
+  String get voiceReasonMultiple => 'More than one match';
+
+  @override
+  String get voiceReasonNotFound => 'Not found';
+
+  @override
+  String get voiceReasonMissing => 'Not said';
+
+  @override
+  String get voiceReasonConfirmUnit => 'Confirm the unit';
+
+  @override
+  String get voiceRestate => 'This can\'t be fixed here. Cancel and say it again, or enter it by hand.';
+
+  @override
+  String get voiceRestateItems =>
+      'No items were heard. Edit the words to add them (for example “10 kg rice”) and send again.';
+
+  @override
+  String get voiceNoMatch => 'No match found in your records.';
+
+  @override
+  String get voiceAddCustomer => 'Add this customer';
+
+  @override
+  String get voiceAddProduct => 'Add this product';
+
+  @override
+  String get voiceNotInListCustomer => 'Not in the list? Add the customer';
+
+  @override
+  String get voiceNotInListProduct => 'Not in the list? Add the product';
+
+  @override
+  String voiceAdded(String name) {
+    return 'Added $name. Read the command again so it uses it.';
+  }
+
+  @override
+  String get voiceReadAgain => 'Read again';
+
+  @override
+  String get voiceAskToAdd => 'Ask the owner to add it, then send the command again.';
+
+  @override
+  String get voiceAnswer => 'Save answers';
+
+  @override
+  String get voiceConfirm => 'Confirm';
+
+  @override
+  String get voiceCancel => 'Cancel command';
+
+  @override
+  String get voiceKeep => 'Keep';
+
+  @override
+  String get voiceCancelTitle => 'Cancel this command?';
+
+  @override
+  String get voiceCancelBody => 'Nothing will be created.';
+
+  @override
+  String get voiceCancelled => 'Command cancelled.';
+
+  @override
+  String get voiceCancelledNote => 'This command was cancelled. Nothing was created.';
+
+  @override
+  String get voiceReading => 'Understanding what you said…';
+
+  @override
+  String get voiceCheckAgain => 'Check again';
+
+  @override
+  String voiceExpires(String time) {
+    return 'Confirm before $time.';
+  }
+
+  @override
+  String get voiceProposalChanged => 'The proposal changed. Here is the latest one.';
+
+  @override
+  String get voiceDone => 'Done. Here is what was created.';
+
+  @override
+  String get voiceCreated => 'Created by this command';
+
+  @override
+  String get voiceAnswerTitle => 'Answer';
+
+  @override
+  String get voiceNoAnswer => 'The answer couldn\'t be read. Try again later.';
+
+  @override
+  String get voiceSplit => 'That was more than one thing. Say one thing at a time.';
+
+  @override
+  String get voiceUnsupported => 'This can\'t be done by voice yet.';
+
+  @override
+  String get voiceExpired => 'This command waited too long and expired. Nothing was created.';
+
+  @override
+  String get voiceFailed => 'This command couldn\'t be understood. Nothing was created.';
+
+  @override
+  String get voiceEditResend => 'Edit and send again';
+
+  @override
+  String get voiceOrByHand => 'Or enter it by hand from the menu.';
+
+  @override
+  String get errorInvalidVoiceState => 'This command has already moved on. Refresh to see where it is.';
+
+  @override
+  String get speechSpeak => 'Speak';
+
+  @override
+  String get speechDiscard => 'Discard';
+
+  @override
+  String speechListening(int seconds) {
+    return 'Listening… $seconds s. Tap Done when you finish.';
+  }
+
+  @override
+  String get speechTranscribing => 'Writing down what you said, on this phone…';
+
+  @override
+  String get speechPreparing => 'Getting speech ready…';
+
+  @override
+  String get speechTooShort => 'That was too short. Speak a little longer and try again.';
+
+  @override
+  String get speechNothingHeard => 'Nothing was heard. Try again closer to the phone, or type instead.';
+
+  @override
+  String get speechFailed => 'Speech couldn\'t be turned into text. Try again or type instead.';
+
+  @override
+  String get speechUnsupported => 'Speaking isn\'t available on this phone. Type what to do instead.';
+
+  @override
+  String get speechMicTitle => 'Use the microphone?';
+
+  @override
+  String get speechMicBody =>
+      'DispatchPay listens only while you speak a command. Your voice is turned into text on this phone. The recording is not sent anywhere and is not kept.';
+
+  @override
+  String get speechContinue => 'Continue';
+
+  @override
+  String get speechNotNow => 'Not now';
+
+  @override
+  String get speechMicBlocked =>
+      'The microphone is off for DispatchPay. Turn it on in Settings to speak commands, or type them instead.';
+
+  @override
+  String get speechOpenSettings => 'Open settings';
+
+  @override
+  String get speechDownloadTitle => 'Download speech once?';
+
+  @override
+  String speechDownloadBody(String size) {
+    return 'Speaking needs a one-time download of $size. After that, speech works on this phone without internet.';
+  }
+
+  @override
+  String get speechMobileData => 'You are on mobile data. Use Wi-Fi if you can.';
+
+  @override
+  String get speechDownload => 'Download';
+
+  @override
+  String speechDownloading(int percent) {
+    return 'Downloading speech… $percent%';
+  }
+
+  @override
+  String get speechDamaged => 'The download was damaged, so it was deleted. Try again.';
+
+  @override
+  String get speechDownloadFailed => 'The download stopped. Try again; it continues where it left off.';
+
+  @override
+  String get speechStoppedInBackground => 'Recording stopped because you left the app. Nothing was kept.';
+
+  @override
+  String get speechSettings => 'Speech settings';
+
+  @override
+  String get speechModelsHelp =>
+      'Choose how speech is turned into text. More accurate choices are bigger downloads and take longer. Everything runs on this phone.';
+
+  @override
+  String get speechModelFast => 'Fast';
+
+  @override
+  String get speechModelBalanced => 'Balanced';
+
+  @override
+  String get speechModelAccurate => 'Most accurate';
+
+  @override
+  String speechMegabytes(int count) {
+    return '$count MB';
+  }
+
+  @override
+  String get speechDownloaded => 'Downloaded';
+
+  @override
+  String get speechDelete => 'Delete download';
+
+  @override
+  String get speechDeleted => 'Deleted.';
+
+  @override
+  String get invoicePricePendingTitle => 'Waiting for prices';
+
+  @override
+  String invoicePricePendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines have no price yet',
+      one: '1 line has no price yet',
+    );
+    return '$_temp0. Nothing is owed on this invoice until every line is priced.';
+  }
+
+  @override
+  String get invoiceAddPrices => 'Add prices';
+
+  @override
+  String get invoiceLineNoPrice => 'No price yet';
+
+  @override
+  String invoiceLineQuantityPrice(String quantity, String unit, String price) {
+    return '$quantity $unit × $price';
+  }
+
+  @override
+  String invoiceLineRates(String discount, String tax) {
+    return 'Discount $discount% · Tax $tax%';
+  }
+
+  @override
+  String get invoicePriceTitle => 'Add prices';
+
+  @override
+  String get invoicePriceHelp =>
+      'Prices are per each line\'s unit. Once every line has a price the invoice is owed; after that it changes only through credit notes and adjustments.';
+
+  @override
+  String get invoicePriceRequired => 'Enter a price';
+
+  @override
+  String get invoicePriceSave => 'Save prices';
+
+  @override
+  String get invoicePricesSaved => 'Prices saved';
+
+  @override
+  String invoiceNowOwed(String number) {
+    return 'Invoice $number is priced and now owed';
+  }
+
+  @override
+  String get invoiceTotalZero => 'The total can\'t be zero';
+
+  @override
+  String get invoiceNew => 'New invoice';
+
+  @override
+  String get invoiceIssueHelp =>
+      'Numbered like dispatch invoices. A line without a price takes the product\'s price; if the product has none, the invoice waits for prices.';
+
+  @override
+  String get invoiceIssue => 'Issue invoice';
+
+  @override
+  String invoiceIssued(String number) {
+    return 'Invoice $number issued';
+  }
+
+  @override
+  String get invoiceDueFromTerms => 'From payment terms';
+
+  @override
+  String get invoiceDueBeforeDate => 'The due date can\'t be before the invoice date';
+
+  @override
+  String get invoiceFromDispatch => 'Invoiced automatically when the dispatch was confirmed.';
+
+  @override
+  String get creditSourceReturn => 'Built from a return';
+
+  @override
+  String get creditReturnedGoods => 'Returned goods';
+
+  @override
+  String get creditReprice => 'Change prices';
+
+  @override
+  String get creditRepriceHelp =>
+      'Each returned item is priced from its invoice line. Change a price here until the credit note is approved; the amount follows.';
+
+  @override
+  String get creditRepriced => 'Prices changed';
+
+  @override
+  String get returnCreditNoteBuilt => 'A credit note was built for these goods';
+
+  @override
+  String get inspectCreditNoteAuto =>
+      'A credit note for the returned goods is built from the invoice prices when you save, and waits for approval.';
+
+  @override
+  String get notificationsAll => 'All';
+
+  @override
+  String get notificationsUnread => 'Unread';
+
+  @override
+  String get notificationsEmpty => 'No notifications.';
+
+  @override
+  String get notificationsUnreadEmpty => 'No unread notifications.';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String notificationsMarkedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications marked read',
+      one: '1 notification marked read',
+      zero: 'Nothing was unread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsUnreadTooltip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '1 unread notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportsAsOf(String date) {
+    return 'As of $date';
+  }
+
+  @override
+  String get reportsAsOfToday => 'As of today';
+
+  @override
+  String get reportsToday => 'Today';
+
+  @override
+  String get reportSummaryTab => 'Summary';
+
+  @override
+  String get reportAgingTab => 'Aging';
+
+  @override
+  String get reportUnmatchedTab => 'Unmatched money';
+
+  @override
+  String get reportSummaryHelp =>
+      'What customers owe at the end of the day. Invoices still waiting for prices are left out.';
+
+  @override
+  String get reportTotalOutstanding => 'Total owed';
+
+  @override
+  String get reportOverdueAmount => 'Overdue';
+
+  @override
+  String get reportOpenInvoices => 'Open invoices';
+
+  @override
+  String get reportOverdueInvoices => 'Overdue invoices';
+
+  @override
+  String get reportCustomersOwing => 'Customers who owe';
+
+  @override
+  String get agingNotDue => 'Not due';
+
+  @override
+  String get aging1To30 => '1–30 days late';
+
+  @override
+  String get aging31To60 => '31–60 days late';
+
+  @override
+  String get aging61To90 => '61–90 days late';
+
+  @override
+  String get agingOver90 => 'Over 90 days late';
+
+  @override
+  String get agingAllCustomers => 'All customers';
+
+  @override
+  String agingOpenInvoices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open invoices',
+      one: '1 open invoice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agingEmpty => 'No customer owes anything.';
+
+  @override
+  String get unmatchedHelp => 'Money received or claimed that is not yet matched to invoices.';
+
+  @override
+  String get unmatchedPayments => 'Payments not yet applied';
+
+  @override
+  String get unmatchedBankCredits => 'Bank credits without a customer';
+
+  @override
+  String get unmatchedClaims => 'Open payment claims';
+
+  @override
+  String get unmatchedNone => 'None.';
+
+  @override
+  String unmatchedUnappliedOf(String unapplied, String amount) {
+    return '$unapplied of $amount not applied';
+  }
+
+  @override
+  String get reportExport => 'Export CSV';
+
+  @override
+  String get exportsHelp => 'Spreadsheet files of a report, made in the background. Each file is kept 7 days.';
+
+  @override
+  String get exportsReport => 'Report';
+
+  @override
+  String get exportsCreate => 'Create export';
+
+  @override
+  String get exportsStarted => 'Export started';
+
+  @override
+  String get exportsRecent => 'Exports from this phone';
+
+  @override
+  String get exportsEmpty => 'No exports yet.';
+
+  @override
+  String get exportStatusQueued => 'Waiting';
+
+  @override
+  String get exportStatusRunning => 'Being made';
+
+  @override
+  String get exportStatusReady => 'Ready';
+
+  @override
+  String get exportStatusFailed => 'Failed';
+
+  @override
+  String get exportStatusExpired => 'Expired';
+
+  @override
+  String get exportDownload => 'Download';
+
+  @override
+  String exportRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count rows', one: '1 row');
+    return '$_temp0';
+  }
+
+  @override
+  String get exportKept => 'Kept until';
+
+  @override
+  String get exportWorking => 'The file is being made. This page updates by itself.';
+
+  @override
+  String get exportExpiredHelp => 'The file is no longer kept. Export the report again.';
+
+  @override
+  String get exportFailedAccess => 'No file was made: you can no longer export reports.';
+
+  @override
+  String get exportFailedHelp => 'The file could not be made.';
+
+  @override
+  String get exportAgain => 'Export again';
+
+  @override
+  String get exportOpenFailed => 'The file couldn\'t be opened.';
+
+  @override
+  String get reportsAsOfLabel => 'As of';
+
+  @override
+  String get exportFile => 'File';
+
+  @override
+  String get remindersHelp =>
+      'Reminders go by SMS only to customers who agreed to them. Record a customer\'s agreement on their page.';
+
+  @override
+  String get remindersQuietHours => 'Quiet hours';
+
+  @override
+  String remindersQuietBetween(String start, String end) {
+    return 'No reminders from $start to $end';
+  }
+
+  @override
+  String get remindersNoQuiet => 'No quiet hours: reminders can go at any time';
+
+  @override
+  String get remindersQuietHelp =>
+      'Reminders due in quiet hours wait until they end. A customer gets at most one SMS a day.';
+
+  @override
+  String get remindersRules => 'Rules';
+
+  @override
+  String get remindersRuleNew => 'New rule';
+
+  @override
+  String get remindersRulesEmpty => 'No rules yet. Add one to start sending reminders.';
+
+  @override
+  String get remindersRuleOn => 'On';
+
+  @override
+  String get remindersRuleOff => 'Off';
+
+  @override
+  String remindersMinAmount(String amount) {
+    return 'Only when $amount or more is owed';
+  }
+
+  @override
+  String get reminderOnDueDate => 'on the due date';
+
+  @override
+  String reminderDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days before', one: '1 day before');
+    return '$_temp0';
+  }
+
+  @override
+  String reminderDaysAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days after', one: '1 day after');
+    return '$_temp0';
+  }
+
+  @override
+  String get quietHoursOn => 'Keep quiet hours';
+
+  @override
+  String get quietHoursFrom => 'From';
+
+  @override
+  String get quietHoursUntil => 'Until';
+
+  @override
+  String get quietHoursSameTime => 'Pick two different times, or turn quiet hours off.';
+
+  @override
+  String get reminderRuleNew => 'New reminder rule';
+
+  @override
+  String get reminderRuleEdit => 'Edit reminder rule';
+
+  @override
+  String get reminderRuleName => 'Name';
+
+  @override
+  String get reminderRuleOffsets => 'Days from the due date';
+
+  @override
+  String get reminderRuleOffsetsHelp =>
+      'Up to 10, separated by commas. Use minus for days before the due date, like -3, 0, 7, 15.';
+
+  @override
+  String get reminderRuleOffsetsInvalid => 'Enter 1 to 10 whole days from -30 to 365, separated by commas.';
+
+  @override
+  String get reminderRuleTemplate => 'SMS template ID';
+
+  @override
+  String get reminderRuleTemplateHelp =>
+      'The DLT-registered template ID from your SMS provider. The message can use customer, amount, invoice, dueDate and business.';
+
+  @override
+  String get reminderRuleTemplateInvalid => 'Use only letters, digits, dot, underscore and hyphen.';
+
+  @override
+  String get reminderRuleMinAmount => 'Minimum amount owed';
+
+  @override
+  String get reminderRuleMinAmountHelp => 'No reminder goes when less is owed. Leave blank for any amount.';
+
+  @override
+  String get reminderRuleActive => 'Send reminders for this rule';
+
+  @override
+  String get reminderRuleSendsAs =>
+      'Once you save, reminders for this rule go out in your name while you may send reminders.';
+
+  @override
+  String get reminderRuleSaved => 'Rule saved';
+
+  @override
+  String get deliveriesTitle => 'Reminder messages';
+
+  @override
+  String get deliveriesHelp => 'What was sent, what is waiting and what was skipped';
+
+  @override
+  String get deliveriesEmpty => 'No reminder messages.';
+
+  @override
+  String get deliveryStatusPlanned => 'Planned';
+
+  @override
+  String get deliveryStatusHeld => 'Waiting';
+
+  @override
+  String get deliveryStatusSending => 'Sending';
+
+  @override
+  String get deliveryStatusRetrying => 'Trying again';
+
+  @override
+  String get deliveryStatusSent => 'Sent';
+
+  @override
+  String get deliveryStatusDead => 'Not delivered';
+
+  @override
+  String get deliveryStatusSkipped => 'Skipped';
+
+  @override
+  String get deliveryReasonQuietHours => 'Waiting for quiet hours to end';
+
+  @override
+  String get deliveryReasonDailyLimit => 'This customer already got an SMS today';
+
+  @override
+  String get deliveryReasonRuleOff => 'The rule is off';
+
+  @override
+  String get deliveryReasonNoPermission => 'Whoever last saved the rule can no longer send reminders';
+
+  @override
+  String get deliveryReasonInvoiceClosed => 'The invoice is no longer open';
+
+  @override
+  String get deliveryReasonPaid => 'Already paid';
+
+  @override
+  String get deliveryReasonBelowMinimum => 'Owes less than the rule\'s minimum';
+
+  @override
+  String get deliveryReasonNoConsent => 'The customer hasn\'t agreed to SMS reminders';
+
+  @override
+  String get deliveryReasonNoPhone => 'The customer has no phone number';
+
+  @override
+  String get deliveryReasonInvalidPhone => 'The phone number isn\'t a valid Indian mobile number';
+
+  @override
+  String get deliveryAttemptRetryable => 'Failed, will try again';
+
+  @override
+  String get deliveryAttemptFailed => 'Failed';
+
+  @override
+  String get deliveryPlannedFor => 'For';
+
+  @override
+  String get deliverySentAt => 'Sent';
+
+  @override
+  String get deliveryNextTry => 'Next try';
+
+  @override
+  String get deliveryProviderStatus => 'Provider status';
+
+  @override
+  String get deliveryError => 'Error';
+
+  @override
+  String deliveryAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts',
+      one: '1 attempt',
+      zero: 'No attempts yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get consentTitle => 'SMS reminders';
+
+  @override
+  String get consentNone => 'Not asked yet: no reminders are sent';
+
+  @override
+  String get consentOptedIn => 'Agreed to SMS reminders';
+
+  @override
+  String get consentOptedOut => 'Said no: no reminders are sent';
+
+  @override
+  String get consentSourceVerbal => 'Told us';
+
+  @override
+  String get consentSourceWritten => 'In writing';
+
+  @override
+  String get consentSourceApp => 'In the app';
+
+  @override
+  String get consentNoPhone => 'This customer has no phone number, so no SMS can go to them.';
+
+  @override
+  String get consentOptIn => 'Customer agreed';
+
+  @override
+  String get consentOptOut => 'Stop reminders';
+
+  @override
+  String get consentOptInTitle => 'Customer agreed to SMS reminders';
+
+  @override
+  String get consentHow => 'How did they agree?';
+
+  @override
+  String get consentOptOutTitle => 'Stop SMS reminders?';
+
+  @override
+  String get consentOptOutBody => 'No more reminders will go to this customer, including ones already planned.';
+
+  @override
+  String get syncCmdOrderCreate => 'New order draft';
+
+  @override
+  String get syncCmdOrderUpdate => 'Change to an order draft';
+
+  @override
+  String get syncCmdDispatchCreate => 'New dispatch draft';
+
+  @override
+  String get syncCmdDispatchConfirm => 'Confirm a dispatch';
+
+  @override
+  String get syncCmdStockInward => 'Stock inward';
+
+  @override
+  String get syncCmdReturnRecord => 'Record a return';
+
+  @override
+  String get syncCmdReturnInspect => 'Inspect a return';
+
+  @override
+  String get syncCmdVoice => 'Voice command';
+
+  @override
+  String get syncDependencyFailed => 'An earlier change to the same record was not accepted.';
+
+  @override
+  String get syncOnline => 'Online';
+
+  @override
+  String get syncOffline => 'Offline';
+
+  @override
+  String get syncNotDownloaded => 'Nothing is saved on this phone yet. It downloads when you\'re online.';
+
+  @override
+  String get syncDownloaded => 'Saved on this phone';
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncDownloadAgain => 'Download again';
+
+  @override
+  String get syncDownloadAgainBody =>
+      'The copy saved on this phone is replaced with a fresh one. Actions waiting to be sent are kept.';
+
+  @override
+  String get syncHelp =>
+      'Orders, dispatches, returns, products, customers and godowns are saved on this phone, so you can see them and keep working offline. Stock balances, invoices and payments need a connection.';
+
+  @override
+  String get syncQueue => 'Waiting to be sent';
+
+  @override
+  String get syncQueueEmpty => 'Nothing is waiting. Everything done on this phone has reached the server.';
+
+  @override
+  String get syncStatusPending => 'Waiting to sync';
+
+  @override
+  String get syncStatusHeld => 'Waiting on an earlier change';
+
+  @override
+  String get syncStatusRejected => 'Not accepted';
+
+  @override
+  String get syncStatusConflict => 'Needs a look';
+
+  @override
+  String get syncRetry => 'Send again';
+
+  @override
+  String get syncRetryHelp => 'Sends it again over the record as it is on the server now.';
+
+  @override
+  String get syncDiscard => 'Give it up';
+
+  @override
+  String get syncDiscardHelp => 'Removes it from this phone. Nothing of it reaches the server.';
+
+  @override
+  String get syncBannerOffline => 'Offline: showing what is saved on this phone.';
+
+  @override
+  String syncBannerPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions wait to be sent.',
+      one: '1 action waits to be sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncBannerFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions were not accepted.',
+      one: '1 action was not accepted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncPendingChip => 'Waiting to sync';
+
+  @override
+  String get syncPendingBanner => 'Saved on this phone, not yet on the server. It isn\'t done until it syncs.';
+
+  @override
+  String get syncFailedBanner => 'The server did not accept a change made offline. Open sync to deal with it.';
+
+  @override
+  String get syncQueuedOffline => 'Saved on this phone. It will be sent when you\'re back online.';
+
+  @override
+  String get syncNotOnPhone => 'This isn\'t saved on this phone. Connect to the internet to see it.';
+
+  @override
+  String get syncOpen => 'Open sync';
 }

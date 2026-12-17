@@ -220,6 +220,9 @@ void main() {
 
     // Exempt by the backend contract.
     await h.dio.post<Object?>('/v1/iam/workers/w1/suspend');
-    expect(h.apiAdapter.requests, hasLength(1));
+    await h.dio.post<Object?>('/v1/notifications/n1/read');
+    await h.dio.post<Object?>('/v1/notifications/read-all');
+    await h.dio.post<Object?>('/v1/sync/commands');
+    expect(h.apiAdapter.requests, hasLength(4));
   });
 }

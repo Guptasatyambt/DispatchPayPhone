@@ -6,8 +6,10 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/create_invoice_import_request.dart';
+import '../models/create_invoice_request.dart';
 import '../models/created_import.dart';
 import '../models/credit_adjustment_request.dart';
+import '../models/credit_note_reprice_request.dart';
 import '../models/credit_note_request.dart';
 import '../models/credit_view.dart';
 import '../models/cursor_page_credit_view.dart';
@@ -17,6 +19,7 @@ import '../models/invoice_opening_balance_request.dart';
 import '../models/invoice_suggestion.dart';
 import '../models/invoice_view.dart';
 import '../models/link_request.dart';
+import '../models/price_invoice_request.dart';
 import '../models/resolve_review_request.dart';
 import '../models/statement.dart';
 
@@ -53,6 +56,18 @@ abstract class M08InvoicesReceivablesClient {
   /// Returns a credit note.
   @GET('/v1/credit-notes/{id}')
   Future<CreditView> creditGetCreditNote({@Path('id') required String id});
+
+  /// Changes line prices of a pending credit note built from a return (by default each returned item.
+  ///  is priced at its invoice line's price); the amount follows.
+  ///
+  /// Changes line prices of a pending credit note built from a return (by default each returned item.
+  ///  is priced at its invoice line's price); the amount follows. Requires <code>RECEIVABLE_ADJUST</code>.
+  @PATCH('/v1/credit-notes/{id}')
+  Future<CreditView> creditRepriceCreditNote({
+    @Path('id') required String id,
+    @Body() required CreditNoteRepriceRequest body,
+    @Header('Idempotency-Key') String? idempotencyKey,
+  });
 
   /// Approves a pending credit note.
   ///
@@ -131,7 +146,7 @@ abstract class M08InvoicesReceivablesClient {
   ///
   /// Lists invoices, newest first, with cursor pagination.
   ///
-  /// [status] - <code>OPEN</code> (something outstanding) or <code>SETTLED</code>.
+  /// [status] - <code>PRICE_PENDING</code> (lines to price), <code>OPEN</code> (something outstanding) or <code>SETTLED</code>.
   ///
   /// [overdue] - only open invoices past their due date.
   ///
@@ -153,11 +168,34 @@ abstract class M08InvoicesReceivablesClient {
     @Query('cursor') String? cursor,
   });
 
-  /// Returns an invoice with its amounts, linked dispatches, credits and outstanding balance.
+  /// Issues an invoice by hand, with product lines.
   ///
-  /// Returns an invoice with its amounts, linked dispatches, credits and outstanding balance.
+  /// Issues an invoice by hand, with product lines. Lines without a price (none given, none on the.
+  ///  product) leave it <code>PRICE_PENDING</code>, not owed until priced.
+  @POST('/v1/invoices')
+  Future<InvoiceView> invoiceCreate({
+    @Body() required CreateInvoiceRequest body,
+    @Header('Idempotency-Key') String? idempotencyKey,
+  });
+
+  /// Returns an invoice with its amounts, lines, linked dispatches, credits and outstanding balance.
+  ///
+  /// Returns an invoice with its amounts, lines, linked dispatches, credits and outstanding balance.
   @GET('/v1/invoices/{id}')
   Future<InvoiceView> invoiceGet({@Path('id') required String id});
+
+  /// Prices a <code>PRICE_PENDING</code> invoice last read at <code>version</code>: line prices, discounts, tax.
+  ///  rates, charges, due date and note.
+  ///
+  /// Prices a <code>PRICE_PENDING</code> invoice last read at <code>version</code>: line prices, discounts, tax.
+  ///  rates, charges, due date and note. It turns <code>OPEN</code> (owed) once every line is priced; a.
+  ///  priced invoice changes only through credit notes and adjustments (<code>409</code>).
+  @PATCH('/v1/invoices/{id}')
+  Future<InvoiceView> invoicePrice({
+    @Path('id') required String id,
+    @Body() required PriceInvoiceRequest body,
+    @Header('Idempotency-Key') String? idempotencyKey,
+  });
 
   /// Clears the review flag a reversed dispatch raised, with a note on what was done about it.
   ///

@@ -13,6 +13,7 @@ _CreateOrderRequest _$CreateOrderRequestFromJson(Map<String, dynamic> json) => _
   charges: (json['charges'] as List<dynamic>?)
       ?.map((e) => OrderChargeRequest.fromJson(e as Map<String, dynamic>))
       .toList(),
+  id: json['id'] as String?,
   note: json['note'] as String?,
   promisedDate: json['promisedDate'] as String?,
   requestedDate: json['requestedDate'] as String?,
@@ -23,6 +24,7 @@ Map<String, dynamic> _$CreateOrderRequestToJson(_CreateOrderRequest instance) =>
   'godownId': instance.godownId,
   'lines': instance.lines,
   'charges': instance.charges,
+  'id': instance.id,
   'note': instance.note,
   'promisedDate': instance.promisedDate,
   'requestedDate': instance.requestedDate,

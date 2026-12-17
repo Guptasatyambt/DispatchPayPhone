@@ -10,6 +10,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_quantities_screen.dart';
 import 'dispatch_texts.dart';
@@ -137,8 +138,9 @@ class ReturnTile extends StatelessWidget {
       onTap: onTap,
       leading: const Icon(Icons.assignment_return_outlined),
       title: Text(returned.customer?.name ?? ''),
-      subtitle: Text(
-        [
+      subtitle: PendingSyncSubtitle(
+        recordId: returned.id,
+        text: [
           returnTitle(l10n, returned.number),
           if (returned.dispatch?.number != null) l10n.returnForDispatch(returned.dispatch!.number!),
           if (received != null) LocalDate.fromDateTime(received.toLocal()).format(locale),

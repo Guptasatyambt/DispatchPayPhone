@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CreateDispatchRequest {
 
- String? get customerId; String? get dispatchDate; String? get driverName; String? get driverPhone; String? get godownId; List<DispatchLineRequest>? get lines; String? get note;/// fulfils that confirmed order: customer and godown are the order's, and omitted.
+ String? get customerId; String? get dispatchDate; String? get driverName; String? get driverPhone; String? get godownId; String? get id; List<DispatchLineRequest>? get lines; String? get note;/// fulfils that confirmed order: customer and godown are the order's, and omitted.
 ///                 lines mean every remaining quantity.
  String? get orderId; String? get transportReference; String? get vehicleNumber;
 /// Create a copy of CreateDispatchRequest
@@ -30,16 +30,16 @@ $CreateDispatchRequestCopyWith<CreateDispatchRequest> get copyWith => _$CreateDi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateDispatchRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.dispatchDate, dispatchDate) || other.dispatchDate == dispatchDate)&&(identical(other.driverName, driverName) || other.driverName == driverName)&&(identical(other.driverPhone, driverPhone) || other.driverPhone == driverPhone)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.orderId, orderId) || other.orderId == orderId)&&(identical(other.transportReference, transportReference) || other.transportReference == transportReference)&&(identical(other.vehicleNumber, vehicleNumber) || other.vehicleNumber == vehicleNumber));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateDispatchRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.dispatchDate, dispatchDate) || other.dispatchDate == dispatchDate)&&(identical(other.driverName, driverName) || other.driverName == driverName)&&(identical(other.driverPhone, driverPhone) || other.driverPhone == driverPhone)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.orderId, orderId) || other.orderId == orderId)&&(identical(other.transportReference, transportReference) || other.transportReference == transportReference)&&(identical(other.vehicleNumber, vehicleNumber) || other.vehicleNumber == vehicleNumber));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,customerId,dispatchDate,driverName,driverPhone,godownId,const DeepCollectionEquality().hash(lines),note,orderId,transportReference,vehicleNumber);
+int get hashCode => Object.hash(runtimeType,customerId,dispatchDate,driverName,driverPhone,godownId,id,const DeepCollectionEquality().hash(lines),note,orderId,transportReference,vehicleNumber);
 
 @override
 String toString() {
-  return 'CreateDispatchRequest(customerId: $customerId, dispatchDate: $dispatchDate, driverName: $driverName, driverPhone: $driverPhone, godownId: $godownId, lines: $lines, note: $note, orderId: $orderId, transportReference: $transportReference, vehicleNumber: $vehicleNumber)';
+  return 'CreateDispatchRequest(customerId: $customerId, dispatchDate: $dispatchDate, driverName: $driverName, driverPhone: $driverPhone, godownId: $godownId, id: $id, lines: $lines, note: $note, orderId: $orderId, transportReference: $transportReference, vehicleNumber: $vehicleNumber)';
 }
 
 
@@ -50,7 +50,7 @@ abstract mixin class $CreateDispatchRequestCopyWith<$Res>  {
   factory $CreateDispatchRequestCopyWith(CreateDispatchRequest value, $Res Function(CreateDispatchRequest) _then) = _$CreateDispatchRequestCopyWithImpl;
 @useResult
 $Res call({
- String? customerId, String? dispatchDate, String? driverName, String? driverPhone, String? godownId, List<DispatchLineRequest>? lines, String? note, String? orderId, String? transportReference, String? vehicleNumber
+ String? customerId, String? dispatchDate, String? driverName, String? driverPhone, String? godownId, String? id, List<DispatchLineRequest>? lines, String? note, String? orderId, String? transportReference, String? vehicleNumber
 });
 
 
@@ -67,13 +67,14 @@ class _$CreateDispatchRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateDispatchRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? customerId = freezed,Object? dispatchDate = freezed,Object? driverName = freezed,Object? driverPhone = freezed,Object? godownId = freezed,Object? lines = freezed,Object? note = freezed,Object? orderId = freezed,Object? transportReference = freezed,Object? vehicleNumber = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? customerId = freezed,Object? dispatchDate = freezed,Object? driverName = freezed,Object? driverPhone = freezed,Object? godownId = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,Object? orderId = freezed,Object? transportReference = freezed,Object? vehicleNumber = freezed,}) {
   return _then(_self.copyWith(
 customerId: freezed == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as String?,dispatchDate: freezed == dispatchDate ? _self.dispatchDate : dispatchDate // ignore: cast_nullable_to_non_nullable
 as String?,driverName: freezed == driverName ? _self.driverName : driverName // ignore: cast_nullable_to_non_nullable
 as String?,driverPhone: freezed == driverPhone ? _self.driverPhone : driverPhone // ignore: cast_nullable_to_non_nullable
 as String?,godownId: freezed == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
+as String?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,lines: freezed == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
 as List<DispatchLineRequest>?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,orderId: freezed == orderId ? _self.orderId : orderId // ignore: cast_nullable_to_non_nullable
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? customerId,  String? dispatchDate,  String? driverName,  String? driverPhone,  String? godownId,  List<DispatchLineRequest>? lines,  String? note,  String? orderId,  String? transportReference,  String? vehicleNumber)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? customerId,  String? dispatchDate,  String? driverName,  String? driverPhone,  String? godownId,  String? id,  List<DispatchLineRequest>? lines,  String? note,  String? orderId,  String? transportReference,  String? vehicleNumber)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateDispatchRequest() when $default != null:
-return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.driverPhone,_that.godownId,_that.lines,_that.note,_that.orderId,_that.transportReference,_that.vehicleNumber);case _:
+return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.driverPhone,_that.godownId,_that.id,_that.lines,_that.note,_that.orderId,_that.transportReference,_that.vehicleNumber);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.drive
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? customerId,  String? dispatchDate,  String? driverName,  String? driverPhone,  String? godownId,  List<DispatchLineRequest>? lines,  String? note,  String? orderId,  String? transportReference,  String? vehicleNumber)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? customerId,  String? dispatchDate,  String? driverName,  String? driverPhone,  String? godownId,  String? id,  List<DispatchLineRequest>? lines,  String? note,  String? orderId,  String? transportReference,  String? vehicleNumber)  $default,) {final _that = this;
 switch (_that) {
 case _CreateDispatchRequest():
-return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.driverPhone,_that.godownId,_that.lines,_that.note,_that.orderId,_that.transportReference,_that.vehicleNumber);case _:
+return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.driverPhone,_that.godownId,_that.id,_that.lines,_that.note,_that.orderId,_that.transportReference,_that.vehicleNumber);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.drive
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? customerId,  String? dispatchDate,  String? driverName,  String? driverPhone,  String? godownId,  List<DispatchLineRequest>? lines,  String? note,  String? orderId,  String? transportReference,  String? vehicleNumber)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? customerId,  String? dispatchDate,  String? driverName,  String? driverPhone,  String? godownId,  String? id,  List<DispatchLineRequest>? lines,  String? note,  String? orderId,  String? transportReference,  String? vehicleNumber)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateDispatchRequest() when $default != null:
-return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.driverPhone,_that.godownId,_that.lines,_that.note,_that.orderId,_that.transportReference,_that.vehicleNumber);case _:
+return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.driverPhone,_that.godownId,_that.id,_that.lines,_that.note,_that.orderId,_that.transportReference,_that.vehicleNumber);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.customerId,_that.dispatchDate,_that.driverName,_that.drive
 @JsonSerializable()
 
 class _CreateDispatchRequest implements CreateDispatchRequest {
-  const _CreateDispatchRequest({this.customerId, this.dispatchDate, this.driverName, this.driverPhone, this.godownId, final  List<DispatchLineRequest>? lines, this.note, this.orderId, this.transportReference, this.vehicleNumber}): _lines = lines;
+  const _CreateDispatchRequest({this.customerId, this.dispatchDate, this.driverName, this.driverPhone, this.godownId, this.id, final  List<DispatchLineRequest>? lines, this.note, this.orderId, this.transportReference, this.vehicleNumber}): _lines = lines;
   factory _CreateDispatchRequest.fromJson(Map<String, dynamic> json) => _$CreateDispatchRequestFromJson(json);
 
 @override final  String? customerId;
@@ -228,6 +229,7 @@ class _CreateDispatchRequest implements CreateDispatchRequest {
 @override final  String? driverName;
 @override final  String? driverPhone;
 @override final  String? godownId;
+@override final  String? id;
  final  List<DispatchLineRequest>? _lines;
 @override List<DispatchLineRequest>? get lines {
   final value = _lines;
@@ -257,16 +259,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateDispatchRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.dispatchDate, dispatchDate) || other.dispatchDate == dispatchDate)&&(identical(other.driverName, driverName) || other.driverName == driverName)&&(identical(other.driverPhone, driverPhone) || other.driverPhone == driverPhone)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.orderId, orderId) || other.orderId == orderId)&&(identical(other.transportReference, transportReference) || other.transportReference == transportReference)&&(identical(other.vehicleNumber, vehicleNumber) || other.vehicleNumber == vehicleNumber));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateDispatchRequest&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.dispatchDate, dispatchDate) || other.dispatchDate == dispatchDate)&&(identical(other.driverName, driverName) || other.driverName == driverName)&&(identical(other.driverPhone, driverPhone) || other.driverPhone == driverPhone)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.orderId, orderId) || other.orderId == orderId)&&(identical(other.transportReference, transportReference) || other.transportReference == transportReference)&&(identical(other.vehicleNumber, vehicleNumber) || other.vehicleNumber == vehicleNumber));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,customerId,dispatchDate,driverName,driverPhone,godownId,const DeepCollectionEquality().hash(_lines),note,orderId,transportReference,vehicleNumber);
+int get hashCode => Object.hash(runtimeType,customerId,dispatchDate,driverName,driverPhone,godownId,id,const DeepCollectionEquality().hash(_lines),note,orderId,transportReference,vehicleNumber);
 
 @override
 String toString() {
-  return 'CreateDispatchRequest(customerId: $customerId, dispatchDate: $dispatchDate, driverName: $driverName, driverPhone: $driverPhone, godownId: $godownId, lines: $lines, note: $note, orderId: $orderId, transportReference: $transportReference, vehicleNumber: $vehicleNumber)';
+  return 'CreateDispatchRequest(customerId: $customerId, dispatchDate: $dispatchDate, driverName: $driverName, driverPhone: $driverPhone, godownId: $godownId, id: $id, lines: $lines, note: $note, orderId: $orderId, transportReference: $transportReference, vehicleNumber: $vehicleNumber)';
 }
 
 
@@ -277,7 +279,7 @@ abstract mixin class _$CreateDispatchRequestCopyWith<$Res> implements $CreateDis
   factory _$CreateDispatchRequestCopyWith(_CreateDispatchRequest value, $Res Function(_CreateDispatchRequest) _then) = __$CreateDispatchRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String? customerId, String? dispatchDate, String? driverName, String? driverPhone, String? godownId, List<DispatchLineRequest>? lines, String? note, String? orderId, String? transportReference, String? vehicleNumber
+ String? customerId, String? dispatchDate, String? driverName, String? driverPhone, String? godownId, String? id, List<DispatchLineRequest>? lines, String? note, String? orderId, String? transportReference, String? vehicleNumber
 });
 
 
@@ -294,13 +296,14 @@ class __$CreateDispatchRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateDispatchRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? customerId = freezed,Object? dispatchDate = freezed,Object? driverName = freezed,Object? driverPhone = freezed,Object? godownId = freezed,Object? lines = freezed,Object? note = freezed,Object? orderId = freezed,Object? transportReference = freezed,Object? vehicleNumber = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? customerId = freezed,Object? dispatchDate = freezed,Object? driverName = freezed,Object? driverPhone = freezed,Object? godownId = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,Object? orderId = freezed,Object? transportReference = freezed,Object? vehicleNumber = freezed,}) {
   return _then(_CreateDispatchRequest(
 customerId: freezed == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as String?,dispatchDate: freezed == dispatchDate ? _self.dispatchDate : dispatchDate // ignore: cast_nullable_to_non_nullable
 as String?,driverName: freezed == driverName ? _self.driverName : driverName // ignore: cast_nullable_to_non_nullable
 as String?,driverPhone: freezed == driverPhone ? _self.driverPhone : driverPhone // ignore: cast_nullable_to_non_nullable
 as String?,godownId: freezed == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
+as String?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,lines: freezed == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
 as List<DispatchLineRequest>?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,orderId: freezed == orderId ? _self.orderId : orderId // ignore: cast_nullable_to_non_nullable

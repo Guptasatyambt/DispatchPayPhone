@@ -44,8 +44,8 @@
   "navSectionOverview": "Overview",
   "navSectionMasterData": "Master data",
   "navSectionInventory": "Inventory",
-  "navSectionSales": "Sales and dispatch",
-  "navSectionReceivables": "Receivables",
+  "navSectionSales": "Sales",
+  "navSectionReceivables": "Invoices",
   "navSectionPayments": "Payments",
   "navSectionTeam": "Team",
   "navSectionInsights": "Insights",
@@ -79,6 +79,13 @@
   "featureNotifications": "Notifications",
   "homeWelcome": "Welcome to DispatchPay",
   "homeVoiceTooltip": "Voice command",
+  "homeNoTabs": "Use the menu to open the screens you have access to.",
+  "hubSeeAll": "See all",
+  "hubHistoryPayments": "Payments received",
+  "hubHistoryInvoices": "Recent invoices",
+  "hubHistoryOrders": "Recent orders",
+  "hubHistoryActivity": "Recent activity",
+  "accountTooltip": "Account",
   "settingsLanguage": "Language",
   "settingsLanguageSystem": "Phone language",
   "settingsAbout": "About",
@@ -1054,7 +1061,7 @@
   "dispatchDriverPhone": "Driver phone",
   "dispatchTransportReference": "LR or transport reference",
   "dispatchConfirmTitle": "Confirm this dispatch?",
-  "dispatchConfirmHelp": "Stock leaves the godown now. A confirmed dispatch can't be edited; a mistake is reversed.",
+  "dispatchConfirmHelp": "Stock leaves the godown now and the invoice is created. A confirmed dispatch can't be edited; a mistake is reversed.",
   "dispatchStockAfter": "In stock {now}, after {after}",
   "@dispatchStockAfter": {
     "placeholders": {
@@ -1242,6 +1249,7 @@
   "invoicesFilterOverdue": "Overdue",
   "invoicesFilterReview": "Needs review",
   "invoicesFilterSettled": "Settled",
+  "invoicesFilterPricePending": "Needs prices",
   "invoiceDue": "Due {date}",
   "@invoiceDue": {
     "placeholders": {
@@ -1267,6 +1275,8 @@
   "invoiceSourceManual": "In DispatchPay",
   "invoiceSourceExternal": "From another system, e.g. Tally",
   "invoiceSourceImported": "Imported",
+  "invoiceSourceDispatch": "From a dispatch",
+  "invoiceSourceIssued": "Issued in DispatchPay",
   "invoiceReviewHelp": "A linked dispatch was reversed. Check this invoice, give a credit note if needed, then mark it reviewed.",
   "invoiceReviewResolve": "Mark reviewed",
   "invoiceReviewNote": "What was done",
@@ -1867,5 +1877,650 @@
   "errorDuplicateCheque": "This cheque is already recorded.",
   "errorDuplicateBankReference": "This bank reference is already used.",
   "errorDuplicateBankAccount": "An account with this name already exists.",
-  "errorInvalidCreditState": "This bank credit has changed. Refresh and try again."
+  "errorInvalidCreditState": "This bank credit has changed. Refresh and try again.",
+  "matchTitle": "Apply to invoices",
+  "matchOpen": "Apply to invoices",
+  "matchLeft": "Left to apply",
+  "matchNotAllocatable": "This money can be applied once it is verified and settled (for example, once a cheque clears).",
+  "matchAllApplied": "All of this money is applied.",
+  "matchSuggestions": "Suggested invoices",
+  "matchNoSuggestions": "No invoice stands out. Apply it by hand.",
+  "matchStrong": "Strong match",
+  "matchWeak": "Weak match",
+  "matchWeakNote": "Only the amount matches. Check with the customer before applying.",
+  "matchRuleClaimHint": "Customer named this invoice",
+  "matchRuleInvoiceReference": "Reference mentions this invoice",
+  "matchRuleOldestOpen": "Oldest open invoice",
+  "matchRuleAmountEqual": "Same amount",
+  "matchDue": "due {date}",
+  "@matchDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matchSuggested": "Suggested: {amount}",
+  "@matchSuggested": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "matchApprove": "Apply",
+  "matchApproveTitle": "Apply to this invoice?",
+  "matchApproveBody": "How much of this money goes to {invoice}?",
+  "@matchApproveBody": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAtMost": "At most {amount}.",
+  "@matchAtMost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "matchApproved": "Applied to the invoice.",
+  "matchReject": "Not this one",
+  "matchRejectTitle": "Reject this suggestion?",
+  "matchRejectBody": "{invoice} won't be suggested for this money again unless something changes.",
+  "@matchRejectBody": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "matchRejected": "Suggestion rejected.",
+  "matchRejectedBecause": "Rejected: {reason}",
+  "@matchRejectedBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "matchByHand": "Apply by hand",
+  "matchDecisions": "Decisions",
+  "matchDecisionApproved": "Applied to {invoice}",
+  "@matchDecisionApproved": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "matchDecisionRejected": "Rejected {invoice}",
+  "@matchDecisionRejected": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "allocateHelp": "{customer} has {amount} to apply. Choose the invoices and how much goes to each; the rest stays for later.",
+  "@allocateHelp": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allocateOn": "Applied on",
+  "allocateApply": "Apply",
+  "allocateNothing": "Add at least one invoice.",
+  "allocateDone": "Applied to the invoices.",
+  "allocationsEmpty": "Nothing applied here.",
+  "allocationActive": "Applied",
+  "allocationFrom": "from {number}",
+  "@allocationFrom": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "allocationToInvoice": "Invoice",
+  "allocationFromMoney": "Money received",
+  "allocationHow": "How",
+  "allocationBy": "By",
+  "allocationSourceReceipt": "While recording the money",
+  "allocationSourceManual": "By hand",
+  "allocationSourceMatching": "From a suggestion",
+  "allocationReverse": "Take back",
+  "allocationReverseTitle": "Take this back?",
+  "allocationReverseBody": "{invoice} becomes open again by this amount, and the money waits to be applied.",
+  "@allocationReverseBody": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "allocationReversed": "Taken back.",
+  "advancesTitle": "Advances",
+  "advancesHelp": "Money and credit notes a customer has that aren't applied to an invoice yet.",
+  "advancesEmpty": "Nothing waiting to be applied.",
+  "advanceTypePayment": "Money",
+  "advanceOf": "of {amount}",
+  "@advanceOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invoicePaid": "Paid",
+  "invoicePaymentsApplied": "Payments applied",
+  "statementCheque": "Cheque",
+  "statementReceiptReversed": "Payment reversed",
+  "errorInvalidAllocationState": "This was already taken back. Refresh to see it.",
+  "voiceHelp": "Say or type what to do, for example “Ramesh se paanch hazaar cash mile”. Nothing happens until you check and confirm it.",
+  "voiceHindi": "Hindi",
+  "voiceEnglish": "English",
+  "voiceTranscript": "What to do",
+  "voiceTranscriptHint": "Sharma ji ko 10 carton Lux kal bhejna",
+  "voiceEmpty": "Type what to do first.",
+  "voiceSend": "Send",
+  "voiceRecent": "Recent",
+  "voiceStatusReceived": "Reading",
+  "voiceStatusNeedsClarification": "Needs answers",
+  "voiceStatusReady": "Ready to confirm",
+  "voiceStatusAnswered": "Answered",
+  "voiceStatusNeedsSplit": "Too many things",
+  "voiceStatusUnsupported": "Not supported",
+  "voiceStatusFailed": "Failed",
+  "voiceStatusExecuted": "Done",
+  "voiceStatusCancelled": "Cancelled",
+  "voiceStatusExpired": "Expired",
+  "voiceIntentCreateOrder": "New order",
+  "voiceIntentCreateDispatch": "Send goods",
+  "voiceIntentCashReceipt": "Cash received",
+  "voiceIntentPaymentClaim": "Payment claim",
+  "voiceIntentUnknown": "Voice command",
+  "voiceEffectOrder": "Confirming creates a draft order. You can still edit it before confirming the order.",
+  "voiceEffectDispatch": "Confirming creates a draft dispatch. Stock moves only when the dispatch is confirmed.",
+  "voiceEffectCash": "Confirming records this cash as received from the customer.",
+  "voiceEffectClaim": "Confirming records the customer's claim. It is not money received.",
+  "voiceEffectOther": "Confirming does this: {action}.",
+  "@voiceEffectOther": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNothingYet": "Nothing has happened yet.",
+  "voiceAnswerFirst": "Answer the questions below first.",
+  "voiceOpenItems": "Questions",
+  "voiceHeard": "Heard “{words}”",
+  "@voiceHeard": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceReasonMultiple": "More than one match",
+  "voiceReasonNotFound": "Not found",
+  "voiceReasonMissing": "Not said",
+  "voiceReasonConfirmUnit": "Confirm the unit",
+  "voiceRestate": "This can't be fixed here. Cancel and say it again, or enter it by hand.",
+  "voiceRestateItems": "No items were heard. Edit the words to add them (for example “10 kg rice”) and send again.",
+  "voiceNoMatch": "No match found in your records.",
+  "voiceAddCustomer": "Add this customer",
+  "voiceAddProduct": "Add this product",
+  "voiceNotInListCustomer": "Not in the list? Add the customer",
+  "voiceNotInListProduct": "Not in the list? Add the product",
+  "voiceAdded": "Added {name}. Read the command again so it uses it.",
+  "@voiceAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceReadAgain": "Read again",
+  "voiceAskToAdd": "Ask the owner to add it, then send the command again.",
+  "voiceAnswer": "Save answers",
+  "voiceConfirm": "Confirm",
+  "voiceCancel": "Cancel command",
+  "voiceKeep": "Keep",
+  "voiceCancelTitle": "Cancel this command?",
+  "voiceCancelBody": "Nothing will be created.",
+  "voiceCancelled": "Command cancelled.",
+  "voiceCancelledNote": "This command was cancelled. Nothing was created.",
+  "voiceReading": "Understanding what you said…",
+  "voiceCheckAgain": "Check again",
+  "voiceExpires": "Confirm before {time}.",
+  "@voiceExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceProposalChanged": "The proposal changed. Here is the latest one.",
+  "voiceDone": "Done. Here is what was created.",
+  "voiceCreated": "Created by this command",
+  "voiceAnswerTitle": "Answer",
+  "voiceNoAnswer": "The answer couldn't be read. Try again later.",
+  "voiceSplit": "That was more than one thing. Say one thing at a time.",
+  "voiceUnsupported": "This can't be done by voice yet.",
+  "voiceExpired": "This command waited too long and expired. Nothing was created.",
+  "voiceFailed": "This command couldn't be understood. Nothing was created.",
+  "voiceEditResend": "Edit and send again",
+  "voiceOrByHand": "Or enter it by hand from the menu.",
+  "errorInvalidVoiceState": "This command has already moved on. Refresh to see where it is.",
+  "speechSpeak": "Speak",
+  "speechDiscard": "Discard",
+  "speechListening": "Listening… {seconds} s. Tap Done when you finish.",
+  "@speechListening": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "speechTranscribing": "Writing down what you said, on this phone…",
+  "speechPreparing": "Getting speech ready…",
+  "speechTooShort": "That was too short. Speak a little longer and try again.",
+  "speechNothingHeard": "Nothing was heard. Try again closer to the phone, or type instead.",
+  "speechFailed": "Speech couldn't be turned into text. Try again or type instead.",
+  "speechUnsupported": "Speaking isn't available on this phone. Type what to do instead.",
+  "speechMicTitle": "Use the microphone?",
+  "speechMicBody": "DispatchPay listens only while you speak a command. Your voice is turned into text on this phone. The recording is not sent anywhere and is not kept.",
+  "speechContinue": "Continue",
+  "speechNotNow": "Not now",
+  "speechMicBlocked": "The microphone is off for DispatchPay. Turn it on in Settings to speak commands, or type them instead.",
+  "speechOpenSettings": "Open settings",
+  "speechDownloadTitle": "Download speech once?",
+  "speechDownloadBody": "Speaking needs a one-time download of {size}. After that, speech works on this phone without internet.",
+  "@speechDownloadBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "speechMobileData": "You are on mobile data. Use Wi-Fi if you can.",
+  "speechDownload": "Download",
+  "speechDownloading": "Downloading speech… {percent}%",
+  "@speechDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "speechDamaged": "The download was damaged, so it was deleted. Try again.",
+  "speechDownloadFailed": "The download stopped. Try again; it continues where it left off.",
+  "speechStoppedInBackground": "Recording stopped because you left the app. Nothing was kept.",
+  "speechSettings": "Speech settings",
+  "speechModelsHelp": "Choose how speech is turned into text. More accurate choices are bigger downloads and take longer. Everything runs on this phone.",
+  "speechModelFast": "Fast",
+  "speechModelBalanced": "Balanced",
+  "speechModelAccurate": "Most accurate",
+  "speechMegabytes": "{count} MB",
+  "@speechMegabytes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speechDownloaded": "Downloaded",
+  "speechDelete": "Delete download",
+  "speechDeleted": "Deleted.",
+  "invoicePricePendingTitle": "Waiting for prices",
+  "invoicePricePendingBody": "{count, plural, =1{1 line has no price yet} other{{count} lines have no price yet}}. Nothing is owed on this invoice until every line is priced.",
+  "@invoicePricePendingBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invoiceAddPrices": "Add prices",
+  "invoiceLineNoPrice": "No price yet",
+  "invoiceLineQuantityPrice": "{quantity} {unit} × {price}",
+  "@invoiceLineQuantityPrice": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceLineRates": "Discount {discount}% · Tax {tax}%",
+  "@invoiceLineRates": {
+    "placeholders": {
+      "discount": {
+        "type": "String"
+      },
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "invoicePriceTitle": "Add prices",
+  "invoicePriceHelp": "Prices are per each line's unit. Once every line has a price the invoice is owed; after that it changes only through credit notes and adjustments.",
+  "invoicePriceRequired": "Enter a price",
+  "invoicePriceSave": "Save prices",
+  "invoicePricesSaved": "Prices saved",
+  "invoiceNowOwed": "Invoice {number} is priced and now owed",
+  "@invoiceNowOwed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceTotalZero": "The total can't be zero",
+  "invoiceNew": "New invoice",
+  "invoiceIssueHelp": "Numbered like dispatch invoices. A line without a price takes the product's price; if the product has none, the invoice waits for prices.",
+  "invoiceIssue": "Issue invoice",
+  "invoiceIssued": "Invoice {number} issued",
+  "@invoiceIssued": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceDueFromTerms": "From payment terms",
+  "invoiceDueBeforeDate": "The due date can't be before the invoice date",
+  "invoiceFromDispatch": "Invoiced automatically when the dispatch was confirmed.",
+  "creditSourceReturn": "Built from a return",
+  "creditReturnedGoods": "Returned goods",
+  "creditReprice": "Change prices",
+  "creditRepriceHelp": "Each returned item is priced from its invoice line. Change a price here until the credit note is approved; the amount follows.",
+  "creditRepriced": "Prices changed",
+  "returnCreditNoteBuilt": "A credit note was built for these goods",
+  "inspectCreditNoteAuto": "A credit note for the returned goods is built from the invoice prices when you save, and waits for approval.",
+  "notificationsAll": "All",
+  "notificationsUnread": "Unread",
+  "notificationsEmpty": "No notifications.",
+  "notificationsUnreadEmpty": "No unread notifications.",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsMarkedAll": "{count, plural, =0{Nothing was unread} =1{1 notification marked read} other{{count} notifications marked read}}",
+  "@notificationsMarkedAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsUnreadTooltip": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "@notificationsUnreadTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsAsOf": "As of {date}",
+  "@reportsAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsAsOfToday": "As of today",
+  "reportsToday": "Today",
+  "reportSummaryTab": "Summary",
+  "reportAgingTab": "Aging",
+  "reportUnmatchedTab": "Unmatched money",
+  "reportSummaryHelp": "What customers owe at the end of the day. Invoices still waiting for prices are left out.",
+  "reportTotalOutstanding": "Total owed",
+  "reportOverdueAmount": "Overdue",
+  "reportOpenInvoices": "Open invoices",
+  "reportOverdueInvoices": "Overdue invoices",
+  "reportCustomersOwing": "Customers who owe",
+  "agingNotDue": "Not due",
+  "aging1To30": "1–30 days late",
+  "aging31To60": "31–60 days late",
+  "aging61To90": "61–90 days late",
+  "agingOver90": "Over 90 days late",
+  "agingAllCustomers": "All customers",
+  "agingOpenInvoices": "{count, plural, =1{1 open invoice} other{{count} open invoices}}",
+  "@agingOpenInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agingEmpty": "No customer owes anything.",
+  "unmatchedHelp": "Money received or claimed that is not yet matched to invoices.",
+  "unmatchedPayments": "Payments not yet applied",
+  "unmatchedBankCredits": "Bank credits without a customer",
+  "unmatchedClaims": "Open payment claims",
+  "unmatchedNone": "None.",
+  "unmatchedUnappliedOf": "{unapplied} of {amount} not applied",
+  "@unmatchedUnappliedOf": {
+    "placeholders": {
+      "unapplied": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportExport": "Export CSV",
+  "exportsHelp": "Spreadsheet files of a report, made in the background. Each file is kept 7 days.",
+  "exportsReport": "Report",
+  "exportsCreate": "Create export",
+  "exportsStarted": "Export started",
+  "exportsRecent": "Exports from this phone",
+  "exportsEmpty": "No exports yet.",
+  "exportStatusQueued": "Waiting",
+  "exportStatusRunning": "Being made",
+  "exportStatusReady": "Ready",
+  "exportStatusFailed": "Failed",
+  "exportStatusExpired": "Expired",
+  "exportDownload": "Download",
+  "exportRows": "{count, plural, =1{1 row} other{{count} rows}}",
+  "@exportRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportKept": "Kept until",
+  "exportWorking": "The file is being made. This page updates by itself.",
+  "exportExpiredHelp": "The file is no longer kept. Export the report again.",
+  "exportFailedAccess": "No file was made: you can no longer export reports.",
+  "exportFailedHelp": "The file could not be made.",
+  "exportAgain": "Export again",
+  "exportOpenFailed": "The file couldn't be opened.",
+  "reportsAsOfLabel": "As of",
+  "exportFile": "File",
+  "remindersHelp": "Reminders go by SMS only to customers who agreed to them. Record a customer's agreement on their page.",
+  "remindersQuietHours": "Quiet hours",
+  "remindersQuietBetween": "No reminders from {start} to {end}",
+  "@remindersQuietBetween": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNoQuiet": "No quiet hours: reminders can go at any time",
+  "remindersQuietHelp": "Reminders due in quiet hours wait until they end. A customer gets at most one SMS a day.",
+  "remindersRules": "Rules",
+  "remindersRuleNew": "New rule",
+  "remindersRulesEmpty": "No rules yet. Add one to start sending reminders.",
+  "remindersRuleOn": "On",
+  "remindersRuleOff": "Off",
+  "remindersMinAmount": "Only when {amount} or more is owed",
+  "@remindersMinAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOnDueDate": "on the due date",
+  "reminderDaysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@reminderDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderDaysAfter": "{count, plural, =1{1 day after} other{{count} days after}}",
+  "@reminderDaysAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quietHoursOn": "Keep quiet hours",
+  "quietHoursFrom": "From",
+  "quietHoursUntil": "Until",
+  "quietHoursSameTime": "Pick two different times, or turn quiet hours off.",
+  "reminderRuleNew": "New reminder rule",
+  "reminderRuleEdit": "Edit reminder rule",
+  "reminderRuleName": "Name",
+  "reminderRuleOffsets": "Days from the due date",
+  "reminderRuleOffsetsHelp": "Up to 10, separated by commas. Use minus for days before the due date, like -3, 0, 7, 15.",
+  "reminderRuleOffsetsInvalid": "Enter 1 to 10 whole days from -30 to 365, separated by commas.",
+  "reminderRuleTemplate": "SMS template ID",
+  "reminderRuleTemplateHelp": "The DLT-registered template ID from your SMS provider. The message can use customer, amount, invoice, dueDate and business.",
+  "reminderRuleTemplateInvalid": "Use only letters, digits, dot, underscore and hyphen.",
+  "reminderRuleMinAmount": "Minimum amount owed",
+  "reminderRuleMinAmountHelp": "No reminder goes when less is owed. Leave blank for any amount.",
+  "reminderRuleActive": "Send reminders for this rule",
+  "reminderRuleSendsAs": "Once you save, reminders for this rule go out in your name while you may send reminders.",
+  "reminderRuleSaved": "Rule saved",
+  "deliveriesTitle": "Reminder messages",
+  "deliveriesHelp": "What was sent, what is waiting and what was skipped",
+  "deliveriesEmpty": "No reminder messages.",
+  "deliveryStatusPlanned": "Planned",
+  "deliveryStatusHeld": "Waiting",
+  "deliveryStatusSending": "Sending",
+  "deliveryStatusRetrying": "Trying again",
+  "deliveryStatusSent": "Sent",
+  "deliveryStatusDead": "Not delivered",
+  "deliveryStatusSkipped": "Skipped",
+  "deliveryReasonQuietHours": "Waiting for quiet hours to end",
+  "deliveryReasonDailyLimit": "This customer already got an SMS today",
+  "deliveryReasonRuleOff": "The rule is off",
+  "deliveryReasonNoPermission": "Whoever last saved the rule can no longer send reminders",
+  "deliveryReasonInvoiceClosed": "The invoice is no longer open",
+  "deliveryReasonPaid": "Already paid",
+  "deliveryReasonBelowMinimum": "Owes less than the rule's minimum",
+  "deliveryReasonNoConsent": "The customer hasn't agreed to SMS reminders",
+  "deliveryReasonNoPhone": "The customer has no phone number",
+  "deliveryReasonInvalidPhone": "The phone number isn't a valid Indian mobile number",
+  "deliveryAttemptRetryable": "Failed, will try again",
+  "deliveryAttemptFailed": "Failed",
+  "deliveryPlannedFor": "For",
+  "deliverySentAt": "Sent",
+  "deliveryNextTry": "Next try",
+  "deliveryProviderStatus": "Provider status",
+  "deliveryError": "Error",
+  "deliveryAttempts": "{count, plural, =0{No attempts yet} =1{1 attempt} other{{count} attempts}}",
+  "@deliveryAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "consentTitle": "SMS reminders",
+  "consentNone": "Not asked yet: no reminders are sent",
+  "consentOptedIn": "Agreed to SMS reminders",
+  "consentOptedOut": "Said no: no reminders are sent",
+  "consentSourceVerbal": "Told us",
+  "consentSourceWritten": "In writing",
+  "consentSourceApp": "In the app",
+  "consentNoPhone": "This customer has no phone number, so no SMS can go to them.",
+  "consentOptIn": "Customer agreed",
+  "consentOptOut": "Stop reminders",
+  "consentOptInTitle": "Customer agreed to SMS reminders",
+  "consentHow": "How did they agree?",
+  "consentOptOutTitle": "Stop SMS reminders?",
+  "consentOptOutBody": "No more reminders will go to this customer, including ones already planned.",
+  "syncCmdOrderCreate": "New order draft",
+  "syncCmdOrderUpdate": "Change to an order draft",
+  "syncCmdDispatchCreate": "New dispatch draft",
+  "syncCmdDispatchConfirm": "Confirm a dispatch",
+  "syncCmdStockInward": "Stock inward",
+  "syncCmdReturnRecord": "Record a return",
+  "syncCmdReturnInspect": "Inspect a return",
+  "syncCmdVoice": "Voice command",
+  "syncDependencyFailed": "An earlier change to the same record was not accepted.",
+  "syncOnline": "Online",
+  "syncOffline": "Offline",
+  "syncNotDownloaded": "Nothing is saved on this phone yet. It downloads when you're online.",
+  "syncDownloaded": "Saved on this phone",
+  "syncLastSynced": "Last synced {time}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "syncDownloadAgain": "Download again",
+  "syncDownloadAgainBody": "The copy saved on this phone is replaced with a fresh one. Actions waiting to be sent are kept.",
+  "syncHelp": "Orders, dispatches, returns, products, customers and godowns are saved on this phone, so you can see them and keep working offline. Stock balances, invoices and payments need a connection.",
+  "syncQueue": "Waiting to be sent",
+  "syncQueueEmpty": "Nothing is waiting. Everything done on this phone has reached the server.",
+  "syncStatusPending": "Waiting to sync",
+  "syncStatusHeld": "Waiting on an earlier change",
+  "syncStatusRejected": "Not accepted",
+  "syncStatusConflict": "Needs a look",
+  "syncRetry": "Send again",
+  "syncRetryHelp": "Sends it again over the record as it is on the server now.",
+  "syncDiscard": "Give it up",
+  "syncDiscardHelp": "Removes it from this phone. Nothing of it reaches the server.",
+  "syncBannerOffline": "Offline: showing what is saved on this phone.",
+  "syncBannerPending": "{count, plural, =1{1 action waits to be sent.} other{{count} actions wait to be sent.}}",
+  "@syncBannerPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncBannerFailed": "{count, plural, =1{1 action was not accepted.} other{{count} actions were not accepted.}}",
+  "@syncBannerFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPendingChip": "Waiting to sync",
+  "syncPendingBanner": "Saved on this phone, not yet on the server. It isn't done until it syncs.",
+  "syncFailedBanner": "The server did not accept a change made offline. Open sync to deal with it.",
+  "syncQueuedOffline": "Saved on this phone. It will be sent when you're back online.",
+  "syncNotOnPhone": "This isn't saved on this phone. Connect to the internet to see it.",
+  "syncOpen": "Open sync"
 }

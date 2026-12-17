@@ -12,6 +12,7 @@ import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../master_data/presentation/common.dart';
 import '../../orders/data/order_repository.dart' show inLineUnit;
+import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_texts.dart';
 
@@ -167,6 +168,7 @@ class _DispatchQuantitiesScreenState extends ConsumerState<DispatchQuantitiesScr
           key: _key,
         );
         result = returned.id!;
+        if (mounted) await noticeIfQueued(ref, context, returned.id);
       }
       _key.reset();
       if (mounted) Navigator.of(context).pop(result);

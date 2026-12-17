@@ -2,7 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 
-/// Groups in the navigation menu, in display order.
+/// Where a section of features is reached from.
+enum NavPlacement {
+  /// A tab of the bottom navigation bar, opening the section's hub.
+  bottom,
+
+  /// The side menu.
+  drawer,
+
+  /// The account menu at the top right.
+  account,
+
+  /// Not in any menu (Home is the first tab; voice is the microphone button).
+  hidden,
+}
+
+/// Groups of features, in side-menu order.
 enum NavSection {
   overview,
   masterData,
@@ -25,6 +40,52 @@ enum NavSection {
     insights => l10n.navSectionInsights,
     account => l10n.navSectionAccount,
   };
+
+  /// The bottom navigation tabs, in display order. The first one the member
+  /// may use is Home.
+  static const bottomTabs = [payments, receivables, sales, insights];
+
+  NavPlacement get placement => switch (this) {
+    payments || receivables || sales || insights => NavPlacement.bottom,
+    masterData || inventory || team => NavPlacement.drawer,
+    account => NavPlacement.account,
+    overview => NavPlacement.hidden,
+  };
+
+  /// The section's hub; for the first tab the member may use, Home is used instead.
+  String get hubPath => '/s/$name';
+
+  IconData get icon => switch (this) {
+    payments => Icons.currency_rupee_outlined,
+    receivables => Icons.request_quote_outlined,
+    sales => Icons.local_shipping_outlined,
+    insights => Icons.insights_outlined,
+    _ => Icons.circle_outlined,
+  };
+
+  IconData get selectedIcon => switch (this) {
+    payments => Icons.currency_rupee,
+    receivables => Icons.request_quote,
+    sales => Icons.local_shipping,
+    insights => Icons.insights,
+    _ => Icons.circle,
+  };
+
+  /// The feature whose recent records fill the lower half of the hub.
+  AppFeature? get historyFeature => switch (this) {
+    payments => AppFeature.payments,
+    receivables => AppFeature.invoices,
+    sales => AppFeature.orders,
+    insights => AppFeature.audit,
+    _ => null,
+  };
+
+  static NavSection? byName(String? name) {
+    for (final section in values) {
+      if (section.name == name) return section;
+    }
+    return null;
+  }
 }
 
 /// Every feature of the product, including those whose backend API is not
@@ -68,13 +129,7 @@ enum AppFeature {
     available: true,
     anyOf: {'INVOICE_READ', 'RECEIVABLE_ADJUST'},
   ),
-  invoiceIssuance(
-    NavSection.receivables,
-    Icons.note_add_outlined,
-    available: false,
-    anyOf: {'INVOICE_MANAGE'},
-    backendModule: 'M08.S06',
-  ),
+  invoiceIssuance(NavSection.receivables, Icons.note_add_outlined, available: true, anyOf: {'INVOICE_MANAGE'}),
 
   payments(NavSection.payments, Icons.currency_rupee_outlined, available: true, anyOf: {'PAYMENT_READ'}),
   paymentClaims(
@@ -99,8 +154,8 @@ enum AppFeature {
   allocations(
     NavSection.payments,
     Icons.call_split_outlined,
-    available: false,
-    anyOf: {'ALLOCATION_MANAGE'},
+    available: true,
+    anyOf: {'PAYMENT_READ'},
     backendModule: 'M10',
   ),
 
@@ -114,31 +169,20 @@ enum AppFeature {
   ),
 
   audit(NavSection.insights, Icons.history_outlined, available: true, anyOf: {'AUDIT_READ'}),
-  reports(NavSection.insights, Icons.insights_outlined, available: false, anyOf: {'REPORT_READ'}, backendModule: 'M13'),
-  exports(
-    NavSection.insights,
-    Icons.file_download_outlined,
-    available: false,
-    anyOf: {'EXPORT_CREATE'},
-    backendModule: 'M13',
-  ),
-  reminders(
-    NavSection.insights,
-    Icons.notifications_active_outlined,
-    available: false,
-    anyOf: {'REMINDER_MANAGE'},
-    backendModule: 'M13',
-  ),
-  notifications(NavSection.insights, Icons.notifications_outlined, available: false, backendModule: 'M13'),
+  reports(NavSection.insights, Icons.insights_outlined, available: true, anyOf: {'REPORT_READ'}),
+  exports(NavSection.insights, Icons.file_download_outlined, available: true, anyOf: {'EXPORT_CREATE'}),
+  reminders(NavSection.insights, Icons.notifications_active_outlined, available: true, anyOf: {'REMINDER_MANAGE'}),
+  // Reached from the bell in the app bar; every member has their own.
+  notifications(NavSection.overview, Icons.notifications_outlined, available: true),
 
   voiceCommands(
     NavSection.overview,
     Icons.mic_none_outlined,
-    available: false,
+    available: true,
     anyOf: {'VOICE_COMMAND_USE'},
     backendModule: 'M11',
   ),
-  offlineSync(NavSection.account, Icons.sync_outlined, available: false, backendModule: 'M12'),
+  offlineSync(NavSection.account, Icons.sync_outlined, available: true),
   settings(NavSection.account, Icons.settings_outlined, available: true);
 
   const AppFeature(
@@ -212,9 +256,4 @@ enum AppFeature {
 /// Permission codes in the backend catalog whose feature is not built yet.
 /// The worker-permission screen shows them disabled with a future-update tag,
 /// so nobody is granted access to a feature before it has been reviewed.
-const futurePermissions = <String, AppFeature>{
-  'VOICE_COMMAND_USE': AppFeature.voiceCommands,
-  'REPORT_READ': AppFeature.reports,
-  'EXPORT_CREATE': AppFeature.exports,
-  'REMINDER_MANAGE': AppFeature.reminders,
-};
+const futurePermissions = <String, AppFeature>{};

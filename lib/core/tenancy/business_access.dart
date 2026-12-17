@@ -4,10 +4,12 @@ import '../api/api_client.dart';
 import '../api/generated/models/me_response.dart';
 import '../api/generated/models/membership_summary.dart';
 import '../api/generated/models/membership_summary_role.dart';
+import '../api/generated/models/permissions_response.dart';
 import '../api/generated/models/permissions_response_role.dart';
 import '../auth/session_controller.dart';
 import '../errors/app_failure.dart';
 import '../features/feature_registry.dart';
+import '../sync/offline_copy.dart';
 import 'selected_business.dart';
 
 /// Membership status the backend uses for a member who may work in the business.
@@ -24,7 +26,15 @@ extension MembershipSummaryX on MembershipSummary {
 final meProvider = FutureProvider<MeResponse>((ref) async {
   final userId = ref.watch(sessionControllerProvider.select((s) => s.session?.userId));
   if (userId == null) throw const AppFailure(kind: FailureKind.unauthenticated);
-  return ref.watch(apiProvider).m01IdentityAccess.accessMe();
+  final api = ref.watch(apiProvider).m01IdentityAccess;
+  // Offline, the businesses known from last time still open.
+  return withOfflineCopy(
+    ref,
+    key: 'iam.me',
+    fetch: api.accessMe,
+    toJson: (me) => me.toJson(),
+    fromJson: MeResponse.fromJson,
+  );
 }, retry: noAutomaticRetry);
 
 /// What the member may do in the selected business.
@@ -59,6 +69,19 @@ class BusinessAccess {
     return feature.anyOf.any(permissions.contains);
   }
 
+  /// Whether the member may use at least one built feature of [section]; a
+  /// section with only future features, or none the member holds, is hidden.
+  bool canUse(NavSection section) => AppFeature.values.any((f) => f.section == section && f.available && canSee(f));
+
+  /// The bottom tabs this member sees, in order; the first is Home.
+  List<NavSection> get bottomTabs => NavSection.bottomTabs.where(canUse).toList();
+
+  /// Where [section]'s tab leads: Home for the first tab, its hub otherwise.
+  String hubPathOf(NavSection section) {
+    final tabs = bottomTabs;
+    return tabs.isNotEmpty && tabs.first == section ? '/home' : section.hubPath;
+  }
+
   /// A worker who has joined but has not been given any access yet.
   bool get awaitingAccess => !isOwner && permissions.isEmpty;
 }
@@ -79,7 +102,15 @@ final businessAccessProvider = FutureProvider<BusinessAccess?>((ref) async {
     throw const AppFailure(kind: FailureKind.forbidden, code: ErrorCodes.membershipSuspended);
   }
 
-  final access = await ref.watch(apiProvider).m01IdentityAccess.accessPermissions();
+  final api = ref.watch(apiProvider).m01IdentityAccess;
+  final access = await withOfflineCopy(
+    ref,
+    key: 'iam.permissions',
+    businessId: businessId,
+    fetch: api.accessPermissions,
+    toJson: (p) => p.toJson(),
+    fromJson: PermissionsResponse.fromJson,
+  );
   if (access.businessId != null && access.businessId != businessId) {
     // The selection changed while this was in flight; the newer request wins.
     throw const AppFailure(kind: FailureKind.cancelled);

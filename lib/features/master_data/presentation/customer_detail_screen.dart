@@ -7,11 +7,13 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/value_text.dart';
+import '../../allocations/presentation/allocations_screen.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../../payments/presentation/claims_screen.dart';
 import '../../payments/presentation/payments_screen.dart';
 import '../../receivables/presentation/invoices_screen.dart';
 import '../../receivables/presentation/statement_screen.dart';
+import '../../reminders/presentation/sms_consent_section.dart';
 import '../data/master_data_repository.dart';
 import 'common.dart';
 import 'customer_form_screen.dart';
@@ -138,7 +140,16 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
             onTap: () =>
                 pushPage<void>(context, ClaimsScreen(customerId: customer.id, customerName: customer.name ?? '')),
           ),
+          ListTile(
+            leading: const Icon(Icons.savings_outlined),
+            title: Text(l10n.advancesTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () =>
+                pushPage<void>(context, AdvancesScreen(customerId: customer.id, customerName: customer.name ?? '')),
+          ),
         ],
+        if (holds(ref, 'REMINDER_MANAGE') && customer.id != null)
+          SmsConsentSection(customerId: customer.id!, customerName: customer.name ?? ''),
         if (canSeeCredit && credit != null) ...[
           SectionHeader(l10n.customerCredit),
           DetailRow(

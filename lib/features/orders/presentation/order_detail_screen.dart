@@ -22,6 +22,7 @@ import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../dispatches/presentation/dispatch_texts.dart';
 import '../../master_data/presentation/common.dart';
+import '../../sync/presentation/pending_sync.dart';
 import '../data/order_repository.dart';
 import 'order_editor_screen.dart';
 import 'order_quantities_screen.dart';
@@ -245,6 +246,7 @@ class _OrderBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        if (order.id != null) PendingSyncBanner(recordId: order.id!),
         ListTile(
           title: Text(order.customer?.name ?? '', style: theme.textTheme.titleLarge),
           subtitle: Text(order.godownName ?? ''),

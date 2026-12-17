@@ -73,6 +73,8 @@ const _needs = <String, List<String>>{
   'STATEMENT_IMPORT': ['PAYMENT_READ', 'IMPORT_MANAGE'],
   // Applying money means seeing it, the customer and their open invoices.
   'ALLOCATION_MANAGE': ['PAYMENT_READ', 'INVOICE_READ', 'CUSTOMER_READ'],
+  // An export is a copy of a report.
+  'EXPORT_CREATE': ['REPORT_READ'],
 };
 
 /// Whether [permission] belongs to a feature that is not built yet: it can't
