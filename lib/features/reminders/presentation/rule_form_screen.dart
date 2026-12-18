@@ -7,6 +7,7 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/reminders_repository.dart';
 import 'reminder_texts.dart';
@@ -128,7 +129,6 @@ class _RuleFormScreenState extends ConsumerState<RuleFormScreen> {
     prefixText: prefix,
     errorText: _fieldErrors[field],
     errorMaxLines: 3,
-    border: const OutlineInputBorder(),
   );
 
   @override
@@ -136,71 +136,83 @@ class _RuleFormScreenState extends ConsumerState<RuleFormScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final preview = parseOffsets(_offsets.text);
-    const gap = SizedBox(height: 16);
     const rupee = '₹ '; // l10n-ignore
-    return Scaffold(
-      appBar: AppBar(title: Text(_editing ? l10n.reminderRuleEdit : l10n.reminderRuleNew)),
+    return FormPage(
+      title: _editing ? l10n.reminderRuleEdit : l10n.reminderRuleNew,
+      error: _error,
+      submit: BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: designPagePadding,
           children: [
-            TextFormField(
-              controller: _name,
-              enabled: !_busy,
-              maxLength: ReminderLimits.nameMax,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: _decoration(l10n.reminderRuleName, 'name'),
-              validator: (v) => (v?.trim().isEmpty ?? true) ? l10n.mdRequired : null,
+            FormSection(
+              children: [
+                TextFormField(
+                  controller: _name,
+                  enabled: !_busy,
+                  maxLength: ReminderLimits.nameMax,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _decoration(l10n.reminderRuleName, 'name'),
+                  validator: (v) => (v?.trim().isEmpty ?? true) ? l10n.mdRequired : null,
+                ),
+                TextFormField(
+                  controller: _offsets,
+                  enabled: !_busy,
+                  keyboardType: const TextInputType.numberWithOptions(signed: true),
+                  decoration: _decoration(
+                    l10n.reminderRuleOffsets,
+                    'offsets',
+                    helper: preview == null ? l10n.reminderRuleOffsetsHelp : offsetsLabel(l10n, preview),
+                  ),
+                  validator: (v) => parseOffsets(v ?? '') == null ? l10n.reminderRuleOffsetsInvalid : null,
+                ),
+              ],
             ),
-            TextFormField(
-              controller: _offsets,
-              enabled: !_busy,
-              keyboardType: const TextInputType.numberWithOptions(signed: true),
-              decoration: _decoration(
-                l10n.reminderRuleOffsets,
-                'offsets',
-                helper: preview == null ? l10n.reminderRuleOffsetsHelp : offsetsLabel(l10n, preview),
-              ),
-              validator: (v) => parseOffsets(v ?? '') == null ? l10n.reminderRuleOffsetsInvalid : null,
+            FormSection(
+              children: [
+                TextFormField(
+                  controller: _template,
+                  enabled: !_busy,
+                  maxLength: ReminderLimits.templateIdMax,
+                  autocorrect: false,
+                  decoration: _decoration(
+                    l10n.reminderRuleTemplate,
+                    'templateId',
+                    helper: l10n.reminderRuleTemplateHelp,
+                  ),
+                  validator: (v) =>
+                      ReminderLimits.templateId.hasMatch(v?.trim() ?? '') ? null : l10n.reminderRuleTemplateInvalid,
+                ),
+                TextFormField(
+                  controller: _minAmount,
+                  enabled: !_busy,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: _decoration(
+                    l10n.reminderRuleMinAmount,
+                    'minAmount',
+                    helper: l10n.reminderRuleMinAmountHelp,
+                    prefix: rupee,
+                  ),
+                  validator: (v) {
+                    if (v?.trim().isEmpty ?? true) return null;
+                    final paise = Money.tryParseRupees(v!);
+                    return paise == null || paise < 1 ? l10n.mdAmountInvalid : null;
+                  },
+                ),
+              ],
             ),
-            gap,
-            TextFormField(
-              controller: _template,
-              enabled: !_busy,
-              maxLength: ReminderLimits.templateIdMax,
-              autocorrect: false,
-              decoration: _decoration(l10n.reminderRuleTemplate, 'templateId', helper: l10n.reminderRuleTemplateHelp),
-              validator: (v) =>
-                  ReminderLimits.templateId.hasMatch(v?.trim() ?? '') ? null : l10n.reminderRuleTemplateInvalid,
+            FormSection(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.reminderRuleActive),
+                  value: _active,
+                  onChanged: _busy ? null : (v) => setState(() => _active = v),
+                ),
+                Text(l10n.reminderRuleSendsAs, style: theme.textTheme.bodySmall),
+              ],
             ),
-            TextFormField(
-              controller: _minAmount,
-              enabled: !_busy,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: _decoration(
-                l10n.reminderRuleMinAmount,
-                'minAmount',
-                helper: l10n.reminderRuleMinAmountHelp,
-                prefix: rupee,
-              ),
-              validator: (v) {
-                if (v?.trim().isEmpty ?? true) return null;
-                final paise = Money.tryParseRupees(v!);
-                return paise == null || paise < 1 ? l10n.mdAmountInvalid : null;
-              },
-            ),
-            gap,
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.reminderRuleActive),
-              value: _active,
-              onChanged: _busy ? null : (v) => setState(() => _active = v),
-            ),
-            Text(l10n.reminderRuleSendsAs, style: theme.textTheme.bodySmall),
-            if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: theme.colorScheme.error))],
-            gap,
-            BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
           ],
         ),
       ),

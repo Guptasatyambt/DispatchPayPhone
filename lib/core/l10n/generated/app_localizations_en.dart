@@ -4523,4 +4523,467 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncOpen => 'Open sync';
+
+  @override
+  String get payDashSubtitle => 'Track and manage all your payments';
+
+  @override
+  String payDashPeriodDays(int days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get payDashReceived => 'Total Received';
+
+  @override
+  String get payDashOutstanding => 'Outstanding';
+
+  @override
+  String get payDashOverdue => 'Overdue';
+
+  @override
+  String payDashOverdueInvoices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count invoices', one: '1 invoice');
+    return '$_temp0';
+  }
+
+  @override
+  String get payDashUnapplied => 'Unapplied money';
+
+  @override
+  String get payDashViewDetails => 'View details';
+
+  @override
+  String payDashTrend(String change, int days) {
+    return '$change vs previous $days days';
+  }
+
+  @override
+  String get payDashPartial => 'Older payments not counted';
+
+  @override
+  String get payDashUnavailable => 'Couldn\'t load. Tap to retry.';
+
+  @override
+  String get payDashActionRecord => 'Record payment';
+
+  @override
+  String get payDashActionClaim => 'Payment claim';
+
+  @override
+  String get payDashActionCheque => 'Add cheque';
+
+  @override
+  String get payDashActionBank => 'Bank transfer';
+
+  @override
+  String get payDashRecent => 'Recent payments';
+
+  @override
+  String get payDashReminderTitle => 'Payment reminder';
+
+  @override
+  String payDashReminderBody(String amount, String customer) {
+    return '$amount is overdue for $customer';
+  }
+
+  @override
+  String get payDashView => 'View';
+
+  @override
+  String get payDashToday => 'Today';
+
+  @override
+  String get payDashYesterday => 'Yesterday';
+
+  @override
+  String get payListTitle => 'All payments';
+
+  @override
+  String get payListSubtitle => 'Every cash receipt, cheque and bank credit';
+
+  @override
+  String payListSettlementChip(String state) {
+    return 'Settlement: $state';
+  }
+
+  @override
+  String get payFactClaim => 'Claim';
+
+  @override
+  String get payFactMoney => 'Money';
+
+  @override
+  String get payFactSettlement => 'Settlement';
+
+  @override
+  String get payFactApplied => 'Invoices';
+
+  @override
+  String get payDetailsTitle => 'Details';
+
+  @override
+  String get payStatusReceived => 'Received';
+
+  @override
+  String get dashQuickActions => 'Quick actions';
+
+  @override
+  String get dashPartial => 'Older records not counted';
+
+  @override
+  String dashVsPrevious(int days) {
+    return 'compared to previous $days days';
+  }
+
+  @override
+  String get salesDashSubtitle => 'Manage your orders, dispatches and returns';
+
+  @override
+  String get salesDashTotalOrders => 'Total orders';
+
+  @override
+  String get salesDashDispatched => 'Dispatched';
+
+  @override
+  String get salesDashTotalSales => 'Total sales';
+
+  @override
+  String get salesDashNewOrder => 'New order';
+
+  @override
+  String get salesDashDispatchOrder => 'Dispatch order';
+
+  @override
+  String get salesDashProcessReturn => 'Process return';
+
+  @override
+  String get salesDashSalesReport => 'Sales report';
+
+  @override
+  String salesDashOrderNumber(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get salesDashGrowth => 'Sales growth';
+
+  @override
+  String get salesDashViewInsights => 'View insights';
+
+  @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String get homeOverviewTitle => 'Here\'s your business overview';
+
+  @override
+  String get homeOrdersToConfirm => 'Orders to confirm';
+
+  @override
+  String get homeInvoicesDue => 'Invoices due';
+
+  @override
+  String get homeDispatchesPending => 'Dispatches pending';
+
+  @override
+  String get homeReturnsToInspect => 'Returns to inspect';
+
+  @override
+  String get homeQuickCreateInvoice => 'Create invoice';
+
+  @override
+  String get homeQuickReceivePayment => 'Receive payment';
+
+  @override
+  String get homeQuickDispatch => 'Dispatch';
+
+  @override
+  String get homeInventoryTitle => 'Inventory & godowns';
+
+  @override
+  String get homeInStock => 'In stock';
+
+  @override
+  String get homeOutOfStock => 'Out of stock';
+
+  @override
+  String get homeCustomerPayments => 'Customer payment status';
+
+  @override
+  String get homeWithinDue => 'Within due date';
+
+  @override
+  String get homeTotalReceivables => 'Total Receivables';
+
+  @override
+  String homeReceivedInPeriod(int days) {
+    return 'Received in last $days days';
+  }
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get moreSubtitle => 'Access all features and settings';
+
+  @override
+  String get moreGrowTitle => 'Grow your business';
+
+  @override
+  String get moreGrowBody => 'Manage your wholesale business with DispatchPay';
+
+  @override
+  String get moreExplore => 'Explore features';
+
+  @override
+  String get moreGroupBusiness => 'Business management';
+
+  @override
+  String get moreGroupReports => 'Reports & insights';
+
+  @override
+  String get moreGroupSettings => 'Settings & others';
+
+  @override
+  String get moreHelp => 'Help & support';
+
+  @override
+  String get moreAbout => 'About';
+
+  @override
+  String get moreAboutBody => 'Orders, dispatch, invoices and payments for wholesale businesses.';
+
+  @override
+  String get moreNeedHelp => 'Need help?';
+
+  @override
+  String get moreNeedHelpBody => 'Our support team is here to help you';
+
+  @override
+  String get moreContactUs => 'Contact us';
+
+  @override
+  String get hintGodowns => 'Manage warehouses';
+
+  @override
+  String get hintProducts => 'Manage products';
+
+  @override
+  String get hintCustomers => 'View & manage customers';
+
+  @override
+  String get hintWorkers => 'Manage your team';
+
+  @override
+  String get hintStock => 'Stock levels and movements';
+
+  @override
+  String get hintImports => 'Bring in data from files';
+
+  @override
+  String get hintOwnershipTransfer => 'Hand the business to a new owner';
+
+  @override
+  String get hintInvoices => 'Bills and what is owed';
+
+  @override
+  String get hintInvoiceIssuance => 'Make a new invoice';
+
+  @override
+  String get hintCreditNotes => 'Credits, discounts and TDS';
+
+  @override
+  String get hintReports => 'Business reports';
+
+  @override
+  String get hintExports => 'Download reports';
+
+  @override
+  String get hintReminders => 'Remind customers to pay';
+
+  @override
+  String get hintAudit => 'Track all activities';
+
+  @override
+  String get hintSettings => 'App preferences';
+
+  @override
+  String get hintOfflineSync => 'Work without internet';
+
+  @override
+  String get hintHelp => 'Get help';
+
+  @override
+  String get hintAbout => 'App info';
+
+  @override
+  String get hintSignOut => 'Sign out';
+
+  @override
+  String get drawerAllFeatures => 'All features';
+
+  @override
+  String drawerAbout(String app) {
+    return 'About $app';
+  }
+
+  @override
+  String get homePricePending => 'Prices pending';
+
+  @override
+  String get homeOverdueInvoices => 'Overdue invoices';
+
+  @override
+  String get cashListSubtitle => 'Cash received from customers';
+
+  @override
+  String get chequeListSubtitle => 'Cheques received and whether they cleared';
+
+  @override
+  String get bankListSubtitle => 'Credits from your bank statements';
+
+  @override
+  String get claimsListSubtitle => 'What customers say they paid';
+
+  @override
+  String get allocationsListSubtitle => 'Money applied to invoices';
+
+  @override
+  String get moneyCardCashUnapplied => 'Cash not applied';
+
+  @override
+  String get moneyCardChequeUnapplied => 'Cheques not applied';
+
+  @override
+  String get moneyCardBankUnapplied => 'Bank money not applied';
+
+  @override
+  String get moneyCardUnassigned => 'Credits without a customer';
+
+  @override
+  String get moneyCardOpenClaims => 'Open claims';
+
+  @override
+  String moneyCountRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count records', one: '1 record');
+    return '$_temp0';
+  }
+
+  @override
+  String moneyCountClaims(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count claims', one: '1 claim');
+    return '$_temp0';
+  }
+
+  @override
+  String moneyCountCredits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count credits', one: '1 credit');
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersListSubtitle => 'Orders from your customers';
+
+  @override
+  String get dispatchesListSubtitle => 'Goods sent out to customers';
+
+  @override
+  String get returnsListSubtitle => 'Goods customers sent back';
+
+  @override
+  String get invoicesListSubtitle => 'What customers owe, invoice by invoice';
+
+  @override
+  String get creditsListSubtitle => 'Credit notes and adjustments to invoices';
+
+  @override
+  String get statementCardBilled => 'Billed';
+
+  @override
+  String get statementCardCredited => 'Paid and credited';
+
+  @override
+  String get chequeDetailsTitle => 'Cheque details';
+
+  @override
+  String get invoiceAmountsTitle => 'Amounts';
+
+  @override
+  String get customersCardOwing => 'Customers owing';
+
+  @override
+  String get customersListSubtitle => 'Everyone you sell to';
+
+  @override
+  String get productsListSubtitle => 'What you sell, with prices and units';
+
+  @override
+  String get godownsListSubtitle => 'Where your stock is kept';
+
+  @override
+  String get stockListSubtitle => 'Stock on hand in each godown';
+
+  @override
+  String get customerDetailsTitle => 'Contact details';
+
+  @override
+  String get workersListSubtitle => 'The people who work in your business';
+
+  @override
+  String get workersCardTotal => 'Workers';
+
+  @override
+  String get workersCardInvites => 'Invites waiting';
+
+  @override
+  String get remindersCardActive => 'Rules on';
+
+  @override
+  String get importsListSubtitle => 'Bring customers, products and stock in from a file';
+
+  @override
+  String get importsCardOnPhone => 'Started on this phone';
+
+  @override
+  String get importFileTitle => 'File';
+
+  @override
+  String get reportsListSubtitle => 'Owed, aging and unmatched money';
+
+  @override
+  String get exportsCardOnPhone => 'Started on this phone';
+
+  @override
+  String get exportsNewTitle => 'New export';
+
+  @override
+  String get auditListSubtitle => 'Who changed what, and when';
+
+  @override
+  String get auditCardTotal => 'Changes found';
+
+  @override
+  String get businessCardTotal => 'Businesses';
+
+  @override
+  String get businessCardOwned => 'You own';
+
+  @override
+  String get syncCardWaiting => 'Waiting to send';
+
+  @override
+  String get syncCardFailed => 'Need a look';
+
+  @override
+  String get voiceCardOnPhone => 'Sent from this phone';
+
+  @override
+  String get voiceSayTitle => 'Say or type';
 }

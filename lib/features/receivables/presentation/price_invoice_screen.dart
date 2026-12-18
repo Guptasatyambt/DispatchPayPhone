@@ -14,11 +14,15 @@ import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../../orders/data/order_repository.dart';
 import '../../orders/presentation/charge_row.dart';
 import '../../orders/presentation/product_lines.dart';
+import '../../payments/presentation/claims_screen.dart';
+import '../../payments/presentation/payment_form.dart';
 import '../data/receivables_repository.dart';
 import 'receivable_texts.dart';
 
@@ -224,69 +228,68 @@ class _PriceInvoiceScreenState extends ConsumerState<PriceInvoiceScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    const gap = SizedBox(height: 16);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.invoicePriceTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(_invoice.customer?.name ?? '', style: Theme.of(context).textTheme.titleMedium),
-            subtitle: Text(
-              [
-                invoiceTitle(l10n, _invoice.number, _invoice.kind?.json),
-                if (_invoiceDate != null) _invoiceDate.format(locale),
-              ].join(' · '),
-            ),
-          ),
-          Text(l10n.invoicePriceHelp, style: Theme.of(context).textTheme.bodySmall),
-          SectionHeader(l10n.stockProducts),
-          for (final line in _lines)
-            _PriceCard(key: ObjectKey(line), line: line, enabled: !_busy, onChanged: () => setState(() {})),
-          SectionHeader(l10n.orderCharges),
-          for (final charge in _charges)
-            ChargeRow(
-              key: ObjectKey(charge),
-              charge: charge,
-              goods: _goods,
-              enabled: !_busy,
-              onChanged: () => setState(() {}),
-              onRemove: () => setState(() {
-                _charges.remove(charge);
-                charge.dispose();
-              }),
-            ),
-          if (_charges.length < maxOrderCharges)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.orderAddCharge),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.invoicePriceTitle,
+      submit: BusyButton(busy: _busy, onPressed: _save, label: l10n.invoicePriceSave),
+      children: [
+        HeroCard(
+          accent: BrandAccent.orange,
+          icon: Icons.request_quote_outlined,
+          title: _invoice.customer?.name ?? '',
+          meta: [
+            invoiceTitle(l10n, _invoice.number, _invoice.kind?.json),
+            if (_invoiceDate != null) _invoiceDate.format(locale),
+          ].join(' · '),
+        ),
+        const SizedBox(height: 12),
+        InfoBanner(text: l10n.invoicePriceHelp, inset: false),
+        FormSection(
+          title: l10n.stockProducts,
+          children: [
+            for (final line in _lines)
+              _PriceCard(key: ObjectKey(line), line: line, enabled: !_busy, onChanged: () => setState(() {})),
+          ],
+        ),
+        FormSection(
+          title: l10n.orderCharges,
+          children: [
+            for (final charge in _charges)
+              ChargeRow(
+                key: ObjectKey(charge),
+                charge: charge,
+                goods: _goods,
+                enabled: !_busy,
+                onChanged: () => setState(() {}),
+                onRemove: () => setState(() {
+                  _charges.remove(charge);
+                  charge.dispose();
+                }),
               ),
+            if (_charges.length < maxOrderCharges)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.orderAddCharge),
+                ),
+              ),
+          ],
+        ),
+        FormSection(
+          children: [
+            DateField(
+              label: l10n.invoiceDueDate,
+              value: _due?.format(locale) ?? l10n.invoiceDueFromTerms,
+              onTap: _busy ? null : _pickDue,
             ),
-          gap,
-          DateField(
-            label: l10n.invoiceDueDate,
-            value: _due?.format(locale) ?? l10n.invoiceDueFromTerms,
-            onTap: _busy ? null : _pickDue,
-          ),
-          gap,
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(labelText: l10n.stockNote),
-          ),
-          _PricedTotal(lines: _lines, charges: _charges, goods: _goods),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _save, label: l10n.invoicePriceSave),
-        ],
-      ),
+            NoteField(controller: _note, enabled: !_busy),
+          ],
+        ),
+        _PricedTotal(lines: _lines, charges: _charges, goods: _goods),
+      ],
     );
   }
 }
@@ -305,18 +308,25 @@ class _PriceCard extends StatelessWidget {
     final theme = Theme.of(context);
     final decimalInput = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
     const keyboard = TextInputType.numberWithOptions(decimal: true);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(line.line.productName ?? '', style: theme.textTheme.titleMedium),
-            Text(
-              [line.line.sku ?? '', Quantity.formatWithUnit(line.quantity, line.unit, locale: locale)].join(' · '),
-              style: theme.textTheme.bodySmall,
+            FormLine(
+              title: line.line.productName ?? '',
+              subtitle: [
+                line.line.sku ?? '',
+                Quantity.formatWithUnit(line.quantity, line.unit, locale: locale),
+              ].join(' · '),
             ),
+            const SizedBox(height: 8),
             TextField(
               controller: line.price,
               enabled: enabled,
@@ -398,7 +408,7 @@ class _PricedTotal extends StatelessWidget {
       );
       if (lineTotal == null) {
         return Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: 16),
           child: Text(l10n.orderEstimateUnknown, style: theme.textTheme.bodySmall),
         );
       }
@@ -407,21 +417,19 @@ class _PricedTotal extends StatelessWidget {
     for (final charge in charges) {
       total += charge.amountFor(goods) ?? 0;
     }
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(l10n.orderEstimate, style: theme.textTheme.titleMedium)),
-              MoneyText(total, style: theme.textTheme.titleMedium),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FormTotal(label: l10n.orderEstimate, value: MoneyText(total)),
+        if (total == 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l10n.invoiceTotalZero,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+            ),
           ),
-          if (total == 0)
-            Text(l10n.invoiceTotalZero, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
-        ],
-      ),
+      ],
     );
   }
 }

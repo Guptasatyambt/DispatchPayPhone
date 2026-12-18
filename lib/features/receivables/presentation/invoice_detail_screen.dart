@@ -16,6 +16,9 @@ import '../../../core/format/money.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../allocations/presentation/allocations_screen.dart';
 import '../../audit/presentation/audit_timeline.dart';
@@ -25,6 +28,7 @@ import '../../notifications/data/notifications_repository.dart';
 import '../data/receivables_repository.dart';
 import 'credit_detail_screen.dart';
 import 'credit_editor_screen.dart';
+import 'invoices_screen.dart';
 import 'price_invoice_screen.dart';
 import 'receivable_texts.dart';
 import 'statement_screen.dart';
@@ -235,103 +239,110 @@ class _InvoiceBody extends StatelessWidget {
     String day(DateTime at) => LocalDate.fromDateTime(at.toLocal()).format(locale);
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
-        ListTile(
-          title: Text(invoice.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: invoice.source == null ? null : Text(invoiceSourceLabel(l10n, invoice.source?.json)),
-          trailing: StatusChip(label: state, tone: tone),
+        HeroCard(
+          accent: invoiceAccent(tone),
+          icon: Icons.description,
+          title: invoice.customer?.name ?? '',
+          meta: [
+            invoiceTitle(l10n, invoice.number, invoice.kind?.json),
+            if (invoice.source != null) invoiceSourceLabel(l10n, invoice.source?.json),
+          ].join(' · '),
+          // Nothing is owed while prices are missing.
+          value: pricePending
+              ? null
+              : MoneyText(
+                  invoice.status?.json == InvoiceStatus.settled
+                      ? invoice.totalAmount ?? 0
+                      : invoice.outstandingAmount ?? 0,
+                ),
+          status: StatusChip(label: state, tone: tone),
         ),
-        if (pricePending)
-          Card(
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            color: theme.colorScheme.tertiaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.invoicePricePendingTitle, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(l10n.invoicePricePendingBody(invoice.unpricedLines ?? 0), style: theme.textTheme.bodySmall),
-                  if (onAddPrices != null)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(onPressed: onAddPrices, child: Text(l10n.invoiceAddPrices)),
-                    ),
-                ],
-              ),
-            ),
+        if (pricePending) ...[
+          DashboardBanner(
+            icon: Icons.price_change,
+            iconAccent: BrandAccent.orange,
+            title: l10n.invoicePricePendingTitle,
+            body: Text(l10n.invoicePricePendingBody(invoice.unpricedLines ?? 0)),
+            action: onAddPrices == null ? null : l10n.invoiceAddPrices,
+            onAction: onAddPrices,
           ),
-        if (needsReview)
-          Card(
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            color: theme.colorScheme.tertiaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (invoice.reviewNote != null) Text(invoice.reviewNote!, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(l10n.invoiceReviewHelp, style: theme.textTheme.bodySmall),
-                  if (onResolveReview != null)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(onPressed: onResolveReview, child: Text(l10n.invoiceReviewResolve)),
-                    ),
-                ],
-              ),
-            ),
-          )
-        else if (invoice.reviewNote != null)
-          DetailRow(l10n.invoiceReviewNote, Text(invoice.reviewNote!)),
-        if (date != null) DetailRow(l10n.invoiceDate, Text(date.format(locale))),
-        if (due != null) DetailRow(l10n.invoiceDueDate, Text(due.format(locale))),
-        if (invoice.note != null) DetailRow(l10n.stockNote, Text(invoice.note!)),
-        if (lines.isNotEmpty) ...[
-          SectionHeader(l10n.stockProducts),
-          for (final line in lines) InvoiceLineTile(line: line),
         ],
-        SectionHeader(l10n.orderTotals),
-        DetailRow(l10n.invoiceGoods, MoneyText(invoice.goodsAmount ?? 0)),
-        if ((invoice.discountAmount ?? 0) != 0)
-          DetailRow(l10n.orderDiscount, MoneyText(-(invoice.discountAmount ?? 0))),
-        if ((invoice.taxAmount ?? 0) != 0) DetailRow(l10n.orderTax, MoneyText(invoice.taxAmount ?? 0)),
-        for (final charge in invoice.charges ?? const <InvoiceChargeView>[])
-          DetailRow(charge.label ?? '', MoneyText(charge.amount ?? 0)),
-        DetailRow(l10n.orderTotal, MoneyText(invoice.totalAmount ?? 0, style: bold)),
-        if ((invoice.creditedAmount ?? 0) != 0)
-          DetailRow(l10n.creditNotesTab, MoneyText(-(invoice.creditedAmount ?? 0))),
-        if ((invoice.adjustedAmount ?? 0) != 0)
-          DetailRow(l10n.adjustmentsTab, MoneyText(-(invoice.adjustedAmount ?? 0))),
-        if ((invoice.allocatedAmount ?? 0) != 0)
-          DetailRow(l10n.invoicePaid, MoneyText(-(invoice.allocatedAmount ?? 0))),
-        // Nothing is owed while prices are missing.
-        if (!pricePending) DetailRow(l10n.invoiceOutstanding, MoneyText(invoice.outstandingAmount ?? 0, style: bold)),
-        if (onOpenPayments != null)
-          ListTile(
-            leading: const Icon(Icons.call_split_outlined),
-            title: Text(l10n.invoicePaymentsApplied),
-            trailing: const Icon(Icons.chevron_right),
+        if (needsReview) ...[
+          DashboardBanner(
+            icon: Icons.flag,
+            iconAccent: BrandAccent.orange,
+            title: invoice.reviewNote ?? l10n.invoicesFilterReview,
+            body: Text(l10n.invoiceReviewHelp),
+            action: onResolveReview == null ? null : l10n.invoiceReviewResolve,
+            onAction: onResolveReview,
+          ),
+        ],
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (!needsReview && invoice.reviewNote != null)
+              DetailRow(l10n.invoiceReviewNote, Text(invoice.reviewNote!)),
+            if (date != null) DetailRow(l10n.invoiceDate, Text(date.format(locale))),
+            if (due != null) DetailRow(l10n.invoiceDueDate, Text(due.format(locale))),
+            if (invoice.note != null) DetailRow(l10n.stockNote, Text(invoice.note!)),
+          ],
+        ),
+        if (lines.isNotEmpty)
+          DetailSection(
+            title: l10n.stockProducts,
+            children: [for (final line in lines) InvoiceLineTile(line: line)],
+          ),
+        DetailSection(
+          title: l10n.orderTotals,
+          children: [
+            DetailRow(l10n.invoiceGoods, MoneyText(invoice.goodsAmount ?? 0)),
+            if ((invoice.discountAmount ?? 0) != 0)
+              DetailRow(l10n.orderDiscount, MoneyText(-(invoice.discountAmount ?? 0))),
+            if ((invoice.taxAmount ?? 0) != 0) DetailRow(l10n.orderTax, MoneyText(invoice.taxAmount ?? 0)),
+            for (final charge in invoice.charges ?? const <InvoiceChargeView>[])
+              DetailRow(charge.label ?? '', MoneyText(charge.amount ?? 0)),
+            DetailRow(l10n.orderTotal, MoneyText(invoice.totalAmount ?? 0, style: bold)),
+            if ((invoice.creditedAmount ?? 0) != 0)
+              DetailRow(l10n.creditNotesTab, MoneyText(-(invoice.creditedAmount ?? 0))),
+            if ((invoice.adjustedAmount ?? 0) != 0)
+              DetailRow(l10n.adjustmentsTab, MoneyText(-(invoice.adjustedAmount ?? 0))),
+            if ((invoice.allocatedAmount ?? 0) != 0)
+              DetailRow(l10n.invoicePaid, MoneyText(-(invoice.allocatedAmount ?? 0))),
+            // Nothing is owed while prices are missing.
+            if (!pricePending)
+              DetailRow(l10n.invoiceOutstanding, MoneyText(invoice.outstandingAmount ?? 0, style: bold)),
+          ],
+        ),
+        if (onOpenPayments != null) ...[
+          const SizedBox(height: 12),
+          DashboardRow(
+            icon: Icons.call_split,
+            accent: BrandAccent.purple,
+            title: l10n.invoicePaymentsApplied,
             onTap: onOpenPayments,
           ),
+        ],
         if ((invoice.dispatches ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.orderDispatches),
+          DashboardSectionTitle(l10n.orderDispatches),
           for (final d in invoice.dispatches ?? const <DispatchLinkView>[])
-            ListTile(
-              leading: const Icon(Icons.local_shipping_outlined),
-              title: Text(d.dispatchNumber ?? ''),
-              subtitle: d.linkedAt == null ? null : Text(day(d.linkedAt!)),
-              trailing: onOpenDispatch == null ? null : const Icon(Icons.chevron_right),
+            DashboardRow(
+              icon: Icons.local_shipping,
+              accent: BrandAccent.blue,
+              title: d.dispatchNumber ?? '',
+              subtitle: d.linkedAt == null ? null : day(d.linkedAt!),
               onTap: onOpenDispatch == null || d.dispatchId == null ? null : () => onOpenDispatch!(d.dispatchId!),
             ),
         ],
-        if ((invoice.credits ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.featureCreditNotes),
-          for (final c in invoice.credits ?? const <CreditRef>[])
-            _CreditRefTile(credit: c, onTap: () => onOpenCredit(c)),
-        ],
+        if ((invoice.credits ?? const []).isNotEmpty)
+          DetailSection(
+            title: l10n.featureCreditNotes,
+            children: [
+              for (final c in invoice.credits ?? const <CreditRef>[])
+                _CreditRefTile(credit: c, onTap: () => onOpenCredit(c)),
+            ],
+          ),
         if (invoice.id != null)
           AuditTimeline(resourceId: invoice.id!, title: invoiceTitle(l10n, invoice.number, invoice.kind?.json)),
       ],

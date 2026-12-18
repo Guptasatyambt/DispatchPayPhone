@@ -6,6 +6,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
 import '../../receivables/presentation/invoices_screen.dart';
@@ -112,82 +113,76 @@ class _ClaimEditorScreenState extends ConsumerState<ClaimEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const gap = SizedBox(height: 16);
     final needsReference = PaymentMethod.needsReference.contains(_method);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.claimNew)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          InfoBanner(text: l10n.claimsHelp),
-          gap,
-          PickerField(
-            label: l10n.orderCustomer,
-            text: _customerName ?? l10n.orderChooseCustomer,
-            error: _customerError,
-            onTap: _busy || widget.customerId != null ? null : _pickCustomer,
-          ),
-          gap,
-          DropdownButtonFormField<String>(
-            initialValue: _method,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.claimMethod),
-            items: [for (final m in PaymentMethod.all) DropdownMenuItem(value: m, child: Text(methodLabel(l10n, m)))],
-            onChanged: _busy ? null : (m) => setState(() => _method = m ?? _method),
-          ),
-          gap,
-          MoneyField(controller: _amount, label: l10n.orderChargeAmount, error: _amountError, enabled: !_busy),
-          gap,
-          TextField(
-            controller: _reference,
-            enabled: !_busy,
-            maxLength: 64,
-            decoration: InputDecoration(
-              labelText: needsReference ? l10n.claimReferenceNeeded : l10n.claimReference,
-              helperText: l10n.claimReferenceHelp,
-              errorText: _referenceError,
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.claimNew,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.claimSubmit),
+      children: [
+        InfoBanner(text: l10n.claimsHelp, inset: false),
+        FormSection(
+          children: [
+            PickerField(
+              label: l10n.orderCustomer,
+              text: _customerName ?? l10n.orderChooseCustomer,
+              error: _customerError,
+              onTap: _busy || widget.customerId != null ? null : _pickCustomer,
             ),
-          ),
-          DateTile(
-            label: l10n.claimPaidOn,
-            date: _paidOn,
-            emptyText: l10n.creditToday,
-            enabled: !_busy,
-            onChanged: (d) => setState(() => _paidOn = d),
-          ),
-          if (holds(ref, 'INVOICE_READ')) ...[
-            Text(l10n.claimInvoices, style: Theme.of(context).textTheme.titleSmall),
-            Text(l10n.claimInvoicesHelp, style: Theme.of(context).textTheme.bodySmall),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final invoice in _invoices)
-                  InputChip(
-                    label: Text(invoice.$2),
-                    onDeleted: _busy ? null : () => setState(() => _invoices.remove(invoice)),
-                  ),
-                ActionChip(
-                  avatar: const Icon(Icons.add, size: 18),
-                  label: Text(l10n.sharesAdd),
-                  onPressed: _busy || _customerId == null ? null : _addInvoice,
-                ),
-              ],
+            DropdownButtonFormField<String>(
+              initialValue: _method,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.claimMethod),
+              items: [for (final m in PaymentMethod.all) DropdownMenuItem(value: m, child: Text(methodLabel(l10n, m)))],
+              onChanged: _busy ? null : (m) => setState(() => _method = m ?? _method),
             ),
-            gap,
+            MoneyField(controller: _amount, label: l10n.orderChargeAmount, error: _amountError, enabled: !_busy),
+            TextField(
+              controller: _reference,
+              enabled: !_busy,
+              maxLength: 64,
+              decoration: InputDecoration(
+                labelText: needsReference ? l10n.claimReferenceNeeded : l10n.claimReference,
+                helperText: l10n.claimReferenceHelp,
+                errorText: _referenceError,
+              ),
+            ),
+            DateTile(
+              label: l10n.claimPaidOn,
+              date: _paidOn,
+              emptyText: l10n.creditToday,
+              enabled: !_busy,
+              onChanged: (d) => setState(() => _paidOn = d),
+            ),
           ],
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(labelText: l10n.stockNote),
+        ),
+        if (holds(ref, 'INVOICE_READ'))
+          FormSection(
+            title: l10n.claimInvoices,
+            help: l10n.claimInvoicesHelp,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final invoice in _invoices)
+                    InputChip(
+                      label: Text(invoice.$2),
+                      onDeleted: _busy ? null : () => setState(() => _invoices.remove(invoice)),
+                    ),
+                  ActionChip(
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: Text(l10n.sharesAdd),
+                    onPressed: _busy || _customerId == null ? null : _addInvoice,
+                  ),
+                ],
+              ),
+            ],
           ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.claimSubmit),
-        ],
-      ),
+        FormSection(
+          children: [NoteField(controller: _note, enabled: !_busy)],
+        ),
+      ],
     );
   }
 }

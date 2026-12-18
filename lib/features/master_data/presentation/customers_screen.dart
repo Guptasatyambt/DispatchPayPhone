@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/customer_summary.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../data/master_data_repository.dart';
 import 'common.dart';
 import 'customer_detail_screen.dart';
 import 'customer_form_screen.dart';
+import 'master_summary.dart';
 
 /// Search customers by username, name, phone or alias. Members with
 /// `CUSTOMER_MANAGE` add them; tapping one opens its detail.
@@ -21,6 +26,9 @@ class CustomersScreen extends ConsumerStatefulWidget {
 class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   var _list = GlobalKey<PagedListViewState<CustomerSummary>>();
   String _query = '';
+
+  /// Keeps the search field (and its keyboard) while the list reloads.
+  final _searchKey = GlobalKey();
 
   Future<void> _open(CustomerSummary customer) async {
     await pushPage<void>(context, CustomerDetailScreen(customerId: customer.id!));
@@ -37,25 +45,29 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     final l10n = context.l10n;
     final repository = ref.read(masterDataRepositoryProvider);
     final query = _query;
-    return Scaffold(
-      body: Column(
-        children: [
-          SearchBox(
+    return DesignScaffold(
+      body: PagedListView<CustomerSummary>(
+        key: _list,
+        loader: (next) => repository.customers(next, query: query),
+        emptyMessage: l10n.customersEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.customers.label(l10n),
+          subtitle: l10n.customersListSubtitle,
+          showPeriod: false,
+          summary: masterSummaryCards(context, ref, MasterCards.customers),
+          search: DesignSearchField(
+            key: _searchKey,
             hint: l10n.customersSearchHint,
+            initial: query,
             onChanged: (q) => setState(() {
               _query = q;
               _list = GlobalKey();
             }),
           ),
-          Expanded(
-            child: PagedListView<CustomerSummary>(
-              key: _list,
-              loader: (next) => repository.customers(next, query: query),
-              emptyMessage: l10n.customersEmpty,
-              itemBuilder: (context, customer) => CustomerTile(customer: customer, onTap: () => _open(customer)),
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, customer) => CustomerTile(customer: customer, onTap: () => _open(customer)),
       ),
       floatingActionButton: holds(ref, 'CUSTOMER_MANAGE')
           ? FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.add), label: Text(l10n.customerAdd))
@@ -81,28 +93,19 @@ class CustomerTile extends StatelessWidget {
       customer.phone,
     ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
     final aliases = customer.matchedAliases ?? const <String>[];
-    return ListTile(
+    return DashboardRow(
       onTap: onTap,
-      leading: CircleAvatar(child: Text(_initial(customer.name))),
-      title: Text(customer.name ?? ''),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(details),
-          if (aliases.isNotEmpty)
-            Text(
+      icon: Icons.storefront,
+      accent: BrandAccent.purple,
+      title: customer.name ?? '',
+      subtitle: details,
+      badge: aliases.isEmpty
+          ? null
+          : Text(
               l10n.mdMatched(aliases.join(', ')),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
             ),
-        ],
-      ),
-      isThreeLine: aliases.isNotEmpty,
     );
-  }
-
-  static String _initial(String? name) {
-    final trimmed = name?.trim() ?? '';
-    return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase(); // l10n-ignore
   }
 }
 
@@ -147,6 +150,8 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
               key: ValueKey(query),
               loader: (next) => repository.customers(next, query: query),
               emptyMessage: l10n.customersEmpty,
+              separated: false,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               itemBuilder: (context, customer) =>
                   CustomerTile(customer: customer, onTap: () => Navigator.of(context).pop(customer)),
             ),

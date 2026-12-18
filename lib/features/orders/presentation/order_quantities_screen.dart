@@ -10,7 +10,9 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/order_repository.dart';
 import 'order_texts.dart';
@@ -173,35 +175,37 @@ class _OrderQuantitiesScreenState extends ConsumerState<OrderQuantitiesScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    const gap = SizedBox(height: 16);
     final title = _cancelling ? (_draft ? l10n.orderCancelDraftTitle : l10n.orderCancelTitle) : l10n.orderDispatchTitle;
+    final error = _error;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            _cancelling ? (_draft ? l10n.orderCancelDraftHelp : l10n.orderCancelHelp) : l10n.orderDispatchHelp,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          if (!_draft) ...[
-            gap,
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.orderEverythingLeft),
-              value: _everything,
-              onChanged: _busy ? null : (value) => setState(() => _everything = value),
-            ),
-          ],
-          for (final line in _lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _everything || _draft
-                  ? ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(line.line.productName ?? line.line.sku ?? ''),
-                      subtitle: Text(line.line.sku ?? ''),
+    return FormPage(
+      error: error,
+      title: title,
+      submit: BusyButton(
+        busy: _busy,
+        onPressed: _submit,
+        label: _cancelling ? l10n.orderCancelAction : l10n.orderDispatchAction,
+      ),
+      children: [
+        InfoBanner(
+          inset: false,
+          text: _cancelling ? (_draft ? l10n.orderCancelDraftHelp : l10n.orderCancelHelp) : l10n.orderDispatchHelp,
+        ),
+        FormSection(
+          title: l10n.stockProducts,
+          children: [
+            if (!_draft)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.orderEverythingLeft),
+                value: _everything,
+                onChanged: _busy ? null : (value) => setState(() => _everything = value),
+              ),
+            for (final line in _lines)
+              _everything || _draft
+                  ? FormLine(
+                      title: line.line.productName ?? line.line.sku ?? '',
+                      subtitle: line.line.sku,
                       trailing: Text(
                         Quantity.formatWithUnit(
                           line.inUnit ?? line.remaining,
@@ -224,46 +228,40 @@ class _OrderQuantitiesScreenState extends ConsumerState<OrderQuantitiesScreen> {
                         errorText: line.error,
                       ),
                     ),
-            ),
-          if (_cancelling) ...[
-            gap,
-            DropdownButtonFormField<String>(
-              initialValue: _reason,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.stockReason, errorText: _reasonError),
-              items: [
-                for (final r in OrderCancelReason.all)
-                  DropdownMenuItem(value: r, child: Text(orderCancelReasonLabel(l10n, r))),
-              ],
-              onChanged: _busy
-                  ? null
-                  : (r) => setState(() {
-                      _reason = r;
-                      _reasonError = null;
-                    }),
+          ],
+        ),
+        FormSection(
+          children: [
+            if (_cancelling)
+              DropdownButtonFormField<String>(
+                initialValue: _reason,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.stockReason, errorText: _reasonError),
+                items: [
+                  for (final r in OrderCancelReason.all)
+                    DropdownMenuItem(value: r, child: Text(orderCancelReasonLabel(l10n, r))),
+                ],
+                onChanged: _busy
+                    ? null
+                    : (r) => setState(() {
+                        _reason = r;
+                        _reasonError = null;
+                      }),
+              ),
+            TextField(
+              controller: _note,
+              enabled: !_busy,
+              maxLength: 500,
+              maxLines: 3,
+              minLines: 1,
+              decoration: InputDecoration(
+                labelText: _cancelling && _reason == OrderCancelReason.other ? l10n.stockNoteNeeded : l10n.stockNote,
+                errorText: _noteError,
+              ),
             ),
           ],
-          gap,
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(
-              labelText: _cancelling && _reason == OrderCancelReason.other ? l10n.stockNoteNeeded : l10n.stockNote,
-              errorText: _noteError,
-            ),
-          ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(
-            busy: _busy,
-            onPressed: _submit,
-            label: _cancelling ? l10n.orderCancelAction : l10n.orderDispatchAction,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

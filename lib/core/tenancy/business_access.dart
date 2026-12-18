@@ -73,14 +73,12 @@ class BusinessAccess {
   /// section with only future features, or none the member holds, is hidden.
   bool canUse(NavSection section) => AppFeature.values.any((f) => f.section == section && f.available && canSee(f));
 
-  /// The bottom tabs this member sees, in order; the first is Home.
-  List<NavSection> get bottomTabs => NavSection.bottomTabs.where(canUse).toList();
-
-  /// Where [section]'s tab leads: Home for the first tab, its hub otherwise.
-  String hubPathOf(NavSection section) {
-    final tabs = bottomTabs;
-    return tabs.isNotEmpty && tabs.first == section ? '/home' : section.hubPath;
-  }
+  /// The bottom tabs this member sees, in order. Home and More are
+  /// everyone's; Payments and Sales need a screen of theirs.
+  List<AppTab> get bottomTabs => [
+    for (final tab in AppTab.values)
+      if (tab.section == null || canUse(tab.section!)) tab,
+  ];
 
   /// A worker who has joined but has not been given any access yet.
   bool get awaitingAccess => !isOwner && permissions.isEmpty;

@@ -6,8 +6,11 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../data/worker_repository.dart';
 
 /// Chooses the godowns a worker may act in. Whatever their permissions, a
@@ -58,14 +61,26 @@ class _GodownScopeScreenState extends ConsumerState<GodownScopeScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final godowns = ref.watch(allGodownsProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.workerGodowns)),
+    final list = godowns.value ?? const [];
+    return FormPage(
+      title: l10n.workerGodowns,
+      error: _error,
+      submit: BusyButton(busy: _busy, onPressed: godowns.hasValue ? _save : null, label: l10n.commonSave),
       body: switch (godowns) {
-        AsyncData(:final value) => ListView(
+        AsyncData(:final value) when value.isEmpty => EmptyView(
+          message: l10n.godownsEmpty,
+          icon: Icons.warehouse_outlined,
+        ),
+        AsyncData() => null,
+        AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(allGodownsProvider)),
+        _ => const LoadingView(),
+      },
+      children: [
+        InfoBanner(text: l10n.workerGodownsIntro(widget.worker.email ?? ''), inset: false),
+        DetailSection(
+          title: l10n.workerGodowns,
           children: [
-            Padding(padding: const EdgeInsets.all(16), child: Text(l10n.workerGodownsIntro(widget.worker.email ?? ''))),
-            if (value.isEmpty) EmptyView(message: l10n.godownsEmpty, icon: Icons.warehouse_outlined),
-            for (final godown in value)
+            for (final godown in list)
               CheckboxListTile(
                 value: _selected.contains(godown.id),
                 onChanged: _busy
@@ -74,24 +89,12 @@ class _GodownScopeScreenState extends ConsumerState<GodownScopeScreen> {
                         _selected = {..._selected};
                         v ?? false ? _selected.add(godown.id!) : _selected.remove(godown.id);
                       }),
+                secondary: Icon(Icons.warehouse_outlined, color: BrandAccent.blue.of(context)),
                 title: Text(godown.name ?? ''),
-              ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
               ),
           ],
         ),
-        AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(allGodownsProvider)),
-        _ => const LoadingView(),
-      },
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: BusyButton(busy: _busy, onPressed: godowns.hasValue ? _save : null, label: l10n.commonSave),
-        ),
-      ),
+      ],
     );
   }
 }

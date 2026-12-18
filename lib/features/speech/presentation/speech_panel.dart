@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/audio_capture.dart';
 import '../data/model_store.dart';
@@ -348,24 +349,21 @@ class _Working extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                if (icon != null) ...[icon!, const SizedBox(width: 8)],
-                Expanded(child: Text(text)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: value),
-            if (action != null) Align(alignment: Alignment.centerRight, child: action),
-          ],
-        ),
+    return SurfacePanel(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[icon!, const SizedBox(width: 8)],
+              Expanded(child: Text(text)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(value: value),
+          if (action != null) Align(alignment: Alignment.centerRight, child: action),
+        ],
       ),
     );
   }

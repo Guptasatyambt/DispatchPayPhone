@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/credit_view.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
@@ -63,47 +67,47 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
       _Filter.rejected => CreditStatus.rejected,
       _Filter.all => null,
     };
-    return Scaffold(
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: SegmentedButton<CreditKind>(
-              segments: [
-                ButtonSegment(value: CreditKind.creditNote, label: Text(l10n.creditNotesTab)),
-                ButtonSegment(value: CreditKind.adjustment, label: Text(l10n.adjustmentsTab)),
-              ],
-              selected: {_kind},
-              onSelectionChanged: (value) => setState(() => _kind = value.single),
-            ),
+    return DesignScaffold(
+      body: PagedListView<CreditView>(
+        key: ValueKey((kind, status, _generation)),
+        loader: (next) => repository.credits(kind, next, status: status),
+        emptyMessage: kind == CreditKind.creditNote ? l10n.creditNotesEmpty : l10n.adjustmentsEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.creditNotes.label(l10n),
+          subtitle: l10n.creditsListSubtitle,
+          showPeriod: false,
+          actions: SegmentedButton<CreditKind>(
+            segments: [
+              ButtonSegment(value: CreditKind.creditNote, label: Text(l10n.creditNotesTab)),
+              ButtonSegment(value: CreditKind.adjustment, label: Text(l10n.adjustmentsTab)),
+            ],
+            selected: {_kind},
+            onSelectionChanged: (value) => setState(() => _kind = value.single),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
+          filters: FilterBar(
+            pills: FilterPills<_Filter>(
+              options: [
                 for (final f in _Filter.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(_label(l10n, f)),
-                      selected: _filter == f,
-                      onSelected: (_) => setState(() => _filter = f),
-                    ),
+                  (
+                    value: f,
+                    label: _label(l10n, f),
+                    accent: switch (f) {
+                      _Filter.pending => BrandAccent.orange,
+                      _Filter.approved => BrandAccent.green,
+                      _Filter.rejected => BrandAccent.red,
+                      _Filter.all => BrandAccent.navy,
+                    },
+                    icon: null,
                   ),
               ],
+              selected: _filter,
+              onSelected: (f) => setState(() => _filter = f),
             ),
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<CreditView>(
-              key: ValueKey((kind, status, _generation)),
-              loader: (next) => repository.credits(kind, next, status: status),
-              emptyMessage: kind == CreditKind.creditNote ? l10n.creditNotesEmpty : l10n.adjustmentsEmpty,
-              itemBuilder: (context, credit) => CreditTile(credit: credit, onTap: () => _open(kind, credit.id!)),
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, credit) => CreditTile(credit: credit, onTap: () => _open(kind, credit.id!)),
       ),
       floatingActionButton: holds(ref, 'RECEIVABLE_ADJUST')
           ? FloatingActionButton.extended(
@@ -130,26 +134,19 @@ class CreditTile extends StatelessWidget {
     final kind = CreditKind.fromJson(credit.kind?.json);
     final date = LocalDate.tryParse(credit.date);
     final status = credit.status?.json;
-    return ListTile(
+    return DashboardRow(
+      icon: kind == CreditKind.adjustment ? Icons.tune : Icons.rule,
+      accent: kind == CreditKind.adjustment ? BrandAccent.purple : BrandAccent.orange,
+      title: credit.customer?.name ?? '',
+      subtitle: [
+        creditTitle(l10n, kind, credit.number),
+        creditTypeLabel(l10n, kind, credit.type),
+        credit.invoiceNumber ?? (credit.invoiceId == null ? l10n.creditOnAccount : null),
+        if (date != null) date.format(locale),
+      ].nonNulls.join(' · '),
+      badge: StatusChip(label: creditStatusLabel(l10n, status), tone: creditStatusTone(status)),
+      trailing: RowAmount(credit.amount ?? 0),
       onTap: onTap,
-      leading: Icon(kind == CreditKind.adjustment ? Icons.tune : Icons.rule_outlined),
-      title: Text(credit.customer?.name ?? ''),
-      subtitle: Text(
-        [
-          creditTitle(l10n, kind, credit.number),
-          creditTypeLabel(l10n, kind, credit.type),
-          credit.invoiceNumber ?? (credit.invoiceId == null ? l10n.creditOnAccount : null),
-          if (date != null) date.format(locale),
-        ].nonNulls.join(' · '),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          MoneyText(credit.amount ?? 0, style: Theme.of(context).textTheme.titleSmall),
-          StatusChip(label: creditStatusLabel(l10n, status), tone: creditStatusTone(status)),
-        ],
-      ),
     );
   }
 }

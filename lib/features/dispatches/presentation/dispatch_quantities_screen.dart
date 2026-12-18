@@ -10,8 +10,10 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../../orders/data/order_repository.dart' show inLineUnit;
+import '../../payments/presentation/claims_screen.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_texts.dart';
@@ -186,33 +188,35 @@ class _DispatchQuantitiesScreenState extends ConsumerState<DispatchQuantitiesScr
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    const gap = SizedBox(height: 16);
     final title = _reversing ? l10n.dispatchReverseTitle : l10n.returnRecord;
+    final error = _error;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(_reversing ? l10n.dispatchReverseHelp : l10n.returnHelp, style: Theme.of(context).textTheme.bodySmall),
-          if (_lines.isEmpty) ...[gap, Text(l10n.dispatchNothingOut)],
-          if (_reversing && _lines.isNotEmpty) ...[
-            gap,
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.dispatchEverythingOut),
-              value: _everything,
-              onChanged: _busy ? null : (value) => setState(() => _everything = value),
-            ),
-          ],
-          for (final line in _lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: !_typing
-                  ? ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(line.line.productName ?? line.line.sku ?? ''),
-                      subtitle: Text(line.line.sku ?? ''),
+    return FormPage(
+      error: error,
+      title: title,
+      submit: BusyButton(
+        busy: _busy,
+        onPressed: _lines.isEmpty ? null : _submit,
+        label: _reversing ? l10n.dispatchReverse : l10n.returnRecord,
+      ),
+      children: [
+        InfoBanner(inset: false, text: _reversing ? l10n.dispatchReverseHelp : l10n.returnHelp),
+        FormSection(
+          title: l10n.stockProducts,
+          children: [
+            if (_lines.isEmpty) Text(l10n.dispatchNothingOut),
+            if (_reversing && _lines.isNotEmpty)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.dispatchEverythingOut),
+                value: _everything,
+                onChanged: _busy ? null : (value) => setState(() => _everything = value),
+              ),
+            for (final line in _lines)
+              !_typing
+                  ? FormLine(
+                      title: line.line.productName ?? line.line.sku ?? '',
+                      subtitle: line.line.sku,
                       trailing: Text(
                         Quantity.formatWithUnit(
                           line.inUnit ?? line.outstanding,
@@ -235,56 +239,51 @@ class _DispatchQuantitiesScreenState extends ConsumerState<DispatchQuantitiesScr
                         errorText: line.error,
                       ),
                     ),
+          ],
+        ),
+        FormSection(
+          children: [
+            if (_reversing)
+              DropdownButtonFormField<String>(
+                initialValue: _reason,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.stockReason, errorText: _reasonError),
+                items: [
+                  for (final r in ReversalReason.all)
+                    DropdownMenuItem(value: r, child: Text(reversalReasonLabel(l10n, r))),
+                ],
+                onChanged: _busy
+                    ? null
+                    : (r) => setState(() {
+                        _reason = r;
+                        _reasonError = null;
+                      }),
+              )
+            else
+              DropdownButtonFormField<String>(
+                initialValue: _creditNote,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.creditNote),
+                items: [
+                  for (final d in CreditNoteDecision.all)
+                    DropdownMenuItem(value: d, child: Text(creditNoteLabel(l10n, d))),
+                ],
+                onChanged: _busy ? null : (d) => setState(() => _creditNote = d ?? CreditNoteDecision.pending),
+              ),
+            TextField(
+              controller: _note,
+              enabled: !_busy,
+              maxLength: 500,
+              maxLines: 3,
+              minLines: 1,
+              decoration: InputDecoration(
+                labelText: _reversing && _reason == ReversalReason.other ? l10n.stockNoteNeeded : l10n.stockNote,
+                errorText: _noteError,
+              ),
             ),
-          gap,
-          if (_reversing)
-            DropdownButtonFormField<String>(
-              initialValue: _reason,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.stockReason, errorText: _reasonError),
-              items: [
-                for (final r in ReversalReason.all)
-                  DropdownMenuItem(value: r, child: Text(reversalReasonLabel(l10n, r))),
-              ],
-              onChanged: _busy
-                  ? null
-                  : (r) => setState(() {
-                      _reason = r;
-                      _reasonError = null;
-                    }),
-            )
-          else
-            DropdownButtonFormField<String>(
-              initialValue: _creditNote,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.creditNote),
-              items: [
-                for (final d in CreditNoteDecision.all)
-                  DropdownMenuItem(value: d, child: Text(creditNoteLabel(l10n, d))),
-              ],
-              onChanged: _busy ? null : (d) => setState(() => _creditNote = d ?? CreditNoteDecision.pending),
-            ),
-          gap,
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(
-              labelText: _reversing && _reason == ReversalReason.other ? l10n.stockNoteNeeded : l10n.stockNote,
-              errorText: _noteError,
-            ),
-          ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(
-            busy: _busy,
-            onPressed: _lines.isEmpty ? null : _submit,
-            label: _reversing ? l10n.dispatchReverse : l10n.returnRecord,
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -363,7 +363,7 @@ void main() {
 
     // The new draft opens.
     expect(find.text('Dispatch draft'), findsOneWidget);
-    expect(find.text('Station road'), findsOneWidget);
+    expect(find.textContaining('Station road'), findsOneWidget);
     expect(data.dispatches['d3']!['status'], 'DRAFT');
   });
 

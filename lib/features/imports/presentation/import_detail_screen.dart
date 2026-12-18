@@ -9,6 +9,9 @@ import '../../../core/api/generated/models/row_view.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/import_repository.dart';
@@ -188,44 +191,68 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
     final errors = view.errorRows ?? 0;
     final totalPages = view.rows?.totalPages ?? 0;
     final errorStyle = TextStyle(color: theme.colorScheme.error);
+    final counted = status != ImportViewStatus.awaitingUpload && !status.inProgress;
     return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: designPagePadding,
       children: [
-        ListTile(
-          leading: Icon(type?.icon ?? Icons.upload_file),
-          title: Text(type?.label(l10n) ?? ''),
-          trailing: StatusChip(label: status.label(l10n), tone: status.tone),
+        HeroCard(
+          accent: toneAccent(status.tone),
+          icon: type?.icon ?? Icons.upload_file,
+          title: type?.label(l10n) ?? '',
+          meta: view.fileName,
+          status: StatusChip(label: status.label(l10n), tone: status.tone),
+          footer: status.inProgress
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 8),
+                    Text(status == ImportViewStatus.validating ? l10n.importChecking : l10n.importSaving),
+                  ],
+                )
+              : null,
         ),
         if (_loadError != null)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.only(top: 12),
             child: Text(l10n.importCheckFailed, style: errorStyle),
           ),
-        if (status.inProgress) ...[
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: LinearProgressIndicator()),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(status == ImportViewStatus.validating ? l10n.importChecking : l10n.importSaving),
+        if (counted) ...[
+          const SizedBox(height: 12),
+          TwoColumnGrid(
+            children: [
+              CountCard(accent: BrandAccent.blue, icon: Icons.table_rows, title: l10n.importTotalRows, count: total),
+              CountCard(
+                accent: errors > 0 ? BrandAccent.red : BrandAccent.green,
+                icon: errors > 0 ? Icons.error : Icons.check_circle,
+                title: l10n.importErrorRows,
+                count: errors,
+              ),
+            ],
           ),
         ],
-        if (status != ImportViewStatus.awaitingUpload && !status.inProgress) ...[
-          DetailRow(l10n.importTotalRows, Text('$total')),
-          DetailRow(l10n.importErrorRows, Text('$errors', style: errors > 0 ? errorStyle : null)),
-        ],
-        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: _outcome(view, status)),
-        if (_rows.isNotEmpty || _errorsOnly) ...[
-          SectionHeader(
-            l10n.importRows,
-            action: errors > 0
-                ? FilterChip(label: Text(l10n.importOnlyErrors), selected: _errorsOnly, onSelected: _setErrorsOnly)
+        const SizedBox(height: 12),
+        SurfacePanel(padding: const EdgeInsets.all(14), child: _outcome(view, status)),
+        if (_rows.isNotEmpty || _errorsOnly)
+          DetailSection(
+            title: l10n.importRows,
+            trailing: errors > 0
+                ? AccentFilterPill(
+                    label: l10n.importOnlyErrors,
+                    accent: BrandAccent.red,
+                    icon: Icons.error_outline,
+                    selected: _errorsOnly,
+                    onTap: () => _setErrorsOnly(!_errorsOnly),
+                  )
                 : null,
+            children: [
+              for (final row in _rows) _RowTile(row: row, columns: view.columns ?? const []),
+              if (_page + 1 < totalPages)
+                Center(
+                  child: TextButton(onPressed: _loadingMore ? null : _loadMore, child: Text(l10n.importLoadMore)),
+                ),
+            ],
           ),
-          for (final row in _rows) _RowTile(row: row, columns: view.columns ?? const []),
-          if (_page + 1 < totalPages)
-            Center(
-              child: TextButton(onPressed: _loadingMore ? null : _loadMore, child: Text(l10n.importLoadMore)),
-            ),
-        ],
       ],
     );
   }

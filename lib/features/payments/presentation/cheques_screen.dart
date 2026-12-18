@@ -12,6 +12,8 @@ import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/data/audit_repository.dart';
@@ -19,11 +21,14 @@ import '../../audit/presentation/audit_texts.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
+import '../../reports/data/reports_repository.dart';
 import '../data/payments_repository.dart';
 import 'cash_receipts_screen.dart';
 import 'claims_screen.dart';
+import 'money_summary.dart';
 import 'payment_form.dart';
 import 'payment_texts.dart';
+import 'payments_dashboard.dart';
 
 /// Cheques, newest first; pending ones by default. A cheque counts toward
 /// what the customer owes only once cleared.
@@ -40,6 +45,7 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
 
   Future<void> _open(String id) async {
     await pushPage<void>(context, ChequeDetailScreen(chequeId: id));
+    ref.invalidate(unmatchedReportProvider(null));
     if (mounted) setState(() => _generation++);
   }
 
@@ -55,28 +61,32 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
     final l10n = context.l10n;
     final repository = ref.read(paymentsRepositoryProvider);
     final status = _status;
-    return Scaffold(
-      body: Column(
-        children: [
-          StatusFilter(
-            options: [
-              for (final s in [ChequeStatus.pending, ChequeStatus.cleared, ChequeStatus.returned])
-                (s, chequeState(l10n, s).$1),
-              (null, l10n.stockAllTypes),
-            ],
-            selected: status,
-            onSelected: (s) => setState(() => _status = s),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<ChequeReceiptView>(
-              key: ValueKey((status, _generation)),
-              loader: (next) => repository.cheques(next, status: status),
-              emptyMessage: l10n.chequesEmpty,
-              itemBuilder: (context, cheque) => _ChequeTile(cheque: cheque, onTap: () => _open(cheque.id!)),
+    return DesignScaffold(
+      body: PagedListView<ChequeReceiptView>(
+        key: ValueKey((status, _generation)),
+        loader: (next) => repository.cheques(next, status: status),
+        emptyMessage: l10n.chequesEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: l10n.featureCheques,
+          subtitle: l10n.chequeListSubtitle,
+          showPeriod: false,
+          summary: moneySummaryCards(ref, MoneyCards.cheques),
+          filters: FilterBar(
+            pills: FilterPills<String?>(
+              options: statusOptions(
+                [ChequeStatus.pending, ChequeStatus.cleared, ChequeStatus.returned],
+                (s) => chequeState(l10n, s),
+                allLabel: l10n.stockAllTypes,
+                allFirst: false,
+              ),
+              selected: status,
+              onSelected: (s) => setState(() => _status = s),
             ),
           ),
-        ],
+        ),
+        itemBuilder: (context, cheque) => ChequeRow(cheque: cheque, onTap: () => _open(cheque.id!)),
       ),
       floatingActionButton: holds(ref, 'CHEQUE_MANAGE')
           ? FloatingActionButton.extended(onPressed: _create, icon: const Icon(Icons.add), label: Text(l10n.chequeNew))
@@ -85,8 +95,10 @@ class _ChequesScreenState extends ConsumerState<ChequesScreen> {
   }
 }
 
-class _ChequeTile extends StatelessWidget {
-  const _ChequeTile({required this.cheque, this.onTap});
+/// A cheque in a list: customer, cheque number, bank and date, amount and
+/// status; "Stale" when it is too old for the bank.
+class ChequeRow extends StatelessWidget {
+  const ChequeRow({super.key, required this.cheque, this.onTap});
 
   final ChequeReceiptView cheque;
   final VoidCallback? onTap;
@@ -96,19 +108,26 @@ class _ChequeTile extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (state, tone) = chequeState(l10n, cheque.status?.json);
-    return ListTile(
-      onTap: onTap,
-      leading: const Icon(Icons.money_outlined),
-      title: Text(cheque.customer?.name ?? ''),
-      subtitle: Text(
-        [
-          l10n.chequeNumberShort(cheque.chequeNumber ?? ''),
-          cheque.bankName,
-          LocalDate.tryParse(cheque.chequeDate)?.format(locale),
-          if (cheque.stale ?? false) l10n.chequeStale,
-        ].nonNulls.join(' · '),
+    final (accent, icon) = paymentSourceStyle(PaymentSource.cheque);
+    return DashboardRow(
+      icon: icon,
+      accent: accent,
+      title: cheque.customer?.name ?? '',
+      subtitle: [
+        l10n.chequeNumberShort(cheque.chequeNumber ?? ''),
+        cheque.bankName,
+        LocalDate.tryParse(cheque.chequeDate)?.format(locale),
+      ].nonNulls.join(' · '),
+      badge: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
+          StatusChip(label: state, tone: tone),
+          if (cheque.stale ?? false) StatusChip(label: l10n.chequeStale, tone: StatusTone.warning),
+        ],
       ),
-      trailing: AmountAndStatus(amount: cheque.amount ?? 0, label: state, tone: tone),
+      trailing: RowAmount(cheque.amount ?? 0),
+      onTap: onTap,
     );
   }
 }
@@ -223,80 +242,76 @@ class _ChequeEditorScreenState extends ConsumerState<ChequeEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const gap = SizedBox(height: 16);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.chequeNew)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          InfoBanner(text: l10n.chequeHelp),
-          gap,
-          PickerField(
-            label: l10n.orderCustomer,
-            text: _customerName ?? l10n.orderChooseCustomer,
-            error: _customerError,
-            onTap: _busy || widget.customerId != null ? null : _pickCustomer,
-          ),
-          gap,
-          MoneyField(controller: _amount, label: l10n.orderChargeAmount, error: _amountError, enabled: !_busy),
-          gap,
-          TextField(
-            controller: _number,
-            enabled: !_busy,
-            keyboardType: TextInputType.number,
-            maxLength: 6,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: l10n.chequeNumber, errorText: _numberError),
-          ),
-          DateTile(
-            label: l10n.chequeDate,
-            date: _chequeDate,
-            emptyText: l10n.chequeDateChoose,
-            error: _dateError,
-            enabled: !_busy,
-            onChanged: (d) => setState(() {
-              _chequeDate = d;
-              _dateError = null;
-            }),
-          ),
-          TextField(
-            controller: _bank,
-            enabled: !_busy,
-            maxLength: 100,
-            decoration: InputDecoration(labelText: l10n.chequeBank),
-          ),
-          TextField(
-            controller: _branch,
-            enabled: !_busy,
-            maxLength: 100,
-            decoration: InputDecoration(labelText: l10n.chequeBranch),
-          ),
-          DateTile(
-            label: l10n.cashReceivedOn,
-            date: _receivedOn,
-            emptyText: l10n.creditToday,
-            enabled: !_busy,
-            onChanged: (d) => setState(() => _receivedOn = d),
-          ),
-          PickerField(
-            label: l10n.paymentAnswersClaim,
-            text: _claimLabel ?? l10n.paymentNoClaim,
-            onTap: _busy || _customerId == null ? null : _pickClaim,
-          ),
-          gap,
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(labelText: l10n.stockNote),
-          ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.chequeRecord),
-        ],
-      ),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.chequeNew,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.chequeRecord),
+      children: [
+        InfoBanner(text: l10n.chequeHelp, inset: false),
+        FormSection(
+          children: [
+            PickerField(
+              label: l10n.orderCustomer,
+              text: _customerName ?? l10n.orderChooseCustomer,
+              error: _customerError,
+              onTap: _busy || widget.customerId != null ? null : _pickCustomer,
+            ),
+            MoneyField(controller: _amount, label: l10n.orderChargeAmount, error: _amountError, enabled: !_busy),
+            PickerField(
+              label: l10n.paymentAnswersClaim,
+              text: _claimLabel ?? l10n.paymentNoClaim,
+              onTap: _busy || _customerId == null ? null : _pickClaim,
+            ),
+          ],
+        ),
+        FormSection(
+          title: l10n.chequeDetailsTitle,
+          children: [
+            TextField(
+              controller: _number,
+              enabled: !_busy,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(labelText: l10n.chequeNumber, errorText: _numberError),
+            ),
+            DateTile(
+              label: l10n.chequeDate,
+              date: _chequeDate,
+              emptyText: l10n.chequeDateChoose,
+              error: _dateError,
+              enabled: !_busy,
+              onChanged: (d) => setState(() {
+                _chequeDate = d;
+                _dateError = null;
+              }),
+            ),
+            TextField(
+              controller: _bank,
+              enabled: !_busy,
+              maxLength: 100,
+              decoration: InputDecoration(labelText: l10n.chequeBank),
+            ),
+            TextField(
+              controller: _branch,
+              enabled: !_busy,
+              maxLength: 100,
+              decoration: InputDecoration(labelText: l10n.chequeBranch),
+            ),
+            DateTile(
+              label: l10n.cashReceivedOn,
+              date: _receivedOn,
+              emptyText: l10n.creditToday,
+              enabled: !_busy,
+              onChanged: (d) => setState(() => _receivedOn = d),
+            ),
+          ],
+        ),
+        FormSection(
+          children: [NoteField(controller: _note, enabled: !_busy)],
+        ),
+      ],
     );
   }
 }
@@ -407,50 +422,80 @@ class _ChequeBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (state, tone) = chequeState(l10n, cheque.status?.json);
     final self = ref.watch(businessAccessProvider).value?.membershipId;
     final names = ref.watch(memberNamesProvider).value ?? const {};
     String who(String? id) => memberLabel(l10n, id, self: self, names: names);
     String? day(String? date) => LocalDate.tryParse(date)?.format(locale);
+    final (accent, icon) = paymentSourceStyle(PaymentSource.cheque);
+    final notes = [
+      if (cheque.status?.json == ChequeStatus.pending) l10n.chequePendingNote,
+      if (cheque.postDated ?? false) l10n.chequePostDated,
+      if (cheque.stale ?? false) l10n.chequeStaleNote,
+    ];
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
-        ListTile(
-          title: Text(cheque.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: Text(l10n.chequeNumberShort(cheque.chequeNumber ?? '')),
-          trailing: AmountAndStatus(amount: cheque.amount ?? 0, label: state, tone: tone),
+        HeroCard(
+          accent: accent,
+          icon: icon,
+          title: cheque.customer?.name ?? '',
+          meta: [
+            l10n.chequeNumberShort(cheque.chequeNumber ?? ''),
+            cheque.bankName,
+            day(cheque.chequeDate),
+          ].nonNulls.join(' · '),
+          value: MoneyText(cheque.amount ?? 0),
+          status: StatusChip(label: state, tone: tone),
         ),
-        if (cheque.status?.json == ChequeStatus.pending) InfoBanner(text: l10n.chequePendingNote),
-        if (cheque.postDated ?? false) InfoBanner(text: l10n.chequePostDated),
-        if (cheque.stale ?? false) InfoBanner(text: l10n.chequeStaleNote),
-        if (day(cheque.chequeDate) case final d?) DetailRow(l10n.chequeDate, Text(d)),
-        if (cheque.bankName != null)
-          DetailRow(l10n.chequeBank, Text([cheque.bankName, cheque.branch].nonNulls.join(', '))),
-        if (day(cheque.receivedOn) case final d?) DetailRow(l10n.cashReceivedOn, Text(d)),
-        DetailRow(l10n.cashReceivedBy, Text(who(cheque.receivedByMembershipId))),
-        if ((cheque.presentation ?? 1) > 1) DetailRow(l10n.chequePresentation, Text('${cheque.presentation}')),
-        if (cheque.claimNumber != null) DetailRow(l10n.paymentAnswersClaim, Text(cheque.claimNumber!)),
-        if (cheque.status?.json == ChequeStatus.cleared) ...[
-          DetailRow(l10n.payApplied, MoneyText(cheque.allocatedAmount ?? 0)),
-          DetailRow(l10n.payUnapplied, MoneyText(cheque.unappliedAmount ?? 0)),
-        ],
-        if (cheque.note != null) DetailRow(l10n.stockNote, Text(cheque.note!)),
-        for (final ClearanceView c in cheque.clearances ?? const []) ...[
-          SectionHeader(l10n.chequeClearanceTitle(c.presentation ?? 1)),
-          if (day(c.clearedOn) case final d?) DetailRow(l10n.chequeClearedOn, Text(d)),
-          if (c.bankReference != null) DetailRow(l10n.chequeBankReference, SelectableText(c.bankReference!)),
-          DetailRow(l10n.chequeClearedBy, Text(who(c.clearedByMembershipId))),
-          DetailRow(l10n.payStatus, Text(settlementState(l10n, c.paymentStatus?.json).$1)),
-          AllocationList(allocations: c.allocations ?? const []),
-        ],
-        for (final ChequeReturnView r in cheque.returns ?? const []) ...[
-          SectionHeader(l10n.chequeReturnedTitle(r.presentation ?? 1)),
-          if (day(r.returnedOn) case final d?) DetailRow(l10n.chequeReturnedOn, Text(d)),
-          if (r.reason != null) DetailRow(l10n.payReason, Text(r.reason!)),
-          DetailRow(l10n.payReversedBy, Text(who(r.returnedByMembershipId))),
-        ],
+        for (final note in notes) ...[const SizedBox(height: 8), InfoBanner(text: note, inset: false)],
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (day(cheque.chequeDate) case final d?) DetailRow(l10n.chequeDate, Text(d)),
+            if (cheque.bankName != null)
+              DetailRow(l10n.chequeBank, Text([cheque.bankName, cheque.branch].nonNulls.join(', '))),
+            if (day(cheque.receivedOn) case final d?) DetailRow(l10n.cashReceivedOn, Text(d)),
+            DetailRow(l10n.cashReceivedBy, Text(who(cheque.receivedByMembershipId))),
+            if ((cheque.presentation ?? 1) > 1) DetailRow(l10n.chequePresentation, Text('${cheque.presentation}')),
+            if (cheque.claimNumber != null) DetailRow(l10n.paymentAnswersClaim, Text(cheque.claimNumber!)),
+            if (cheque.status?.json == ChequeStatus.cleared) ...[
+              DetailRow(l10n.payApplied, MoneyText(cheque.allocatedAmount ?? 0)),
+              DetailRow(l10n.payUnapplied, MoneyText(cheque.unappliedAmount ?? 0)),
+            ],
+            if (cheque.note != null) DetailRow(l10n.stockNote, Text(cheque.note!)),
+          ],
+        ),
+        for (final ClearanceView c in cheque.clearances ?? const [])
+          DetailSection(
+            title: l10n.chequeClearanceTitle(c.presentation ?? 1),
+            children: [
+              if (day(c.clearedOn) case final d?) DetailRow(l10n.chequeClearedOn, Text(d)),
+              if (c.bankReference != null) DetailRow(l10n.chequeBankReference, SelectableText(c.bankReference!)),
+              DetailRow(l10n.chequeClearedBy, Text(who(c.clearedByMembershipId))),
+              DetailRow(
+                l10n.payStatus,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: StatusChip(
+                    label: settlementState(l10n, c.paymentStatus?.json).$1,
+                    tone: settlementState(l10n, c.paymentStatus?.json).$2,
+                  ),
+                ),
+              ),
+              AllocationList(allocations: c.allocations ?? const []),
+            ],
+          ),
+        for (final ChequeReturnView r in cheque.returns ?? const [])
+          DetailSection(
+            title: l10n.chequeReturnedTitle(r.presentation ?? 1),
+            children: [
+              if (day(r.returnedOn) case final d?) DetailRow(l10n.chequeReturnedOn, Text(d)),
+              if (r.reason != null) DetailRow(l10n.payReason, Text(r.reason!)),
+              DetailRow(l10n.payReversedBy, Text(who(r.returnedByMembershipId))),
+            ],
+          ),
         if (cheque.id != null) AuditTimeline(resourceId: cheque.id!, title: cheque.number ?? ''),
       ],
     );
@@ -516,48 +561,41 @@ class _ChequeClearScreenState extends ConsumerState<ChequeClearScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    const gap = SizedBox(height: 16);
     final cheque = widget.cheque;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.chequeClear)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          InfoBanner(
-            text: l10n.chequeClearHelp(
-              cheque.customer?.name ?? '',
-              Money.format(cheque.amount ?? 0, locale: locale),
-              cheque.chequeNumber ?? '',
-            ),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.chequeClear,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.chequeClear),
+      children: [
+        InfoBanner(
+          inset: false,
+          text: l10n.chequeClearHelp(
+            cheque.customer?.name ?? '',
+            Money.format(cheque.amount ?? 0, locale: locale),
+            cheque.chequeNumber ?? '',
           ),
-          gap,
-          TextField(
-            controller: _reference,
-            enabled: !_busy,
-            maxLength: 64,
-            decoration: InputDecoration(labelText: l10n.chequeBankReference, errorText: _referenceError),
-          ),
-          DateTile(
-            label: l10n.chequeClearedOn,
-            date: _clearedOn,
-            emptyText: l10n.creditToday,
-            enabled: !_busy,
-            onChanged: (d) => setState(() => _clearedOn = d),
-          ),
-          if (holds(ref, 'ALLOCATION_MANAGE')) ...[
-            gap,
-            SharesEditor(
-              controller: _shares,
-              customerId: cheque.customer?.id,
-              available: cheque.amount,
+        ),
+        FormSection(
+          children: [
+            TextField(
+              controller: _reference,
               enabled: !_busy,
+              maxLength: 64,
+              decoration: InputDecoration(labelText: l10n.chequeBankReference, errorText: _referenceError),
+            ),
+            DateTile(
+              label: l10n.chequeClearedOn,
+              date: _clearedOn,
+              emptyText: l10n.creditToday,
+              enabled: !_busy,
+              onChanged: (d) => setState(() => _clearedOn = d),
             ),
           ],
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.chequeClear),
-        ],
-      ),
+        ),
+        if (holds(ref, 'ALLOCATION_MANAGE'))
+          SharesEditor(controller: _shares, customerId: cheque.customer?.id, available: cheque.amount, enabled: !_busy),
+      ],
     );
   }
 }

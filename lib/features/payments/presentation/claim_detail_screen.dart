@@ -9,6 +9,8 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/data/audit_repository.dart';
 import '../../audit/presentation/audit_texts.dart';
@@ -154,55 +156,73 @@ class _ClaimBody extends ConsumerWidget {
     final proofs = claim.proofs ?? const <ProofView>[];
     final canOpenInvoices = holds(ref, 'INVOICE_READ');
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
-        ListTile(
-          title: Text(claim.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: Text(methodLabel(l10n, claim.method?.json)),
-          trailing: AmountAndStatus(amount: claim.amount ?? 0, label: state, tone: tone),
+        HeroCard(
+          accent: BrandAccent.purple,
+          icon: Icons.fact_check_outlined,
+          title: claim.customer?.name ?? '',
+          meta: [methodLabel(l10n, claim.method?.json), claim.number].nonNulls.join(' · '),
+          value: MoneyText(claim.amount ?? 0),
+          status: StatusChip(label: state, tone: tone),
         ),
-        if (claim.status?.json == ClaimStatus.submitted) InfoBanner(text: l10n.claimNotMoney),
-        if (claim.reference != null) DetailRow(l10n.claimReference, SelectableText(claim.reference!)),
-        if (paidOn != null) DetailRow(l10n.claimPaidOn, Text(paidOn.format(locale))),
-        DetailRow(
-          l10n.claimSubmittedBy,
-          Text(memberLabel(l10n, claim.submittedByMembershipId, self: self, names: names)),
-        ),
-        if (claim.note != null) DetailRow(l10n.stockNote, Text(claim.note!)),
-        if (claim.status?.json == ClaimStatus.withdrawn && claim.withdrawalNote != null)
-          DetailRow(l10n.claimWithdrawNote, Text(claim.withdrawalNote!)),
-        if ((claim.invoices ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.claimInvoices),
-          for (final ClaimInvoiceView i in claim.invoices!)
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.request_quote_outlined),
-              title: Text(i.invoiceNumber ?? l10n.creditInvoice),
-              trailing: i.amount == null ? null : MoneyText(i.amount!),
-              onTap: canOpenInvoices && i.invoiceId != null
-                  ? () => pushPage<void>(context, InvoiceDetailScreen(invoiceId: i.invoiceId!))
-                  : null,
-            ),
+        if (claim.status?.json == ClaimStatus.submitted) ...[
+          const SizedBox(height: 8),
+          InfoBanner(text: l10n.claimNotMoney, inset: false),
         ],
-        SectionHeader(l10n.proofsTitle),
-        if (proofs.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Text(l10n.proofsEmpty, style: theme.textTheme.bodySmall),
-          ),
-        for (final proof in proofs)
-          ListTile(
-            leading: Icon(
-              proof.contentType == 'application/pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (claim.reference != null) DetailRow(l10n.claimReference, SelectableText(claim.reference!)),
+            if (paidOn != null) DetailRow(l10n.claimPaidOn, Text(paidOn.format(locale))),
+            DetailRow(
+              l10n.claimSubmittedBy,
+              Text(memberLabel(l10n, claim.submittedByMembershipId, self: self, names: names)),
             ),
-            title: Text(proof.fileName ?? ''),
-            subtitle: proof.rejectionReason == null ? null : Text(proof.rejectionReason!),
-            trailing: StatusChip(
-              label: proofState(l10n, proof.status?.json).$1,
-              tone: proofState(l10n, proof.status?.json).$2,
-            ),
-            onTap: proof.status?.json == ProofStatus.available ? () => onDownload(proof) : null,
+            if (claim.note != null) DetailRow(l10n.stockNote, Text(claim.note!)),
+            if (claim.status?.json == ClaimStatus.withdrawn && claim.withdrawalNote != null)
+              DetailRow(l10n.claimWithdrawNote, Text(claim.withdrawalNote!)),
+          ],
+        ),
+        if ((claim.invoices ?? const []).isNotEmpty)
+          DetailSection(
+            title: l10n.claimInvoices,
+            children: [
+              for (final ClaimInvoiceView i in claim.invoices!)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.request_quote_outlined),
+                  title: Text(i.invoiceNumber ?? l10n.creditInvoice),
+                  trailing: i.amount == null ? null : MoneyText(i.amount!),
+                  onTap: canOpenInvoices && i.invoiceId != null
+                      ? () => pushPage<void>(context, InvoiceDetailScreen(invoiceId: i.invoiceId!))
+                      : null,
+                ),
+            ],
           ),
+        DetailSection(
+          title: l10n.proofsTitle,
+          children: [
+            if (proofs.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Text(l10n.proofsEmpty, style: theme.textTheme.bodySmall),
+              ),
+            for (final proof in proofs)
+              ListTile(
+                leading: Icon(
+                  proof.contentType == 'application/pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
+                ),
+                title: Text(proof.fileName ?? ''),
+                subtitle: proof.rejectionReason == null ? null : Text(proof.rejectionReason!),
+                trailing: StatusChip(
+                  label: proofState(l10n, proof.status?.json).$1,
+                  tone: proofState(l10n, proof.status?.json).$2,
+                ),
+                onTap: proof.status?.json == ProofStatus.available ? () => onDownload(proof) : null,
+              ),
+          ],
+        ),
         if (claim.id != null) AuditTimeline(resourceId: claim.id!, title: claim.number ?? ''),
       ],
     );

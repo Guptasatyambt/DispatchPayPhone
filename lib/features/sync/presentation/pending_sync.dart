@@ -63,6 +63,25 @@ class PendingSyncSubtitle extends ConsumerWidget {
   }
 }
 
+/// The "Pending sync" chip of a record's row, shown only while an action
+/// on it waits on this phone (or was refused).
+class PendingSyncChip extends ConsumerWidget {
+  const PendingSyncChip({super.key, required this.recordId});
+
+  final String? recordId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final failed = recordId == null ? null : ref.watch(pendingRecordsProvider).value?[recordId];
+    if (failed == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return StatusChip(
+      label: failed ? l10n.syncStatusRejected : l10n.syncPendingChip,
+      tone: failed ? StatusTone.danger : StatusTone.warning,
+    );
+  }
+}
+
 /// On a record's page while an action on it waits on this phone: it is not
 /// done until it syncs. Opens the sync screen.
 class PendingSyncBanner extends ConsumerWidget {
@@ -77,7 +96,7 @@ class PendingSyncBanner extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Card(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      margin: const EdgeInsets.only(bottom: 8),
       color: failed ? theme.colorScheme.errorContainer : theme.colorScheme.secondaryContainer,
       child: ListTile(
         leading: Icon(failed ? Icons.sync_problem_outlined : Icons.cloud_upload_outlined),

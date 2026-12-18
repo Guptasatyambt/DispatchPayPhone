@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/audit_repository.dart';
 import 'audit_screen.dart';
@@ -30,47 +32,49 @@ class AuditTimeline extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.auditActivity),
-        ...switch (activity) {
-          AsyncData(:final value) when value.items.isEmpty => [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: Text(l10n.auditEmpty, style: theme.textTheme.bodySmall),
-            ),
-          ],
-          AsyncData(:final value) => [
-            for (final event in value.items) AuditEventTile(event: event, showRecordLink: false, dense: true),
-            if (value.next != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: TextButton(
-                    onPressed: () => pushPage<void>(context, AuditScreen(resourceId: resourceId, title: title)),
-                    child: Text(l10n.auditSeeAll),
+        DashboardSectionTitle(l10n.auditActivity),
+        DetailPanel(
+          children: switch (activity) {
+            AsyncData(:final value) when value.items.isEmpty => [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Text(l10n.auditEmpty, style: theme.textTheme.bodySmall),
+              ),
+            ],
+            AsyncData(:final value) => [
+              for (final event in value.items) AuditEventTile(event: event, showRecordLink: false, dense: true),
+              if (value.next != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: TextButton(
+                      onPressed: () => pushPage<void>(context, AuditScreen(resourceId: resourceId, title: title)),
+                      child: Text(l10n.auditSeeAll),
+                    ),
                   ),
                 ),
+            ],
+            AsyncError() => [
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.error_outline, size: 20),
+                title: Text(l10n.auditLoadFailed),
+                trailing: IconButton(
+                  tooltip: l10n.commonRetry,
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () => ref.invalidate(recordActivityProvider(resourceId)),
+                ),
               ),
-          ],
-          AsyncError() => [
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.error_outline, size: 20),
-              title: Text(l10n.auditLoadFailed),
-              trailing: IconButton(
-                tooltip: l10n.commonRetry,
-                icon: const Icon(Icons.refresh),
-                onPressed: () => ref.invalidate(recordActivityProvider(resourceId)),
+            ],
+            _ => [
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))),
               ),
-            ),
-          ],
-          _ => [
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))),
-            ),
-          ],
-        },
+            ],
+          },
+        ),
       ],
     );
   }

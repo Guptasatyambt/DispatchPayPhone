@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../payments/presentation/claims_screen.dart' show InfoBanner;
 import '../data/model_store.dart';
 import '../data/speech_model.dart';
@@ -49,37 +52,58 @@ class _SpeechModelsScreenState extends ConsumerState<SpeechModelsScreen> {
     final store = ref.watch(speechModelStoreProvider);
     final chosen = store.chosen;
     final installed = ref.watch(_installedProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.speechSettings)),
+    final theme = Theme.of(context);
+    return DesignScaffold(
+      title: l10n.speechSettings,
       body: installed.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(_installedProvider)),
-        data: (ids) => RadioGroup<String>(
-          groupValue: chosen.id,
-          onChanged: (id) => _choose(speechModelById(id)),
-          child: ListView(
-            children: [
-              InfoBanner(text: l10n.speechModelsHelp),
-              for (final model in speechModels)
-                RadioListTile<String>(
-                  value: model.id,
-                  title: Text(_name(model)),
-                  subtitle: Text(
-                    [
+        data: (ids) => ListView(
+          padding: designPagePadding,
+          children: [
+            InfoBanner(text: l10n.speechModelsHelp, inset: false),
+            const SizedBox(height: 16),
+            for (final model in speechModels)
+              Builder(
+                builder: (context) {
+                  final selected = model.id == chosen.id;
+                  final downloaded = ids.contains(model.id);
+                  return DashboardRow(
+                    icon: switch (model.accuracy) {
+                      1 => Icons.bolt,
+                      2 => Icons.balance,
+                      _ => Icons.verified_outlined,
+                    },
+                    accent: selected ? BrandAccent.green : BrandAccent.blue,
+                    solidBadge: selected,
+                    title: _name(model),
+                    subtitle: [
                       l10n.speechMegabytes(megabytes(model.bytes)),
-                      if (ids.contains(model.id)) l10n.speechDownloaded,
+                      if (downloaded) l10n.speechDownloaded,
                     ].join(' · '),
-                  ),
-                  secondary: ids.contains(model.id)
-                      ? IconButton(
-                          tooltip: l10n.speechDelete,
-                          onPressed: () => _delete(model),
-                          icon: const Icon(Icons.delete_outline),
-                        )
-                      : null,
-                ),
-            ],
-          ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (downloaded)
+                          IconButton(
+                            tooltip: l10n.speechDelete,
+                            onPressed: () => _delete(model),
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Icon(
+                            selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                            color: selected ? BrandAccent.green.of(context) : theme.colorScheme.outline,
+                          ),
+                        ),
+                      ],
+                    ),
+                    onTap: selected ? null : () => _choose(model),
+                  );
+                },
+              ),
+          ],
         ),
       ),
     );

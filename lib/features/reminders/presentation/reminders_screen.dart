@@ -5,8 +5,12 @@ import '../../../core/api/generated/models/rule_view.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../data/reminders_repository.dart';
 import 'deliveries_screen.dart';
 import 'inline_error_tile.dart';
@@ -40,6 +44,7 @@ class RemindersScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final quiet = ref.watch(quietHoursProvider);
     final rules = ref.watch(reminderRulesProvider);
+    final ruleList = rules.value;
     final body = RefreshIndicator(
       onRefresh: () async {
         ref
@@ -47,19 +52,59 @@ class RemindersScreen extends ConsumerWidget {
           ..invalidate(reminderRulesProvider);
       },
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 96),
+        padding: designListPadding,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Text(l10n.remindersHelp, style: theme.textTheme.bodySmall),
+          ListPageHeader(
+            title: embedded ? l10n.featureReminders : null,
+            subtitle: embedded ? l10n.remindersHelp : null,
+            showPeriod: false,
+            summary: [
+              if (ruleList != null) ...[
+                CountCard(
+                  accent: BrandAccent.green,
+                  icon: Icons.notifications_active,
+                  title: l10n.remindersCardActive,
+                  count: ruleList.where((r) => r.active ?? false).length,
+                ),
+                CountCard(
+                  accent: BrandAccent.navy,
+                  icon: Icons.rule,
+                  title: l10n.remindersRules,
+                  count: ruleList.length,
+                ),
+              ],
+            ],
+            actions: ActionTiles(
+              actions: [
+                DashboardAction(
+                  icon: Icons.add_alert,
+                  label: l10n.remindersRuleNew,
+                  accent: BrandAccent.green,
+                  onTap: () => _openRule(context, ref),
+                ),
+                DashboardAction(
+                  icon: Icons.bedtime,
+                  label: l10n.remindersQuietHours,
+                  accent: BrandAccent.purple,
+                  onTap: () => _editQuietHours(context, ref, quiet.value),
+                ),
+                DashboardAction(
+                  icon: Icons.sms,
+                  label: l10n.deliveriesTitle,
+                  accent: BrandAccent.blue,
+                  onTap: () => pushPage<void>(context, const DeliveriesScreen()),
+                ),
+              ],
+            ),
           ),
-          SectionHeader(l10n.remindersQuietHours),
+          if (!embedded) ...[const SizedBox(height: 12), InfoBanner(text: l10n.remindersHelp, inset: false)],
+          DashboardSectionTitle(l10n.remindersQuietHours),
           switch (quiet) {
-            AsyncData(:final value) => ListTile(
-              leading: const Icon(Icons.bedtime_outlined),
-              title: Text(quietHoursLabel(context, value)),
-              subtitle: Text(l10n.remindersQuietHelp),
-              trailing: const Icon(Icons.edit_outlined),
+            AsyncData(:final value) => DashboardRow(
+              icon: Icons.bedtime,
+              accent: BrandAccent.purple,
+              title: quietHoursLabel(context, value),
+              subtitle: l10n.remindersQuietHelp,
               onTap: () => _editQuietHours(context, ref, value),
             ),
             AsyncError(:final error) => InlineErrorTile(
@@ -68,16 +113,10 @@ class RemindersScreen extends ConsumerWidget {
             ),
             _ => const Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator()),
           },
-          SectionHeader(
-            l10n.remindersRules,
-            action: TextButton(onPressed: () => _openRule(context, ref), child: Text(l10n.remindersRuleNew)),
-          ),
+          DashboardSectionTitle(l10n.remindersRules),
           ...switch (rules) {
             AsyncData(:final value) when value.isEmpty => [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Text(l10n.remindersRulesEmpty, style: theme.textTheme.bodySmall),
-              ),
+              SurfacePanel(child: Text(l10n.remindersRulesEmpty, style: theme.textTheme.bodySmall)),
             ],
             AsyncData(:final value) => [
               for (final rule in value) _RuleTile(rule: rule, onTap: () => _openRule(context, ref, rule)),
@@ -87,12 +126,12 @@ class RemindersScreen extends ConsumerWidget {
             ],
             _ => [const Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator())],
           },
-          SectionHeader(l10n.deliveriesTitle),
-          ListTile(
-            leading: const Icon(Icons.sms_outlined),
-            title: Text(l10n.deliveriesTitle),
-            subtitle: Text(l10n.deliveriesHelp),
-            trailing: const Icon(Icons.chevron_right),
+          DashboardSectionTitle(l10n.deliveriesTitle),
+          DashboardRow(
+            icon: Icons.sms,
+            accent: BrandAccent.blue,
+            title: l10n.deliveriesTitle,
+            subtitle: l10n.deliveriesHelp,
             onTap: () => pushPage<void>(context, const DeliveriesScreen()),
           ),
         ],
@@ -118,18 +157,16 @@ class _RuleTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final active = rule.active ?? false;
     final min = rule.minAmount ?? 1;
-    return ListTile(
+    return DashboardRow(
       onTap: onTap,
-      leading: Icon(active ? Icons.notifications_active_outlined : Icons.notifications_off_outlined),
-      title: Text(rule.name ?? ''),
-      subtitle: Text(
-        [
-          offsetsLabel(l10n, rule.offsets),
-          if (min > 1) l10n.remindersMinAmount(Money.format(min, locale: locale)),
-        ].join('\n'),
-      ),
-      isThreeLine: min > 1,
-      trailing: StatusChip(
+      icon: active ? Icons.notifications_active : Icons.notifications_off,
+      accent: active ? BrandAccent.green : BrandAccent.navy,
+      title: rule.name ?? '',
+      subtitle: [
+        offsetsLabel(l10n, rule.offsets),
+        if (min > 1) l10n.remindersMinAmount(Money.format(min, locale: locale)),
+      ].join(' · '),
+      badge: StatusChip(
         label: active ? l10n.remindersRuleOn : l10n.remindersRuleOff,
         tone: active ? StatusTone.success : StatusTone.neutral,
       ),

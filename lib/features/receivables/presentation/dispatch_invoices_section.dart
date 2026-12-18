@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/generated/models/dispatch_view.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/dashboard.dart';
 import '../../dispatches/data/dispatch_repository.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/receivables_repository.dart';
@@ -47,9 +48,12 @@ class DispatchInvoicesSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(
-          l10n.featureInvoices,
-          action: canLink ? TextButton(onPressed: () => _link(context, ref), child: Text(l10n.invoiceLink)) : null,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: DashboardSectionTitle(l10n.featureInvoices)),
+            if (canLink) TextButton(onPressed: () => _link(context, ref), child: Text(l10n.invoiceLink)),
+          ],
         ),
         switch (suggestion) {
           AsyncError(:final error) => ErrorView(
@@ -57,7 +61,7 @@ class DispatchInvoicesSection extends ConsumerWidget {
             onRetry: () => ref.invalidate(invoiceSuggestionProvider(dispatch.id!)),
           ),
           AsyncData() when linked.isEmpty => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(l10n.invoicesEmpty, style: Theme.of(context).textTheme.bodySmall),
           ),
           AsyncData() => Column(

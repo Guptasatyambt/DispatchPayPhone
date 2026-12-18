@@ -5,8 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/generated/models/invitation_created_response.dart';
 import '../../../core/api/generated/models/worker_summary.dart';
 import '../../../core/api/idempotency.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../auth/data/email_sign_in.dart';
@@ -28,6 +32,9 @@ class WorkersScreen extends ConsumerStatefulWidget {
 
 class _WorkersScreenState extends ConsumerState<WorkersScreen> {
   final _list = GlobalKey<PagedListViewState<WorkerSummary>>();
+
+  /// How many workers there are, from the first page.
+  int? _total;
 
   Future<void> _open(WorkerSummary worker) async {
     await pushPage<void>(context, WorkerDetailScreen(membershipId: worker.membershipId!));
@@ -68,6 +75,7 @@ class _WorkersScreenState extends ConsumerState<WorkersScreen> {
   /// Loads a page of workers and forgets invitations to those who joined.
   Future<PageChunk<WorkerSummary>> _load(String? next) async {
     final chunk = await ref.read(workerRepositoryProvider).workers(next);
+    if (next == null && mounted) setState(() => _total = chunk.total);
     await ref.read(sentInvitationsProvider.notifier).joined([for (final w in chunk.items) ?w.email]);
     return chunk;
   }
@@ -77,45 +85,44 @@ class _WorkersScreenState extends ConsumerState<WorkersScreen> {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final waiting = ref.watch(sentInvitationsProvider).length;
-    return Scaffold(
-      body: Column(
-        children: [
-          if (waiting > 0) ...[
-            ListTile(
-              leading: const Icon(Icons.schedule_send_outlined),
-              title: Text(l10n.workerInvitesWaiting(waiting)),
-              subtitle: Text(l10n.workerInvitesWaitingHelp),
-              trailing: const Icon(Icons.chevron_right),
+    final total = _total;
+    return DesignScaffold(
+      body: PagedListView<WorkerSummary>(
+        key: _list,
+        loader: _load,
+        emptyMessage: l10n.workersEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.workers.label(l10n),
+          subtitle: l10n.workersListSubtitle,
+          showPeriod: false,
+          summary: [
+            if (total != null)
+              CountCard(accent: BrandAccent.purple, icon: Icons.badge, title: l10n.workersCardTotal, count: total),
+            CountCard(
+              accent: BrandAccent.orange,
+              icon: Icons.schedule_send,
+              title: l10n.workersCardInvites,
+              count: waiting,
               onTap: () => pushPage<void>(context, const SentInvitationsScreen()),
             ),
-            const Divider(height: 1),
           ],
-          Expanded(
-            child: PagedListView<WorkerSummary>(
-              key: _list,
-              loader: _load,
-              emptyMessage: l10n.workersEmpty,
-              itemBuilder: (context, worker) {
-                final joined = worker.joinedAt;
-                return ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-                  title: Text(worker.email ?? worker.mobile ?? ''),
-                  subtitle: Text(
-                    [
-                      ?worker.mobile,
-                      if (joined != null) l10n.workerJoined(LocalDate.fromDateTime(joined.toLocal()).format(locale)),
-                    ].join(' · '),
-                  ),
-                  trailing: StatusChip(
-                    label: workerStatusLabel(l10n, worker.status),
-                    tone: workerStatusTone(worker.status),
-                  ),
-                  onTap: () => _open(worker),
-                );
-              },
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, worker) {
+          final joined = worker.joinedAt;
+          return DashboardRow(
+            icon: Icons.person,
+            accent: worker.status == workerActive ? BrandAccent.purple : BrandAccent.navy,
+            title: worker.email ?? worker.mobile ?? '',
+            subtitle: [
+              ?worker.mobile,
+              if (joined != null) l10n.workerJoined(LocalDate.fromDateTime(joined.toLocal()).format(locale)),
+            ].join(' · '),
+            badge: StatusChip(label: workerStatusLabel(l10n, worker.status), tone: workerStatusTone(worker.status)),
+            onTap: () => _open(worker),
+          );
+        },
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _invite,

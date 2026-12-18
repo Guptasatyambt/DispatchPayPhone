@@ -421,6 +421,7 @@ void main() {
     final clear = requestBody(h.app.backend.lastRequest('POST', '/v1/cheque-receipts/cq1/clear'));
     expect(clear['bankReference'], 'CHQ-CLR-1');
     expect(clear['allocations'], isNull);
+    await reveal(tester, find.text('Cleared (time 1)'));
     expect(find.text('Cleared (time 1)'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Returned'));
@@ -474,6 +475,14 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Cheque'));
     await tester.pumpAndSettle();
     expect(h.app.backend.lastRequest('GET', '/v1/payments').queryParameters['source'], 'CHEQUE');
+
+    await tester.tap(find.text('Settlement'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reversed').last);
+    await tester.pumpAndSettle();
+    final query = h.app.backend.lastRequest('GET', '/v1/payments').queryParameters;
+    expect(query['settlement'], 'REVERSED');
+    expect(query['source'], 'CHEQUE');
   });
 
   testWidgets('a worker who only submits claims cannot see cash receipts', (tester) async {

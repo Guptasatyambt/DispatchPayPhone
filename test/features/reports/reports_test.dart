@@ -172,10 +172,14 @@ void main() {
     await tester.tap(find.text('Aging'));
     await tester.pumpAndSettle();
     await reveal(tester, find.text('Ravi Stores'));
-    expect(find.text('3 open invoices\nNot due ₹300.00\n31–60 days late ₹500.00'), findsOneWidget);
+    expect(find.text('3 open invoices'), findsOneWidget);
+    expect(find.text('Not due ₹300.00\n31–60 days late ₹500.00'), findsOneWidget);
 
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Unmatched money'));
     await tester.pumpAndSettle();
+    await reveal(tester, find.textContaining('₹20.00 of ₹120.00 not applied'));
     expect(find.textContaining('₹20.00 of ₹120.00 not applied'), findsOneWidget);
     await reveal(tester, find.textContaining('PC-000004'));
     expect(find.text('None.'), findsOneWidget);

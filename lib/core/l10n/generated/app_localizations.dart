@@ -8251,6 +8251,876 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open sync'**
   String get syncOpen;
+
+  /// No description provided for @payDashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track and manage all your payments'**
+  String get payDashSubtitle;
+
+  /// No description provided for @payDashPeriodDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String payDashPeriodDays(int days);
+
+  /// No description provided for @payDashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Received'**
+  String get payDashReceived;
+
+  /// No description provided for @payDashOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get payDashOutstanding;
+
+  /// No description provided for @payDashOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get payDashOverdue;
+
+  /// No description provided for @payDashOverdueInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 invoice} other{{count} invoices}}'**
+  String payDashOverdueInvoices(int count);
+
+  /// No description provided for @payDashUnapplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Unapplied money'**
+  String get payDashUnapplied;
+
+  /// No description provided for @payDashViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get payDashViewDetails;
+
+  /// No description provided for @payDashTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} vs previous {days} days'**
+  String payDashTrend(String change, int days);
+
+  /// No description provided for @payDashPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Older payments not counted'**
+  String get payDashPartial;
+
+  /// No description provided for @payDashUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load. Tap to retry.'**
+  String get payDashUnavailable;
+
+  /// No description provided for @payDashActionRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get payDashActionRecord;
+
+  /// No description provided for @payDashActionClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment claim'**
+  String get payDashActionClaim;
+
+  /// No description provided for @payDashActionCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cheque'**
+  String get payDashActionCheque;
+
+  /// No description provided for @payDashActionBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get payDashActionBank;
+
+  /// No description provided for @payDashRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent payments'**
+  String get payDashRecent;
+
+  /// No description provided for @payDashReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reminder'**
+  String get payDashReminderTitle;
+
+  /// No description provided for @payDashReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is overdue for {customer}'**
+  String payDashReminderBody(String amount, String customer);
+
+  /// No description provided for @payDashView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get payDashView;
+
+  /// No description provided for @payDashToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get payDashToday;
+
+  /// No description provided for @payDashYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get payDashYesterday;
+
+  /// No description provided for @payListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All payments'**
+  String get payListTitle;
+
+  /// No description provided for @payListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cash receipt, cheque and bank credit'**
+  String get payListSubtitle;
+
+  /// No description provided for @payListSettlementChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement: {state}'**
+  String payListSettlementChip(String state);
+
+  /// No description provided for @payFactClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim'**
+  String get payFactClaim;
+
+  /// No description provided for @payFactMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get payFactMoney;
+
+  /// No description provided for @payFactSettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement'**
+  String get payFactSettlement;
+
+  /// No description provided for @payFactApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get payFactApplied;
+
+  /// No description provided for @payDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get payDetailsTitle;
+
+  /// No description provided for @payStatusReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get payStatusReceived;
+
+  /// No description provided for @dashQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get dashQuickActions;
+
+  /// No description provided for @dashPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Older records not counted'**
+  String get dashPartial;
+
+  /// No description provided for @dashVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'compared to previous {days} days'**
+  String dashVsPrevious(int days);
+
+  /// No description provided for @salesDashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your orders, dispatches and returns'**
+  String get salesDashSubtitle;
+
+  /// No description provided for @salesDashTotalOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Total orders'**
+  String get salesDashTotalOrders;
+
+  /// No description provided for @salesDashDispatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched'**
+  String get salesDashDispatched;
+
+  /// No description provided for @salesDashTotalSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sales'**
+  String get salesDashTotalSales;
+
+  /// No description provided for @salesDashNewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'New order'**
+  String get salesDashNewOrder;
+
+  /// No description provided for @salesDashDispatchOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch order'**
+  String get salesDashDispatchOrder;
+
+  /// No description provided for @salesDashProcessReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Process return'**
+  String get salesDashProcessReturn;
+
+  /// No description provided for @salesDashSalesReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales report'**
+  String get salesDashSalesReport;
+
+  /// No description provided for @salesDashOrderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String salesDashOrderNumber(String number);
+
+  /// No description provided for @salesDashGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales growth'**
+  String get salesDashGrowth;
+
+  /// No description provided for @salesDashViewInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'View insights'**
+  String get salesDashViewInsights;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Here\'s your business overview'**
+  String get homeOverviewTitle;
+
+  /// No description provided for @homeOrdersToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders to confirm'**
+  String get homeOrdersToConfirm;
+
+  /// No description provided for @homeInvoicesDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices due'**
+  String get homeInvoicesDue;
+
+  /// No description provided for @homeDispatchesPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatches pending'**
+  String get homeDispatchesPending;
+
+  /// No description provided for @homeReturnsToInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns to inspect'**
+  String get homeReturnsToInspect;
+
+  /// No description provided for @homeQuickCreateInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invoice'**
+  String get homeQuickCreateInvoice;
+
+  /// No description provided for @homeQuickReceivePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive payment'**
+  String get homeQuickReceivePayment;
+
+  /// No description provided for @homeQuickDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get homeQuickDispatch;
+
+  /// No description provided for @homeInventoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory & godowns'**
+  String get homeInventoryTitle;
+
+  /// No description provided for @homeInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get homeInStock;
+
+  /// No description provided for @homeOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get homeOutOfStock;
+
+  /// No description provided for @homeCustomerPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer payment status'**
+  String get homeCustomerPayments;
+
+  /// No description provided for @homeWithinDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Within due date'**
+  String get homeWithinDue;
+
+  /// No description provided for @homeTotalReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Receivables'**
+  String get homeTotalReceivables;
+
+  /// No description provided for @homeReceivedInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Received in last {days} days'**
+  String homeReceivedInPeriod(int days);
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @moreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access all features and settings'**
+  String get moreSubtitle;
+
+  /// No description provided for @moreGrowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow your business'**
+  String get moreGrowTitle;
+
+  /// No description provided for @moreGrowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your wholesale business with DispatchPay'**
+  String get moreGrowBody;
+
+  /// No description provided for @moreExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore features'**
+  String get moreExplore;
+
+  /// No description provided for @moreGroupBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business management'**
+  String get moreGroupBusiness;
+
+  /// No description provided for @moreGroupReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports & insights'**
+  String get moreGroupReports;
+
+  /// No description provided for @moreGroupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings & others'**
+  String get moreGroupSettings;
+
+  /// No description provided for @moreHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get moreHelp;
+
+  /// No description provided for @moreAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get moreAbout;
+
+  /// No description provided for @moreAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders, dispatch, invoices and payments for wholesale businesses.'**
+  String get moreAboutBody;
+
+  /// No description provided for @moreNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help?'**
+  String get moreNeedHelp;
+
+  /// No description provided for @moreNeedHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our support team is here to help you'**
+  String get moreNeedHelpBody;
+
+  /// No description provided for @moreContactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get moreContactUs;
+
+  /// No description provided for @hintGodowns.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage warehouses'**
+  String get hintGodowns;
+
+  /// No description provided for @hintProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage products'**
+  String get hintProducts;
+
+  /// No description provided for @hintCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'View & manage customers'**
+  String get hintCustomers;
+
+  /// No description provided for @hintWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your team'**
+  String get hintWorkers;
+
+  /// No description provided for @hintStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock levels and movements'**
+  String get hintStock;
+
+  /// No description provided for @hintImports.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in data from files'**
+  String get hintImports;
+
+  /// No description provided for @hintOwnershipTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand the business to a new owner'**
+  String get hintOwnershipTransfer;
+
+  /// No description provided for @hintInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and what is owed'**
+  String get hintInvoices;
+
+  /// No description provided for @hintInvoiceIssuance.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new invoice'**
+  String get hintInvoiceIssuance;
+
+  /// No description provided for @hintCreditNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits, discounts and TDS'**
+  String get hintCreditNotes;
+
+  /// No description provided for @hintReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Business reports'**
+  String get hintReports;
+
+  /// No description provided for @hintExports.
+  ///
+  /// In en, this message translates to:
+  /// **'Download reports'**
+  String get hintExports;
+
+  /// No description provided for @hintReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind customers to pay'**
+  String get hintReminders;
+
+  /// No description provided for @hintAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Track all activities'**
+  String get hintAudit;
+
+  /// No description provided for @hintSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App preferences'**
+  String get hintSettings;
+
+  /// No description provided for @hintOfflineSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Work without internet'**
+  String get hintOfflineSync;
+
+  /// No description provided for @hintHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help'**
+  String get hintHelp;
+
+  /// No description provided for @hintAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'App info'**
+  String get hintAbout;
+
+  /// No description provided for @hintSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get hintSignOut;
+
+  /// No description provided for @drawerAllFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'All features'**
+  String get drawerAllFeatures;
+
+  /// No description provided for @drawerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About {app}'**
+  String drawerAbout(String app);
+
+  /// No description provided for @homePricePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices pending'**
+  String get homePricePending;
+
+  /// No description provided for @homeOverdueInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue invoices'**
+  String get homeOverdueInvoices;
+
+  /// No description provided for @cashListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received from customers'**
+  String get cashListSubtitle;
+
+  /// No description provided for @chequeListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheques received and whether they cleared'**
+  String get chequeListSubtitle;
+
+  /// No description provided for @bankListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits from your bank statements'**
+  String get bankListSubtitle;
+
+  /// No description provided for @claimsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers say they paid'**
+  String get claimsListSubtitle;
+
+  /// No description provided for @allocationsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Money applied to invoices'**
+  String get allocationsListSubtitle;
+
+  /// No description provided for @moneyCardCashUnapplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash not applied'**
+  String get moneyCardCashUnapplied;
+
+  /// No description provided for @moneyCardChequeUnapplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheques not applied'**
+  String get moneyCardChequeUnapplied;
+
+  /// No description provided for @moneyCardBankUnapplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank money not applied'**
+  String get moneyCardBankUnapplied;
+
+  /// No description provided for @moneyCardUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits without a customer'**
+  String get moneyCardUnassigned;
+
+  /// No description provided for @moneyCardOpenClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'Open claims'**
+  String get moneyCardOpenClaims;
+
+  /// No description provided for @moneyCountRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String moneyCountRecords(int count);
+
+  /// No description provided for @moneyCountClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 claim} other{{count} claims}}'**
+  String moneyCountClaims(int count);
+
+  /// No description provided for @moneyCountCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 credit} other{{count} credits}}'**
+  String moneyCountCredits(int count);
+
+  /// No description provided for @ordersListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders from your customers'**
+  String get ordersListSubtitle;
+
+  /// No description provided for @dispatchesListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods sent out to customers'**
+  String get dispatchesListSubtitle;
+
+  /// No description provided for @returnsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods customers sent back'**
+  String get returnsListSubtitle;
+
+  /// No description provided for @invoicesListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers owe, invoice by invoice'**
+  String get invoicesListSubtitle;
+
+  /// No description provided for @creditsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit notes and adjustments to invoices'**
+  String get creditsListSubtitle;
+
+  /// No description provided for @statementCardBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get statementCardBilled;
+
+  /// No description provided for @statementCardCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid and credited'**
+  String get statementCardCredited;
+
+  /// No description provided for @chequeDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque details'**
+  String get chequeDetailsTitle;
+
+  /// No description provided for @invoiceAmountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts'**
+  String get invoiceAmountsTitle;
+
+  /// No description provided for @customersCardOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers owing'**
+  String get customersCardOwing;
+
+  /// No description provided for @customersListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone you sell to'**
+  String get customersListSubtitle;
+
+  /// No description provided for @productsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you sell, with prices and units'**
+  String get productsListSubtitle;
+
+  /// No description provided for @godownsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your stock is kept'**
+  String get godownsListSubtitle;
+
+  /// No description provided for @stockListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock on hand in each godown'**
+  String get stockListSubtitle;
+
+  /// No description provided for @customerDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details'**
+  String get customerDetailsTitle;
+
+  /// No description provided for @workersListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The people who work in your business'**
+  String get workersListSubtitle;
+
+  /// No description provided for @workersCardTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers'**
+  String get workersCardTotal;
+
+  /// No description provided for @workersCardInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites waiting'**
+  String get workersCardInvites;
+
+  /// No description provided for @remindersCardActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules on'**
+  String get remindersCardActive;
+
+  /// No description provided for @importsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring customers, products and stock in from a file'**
+  String get importsListSubtitle;
+
+  /// No description provided for @importsCardOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Started on this phone'**
+  String get importsCardOnPhone;
+
+  /// No description provided for @importFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get importFileTitle;
+
+  /// No description provided for @reportsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed, aging and unmatched money'**
+  String get reportsListSubtitle;
+
+  /// No description provided for @exportsCardOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Started on this phone'**
+  String get exportsCardOnPhone;
+
+  /// No description provided for @exportsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New export'**
+  String get exportsNewTitle;
+
+  /// No description provided for @auditListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who changed what, and when'**
+  String get auditListSubtitle;
+
+  /// No description provided for @auditCardTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes found'**
+  String get auditCardTotal;
+
+  /// No description provided for @businessCardTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get businessCardTotal;
+
+  /// No description provided for @businessCardOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You own'**
+  String get businessCardOwned;
+
+  /// No description provided for @syncCardWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get syncCardWaiting;
+
+  /// No description provided for @syncCardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Need a look'**
+  String get syncCardFailed;
+
+  /// No description provided for @voiceCardOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent from this phone'**
+  String get voiceCardOnPhone;
+
+  /// No description provided for @voiceSayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Say or type'**
+  String get voiceSayTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

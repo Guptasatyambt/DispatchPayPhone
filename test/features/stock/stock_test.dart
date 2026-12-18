@@ -169,7 +169,7 @@ Future<void> choose(WidgetTester tester, Finder field, String option) async {
 Future<void> startDocument(WidgetTester tester, String action) async {
   await tester.tap(find.text('Change stock'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(action).first);
+  await tester.tap(find.text(action).last); // the sheet's, over the shortcut tiles
   await tester.pumpAndSettle();
 }
 
@@ -195,11 +195,13 @@ void main() {
 
   testWidgets('lists balances per godown and filters them', (tester) async {
     final (h, _) = await openStock(tester);
-    expect(find.text('Lux soap'), findsOneWidget);
+    await reveal(tester, find.text('Lux soap'));
     expect(find.text('24 PCS'), findsOneWidget);
     expect(find.text('LUX-100 · Main godown'), findsOneWidget);
-    expect(find.text('0 KG'), findsOneWidget);
+    await reveal(tester, find.text('0 KG'));
 
+    await tester.scrollUntilVisible(find.text('Hide zero stock'), -100, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hide zero stock'));
     await tester.pumpAndSettle();
     expect(h.backend.lastRequest('GET', '/v1/stock/balances').queryParameters['nonZero'], true);
@@ -212,6 +214,7 @@ void main() {
 
   testWidgets("a balance opens that product's history in that godown", (tester) async {
     final (h, _) = await openStock(tester);
+    await reveal(tester, find.text('Lux soap'));
     await tester.tap(find.text('Lux soap'));
     await tester.pumpAndSettle();
     final request = h.backend.lastRequest('GET', '/v1/stock/movements');
@@ -311,6 +314,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Damage can only take stock away.
+    await tester.scrollUntilVisible(find.text('Reason'), -100, scrollable: find.byType(Scrollable).first);
     await choose(tester, find.text('Other').first, 'Damaged');
     await review(tester);
     expect(find.text('-3 PCS  Lux soap'), findsOneWidget);

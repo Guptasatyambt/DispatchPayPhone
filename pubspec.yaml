@@ -80,10 +80,32 @@ dev_dependencies:
   drift_dev: ">=2.34.0 <2.34.6" # see the drift cap above
   integration_test:
     sdk: flutter
+  flutter_native_splash: ^2.4.7
+  
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/app_logo.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/app_logo.png"
 
+# Splash logos are sized copies of assets/images/splashScreen.png: the wide
+# wordmark trimmed to about 260 dp (read as 4x), and for Android 12+ padded
+# into a square so the circular mask does not cut its ends.
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/images/splash_logo.png
+
+  android: true
+  ios: true
+
+  android_12:
+    color: "#FFFFFF"
+    image: assets/images/splash_android12.png
 # The following section is specific to Flutter packages.
 flutter:
 
@@ -92,6 +114,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   generate: true
+
+  assets:
+    - assets/images/app_logo.png
+    - assets/images/logo_wordmark.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

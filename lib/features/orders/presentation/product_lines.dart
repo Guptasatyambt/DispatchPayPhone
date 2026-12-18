@@ -10,6 +10,8 @@ import '../../../core/api/generated/models/product_detail.dart';
 import '../../../core/format/money.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/data/master_data_repository.dart';
 import '../data/order_repository.dart';
@@ -144,13 +146,14 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
+    borderRadius: BorderRadius.circular(12),
     child: InputDecorator(
       decoration: InputDecoration(
         labelText: label,
         errorText: error,
-        suffixIcon: onClear == null
-            ? const Icon(Icons.calendar_today_outlined, size: 18)
-            : IconButton(icon: const Icon(Icons.clear, size: 18), onPressed: onClear),
+        enabled: onTap != null,
+        prefixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
+        suffixIcon: onClear == null ? null : IconButton(icon: const Icon(Icons.clear, size: 18), onPressed: onClear),
       ),
       child: Text(value),
     ),
@@ -196,8 +199,13 @@ class ProductLineCard extends ConsumerWidget {
     final decimalInput = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
     const keyboard = TextInputType.numberWithOptions(decimal: true);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
         child: Column(
@@ -205,13 +213,17 @@ class ProductLineCard extends ConsumerWidget {
           children: [
             Row(
               children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 8, right: 10),
+                  child: AccentBadge(icon: Icons.inventory_2_outlined, accent: BrandAccent.blue, size: 36),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 8),
-                      Text(line.productName, style: Theme.of(context).textTheme.titleMedium),
-                      Text(line.sku, style: Theme.of(context).textTheme.bodySmall),
+                      Text(line.productName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(line.sku, style: theme.textTheme.bodySmall),
                     ],
                   ),
                 ),
@@ -351,7 +363,7 @@ class LinesEstimate extends ConsumerWidget {
             );
       if (lineTotal == null) {
         return Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: 16),
           child: Text(l10n.orderEstimateUnknown, style: Theme.of(context).textTheme.bodySmall),
         );
       }
@@ -360,14 +372,6 @@ class LinesEstimate extends ConsumerWidget {
     for (final charge in charges) {
       total += charge.amountFor(goods) ?? 0;
     }
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Expanded(child: Text(l10n.orderEstimate, style: Theme.of(context).textTheme.titleMedium)),
-          MoneyText(total, style: Theme.of(context).textTheme.titleMedium),
-        ],
-      ),
-    );
+    return FormTotal(label: l10n.orderEstimate, value: MoneyText(total));
   }
 }

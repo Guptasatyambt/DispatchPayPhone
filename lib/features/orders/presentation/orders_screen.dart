@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/order_summary.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
@@ -12,6 +16,7 @@ import '../data/order_repository.dart';
 import 'order_detail_screen.dart';
 import 'order_editor_screen.dart';
 import 'order_texts.dart';
+import 'sales_summary.dart';
 
 /// Sales orders, newest first, with a search by order number and a filter
 /// by status. A worker sees the orders of their godowns only.
@@ -31,6 +36,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   /// Bumped when coming back from an order, so the list loads again.
   int _generation = 0;
+
+  /// Keeps the search field (and its keyboard) while the list reloads.
+  final _searchKey = GlobalKey();
 
   List<String>? get _statuses => switch (_filter) {
     _Filter.open => const [OrderStatus.confirmed, OrderStatus.partiallyDispatched],
@@ -67,46 +75,52 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final repository = ref.read(orderRepositoryProvider);
     final statuses = _statuses;
     final query = _query;
-    return Scaffold(
-      body: Column(
-        children: [
-          SearchBox(hint: l10n.ordersSearchHint, onChanged: (q) => setState(() => _query = q)),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
+    return DesignScaffold(
+      body: PagedListView<OrderSummary>(
+        key: ValueKey((statuses, query, _generation)),
+        loader: (next) => repository.orders(next, statuses: statuses, query: query),
+        emptyMessage: l10n.ordersEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.orders.label(l10n),
+          subtitle: l10n.ordersListSubtitle,
+          summary: salesSummaryCards(context, ref, SalesCards.orders),
+          search: DesignSearchField(
+            key: _searchKey,
+            hint: l10n.ordersSearchHint,
+            initial: query,
+            onChanged: (q) => setState(() => _query = q),
+          ),
+          filters: FilterBar(
+            pills: FilterPills<_Filter>(
+              options: [
                 for (final filter in _Filter.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(_label(l10n, filter)),
-                      selected: _filter == filter,
-                      onSelected: (_) => setState(() => _filter = filter),
-                    ),
-                  ),
+                  (value: filter, label: _label(l10n, filter), accent: _accent(filter), icon: null),
               ],
+              selected: _filter,
+              onSelected: (f) => setState(() => _filter = f),
             ),
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<OrderSummary>(
-              key: ValueKey((statuses, query, _generation)),
-              loader: (next) => repository.orders(next, statuses: statuses, query: query),
-              emptyMessage: l10n.ordersEmpty,
-              itemBuilder: (context, order) => OrderTile(order: order, onTap: () => _open(order.id!)),
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, order) => OrderTile(order: order, onTap: () => _open(order.id!)),
       ),
       floatingActionButton: holds(ref, 'ORDER_CREATE')
           ? FloatingActionButton.extended(onPressed: _create, icon: const Icon(Icons.add), label: Text(l10n.orderNew))
           : null,
     );
   }
+
+  BrandAccent _accent(_Filter filter) => switch (filter) {
+    _Filter.open => BrandAccent.purple,
+    _Filter.draft => BrandAccent.orange,
+    _Filter.fulfilled => BrandAccent.blue,
+    _Filter.cancelled => BrandAccent.red,
+    _Filter.all => BrandAccent.navy,
+  };
 }
 
-/// One order in the list: number, customer, godown, dates, total and status.
+/// One order in the list: customer, number, godown, date, total and status.
 class OrderTile extends StatelessWidget {
   const OrderTile({super.key, required this.order, this.onTap});
 
@@ -120,25 +134,27 @@ class OrderTile extends StatelessWidget {
     final requested = LocalDate.tryParse(order.requestedDate);
     final total = order.total;
     final status = order.status?.json;
-    return ListTile(
-      onTap: onTap,
-      title: Text(order.customer?.name ?? ''),
-      subtitle: PendingSyncSubtitle(
-        recordId: order.id,
-        text: [
-          orderTitle(l10n, order.number),
-          ?order.godownName,
-          if (requested != null) requested.format(locale),
-        ].join(' · '),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
+    final (accent, icon) = orderStyle(status);
+    return DashboardRow(
+      icon: icon,
+      accent: accent,
+      title: order.customer?.name ?? '',
+      subtitle: [
+        orderTitle(l10n, order.number),
+        ?order.godownName,
+        if (requested != null) requested.format(locale),
+      ].join(' · '),
+      badge: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          if (total != null) MoneyText(total, style: Theme.of(context).textTheme.titleSmall),
           StatusChip(label: orderStatusLabel(l10n, status), tone: orderStatusTone(status)),
+          PendingSyncChip(recordId: order.id),
         ],
       ),
+      trailing: total == null ? null : RowAmount(total),
+      onTap: onTap,
     );
   }
 }

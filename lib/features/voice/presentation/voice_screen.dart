@@ -15,6 +15,9 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/presentation/audit_texts.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
@@ -146,51 +149,75 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final recent = ref.watch(voiceHistoryProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    return Scaffold(
-      appBar: widget.embedded ? null : AppBar(title: Text(l10n.featureVoiceCommands)),
+    return DesignScaffold(
+      title: widget.embedded ? null : l10n.featureVoiceCommands,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        padding: designListPadding,
         children: [
-          InfoBanner(text: l10n.voiceHelp),
-          const SizedBox(height: 16),
-          SegmentedButton<String>(
-            segments: [
-              ButtonSegment(value: VoiceLocale.hindi, label: Text(l10n.voiceHindi)),
-              ButtonSegment(value: VoiceLocale.english, label: Text(l10n.voiceEnglish)),
+          ListPageHeader(
+            title: widget.embedded ? l10n.featureVoiceCommands : null,
+            showPeriod: false,
+            summary: [
+              if (recent.isNotEmpty)
+                CountCard(
+                  accent: BrandAccent.purple,
+                  icon: Icons.record_voice_over_outlined,
+                  title: l10n.voiceCardOnPhone,
+                  count: recent.length,
+                ),
             ],
-            selected: {_localeOr(context)},
-            onSelectionChanged: _busy ? null : (s) => setState(() => _locale = s.first),
           ),
-          const SizedBox(height: 16),
-          SpeechPanel(locale: _localeOr(context), enabled: !_busy, onText: _heard),
-          TextField(
-            controller: _text,
-            enabled: !_busy,
-            minLines: 3,
-            maxLines: 6,
-            maxLength: 1000,
-            textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(
-              labelText: l10n.voiceTranscript,
-              hintText: l10n.voiceTranscriptHint,
-              border: const OutlineInputBorder(),
+          const SizedBox(height: 12),
+          InfoBanner(text: l10n.voiceHelp, inset: false),
+          FormSection(
+            title: l10n.voiceSayTitle,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (value, label, accent) in [
+                  (VoiceLocale.hindi, l10n.voiceHindi, BrandAccent.orange),
+                  (VoiceLocale.english, l10n.voiceEnglish, BrandAccent.blue),
+                ])
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 6),
+                    child: AccentFilterPill(
+                      label: label,
+                      accent: accent,
+                      selected: _localeOr(context) == value,
+                      onTap: () {
+                        if (!_busy) setState(() => _locale = value);
+                      },
+                    ),
+                  ),
+              ],
             ),
+            children: [
+              SpeechPanel(locale: _localeOr(context), enabled: !_busy, onText: _heard),
+              TextField(
+                controller: _text,
+                enabled: !_busy,
+                minLines: 3,
+                maxLines: 6,
+                maxLength: 1000,
+                textInputAction: TextInputAction.newline,
+                decoration: InputDecoration(labelText: l10n.voiceTranscript, hintText: l10n.voiceTranscriptHint),
+              ),
+              if (_error != null) FormErrorBanner(_error!, top: 0),
+              BusyButton(busy: _busy, onPressed: _send, label: l10n.voiceSend),
+            ],
           ),
-          if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-          const SizedBox(height: 8),
-          BusyButton(busy: _busy, onPressed: _send, label: l10n.voiceSend),
           if (recent.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            SectionHeader(l10n.voiceRecent),
+            const SizedBox(height: 20),
+            DashboardSectionTitle(l10n.voiceRecent),
+            const SizedBox(height: 8),
             for (final r in recent)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.record_voice_over_outlined),
-                title: Text(r.transcript, maxLines: 2, overflow: TextOverflow.ellipsis),
-                subtitle: Text(LocalDate.fromDateTime(r.createdAt.toLocal()).format(locale)),
+              DashboardRow(
+                icon: Icons.record_voice_over_outlined,
+                accent: BrandAccent.purple,
+                title: r.transcript,
+                subtitle: LocalDate.fromDateTime(r.createdAt.toLocal()).format(locale),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => pushPage<void>(context, VoiceCommandScreen(commandId: r.id)),
               ),
@@ -482,15 +509,12 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
           ? (_loadError == null ? const LoadingView() : ErrorView(error: _loadError!, onRetry: _checkAgain))
           : RefreshIndicator(
               onRefresh: _load,
-              child: ListView(padding: const EdgeInsets.only(bottom: 24), children: _body(view)),
+              child: ListView(padding: designPagePadding, children: _body(view)),
             ),
       bottomNavigationBar: actions.isEmpty
           ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: Wrap(alignment: WrapAlignment.end, spacing: 8, children: actions),
-              ),
+          : FormSubmitBar(
+              child: Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: actions),
             ),
     );
   }
@@ -504,44 +528,50 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     final intent = proposal?.intent ?? view.intent;
     final expires = view.expiresAt;
     return [
-      ListTile(
-        title: Text(intentLabel(l10n, intent), style: theme.textTheme.titleLarge),
-        trailing: StatusChip(label: state, tone: tone),
+      HeroCard(
+        accent: toneAccent(tone),
+        icon: Icons.record_voice_over_outlined,
+        title: intentLabel(l10n, intent),
+        status: StatusChip(label: state, tone: tone),
+        footer: view.transcript == null && status != VoiceStatus.received
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (view.transcript != null)
+                    Text(
+                      '“${view.transcript}”',
+                      style: theme.textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
+                    ),
+                  if (status == VoiceStatus.received) ...[
+                    const SizedBox(height: 10),
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 8),
+                    Text(l10n.voiceReading),
+                  ],
+                ],
+              ),
       ),
-      if (view.transcript != null)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text('“${view.transcript}”', style: theme.textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic)),
-        ),
-      if (_loadError != null)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(errorText(l10n, _loadError!), style: TextStyle(color: theme.colorScheme.error)),
-        ),
+      if (_loadError != null) FormErrorBanner(errorText(l10n, _loadError!), top: 12),
+      const SizedBox(height: 12),
       ...switch (status) {
         VoiceStatus.received => [
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: LinearProgressIndicator()),
-          Padding(padding: const EdgeInsets.all(16), child: Text(l10n.voiceReading)),
-          if (_pollingDone)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: OutlinedButton(onPressed: _checkAgain, child: Text(l10n.voiceCheckAgain)),
-            ),
+          if (_pollingDone) OutlinedButton(onPressed: _checkAgain, child: Text(l10n.voiceCheckAgain)),
         ],
         VoiceStatus.needsClarification || VoiceStatus.readyToConfirm => [
           if (proposal != null) ..._proposal(view),
           if (expires != null && !VoiceStatus.isFinal(status))
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
               child: Text(
                 l10n.voiceExpires(TimeOfDay.fromDateTime(expires.toLocal()).format(context)),
-                style: theme.textTheme.bodySmall,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
         ],
         VoiceStatus.executed => _executed(view),
         VoiceStatus.answered => _answered(view),
-        VoiceStatus.cancelled => [InfoBanner(text: l10n.voiceCancelledNote)],
+        VoiceStatus.cancelled => [InfoBanner(text: l10n.voiceCancelledNote, inset: false)],
         _ => _ended(view),
       },
     ];
@@ -554,17 +584,42 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     final slots = proposal.slots ?? const <String, Slot>{};
     final open = proposal.openItems ?? const <OpenItem>[];
     return [
-      for (final e in slots.entries) DetailRow(slotLabel(e.key), Text(e.value.label ?? e.value.value ?? '')),
-      Card(
-        margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-        color: theme.colorScheme.secondaryContainer,
-        child: ListTile(
-          leading: const Icon(Icons.info_outline),
-          title: Text(effectText(l10n, proposal.intent ?? view.intent)),
-          subtitle: Text(open.isEmpty ? l10n.voiceNothingYet : l10n.voiceAnswerFirst),
+      if (slots.isNotEmpty)
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            for (final e in slots.entries) DetailRow(slotLabel(e.key), Text(e.value.label ?? e.value.value ?? '')),
+          ],
+        ),
+      const SizedBox(height: 12),
+      SurfacePanel(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AccentBadge(icon: Icons.info_outline, accent: BrandAccent.blue, size: 36),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(effectText(l10n, proposal.intent ?? view.intent), style: theme.textTheme.bodyLarge),
+                  const SizedBox(height: 2),
+                  Text(
+                    open.isEmpty ? l10n.voiceNothingYet : l10n.voiceAnswerFirst,
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-      if (open.isNotEmpty) ...[SectionHeader(l10n.voiceOpenItems), for (final item in open) _openItem(item)],
+      if (open.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        DashboardSectionTitle(l10n.voiceOpenItems),
+        const SizedBox(height: 8),
+        for (final item in open) _openItem(item),
+      ],
     ];
   }
 
@@ -584,65 +639,64 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     };
     final added = _added[field];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(slotLabel(field), style: theme.textTheme.titleSmall),
-          Text(
-            [if (item.mention != null) l10n.voiceHeard(item.mention!), if (reason.isNotEmpty) reason].join(' · '),
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 6),
-          if (added != null)
-            Card(
-              margin: EdgeInsets.zero,
-              color: theme.colorScheme.secondaryContainer,
-              child: ListTile(leading: const Icon(Icons.check_circle_outline), title: Text(l10n.voiceAdded(added))),
-            )
-          else if (missing != null && notFound) ...[
-            if (candidates.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(l10n.voiceNoMatch)),
-            if (canAdd)
-              FilledButton.tonalIcon(
-                onPressed: _busy ? null : () => _add(item, missing),
-                icon: Icon(missing == _Missing.customer ? Icons.person_add_alt : Icons.add_box_outlined),
-                label: Text(missing == _Missing.customer ? l10n.voiceAddCustomer : l10n.voiceAddProduct),
-              )
-            else
-              Text(l10n.voiceAskToAdd, style: theme.textTheme.bodySmall),
-          ] else if (item.kind == OpenItemKind.pick && candidates.isEmpty)
-            Text(l10n.voiceNoMatch)
-          else
-            switch (item.kind) {
-              OpenItemKind.pick => Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final c in item.candidates ?? const <Candidate>[])
-                    ChoiceChip(
-                      label: Text(c.label ?? c.id ?? ''),
-                      selected: _picks[field] == c.id,
-                      onSelected: _busy || c.id == null ? null : (_) => setState(() => _picks[field] = c.id!),
-                    ),
-                ],
-              ),
-              OpenItemKind.value when _isDate(field) => _dateValue(field),
-              OpenItemKind.value => TextField(
-                controller: _values.putIfAbsent(field, TextEditingController.new),
-                enabled: !_busy,
-                decoration: InputDecoration(labelText: slotLabel(field)),
-              ),
-              _ => _restate(field),
-            },
-          // The right one may be missing from several matches: offer to add it too.
-          if (added == null && !notFound && canAdd && item.kind == OpenItemKind.pick && missing != null)
-            TextButton.icon(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
-              onPressed: _busy ? null : () => _add(item, missing),
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(missing == _Missing.customer ? l10n.voiceNotInListCustomer : l10n.voiceNotInListProduct),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SurfacePanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(slotLabel(field), style: theme.textTheme.titleSmall),
+            Text(
+              [if (item.mention != null) l10n.voiceHeard(item.mention!), if (reason.isNotEmpty) reason].join(' · '),
+              style: theme.textTheme.bodySmall,
             ),
-        ],
+            const SizedBox(height: 6),
+            if (added != null)
+              DashboardRow(icon: Icons.check_circle_outline, accent: BrandAccent.green, title: l10n.voiceAdded(added))
+            else if (missing != null && notFound) ...[
+              if (candidates.isEmpty)
+                Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(l10n.voiceNoMatch)),
+              if (canAdd)
+                FilledButton.tonalIcon(
+                  onPressed: _busy ? null : () => _add(item, missing),
+                  icon: Icon(missing == _Missing.customer ? Icons.person_add_alt : Icons.add_box_outlined),
+                  label: Text(missing == _Missing.customer ? l10n.voiceAddCustomer : l10n.voiceAddProduct),
+                )
+              else
+                Text(l10n.voiceAskToAdd, style: theme.textTheme.bodySmall),
+            ] else if (item.kind == OpenItemKind.pick && candidates.isEmpty)
+              Text(l10n.voiceNoMatch)
+            else
+              switch (item.kind) {
+                OpenItemKind.pick => Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final c in item.candidates ?? const <Candidate>[])
+                      ChoiceChip(
+                        label: Text(c.label ?? c.id ?? ''),
+                        selected: _picks[field] == c.id,
+                        onSelected: _busy || c.id == null ? null : (_) => setState(() => _picks[field] = c.id!),
+                      ),
+                  ],
+                ),
+                OpenItemKind.value when _isDate(field) => _dateValue(field),
+                OpenItemKind.value => TextField(
+                  controller: _values.putIfAbsent(field, TextEditingController.new),
+                  enabled: !_busy,
+                  decoration: InputDecoration(labelText: slotLabel(field)),
+                ),
+                _ => _restate(field),
+              },
+            // The right one may be missing from several matches: offer to add it too.
+            if (added == null && !notFound && canAdd && item.kind == OpenItemKind.pick && missing != null)
+              TextButton.icon(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                onPressed: _busy ? null : () => _add(item, missing),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(missing == _Missing.customer ? l10n.voiceNotInListCustomer : l10n.voiceNotInListProduct),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -720,15 +774,19 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     final result = view.result;
     final page = _resultPage(result?.type, result?.id);
     return [
-      InfoBanner(text: l10n.voiceDone),
-      if (result != null)
-        ListTile(
-          leading: const Icon(Icons.check_circle_outline),
-          title: Text(resourceLabel(l10n, result.type)),
-          subtitle: Text(l10n.voiceCreated),
+      InfoBanner(text: l10n.voiceDone, inset: false),
+      if (result != null) ...[
+        const SizedBox(height: 12),
+        DashboardRow(
+          icon: Icons.check_circle_outline,
+          accent: BrandAccent.green,
+          solidBadge: true,
+          title: resourceLabel(l10n, result.type),
+          subtitle: l10n.voiceCreated,
           trailing: page == null ? null : const Icon(Icons.chevron_right),
           onTap: page == null ? null : () => pushPage<void>(context, page),
         ),
+      ],
     ];
   }
 
@@ -749,24 +807,29 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     final theme = Theme.of(context);
     if (view.answerError != null) {
       final text = view.answerError == ErrorCodes.accessDenied ? l10n.errorAccessDenied : l10n.voiceNoAnswer;
-      return [InfoBanner(text: text)];
+      return [InfoBanner(text: text, inset: false)];
     }
     final answer = view.answer;
     return [
-      SectionHeader(l10n.voiceAnswerTitle),
-      if (answer is Map)
-        for (final e in answer.entries) DetailRow(fieldLabel('${e.key}'), Text(valueText(e.value, l10n.auditNoValue)))
-      else if (answer is List)
-        for (final a in answer)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-            child: Text(valueText(a, l10n.auditNoValue)),
-          )
-      else
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(valueText(answer, l10n.auditNoValue), style: theme.textTheme.titleMedium),
-        ),
+      DetailSection(
+        title: l10n.voiceAnswerTitle,
+        children: [
+          if (answer is Map)
+            for (final e in answer.entries)
+              DetailRow(fieldLabel('${e.key}'), Text(valueText(e.value, l10n.auditNoValue)))
+          else if (answer is List)
+            for (final a in answer)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: Text(valueText(a, l10n.auditNoValue)),
+              )
+          else
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(valueText(answer, l10n.auditNoValue), style: theme.textTheme.titleMedium),
+            ),
+        ],
+      ),
     ];
   }
 
@@ -780,9 +843,9 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
       _ => l10n.voiceFailed,
     };
     return [
-      InfoBanner(text: message),
+      InfoBanner(text: message, inset: false),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        padding: const EdgeInsets.only(top: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

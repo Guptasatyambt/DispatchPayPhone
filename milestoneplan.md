@@ -1,8 +1,8 @@
-# DispatchPay app: plan for the remaining milestones (11–22)
+# DispatchPay app: plan for the remaining milestones (11–23)
 
 How to finish phase 1, milestone by milestone. Sizes and status are in [milestonechart.md](milestonechart.md); the backend contract is the [live API](https://dispatchpay.onrender.com/swagger-ui/index.html?urls.primaryName=All+modules+%28M01%E2%80%93M11%29).
 
-Written 13 Dec 2026, for one developer starting Monday 14 Dec. Milestones 17–22 added on 17 Dec 2026 from pages 91–105 of the API reference (`project.pdf`); they come before hardening (16).
+Written 13 Dec 2026, for one developer starting Monday 14 Dec. Milestones 17–22 added on 17 Dec 2026 from pages 91–105 of the API reference (`project.pdf`); they come before hardening (16). Milestone 23 (redesign every screen) added on 18 Dec 2026, also before 16.
 
 ## Schedule
 
@@ -23,7 +23,8 @@ Phase 2, from 17 Dec 2026:
 | 2–3 | 19 Notifications, 20 Reports and exports |
 | 3–4 | 21 SMS reminders |
 | 5–8 | 22 Offline sync |
-| 9 | 16 Hardening, release candidate |
+| 9–12 | 23 Redesign every screen in the Payments design language |
+| 13 | 16 Hardening, release candidate |
 
 Holidays and backend fixes are not in these dates; add them as they come. With two developers, one takes 12–13 and the other 14–15 after week 1, and phase 1 ends around 1 Feb.
 
@@ -183,6 +184,100 @@ Scope: everything the backend allows, so all 8 command types (order draft create
 
 **Test:** queue replay, dependency failure, scope change, interrupted snapshot; airplane-mode run on a phone.
 
+## 23. Redesign every screen in the Payments design language (3–4 wk)
+
+Added 18 Dec 2026. Payments (`lib/features/payments/presentation/payments_screen.dart`) is the reference. Every other screen gets the same look: a header, summary cards, filter pills, card rows and a top card on detail pages. Done before hardening (16).
+
+**Rules for every screen**
+
+- Every list screen keeps its search, as a restyled search field in the header block under the cards.
+- Every list screen gets summary cards in a `TwoColumnGrid`, as Payments does. Cards show only real figures from the backend, never placeholders. A card is shown only to a member allowed to read the figure (`showFigure`, as in `_Summary`). A card whose figure the backend doesn't send yet stays hidden until it does (list below).
+- Keep behaviour exactly as it is: pagination keys and the `_generation` refresh, permission checks (`holds`), FABs, `PendingSyncSubtitle`, and offline cache reads.
+- Colours come only from `BrandAccent` and `colorScheme`, so dark mode works. Any new text goes into both `app_en.arb` and `app_hi.arb`.
+
+**Step 1: shared kit (`lib/core/ui/design.dart`), 2–3 days**
+
+1. Move the Payments-only widgets into the shared kit: `_SourcePill` becomes `AccentFilterPill`, `_SettlementChip` becomes `FilterMenuChip<T>`, `_Panel` becomes `SurfacePanel`, `_Hero` becomes `HeroCard`, and `_FactGrid` becomes `FactGrid`/`FactTile`.
+2. New widgets: `FilterBar` (pills that scroll sideways, with a menu chip aligned right), `DesignSearchField` (a rounded, filled `SearchBox` the same height as the pills), and `DesignScaffold` (a tab root gets a `DashboardHeader`; a pushed page gets an `AppBar`).
+3. A `ListSummary` builder: the cards for one screen, filtered by permission and by whether the figure exists, laid out with `TwoColumnGrid`.
+4. `theme.dart`: input fields, `ChoiceChip`, `FilledButton`/`OutlinedButton` and `Card` defaults to match. This restyles every form at once.
+5. Rewrite `payments_screen.dart` to use the kit; it must look exactly as before.
+
+**Progress (18 Dec 2026):** step 1 done (`design.dart`, theme, Payments on the kit). Set a done for lists and detail pages: cash receipts, cheques, bank credits, claims, allocations and advances. Their cards use the unmatched report (`REPORT_READ`, as of today): cash / cheques / bank money not applied, credits without a customer, open claims, unapplied money. Still in set a: the forms (cash, cheque, claim editors; cheque clear; bank assign; statement import; bank accounts; apply money) have the new theme only, not yet `SurfacePanel` sections.
+
+**Progress (19 Dec 2026):** set b done for lists and detail pages: orders, dispatches, returns, invoices, credit notes and adjustments, and the customer statement. Cards: orders (count with trend, sales value, to confirm), dispatches (dispatched, pending), returns (returns, to inspect), invoices (outstanding, overdue, due soon, needs prices), statement (opening, billed, paid and credited, closing). The searches on orders, dispatches and invoices are kept (`DesignSearchField` under a `GlobalKey`, so typing survives the list reload). List amounts are whole rupees, as on Payments. Credit notes have no cards until B4. The sales forms (order and dispatch editors and quantities, inspect, issue / price / link invoice, credit editor, reprice) have the new theme only.
+
+**Progress (19 Dec 2026, forms):** every form in sets a and b now uses the form kit in `design.dart`. `FormPage` keeps the main button pinned above the keyboard. `FormSection` puts fields in titled white panels. `FormErrorBanner` and `FormTotal` (the navy total) round it out, with `FormLine` for read-only lines and `FileChooser` for uploads. Picker and date fields look like text fields. A `NoteField` is shared. The forms are: cash, cheque, cheque clear, claim, bank assign, statement import, bank accounts, apply money, allocate by hand, order editor and quantities, dispatch editor and quantities, inspect, issue / price / link invoice, credit editor and reprice. Sets c–e are next.
+
+**Progress (19 Dec 2026, set c):** master data and stock are done: lists, detail pages and forms. Cards: customers (customers owing and total outstanding, from `/v1/reports/summary`, `REPORT_READ`), products (in stock, out of stock), stock (in stock, out of stock, godowns) and godowns (godowns, in stock). The stock cards come from `dashboard/home` `inventory` and need `STOCK_READ`. Customer and product totals wait for B12. Searches are kept on customers and products. The pickers use the new rows. Stock has shortcut tiles: history, receive, opening, adjust. The godown filter is a menu chip. Movements use type pills. The customer page has a top card and shortcut tiles: statement, invoices, payments, claims, advances. The product page has a top card with price and status. A save error now shows in the pinned bar above the button, on every form, so it is seen where the tap was. Sets d–e are next.
+
+**Progress (19 Dec 2026, set d):** team and admin are done. Workers has cards for the worker total (`totalElements`) and invites waiting, with card rows. Its detail page has a top card. Permissions and godown scope are panel forms. The invite share page has a top card. Reminders has cards for rules on and total rules, plus shortcut tiles for new rule, quiet hours and deliveries. Deliveries uses status pills and has a detail page with a top card. The rule form uses panels. Imports has a card for imports started on this phone. New import uses type rows and a file chooser. The import detail page has a top card with progress, row count cards and an errors-only pill. Reports uses report pills and an as-of pill. The summary shows as cards; aging and unmatched money show as card rows. Exports has a card for exports started on this phone and a "New export" panel; the export detail page has a top card. Activity history has a card for changes found (`totalElements`), record-type pills and card rows. Notifications has an unread card, all/unread pills and card rows. The deliveries and notifications feeds are cursor lists without totals, so they have no total cards (B8/B12). Set e is next.
+
+**Progress (19 Dec 2026, set e):** entry and utility screens are done, so every screen now uses the new design.
+- **Business list:** cards for businesses and businesses owned (from `/v1/me` memberships) and card rows. The current business has a green tick. A suspended membership shows its note in red and cannot be opened. Join and create are pinned in the bottom bar.
+- **Create business, join and mobile number:** panel forms with the button pinned above the keyboard.
+- **Sign-in:** each step sits on a white panel under the wordmark. The session-expired note is on a blue wash.
+- **Sync:** a top card for online/offline and the last sync. Cards for actions waiting and actions that need a look (counts kept on the phone). Download-again and sync-now sit side by side. Queued actions are card rows with the reason they were refused.
+- **Speech models:** card rows with a radio and a delete button.
+- **Voice:** a card for commands sent from this phone, a "Say or type" panel with Hindi/English pills, and recent commands as card rows. A command page has a top card holding the words heard and a details panel. Each open question is on its own panel. Actions are pinned in the bottom bar.
+
+`AuditTimeline` lost its `inset` setting, now that every page has the page margin. What is left for milestone 23 is a check on a phone, in light and dark mode.
+
+**Step 2: screens, one set per PR.** For each list screen: header, cards, search, `FilterBar`, and a `XxxRow` on `DashboardRow` in place of the `ListTile` tile. Each entity gets an accent and icon style function (as `paymentSourceStyle`). Lists ordered by date are grouped by day. For each detail screen: `HeroCard`, `FactGrid` for the status facts, then `DashboardSectionTitle` with a `SurfacePanel` of `DetailRow`s, then the actions (outlined first, filled last). Forms group their fields into `SurfacePanel` sections.
+
+| Set | Screens | Days |
+|---|---|---|
+| a. Money | cash receipts, cheques, bank (+ credits, statement imports), claims (+ detail, editor), allocations, apply money | 3–4 |
+| b. Sales | orders (+ detail, editor, quantities), dispatches (+ detail, editor, quantities, inspect), returns (+ detail), invoices (+ detail, issue, price, link), credit notes (+ detail, editor, reprice), customer statement | 5–6 |
+| c. Master data and stock | customers (+ detail, form), products (+ detail, form), godowns, conversions, stock balances, movements, stock documents | 3–4 |
+| d. Team and admin | workers (+ detail, permissions, godown scope, invite share), reminders (+ rule form, deliveries), imports (+ new, detail), reports, exports, audit, notifications | 3–4 |
+| e. Entry and utility | sign-in, business list/create/join, mobile profile, sync status, speech models, voice | 2 |
+
+**Cards per list screen and where each figure comes from**
+
+Available now:
+
+| Screen | Cards | Source |
+|---|---|---|
+| Orders | Orders in period (count, value, trend); To confirm | `/v1/dashboard/sales` `orders`; `/v1/dashboard/home` `queues.ordersToConfirm` |
+| Dispatches | Dispatched in period (trend); Pending | `dashboard/sales` `dispatched`; `queues.dispatchesPending` |
+| Returns | Returns in period (trend); To inspect | `dashboard/sales` `returns`; `queues.returnsToInspect` |
+| Invoices | Outstanding; Overdue (amount, count); Needs prices; Due soon | `dashboard/payments` `outstanding`; `queues.pricePending`, `queues.invoicesDue` |
+| Claims | Open claims (count, amount) | `/v1/reports/unmatched` `openClaims`, `openClaimsTotal` |
+| Bank credits | Unassigned credits (count, amount) | `reports/unmatched` `unassignedBankCredits`, `unassignedTotal` |
+| Allocations | Unapplied money | `dashboard/payments` `unappliedTotal` |
+| Customers | Customers; Customers owing | `GET /v1/customers` `totalElements`; `/v1/reports/summary` `customersOwing` |
+| Products | Products; Out of stock | `GET /v1/products` `totalElements`; `dashboard/home` `inventory.outOfStock` |
+| Stock | In stock; Out of stock; Godowns | `dashboard/home` `inventory` |
+| Godowns | Godowns | `GET /v1/godowns` `totalElements` |
+| Workers | Workers | `GET /v1/iam/workers` `totalElements` |
+| Audit | Events in range | `GET /v1/audit-events` `totalElements` |
+| Reports | (already tiles; restyle only) | `reports/summary`, `aging`, `unmatched` |
+| Notifications | Unread | the bell's unread count |
+
+Needed from the backend (card hidden until it ships):
+
+| # | Screen | Cards | Ask |
+|---|---|---|---|
+| B1 | Cash receipts | Cash received in period (trend); Not yet deposited (count, amount) | Per-source split of `received` in `/v1/dashboard/payments` (`cash`, `cheque`, `bankCredit`, each `current`/`previous`), and `cashUndeposited {count, amount}` |
+| B2 | Cheques | Awaiting clearance (count, amount); Bounced in period; Due this week | `cheques {pending: {count, amount}, bounced: {count, amount}, dueSoon: {count, amount}}` in `dashboard/payments` |
+| B3 | Bank credits | Received by bank in period | The per-source split in B1 |
+| B4 | Credit notes | Pending approval (count, amount); Approved in period (amount) | `creditNotes {pending: {count, amount}, approved: {current, previous}}` in `dashboard/sales` or a new `dashboard/receivables` |
+| B5 | Allocations | Applied in period (amount, trend) | `allocated {current, previous}` in `dashboard/payments` |
+| B6 | Movements | Inward / outward in period (count of movements) | `GET /v1/dashboard/stock?days=` with `inward`, `outward`, `adjustments` as `{current, previous}` |
+| B7 | Workers | Pending invitations; Suspended | `invited` and `suspended` counts, or a `status` filter plus `totalElements` on `GET /v1/iam/workers` |
+| B8 | Reminders, deliveries | SMS sent / delivered / failed in period | `GET /v1/dashboard/reminders?days=` or counts on `GET /v1/notifications?channel=SMS` |
+| B9 | Imports | Recent imports; Rows failed | A list endpoint `GET /v1/imports` (only `/{id}` exists today) |
+| B10 | Exports | Recent exports | A list endpoint `GET /v1/exports` (only `/{id}` exists today) |
+| B11 | Customer detail | Outstanding; Overdue; Unapplied; Last payment | `GET /v1/customers/{id}/summary` (today only `statement.closingBalance` with a date range) |
+| B12 | Orders, dispatches, invoices (cursor lists) | Count of rows matching the current filter | Optional `totalElements` on cursor pages, so a card can follow the filter |
+
+Money in the new dashboard fields should follow the existing dashboard format (rupee strings, read through `dashboardPaise()`), or be documented if it is paise.
+
+**Test:** existing widget tests switch from `ListTile` and text finders to row widgets by type or key. Add a summary test for each list screen: cards hidden without the permission, and hidden when the figure is missing. `flutter analyze`, `flutter test`, `dart run tool/check_l10n.dart`; check on a phone in light and dark, in English and Hindi (long labels must not overflow pills or rows), as owner and as a restricted worker.
+
+**Done when** no screen uses the old `ListTile` list style, every list screen has a header, cards, search and filters, and the available-now cards show live figures.
+
 ## Waiting on others
 
 | Need | From | Before |
@@ -192,3 +287,4 @@ Scope: everything the backend allows, so all 8 command types (order draft create
 | Release signing key | Owner | Milestone 16 |
 | `/.well-known/assetlinks.json` for the release key | Backend | Milestone 16 |
 | Hindi text review | Native speaker | Milestone 16 |
+| Dashboard figures B1–B12 for the redesigned cards (see milestone 23) | Backend | Milestone 23, set a |

@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/godown_view.dart';
 import '../../../core/api/idempotency.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../data/master_data_repository.dart';
 import 'common.dart';
+import 'master_summary.dart';
 
 const godownNameMaxLength = 120;
 
@@ -65,15 +70,29 @@ class _GodownsScreenState extends ConsumerState<GodownsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final canManage = holds(ref, 'GODOWN_MANAGE');
-    return Scaffold(
+    return DesignScaffold(
       body: PagedListView<GodownView>(
         key: _list,
         loader: ref.read(masterDataRepositoryProvider).godowns,
         emptyMessage: l10n.godownsEmpty,
-        itemBuilder: (context, godown) => ListTile(
-          leading: const Icon(Icons.warehouse_outlined),
-          title: Text(godown.name ?? ''),
-          trailing: canManage ? const Icon(Icons.edit_outlined) : null,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.godowns.label(l10n),
+          subtitle: l10n.godownsListSubtitle,
+          showPeriod: false,
+          summary: masterSummaryCards(context, ref, MasterCards.godowns),
+        ),
+        itemBuilder: (context, godown) => DashboardRow(
+          icon: Icons.warehouse,
+          accent: BrandAccent.blue,
+          title: godown.name ?? '',
+          trailing: canManage
+              ? Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Icon(Icons.edit_outlined, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                )
+              : null,
           onTap: canManage ? () => _rename(godown) : null,
         ),
       ),

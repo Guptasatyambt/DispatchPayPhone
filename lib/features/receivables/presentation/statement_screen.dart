@@ -7,6 +7,9 @@ import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../../payments/presentation/payments_screen.dart';
@@ -84,9 +87,12 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
       appBar: AppBar(title: Text(l10n.statementTitle)),
       body: Column(
         children: [
-          ListTile(title: Text(widget.customerName, style: Theme.of(context).textTheme.titleMedium)),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: DashboardHeader(title: widget.customerName, showPeriod: false),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Row(
               children: [
                 Expanded(
@@ -119,7 +125,6 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
               ],
             ),
           ),
-          const Divider(),
           Expanded(
             child: FutureBuilder<Statement>(
               future: _statement,
@@ -154,39 +159,81 @@ class _StatementBody extends StatelessWidget {
     final entries = statement.entries ?? const <StatementEntry>[];
     final bold = theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
-        if (statement.from != null) DetailRow(l10n.customerOpeningBalance, MoneyText(statement.openingBalance ?? 0)),
+        TwoColumnGrid(
+          children: [
+            if (statement.from != null)
+              _Figure(
+                accent: BrandAccent.navy,
+                icon: Icons.history,
+                title: l10n.customerOpeningBalance,
+                paise: statement.openingBalance ?? 0,
+              ),
+            _Figure(
+              accent: BrandAccent.blue,
+              icon: Icons.description,
+              title: l10n.statementCardBilled,
+              paise: statement.totalDebit ?? 0,
+            ),
+            _Figure(
+              accent: BrandAccent.green,
+              icon: Icons.arrow_downward,
+              title: l10n.statementCardCredited,
+              paise: statement.totalCredit ?? 0,
+            ),
+            _Figure(
+              accent: BrandAccent.purple,
+              icon: Icons.account_balance_wallet,
+              title: l10n.statementClosing,
+              paise: statement.closingBalance ?? 0,
+            ),
+          ],
+        ),
+        DashboardSectionTitle(l10n.statementTitle),
         if (entries.isEmpty)
-          Padding(padding: const EdgeInsets.all(16), child: Text(l10n.statementEmpty))
+          Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(l10n.statementEmpty))
         else
           for (final e in entries)
-            ListTile(
-              onTap: () => onOpen(e),
-              title: Text([statementTypeLabel(l10n, e.type), ?e.number].join(' · ')),
-              subtitle: Text(
-                [
-                  if (LocalDate.tryParse(e.date) case final date?) date.format(locale),
-                  l10n.statementBalance(Money.format(e.balance ?? 0, locale: money)),
-                ].join(' · '),
-              ),
+            DashboardRow(
+              icon: (e.credit ?? 0) > 0 ? Icons.arrow_downward : Icons.description,
+              accent: (e.credit ?? 0) > 0 ? BrandAccent.green : BrandAccent.blue,
+              title: [statementTypeLabel(l10n, e.type), ?e.number].join(' · '),
+              subtitle: [
+                if (LocalDate.tryParse(e.date) case final date?) date.format(locale),
+                l10n.statementBalance(Money.format(e.balance ?? 0, locale: money)),
+              ].join(' · '),
               trailing: (e.credit ?? 0) > 0
-                  ? MoneyText(-(e.credit ?? 0), style: TextStyle(color: theme.colorScheme.primary))
+                  ? MoneyText(-(e.credit ?? 0), style: TextStyle(color: BrandAccent.green.of(context)))
                   : MoneyText(e.debit ?? 0),
+              onTap: () => onOpen(e),
             ),
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Text(
-            l10n.statementTotals(
-              Money.format(statement.totalDebit ?? 0, locale: money),
-              Money.format(statement.totalCredit ?? 0, locale: money),
-            ),
-            style: theme.textTheme.bodySmall,
-          ),
+        const SizedBox(height: 8),
+        DetailPanel(
+          children: [DetailRow(l10n.statementClosing, MoneyText(statement.closingBalance ?? 0, style: bold))],
         ),
-        DetailRow(l10n.statementClosing, MoneyText(statement.closingBalance ?? 0, style: bold)),
       ],
     );
   }
+}
+
+/// A figure of the statement on a card.
+class _Figure extends StatelessWidget {
+  const _Figure({required this.accent, required this.icon, required this.title, required this.paise});
+
+  final BrandAccent accent;
+  final IconData icon;
+  final String title;
+  final int paise;
+
+  @override
+  Widget build(BuildContext context) => StatCard(
+    accent: accent,
+    icon: icon,
+    title: title,
+    value: AsyncValue.data(Money.format(paise, locale: Localizations.localeOf(context).languageCode)),
+    footer: StatFooter.none,
+    onTap: null,
+    onRetry: () {},
+  );
 }

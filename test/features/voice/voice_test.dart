@@ -135,7 +135,7 @@ Future<(AppHarness, FakeVoice)> openVoice(
 /// Types and sends a command, then lets the first check answer.
 Future<void> send(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
-  await tester.tap(find.text('Send'));
+  await _tapSend(tester);
   await tester.pumpAndSettle();
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
@@ -144,7 +144,7 @@ Future<void> send(WidgetTester tester, String text) async {
 void main() {
   testWidgets('a typed command becomes a proposal, is clarified, and confirmed once', (tester) async {
     final (h, voice) = await openVoice(tester);
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
     expect(find.text('Type what to do first.'), findsOneWidget);
 
@@ -226,9 +226,9 @@ void main() {
     h.container.read(routerProvider).go(AppFeature.voiceCommands.path);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Ramesh se paanch hazaar cash mile');
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
@@ -256,7 +256,7 @@ void main() {
   testWidgets('keeps checking with growing waits while the backend reads', (tester) async {
     final (h, _) = await openVoice(tester, voice: FakeVoice(readsUntilProposal: 3));
     await tester.enterText(find.byType(TextField), 'Sharma ji ko 10 carton');
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     // Not pumpAndSettle: that would run the clock past every check.
     final reading = find.text('Understanding what you said…');
     for (var i = 0; i < 20 && reading.evaluate().isEmpty; i++) {
@@ -303,6 +303,7 @@ void main() {
     await send(tester, 'Sharma ji ko 12 carton Lux bhejna');
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Recent'));
     expect(find.text('Recent'), findsOneWidget);
     await reveal(tester, find.text('Sharma ji ko 12 carton Lux bhejna'));
     await tester.tap(find.text('Sharma ji ko 12 carton Lux bhejna'));
@@ -466,4 +467,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Sharma ji'), findsOneWidget);
   });
+}
+
+/// Taps Send, scrolling it into view first.
+Future<void> _tapSend(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Send'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Send'));
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/idempotency.dart';
@@ -7,8 +6,12 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
+import '../../payments/presentation/claims_screen.dart';
+import '../../payments/presentation/payment_form.dart';
 import '../data/receivables_repository.dart';
 import 'invoices_screen.dart';
 import 'receivable_texts.dart';
@@ -113,17 +116,6 @@ class _CreditEditorScreenState extends ConsumerState<CreditEditorScreen> {
     });
   }
 
-  Future<void> _pickDate() async {
-    final start = _date ?? LocalDate.fromDateTime(DateTime.now());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(start.year, start.month, start.day),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(start.year + 1, 12, 31),
-    );
-    if (picked != null && mounted) setState(() => _date = LocalDate.fromDateTime(picked));
-  }
-
   /// The amount in paise, or null after marking what is missing.
   int? _validate(AppLocalizations l10n) {
     final amount = Money.tryParseRupees(_amount.text);
@@ -182,120 +174,86 @@ class _CreditEditorScreenState extends ConsumerState<CreditEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    const gap = SizedBox(height: 16);
-    Widget picker({
-      required String label,
-      required String text,
-      String? error,
-      VoidCallback? onTap,
-      Widget? trailing,
-    }) => InputDecorator(
-      decoration: InputDecoration(labelText: label, errorText: error, enabled: onTap != null),
-      child: InkWell(
-        onTap: _busy ? null : onTap,
-        child: Row(
+    final error = _error;
+    final returnLabel = widget.returnLabel;
+    return FormPage(
+      error: error,
+      title: _adjusting ? l10n.adjustmentNew : l10n.creditNoteNew,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.commonSave),
+      children: [
+        InfoBanner(inset: false, text: _adjusting ? l10n.adjustmentHelp : l10n.creditNoteHelp),
+        FormSection(
           children: [
-            Expanded(child: Text(text)),
-            ?trailing,
-            if (onTap != null) const Icon(Icons.arrow_drop_down),
+            if (returnLabel != null)
+              FormLine(
+                icon: Icons.assignment_return_outlined,
+                accent: BrandAccent.orange,
+                title: l10n.creditForReturn(returnLabel),
+              ),
+            PickerField(
+              label: l10n.orderCustomer,
+              text: _customerName ?? l10n.orderChooseCustomer,
+              error: _customerError,
+              onTap: _busy || _fixedCustomer ? null : _pickCustomer,
+            ),
+            PickerField(
+              label: l10n.creditInvoice,
+              text: _invoiceLabel ?? (_adjusting ? l10n.invoiceChoose : l10n.creditOnAccount),
+              error: _invoiceError,
+              onTap: _busy || _fixedInvoice ? null : _pickInvoice,
+              trailing: !_fixedInvoice && !_adjusting && _invoiceId != null
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      tooltip: l10n.creditOnAccount,
+                      onPressed: () => setState(() {
+                        _invoiceId = null;
+                        _invoiceLabel = null;
+                      }),
+                    )
+                  : null,
+            ),
           ],
         ),
-      ),
-    );
-
-    return Scaffold(
-      appBar: AppBar(title: Text(_adjusting ? l10n.adjustmentNew : l10n.creditNoteNew)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(_adjusting ? l10n.adjustmentHelp : l10n.creditNoteHelp, style: Theme.of(context).textTheme.bodySmall),
-          if (widget.returnLabel != null) ...[gap, Text(l10n.creditForReturn(widget.returnLabel!))],
-          gap,
-          picker(
-            label: l10n.orderCustomer,
-            text: _customerName ?? l10n.orderChooseCustomer,
-            error: _customerError,
-            onTap: _fixedCustomer ? null : _pickCustomer,
-          ),
-          gap,
-          picker(
-            label: l10n.creditInvoice,
-            text: _invoiceLabel ?? (_adjusting ? l10n.invoiceChoose : l10n.creditOnAccount),
-            error: _invoiceError,
-            onTap: _fixedInvoice ? null : _pickInvoice,
-            trailing: !_fixedInvoice && !_adjusting && _invoiceId != null
-                ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    tooltip: l10n.creditOnAccount,
-                    onPressed: () => setState(() {
-                      _invoiceId = null;
-                      _invoiceLabel = null;
+        FormSection(
+          children: [
+            DropdownButtonFormField<String>(
+              initialValue: _type,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: _adjusting ? l10n.creditType : l10n.stockReason,
+                errorText: _typeError,
+              ),
+              items: [
+                for (final t in _adjusting ? AdjustmentType.all : CreditNoteReason.all)
+                  DropdownMenuItem(
+                    value: t,
+                    child: Text(_adjusting ? adjustmentTypeLabel(l10n, t) : creditNoteReasonLabel(l10n, t)),
+                  ),
+              ],
+              onChanged: _busy
+                  ? null
+                  : (t) => setState(() {
+                      _type = t;
+                      _typeError = null;
                     }),
-                  )
-                : null,
-          ),
-          gap,
-          DropdownButtonFormField<String>(
-            initialValue: _type,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: _adjusting ? l10n.creditType : l10n.stockReason,
-              errorText: _typeError,
             ),
-            items: [
-              for (final t in _adjusting ? AdjustmentType.all : CreditNoteReason.all)
-                DropdownMenuItem(
-                  value: t,
-                  child: Text(_adjusting ? adjustmentTypeLabel(l10n, t) : creditNoteReasonLabel(l10n, t)),
-                ),
-            ],
-            onChanged: _busy
-                ? null
-                : (t) => setState(() {
-                    _type = t;
-                    _typeError = null;
-                  }),
-          ),
-          gap,
-          TextField(
-            controller: _amount,
-            enabled: !_busy,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(
-              labelText: l10n.orderChargeAmount,
-              prefixText: '₹ ', // l10n-ignore
-              errorText: _amountError,
+            MoneyField(controller: _amount, label: l10n.orderChargeAmount, error: _amountError, enabled: !_busy),
+            DateTile(
+              label: l10n.creditDate,
+              date: _date,
+              emptyText: l10n.creditToday,
+              enabled: !_busy,
+              onChanged: (d) => setState(() => _date = d),
             ),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.creditDate),
-            subtitle: Text(_date?.format(locale) ?? l10n.creditToday),
-            onTap: _busy ? null : _pickDate,
-            trailing: _date == null
-                ? const Icon(Icons.calendar_today_outlined)
-                : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => _date = null)),
-          ),
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(
-              labelText: _type == _typeNeedingNote
-                  ? (_adjusting ? l10n.adjustmentNoteNeeded : l10n.stockNoteNeeded)
-                  : l10n.stockNote,
-              errorText: _noteError,
+            NoteField(
+              controller: _note,
+              enabled: !_busy,
+              label: _type == _typeNeedingNote ? (_adjusting ? l10n.adjustmentNoteNeeded : l10n.stockNoteNeeded) : null,
+              error: _noteError,
             ),
-          ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.commonSave),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

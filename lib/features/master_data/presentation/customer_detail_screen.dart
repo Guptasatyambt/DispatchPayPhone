@@ -6,6 +6,9 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../allocations/presentation/allocations_screen.dart';
 import '../../audit/presentation/audit_timeline.dart';
@@ -99,100 +102,114 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     final credit = customer.credit;
     final opening = customer.openingBalance;
     final openingDate = LocalDate.tryParse(opening?.asOfDate);
+    final id = customer.id;
+    final name = customer.name ?? '';
+    final links = [
+      if (holds(ref, 'INVOICE_READ')) ...[
+        DashboardAction(
+          icon: Icons.receipt_long,
+          label: l10n.statementTitle,
+          accent: BrandAccent.navy,
+          onTap: () => pushPage<void>(context, StatementScreen(customerId: id!, customerName: name)),
+        ),
+        DashboardAction(
+          icon: Icons.request_quote,
+          label: l10n.featureInvoices,
+          accent: BrandAccent.blue,
+          onTap: () => pushPage<void>(context, InvoicesScreen(customerId: id, customerName: name)),
+        ),
+      ],
+      if (holds(ref, 'PAYMENT_READ')) ...[
+        DashboardAction(
+          icon: Icons.currency_rupee,
+          label: l10n.featurePayments,
+          accent: BrandAccent.green,
+          onTap: () => pushPage<void>(context, PaymentsScreen(customerId: id, customerName: name)),
+        ),
+        DashboardAction(
+          icon: Icons.fact_check,
+          label: l10n.featurePaymentClaims,
+          accent: BrandAccent.orange,
+          onTap: () => pushPage<void>(context, ClaimsScreen(customerId: id, customerName: name)),
+        ),
+        DashboardAction(
+          icon: Icons.savings,
+          label: l10n.advancesTitle,
+          accent: BrandAccent.purple,
+          onTap: () => pushPage<void>(context, AdvancesScreen(customerId: id, customerName: name)),
+        ),
+      ],
+    ];
     return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: designPagePadding,
       children: [
-        const SizedBox(height: 8),
-        DetailRow(l10n.customerUsername, Text('@${customer.username ?? ''}')), // l10n-ignore
-        if (customer.contactPerson != null) DetailRow(l10n.customerContactPerson, Text(customer.contactPerson!)),
-        if (customer.phone != null) DetailRow(l10n.customerPhone, Text(customer.phone!)),
-        if (customer.address != null) DetailRow(l10n.customerAddress, Text(customer.address!)),
-        if (holds(ref, 'INVOICE_READ')) ...[
-          SectionHeader(l10n.navSectionReceivables),
-          ListTile(
-            leading: const Icon(Icons.receipt_long_outlined),
-            title: Text(l10n.statementTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () =>
-                pushPage<void>(context, StatementScreen(customerId: customer.id!, customerName: customer.name ?? '')),
-          ),
-          ListTile(
-            leading: const Icon(Icons.request_quote_outlined),
-            title: Text(l10n.featureInvoices),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () =>
-                pushPage<void>(context, InvoicesScreen(customerId: customer.id, customerName: customer.name ?? '')),
-          ),
-        ],
-        if (holds(ref, 'PAYMENT_READ')) ...[
-          SectionHeader(l10n.navSectionPayments),
-          ListTile(
-            leading: const Icon(Icons.currency_rupee_outlined),
-            title: Text(l10n.featurePayments),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () =>
-                pushPage<void>(context, PaymentsScreen(customerId: customer.id, customerName: customer.name ?? '')),
-          ),
-          ListTile(
-            leading: const Icon(Icons.receipt_outlined),
-            title: Text(l10n.featurePaymentClaims),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () =>
-                pushPage<void>(context, ClaimsScreen(customerId: customer.id, customerName: customer.name ?? '')),
-          ),
-          ListTile(
-            leading: const Icon(Icons.savings_outlined),
-            title: Text(l10n.advancesTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () =>
-                pushPage<void>(context, AdvancesScreen(customerId: customer.id, customerName: customer.name ?? '')),
-          ),
-        ],
-        if (holds(ref, 'REMINDER_MANAGE') && customer.id != null)
-          SmsConsentSection(customerId: customer.id!, customerName: customer.name ?? ''),
-        if (canSeeCredit && credit != null) ...[
-          SectionHeader(l10n.customerCredit),
-          DetailRow(
-            l10n.customerCreditLimit,
-            credit.creditLimit == null
-                ? Text(l10n.customerNoCreditLimit, style: muted)
-                : MoneyText(credit.creditLimit!),
-          ),
-          if (credit.paymentTermsDays != null)
-            DetailRow(l10n.customerPaymentTerms, Text(l10n.customerTermsDays(credit.paymentTermsDays!))),
-        ],
-        if (opening?.amount != null) ...[
-          SectionHeader(l10n.customerOpeningBalance),
-          DetailRow(l10n.customerOpeningAmount, MoneyText(opening!.amount!)),
-          if (openingDate != null) DetailRow(l10n.customerOpeningAsOf, LocalDateText(openingDate)),
-        ] else if (canAddOpening) ...[
-          SectionHeader(
-            l10n.customerOpeningBalance,
-            action: TextButton(onPressed: () => _addOpeningBalance(customer), child: Text(l10n.customerOpeningAdd)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(l10n.customerOpeningHelp, style: muted),
-          ),
-        ],
-        SectionHeader(
-          l10n.mdAliases,
-          action: canManage ? TextButton(onPressed: () => _addAlias(customer), child: Text(l10n.mdAliasAdd)) : null,
+        HeroCard(
+          accent: BrandAccent.purple,
+          icon: Icons.storefront,
+          title: name,
+          meta: ['@${customer.username ?? ''}', ?customer.phone].join(' · '), // l10n-ignore
         ),
-        if (aliases.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(l10n.mdAliasesEmpty, style: muted),
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [for (final alias in aliases) Chip(label: Text(alias.alias ?? ''))],
-          ),
+        if (links.isNotEmpty) ...[const SizedBox(height: 16), ActionTiles(actions: links)],
+        DetailSection(
+          title: l10n.customerDetailsTitle,
+          children: [
+            DetailRow(l10n.customerUsername, Text('@${customer.username ?? ''}')), // l10n-ignore
+            if (customer.contactPerson != null) DetailRow(l10n.customerContactPerson, Text(customer.contactPerson!)),
+            if (customer.phone != null) DetailRow(l10n.customerPhone, Text(customer.phone!)),
+            if (customer.address != null) DetailRow(l10n.customerAddress, Text(customer.address!)),
+          ],
         ),
-        if (customer.id != null) AuditTimeline(resourceId: customer.id!, title: customer.name ?? ''),
+        if (canSeeCredit && credit != null)
+          DetailSection(
+            title: l10n.customerCredit,
+            children: [
+              DetailRow(
+                l10n.customerCreditLimit,
+                credit.creditLimit == null
+                    ? Text(l10n.customerNoCreditLimit, style: muted)
+                    : MoneyText(credit.creditLimit!),
+              ),
+              if (credit.paymentTermsDays != null)
+                DetailRow(l10n.customerPaymentTerms, Text(l10n.customerTermsDays(credit.paymentTermsDays!))),
+            ],
+          ),
+        if (opening?.amount != null)
+          DetailSection(
+            title: l10n.customerOpeningBalance,
+            children: [
+              DetailRow(l10n.customerOpeningAmount, MoneyText(opening!.amount!)),
+              if (openingDate != null) DetailRow(l10n.customerOpeningAsOf, LocalDateText(openingDate)),
+            ],
+          )
+        else if (canAddOpening)
+          DetailSection(
+            title: l10n.customerOpeningBalance,
+            trailing: TextButton(onPressed: () => _addOpeningBalance(customer), child: Text(l10n.customerOpeningAdd)),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: Text(l10n.customerOpeningHelp, style: muted),
+              ),
+            ],
+          ),
+        if (holds(ref, 'REMINDER_MANAGE') && id != null) SmsConsentSection(customerId: id, customerName: name),
+        DetailSection(
+          title: l10n.mdAliases,
+          trailing: canManage ? TextButton(onPressed: () => _addAlias(customer), child: Text(l10n.mdAliasAdd)) : null,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: aliases.isEmpty
+                  ? Text(l10n.mdAliasesEmpty, style: muted)
+                  : Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [for (final alias in aliases) Chip(label: Text(alias.alias ?? ''))],
+                    ),
+            ),
+          ],
+        ),
+        if (id != null) AuditTimeline(resourceId: id, title: name),
       ],
     );
   }

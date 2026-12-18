@@ -20,10 +20,12 @@ import '../features/master_data/presentation/godowns_screen.dart';
 import '../features/master_data/presentation/products_screen.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
+import '../features/orders/presentation/sales_dashboard.dart';
 import '../features/payments/presentation/bank_screen.dart';
 import '../features/payments/presentation/cash_receipts_screen.dart';
 import '../features/payments/presentation/cheques_screen.dart';
 import '../features/payments/presentation/claims_screen.dart';
+import '../features/payments/presentation/payments_dashboard.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/profile/data/profile.dart';
 import '../features/profile/presentation/mobile_profile_screen.dart';
@@ -36,7 +38,8 @@ import '../features/reports/presentation/reports_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_screen.dart';
-import '../features/shell/section_hub_screen.dart';
+import '../features/shell/more_screen.dart';
+import '../features/shell/tab_page.dart';
 import '../features/stock/presentation/stock_screen.dart';
 import '../features/sync/presentation/sync_screen.dart';
 import '../features/voice/presentation/voice_screen.dart';
@@ -138,11 +141,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
           GoRoute(
             path: '/s/:section',
             redirect: (_, state) =>
-                NavSection.byName(state.pathParameters['section'])?.placement == NavPlacement.bottom ? null : '/home',
-            builder: (_, state) => SectionHubScreen(section: NavSection.byName(state.pathParameters['section'])!),
+                NavSection.byName(state.pathParameters['section'])?.placement == NavPlacement.bottom ? null : '/more',
+            builder: (_, state) => switch (NavSection.byName(state.pathParameters['section'])) {
+              NavSection.sales => const TabPage(section: NavSection.sales, child: SalesDashboard()),
+              _ => const TabPage(section: NavSection.payments, child: PaymentsDashboard()),
+            },
           ),
           GoRoute(
             path: '/f/:feature',

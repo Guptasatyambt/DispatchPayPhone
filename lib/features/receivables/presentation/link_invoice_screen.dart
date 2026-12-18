@@ -12,9 +12,15 @@ import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../../orders/presentation/charge_row.dart';
+import '../../orders/presentation/product_lines.dart';
+import '../../payments/presentation/claims_screen.dart';
+import '../../payments/presentation/payment_form.dart';
 import '../data/receivables_repository.dart';
 import 'invoices_screen.dart';
 import 'receivable_texts.dart';
@@ -203,8 +209,7 @@ class _LinkInvoiceScreenState extends ConsumerState<LinkInvoiceScreen> {
     final money = Localizations.localeOf(context).languageCode;
     final suggestion = ref.watch(invoiceSuggestionProvider(widget.dispatch.id!));
     if (suggestion.value case final s?) _prefill(s);
-    const gap = SizedBox(height: 16);
-    final error = TextStyle(color: Theme.of(context).colorScheme.error);
+    final error = _error;
     final total = _total;
 
     Widget amountField(TextEditingController controller, String label, String? errorText) => TextField(
@@ -216,19 +221,20 @@ class _LinkInvoiceScreenState extends ConsumerState<LinkInvoiceScreen> {
       onChanged: (_) => setState(() {}),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.invoiceLink)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(l10n.invoiceLinkHelp, style: Theme.of(context).textTheme.bodySmall),
-          gap,
-          Text(
-            [widget.dispatch.number ?? '', widget.dispatch.customer?.name ?? ''].join(' · '),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (suggestion.value case final s?) ...[
-            Text(
+    return FormPage(
+      error: error,
+      title: l10n.invoiceLink,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.invoiceLink),
+      children: [
+        InfoBanner(text: l10n.invoiceLinkHelp, inset: false),
+        const SizedBox(height: 12),
+        HeroCard(
+          accent: BrandAccent.blue,
+          icon: Icons.local_shipping_outlined,
+          title: widget.dispatch.number ?? '',
+          meta: widget.dispatch.customer?.name,
+          footer: switch (suggestion.value) {
+            final s? => Text(
               l10n.invoiceWorth(
                 Money.format(s.goodsAmount ?? 0, locale: money),
                 Money.format(s.discountAmount ?? 0, locale: money),
@@ -236,104 +242,107 @@ class _LinkInvoiceScreenState extends ConsumerState<LinkInvoiceScreen> {
               ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if ((s.linkedInvoices ?? const []).isNotEmpty) ...[
-              SectionHeader(l10n.invoiceLinkedInvoices),
-              for (final i in s.linkedInvoices!) InvoiceTile(invoice: i),
-            ],
-          ],
-          gap,
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: true, label: Text(l10n.invoiceLinkNew)),
-              ButtonSegment(value: false, label: Text(l10n.invoiceLinkExisting)),
-            ],
-            selected: {_new},
-            onSelectionChanged: _busy ? null : (value) => setState(() => _new = value.single),
-          ),
-          gap,
-          if (_new) ...[
-            TextField(
-              controller: _number,
-              enabled: !_busy,
-              maxLength: 40,
-              decoration: InputDecoration(labelText: l10n.invoiceNumber, errorText: _numberError),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.invoiceDate),
-              subtitle: Text(_date.format(locale)),
-              trailing: const Icon(Icons.calendar_today_outlined),
-              onTap: _busy ? null : () => _pickDate(due: false),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.invoiceDueDate),
-              subtitle: Text(_due?.format(locale) ?? l10n.invoiceDueDefault),
-              onTap: _busy ? null : () => _pickDate(due: true),
-              trailing: _due == null
-                  ? const Icon(Icons.calendar_today_outlined)
-                  : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => _due = null)),
-            ),
-            amountField(_goods, l10n.invoiceGoodsAmount, _goodsError),
-            gap,
-            amountField(_discount, l10n.invoiceDiscountAmount, _discountError),
-            gap,
-            amountField(_tax, l10n.invoiceTaxAmount, _taxError),
-            SectionHeader(l10n.orderCharges),
-            for (final c in _charges)
-              ChargeRow(
-                key: ObjectKey(c),
-                charge: c,
-                goods: _chargeGoods,
-                enabled: !_busy,
-                onChanged: () => setState(() {}),
-                onRemove: () => setState(() {
-                  _charges.remove(c);
-                  c.dispose();
-                }),
-              ),
-            if (_charges.length < 9)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.orderAddCharge),
-                ),
-              ),
-            gap,
-            TextField(
-              controller: _note,
-              enabled: !_busy,
-              maxLength: 500,
-              maxLines: 3,
-              minLines: 1,
-              decoration: InputDecoration(labelText: l10n.stockNote),
-            ),
-            DetailRow(
-              l10n.orderTotal,
-              total == null
-                  ? const Text('—') // l10n-ignore
-                  : MoneyText(total, style: Theme.of(context).textTheme.titleMedium),
-            ),
-          ] else
-            InputDecorator(
-              decoration: InputDecoration(labelText: l10n.creditInvoice, errorText: _existingError),
-              child: InkWell(
-                onTap: _busy ? null : _pickExisting,
-                child: Row(
-                  children: [
-                    Expanded(child: Text(_existingLabel ?? l10n.invoiceChoose)),
-                    const Icon(Icons.arrow_drop_down),
-                  ],
-                ),
-              ),
-            ),
-          if (_error != null) ...[gap, Text(_error!, style: error)],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.invoiceLink),
+            null => null,
+          },
+        ),
+        if (suggestion.value?.linkedInvoices case final linked? when linked.isNotEmpty) ...[
+          DashboardSectionTitle(l10n.invoiceLinkedInvoices),
+          for (final i in linked) InvoiceTile(invoice: i),
         ],
-      ),
+        const SizedBox(height: 16),
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: true, label: Text(l10n.invoiceLinkNew)),
+            ButtonSegment(value: false, label: Text(l10n.invoiceLinkExisting)),
+          ],
+          selected: {_new},
+          onSelectionChanged: _busy ? null : (value) => setState(() => _new = value.single),
+        ),
+        if (_new) ...[
+          FormSection(
+            children: [
+              TextField(
+                controller: _number,
+                enabled: !_busy,
+                maxLength: 40,
+                decoration: InputDecoration(labelText: l10n.invoiceNumber, errorText: _numberError),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: DateField(
+                      label: l10n.invoiceDate,
+                      value: _date.format(locale),
+                      onTap: _busy ? null : () => _pickDate(due: false),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DateField(
+                      label: l10n.invoiceDueDate,
+                      value: _due?.format(locale) ?? l10n.invoiceDueDefault,
+                      onTap: _busy ? null : () => _pickDate(due: true),
+                      onClear: _due == null || _busy ? null : () => setState(() => _due = null),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          FormSection(
+            title: l10n.invoiceAmountsTitle,
+            children: [
+              amountField(_goods, l10n.invoiceGoodsAmount, _goodsError),
+              amountField(_discount, l10n.invoiceDiscountAmount, _discountError),
+              amountField(_tax, l10n.invoiceTaxAmount, _taxError),
+            ],
+          ),
+          FormSection(
+            title: l10n.orderCharges,
+            children: [
+              for (final c in _charges)
+                ChargeRow(
+                  key: ObjectKey(c),
+                  charge: c,
+                  goods: _chargeGoods,
+                  enabled: !_busy,
+                  onChanged: () => setState(() {}),
+                  onRemove: () => setState(() {
+                    _charges.remove(c);
+                    c.dispose();
+                  }),
+                ),
+              if (_charges.length < 9)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.orderAddCharge),
+                  ),
+                ),
+            ],
+          ),
+          FormSection(
+            children: [NoteField(controller: _note, enabled: !_busy)],
+          ),
+          FormTotal(
+            label: l10n.orderTotal,
+            value: total == null ? const Text('—') : MoneyText(total), // l10n-ignore
+          ),
+        ] else
+          FormSection(
+            children: [
+              PickerField(
+                label: l10n.creditInvoice,
+                text: _existingLabel ?? l10n.invoiceChoose,
+                error: _existingError,
+                onTap: _busy ? null : _pickExisting,
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

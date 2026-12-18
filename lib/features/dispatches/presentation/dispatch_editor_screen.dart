@@ -14,10 +14,14 @@ import '../../../core/format/local_date.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
 import '../../master_data/presentation/products_screen.dart';
+import '../../payments/presentation/claims_screen.dart';
+import '../../payments/presentation/payment_form.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 
@@ -137,17 +141,6 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
     });
   }
 
-  Future<void> _pickDate() async {
-    final start = _date ?? LocalDate.fromDateTime(DateTime.now());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(start.year, start.month, start.day),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(start.year + 2, 12, 31),
-    );
-    if (picked != null && mounted) setState(() => _date = LocalDate.fromDateTime(picked));
-  }
-
   String? _text(TextEditingController controller) {
     final text = controller.text.trim();
     return text.isEmpty ? null : text;
@@ -250,14 +243,19 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final godowns = ref.watch(allGodownsProvider);
     final list = godowns.value ?? const <GodownView>[];
     if (!_ofOrder && _godownId == null && list.length == 1) _godownId = list.single.id;
-    const gap = SizedBox(height: 16);
+    final error = _error;
+    final linesError = _linesError;
+    final draft = _draft;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(_editing ? l10n.dispatchEditTitle : l10n.dispatchNew)),
+    return FormPage(
+      error: error,
+      title: _editing ? l10n.dispatchEditTitle : l10n.dispatchNew,
+      submit: _ofOrder || (godowns is AsyncData && list.isNotEmpty)
+          ? BusyButton(busy: _busy, onPressed: _submit, label: l10n.orderSaveDraft)
+          : null,
       body: switch (godowns) {
         AsyncError(:final error) when !_ofOrder => ErrorView(
           error: error,
@@ -268,32 +266,33 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
           icon: Icons.warehouse_outlined,
         ),
         AsyncLoading() when !_ofOrder => const LoadingView(),
-        _ => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              _ofOrder ? l10n.dispatchOrderEditHelp : l10n.dispatchDirectHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            gap,
-            if (_ofOrder) ...[
-              DetailRow(l10n.orderCustomer, Text(_customerName ?? '')),
-              DetailRow(l10n.orderGodown, Text(_draft?.godownName ?? '')),
-              if (_draft?.orderNumber != null) Text(l10n.dispatchForOrder(_draft!.orderNumber!)),
-            ] else ...[
-              InputDecorator(
-                decoration: InputDecoration(labelText: l10n.orderCustomer, errorText: _customerError),
-                child: InkWell(
-                  onTap: _busy ? null : _pickCustomer,
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(_customerName ?? l10n.orderChooseCustomer)),
-                      const Icon(Icons.arrow_drop_down),
-                    ],
-                  ),
-                ),
+        _ => null,
+      },
+      children: [
+        InfoBanner(inset: false, text: _ofOrder ? l10n.dispatchOrderEditHelp : l10n.dispatchDirectHelp),
+        if (_ofOrder)
+          FormSection(
+            children: [
+              FormLine(
+                icon: Icons.storefront_outlined,
+                accent: BrandAccent.purple,
+                title: _customerName ?? '',
+                subtitle: [
+                  draft?.godownName,
+                  if (draft?.orderNumber case final number?) l10n.dispatchForOrder(number),
+                ].nonNulls.join(' · '),
               ),
-              gap,
+            ],
+          )
+        else
+          FormSection(
+            children: [
+              PickerField(
+                label: l10n.orderCustomer,
+                text: _customerName ?? l10n.orderChooseCustomer,
+                error: _customerError,
+                onTap: _busy ? null : _pickCustomer,
+              ),
               DropdownButtonFormField<String>(
                 initialValue: list.any((g) => g.id == _godownId) ? _godownId : null,
                 isExpanded: true,
@@ -307,7 +306,10 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
                       }),
               ),
             ],
-            SectionHeader(l10n.stockProducts),
+          ),
+        FormSection(
+          title: l10n.stockProducts,
+          children: [
             for (final line in _lines)
               _LineCard(
                 key: ObjectKey(line),
@@ -320,29 +322,24 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
                   line.quantity.dispose();
                 }),
               ),
-            if (_linesError != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(_linesError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ),
+            if (linesError != null) Text(linesError, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             if (!_ofOrder)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : _addProduct,
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.stockAddProduct),
-                ),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _addProduct,
+                icon: const Icon(Icons.add),
+                label: Text(l10n.stockAddProduct),
               ),
-            SectionHeader(l10n.dispatchTransport),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.dispatchDate),
-              subtitle: Text(_date?.format(locale) ?? l10n.dispatchDateDefault),
-              onTap: _busy ? null : _pickDate,
-              trailing: _date == null
-                  ? const Icon(Icons.calendar_today_outlined)
-                  : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => _date = null)),
+          ],
+        ),
+        FormSection(
+          title: l10n.dispatchTransport,
+          children: [
+            DateTile(
+              label: l10n.dispatchDate,
+              date: _date,
+              emptyText: l10n.dispatchDateDefault,
+              enabled: !_busy,
+              onChanged: (d) => setState(() => _date = d),
             ),
             TextField(
               controller: _vehicle,
@@ -371,20 +368,12 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
               maxLength: 100,
               decoration: InputDecoration(labelText: l10n.dispatchTransportReference),
             ),
-            TextField(
-              controller: _note,
-              enabled: !_busy,
-              maxLength: 500,
-              maxLines: 3,
-              minLines: 1,
-              decoration: InputDecoration(labelText: l10n.stockNote),
-            ),
-            if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-            gap,
-            BusyButton(busy: _busy, onPressed: _submit, label: l10n.orderSaveDraft),
           ],
         ),
-      },
+        FormSection(
+          children: [NoteField(controller: _note, enabled: !_busy)],
+        ),
+      ],
     );
   }
 }
@@ -416,8 +405,13 @@ class _LineCard extends ConsumerWidget {
     final units = line.ofOrder
         ? [line.unit ?? baseUnit]
         : {baseUnit, for (final c in conversions) ?c.unit, ?line.unit}.toList();
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
         child: Column(
@@ -425,13 +419,17 @@ class _LineCard extends ConsumerWidget {
           children: [
             Row(
               children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 8, right: 10),
+                  child: AccentBadge(icon: Icons.inventory_2_outlined, accent: BrandAccent.blue, size: 36),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 8),
-                      Text(line.name, style: Theme.of(context).textTheme.titleMedium),
-                      if (line.sku != null) Text(line.sku!, style: Theme.of(context).textTheme.bodySmall),
+                      Text(line.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      if (line.sku != null) Text(line.sku!, style: theme.textTheme.bodySmall),
                     ],
                   ),
                 ),

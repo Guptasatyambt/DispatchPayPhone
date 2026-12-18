@@ -2522,5 +2522,240 @@
   "syncFailedBanner": "The server did not accept a change made offline. Open sync to deal with it.",
   "syncQueuedOffline": "Saved on this phone. It will be sent when you're back online.",
   "syncNotOnPhone": "This isn't saved on this phone. Connect to the internet to see it.",
-  "syncOpen": "Open sync"
+  "syncOpen": "Open sync",
+  "payDashSubtitle": "Track and manage all your payments",
+  "payDashPeriodDays": "Last {days} days",
+  "@payDashPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "payDashReceived": "Total Received",
+  "payDashOutstanding": "Outstanding",
+  "payDashOverdue": "Overdue",
+  "payDashOverdueInvoices": "{count, plural, =1{1 invoice} other{{count} invoices}}",
+  "@payDashOverdueInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "payDashUnapplied": "Unapplied money",
+  "payDashViewDetails": "View details",
+  "payDashTrend": "{change} vs previous {days} days",
+  "@payDashTrend": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "payDashPartial": "Older payments not counted",
+  "payDashUnavailable": "Couldn't load. Tap to retry.",
+  "payDashActionRecord": "Record payment",
+  "payDashActionClaim": "Payment claim",
+  "payDashActionCheque": "Add cheque",
+  "payDashActionBank": "Bank transfer",
+  "payDashRecent": "Recent payments",
+  "payDashReminderTitle": "Payment reminder",
+  "payDashReminderBody": "{amount} is overdue for {customer}",
+  "@payDashReminderBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "payDashView": "View",
+  "payDashToday": "Today",
+  "payDashYesterday": "Yesterday",
+  "payListTitle": "All payments",
+  "payListSubtitle": "Every cash receipt, cheque and bank credit",
+  "payListSettlementChip": "Settlement: {state}",
+  "@payListSettlementChip": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "payFactClaim": "Claim",
+  "payFactMoney": "Money",
+  "payFactSettlement": "Settlement",
+  "payFactApplied": "Invoices",
+  "payDetailsTitle": "Details",
+  "payStatusReceived": "Received",
+  "dashQuickActions": "Quick actions",
+  "dashPartial": "Older records not counted",
+  "dashVsPrevious": "compared to previous {days} days",
+  "@dashVsPrevious": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "salesDashSubtitle": "Manage your orders, dispatches and returns",
+  "salesDashTotalOrders": "Total orders",
+  "salesDashDispatched": "Dispatched",
+  "salesDashTotalSales": "Total sales",
+  "salesDashNewOrder": "New order",
+  "salesDashDispatchOrder": "Dispatch order",
+  "salesDashProcessReturn": "Process return",
+  "salesDashSalesReport": "Sales report",
+  "salesDashOrderNumber": "Order {number}",
+  "@salesDashOrderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "salesDashGrowth": "Sales growth",
+  "salesDashViewInsights": "View insights",
+  "homeGreetingMorning": "Good morning",
+  "homeGreetingAfternoon": "Good afternoon",
+  "homeGreetingEvening": "Good evening",
+  "homeOverviewTitle": "Here's your business overview",
+  "homeOrdersToConfirm": "Orders to confirm",
+  "homeInvoicesDue": "Invoices due",
+  "homeDispatchesPending": "Dispatches pending",
+  "homeReturnsToInspect": "Returns to inspect",
+  "homeQuickCreateInvoice": "Create invoice",
+  "homeQuickReceivePayment": "Receive payment",
+  "homeQuickDispatch": "Dispatch",
+  "homeInventoryTitle": "Inventory & godowns",
+  "homeInStock": "In stock",
+  "homeOutOfStock": "Out of stock",
+  "homeCustomerPayments": "Customer payment status",
+  "homeWithinDue": "Within due date",
+  "homeTotalReceivables": "Total Receivables",
+  "homeReceivedInPeriod": "Received in last {days} days",
+  "@homeReceivedInPeriod": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "navMore": "More",
+  "moreSubtitle": "Access all features and settings",
+  "moreGrowTitle": "Grow your business",
+  "moreGrowBody": "Manage your wholesale business with DispatchPay",
+  "moreExplore": "Explore features",
+  "moreGroupBusiness": "Business management",
+  "moreGroupReports": "Reports & insights",
+  "moreGroupSettings": "Settings & others",
+  "moreHelp": "Help & support",
+  "moreAbout": "About",
+  "moreAboutBody": "Orders, dispatch, invoices and payments for wholesale businesses.",
+  "moreNeedHelp": "Need help?",
+  "moreNeedHelpBody": "Our support team is here to help you",
+  "moreContactUs": "Contact us",
+  "hintGodowns": "Manage warehouses",
+  "hintProducts": "Manage products",
+  "hintCustomers": "View & manage customers",
+  "hintWorkers": "Manage your team",
+  "hintStock": "Stock levels and movements",
+  "hintImports": "Bring in data from files",
+  "hintOwnershipTransfer": "Hand the business to a new owner",
+  "hintInvoices": "Bills and what is owed",
+  "hintInvoiceIssuance": "Make a new invoice",
+  "hintCreditNotes": "Credits, discounts and TDS",
+  "hintReports": "Business reports",
+  "hintExports": "Download reports",
+  "hintReminders": "Remind customers to pay",
+  "hintAudit": "Track all activities",
+  "hintSettings": "App preferences",
+  "hintOfflineSync": "Work without internet",
+  "hintHelp": "Get help",
+  "hintAbout": "App info",
+  "hintSignOut": "Sign out",
+  "drawerAllFeatures": "All features",
+  "drawerAbout": "About {app}",
+  "@drawerAbout": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "homePricePending": "Prices pending",
+  "homeOverdueInvoices": "Overdue invoices",
+  "cashListSubtitle": "Cash received from customers",
+  "chequeListSubtitle": "Cheques received and whether they cleared",
+  "bankListSubtitle": "Credits from your bank statements",
+  "claimsListSubtitle": "What customers say they paid",
+  "allocationsListSubtitle": "Money applied to invoices",
+  "moneyCardCashUnapplied": "Cash not applied",
+  "moneyCardChequeUnapplied": "Cheques not applied",
+  "moneyCardBankUnapplied": "Bank money not applied",
+  "moneyCardUnassigned": "Credits without a customer",
+  "moneyCardOpenClaims": "Open claims",
+  "moneyCountRecords": "{count, plural, =1{1 record} other{{count} records}}",
+  "@moneyCountRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moneyCountClaims": "{count, plural, =1{1 claim} other{{count} claims}}",
+  "@moneyCountClaims": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moneyCountCredits": "{count, plural, =1{1 credit} other{{count} credits}}",
+  "@moneyCountCredits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersListSubtitle": "Orders from your customers",
+  "dispatchesListSubtitle": "Goods sent out to customers",
+  "returnsListSubtitle": "Goods customers sent back",
+  "invoicesListSubtitle": "What customers owe, invoice by invoice",
+  "creditsListSubtitle": "Credit notes and adjustments to invoices",
+  "statementCardBilled": "Billed",
+  "statementCardCredited": "Paid and credited",
+  "chequeDetailsTitle": "Cheque details",
+  "invoiceAmountsTitle": "Amounts",
+  "customersCardOwing": "Customers owing",
+  "customersListSubtitle": "Everyone you sell to",
+  "productsListSubtitle": "What you sell, with prices and units",
+  "godownsListSubtitle": "Where your stock is kept",
+  "stockListSubtitle": "Stock on hand in each godown",
+  "customerDetailsTitle": "Contact details",
+  "workersListSubtitle": "The people who work in your business",
+  "workersCardTotal": "Workers",
+  "workersCardInvites": "Invites waiting",
+  "remindersCardActive": "Rules on",
+  "importsListSubtitle": "Bring customers, products and stock in from a file",
+  "importsCardOnPhone": "Started on this phone",
+  "importFileTitle": "File",
+  "reportsListSubtitle": "Owed, aging and unmatched money",
+  "exportsCardOnPhone": "Started on this phone",
+  "exportsNewTitle": "New export",
+  "auditListSubtitle": "Who changed what, and when",
+  "auditCardTotal": "Changes found",
+  "businessCardTotal": "Businesses",
+  "businessCardOwned": "You own",
+  "syncCardWaiting": "Waiting to send",
+  "syncCardFailed": "Need a look",
+  "voiceCardOnPhone": "Sent from this phone",
+  "voiceSayTitle": "Say or type"
 }

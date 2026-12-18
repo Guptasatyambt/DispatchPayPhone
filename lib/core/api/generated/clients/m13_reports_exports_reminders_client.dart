@@ -6,6 +6,9 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/aging.dart';
+import '../models/dashboard_home.dart';
+import '../models/dashboard_payments.dart';
+import '../models/dashboard_sales.dart';
 import '../models/export_create_request.dart';
 import '../models/export_view.dart';
 import '../models/notification_feed.dart';
@@ -42,6 +45,28 @@ abstract class M13ReportsExportsRemindersClient {
     @Body() required SmsConsentRequest body,
     @Header('Idempotency-Key') String? idempotencyKey,
   });
+
+  /// Returns work waiting (draft orders and dispatches, open, price-pending and overdue invoices, returns to.
+  ///  inspect), stock counts and what customers owe and paid in the period.
+  ///
+  /// Returns work waiting (draft orders and dispatches, open, price-pending and overdue invoices, returns to.
+  ///  inspect), stock counts and what customers owe and paid in the period.
+  @GET('/v1/dashboard/home')
+  Future<DashboardHome> dashboardHome({@Query('days') String? days});
+
+  /// Returns money received in the period (with the period before and per day), what is outstanding and.
+  ///  overdue, unapplied receipts and the customer most overdue.
+  ///
+  /// Returns money received in the period (with the period before and per day), what is outstanding and.
+  ///  overdue, unapplied receipts and the customer most overdue.
+  @GET('/v1/dashboard/payments')
+  Future<DashboardPayments> dashboardPayments({@Query('days') String? days});
+
+  /// Returns orders confirmed (count and value), dispatches and returns in the period against the period before.
+  ///
+  /// Returns orders confirmed (count and value), dispatches and returns in the period against the period before.
+  @GET('/v1/dashboard/sales')
+  Future<DashboardSales> dashboardSales({@Query('days') String? days});
 
   /// Queues a CSV export of a report (<code>202</code>); poll <code>GET /v1/exports/{id</code>} for its link.
   ///

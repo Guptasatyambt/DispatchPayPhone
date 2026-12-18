@@ -162,7 +162,7 @@ void main() {
     expect(find.text('No reminders from 9:00 PM to 9:00 AM'), findsOneWidget);
     expect(find.text('Due reminders'), findsOneWidget);
     expect(
-      find.text('3 days before, on the due date, 7 days after\nOnly when ₹500.00 or more is owed'),
+      find.text('3 days before, on the due date, 7 days after · Only when ₹500.00 or more is owed'),
       findsOneWidget,
     );
     expect(find.text('On'), findsOneWidget);
@@ -193,6 +193,7 @@ void main() {
       'offsets': [15, 30],
       'templateId': '1207161234567890999',
     });
+    await reveal(tester, find.text('Late payers'));
     expect(find.text('Late payers'), findsOneWidget);
     expect(data.rules, hasLength(2));
   });
@@ -203,7 +204,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Minimum amount owed')).controller!.text, '500.00');
 
-    await tester.tap(find.text('Send reminders for this rule'));
+    await tapVisible(tester, find.text('Send reminders for this rule'));
     data.conflictNext = true;
     await tapVisible(tester, find.text('Save'));
     expect(find.text('Someone else changed this record. Review the latest version and try again.'), findsOneWidget);
@@ -241,7 +242,7 @@ void main() {
     await tapVisible(tester, find.text('What was sent, what is waiting and what was skipped'));
     expect(h.backend.lastRequest('GET', '/v1/notifications').queryParameters, {'channel': 'SMS', 'size': 30});
     expect(find.text('SH2612-00004 · Dec 5, 2026 · 7 days after'), findsOneWidget);
-    expect(find.text('SH2612-00005 · Dec 6, 2026 · 3 days before\nWaiting for quiet hours to end'), findsOneWidget);
+    expect(find.text('SH2612-00005 · Dec 6, 2026 · 3 days before · Waiting for quiet hours to end'), findsOneWidget);
 
     await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Not delivered'));
     await tester.pumpAndSettle();

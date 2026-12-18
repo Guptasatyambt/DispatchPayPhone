@@ -4512,4 +4512,467 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get syncOpen => 'सिंक खोलें';
+
+  @override
+  String get payDashSubtitle => 'अपने सभी भुगतान देखें और संभालें';
+
+  @override
+  String payDashPeriodDays(int days) {
+    return 'पिछले $days दिन';
+  }
+
+  @override
+  String get payDashReceived => 'कुल प्राप्त';
+
+  @override
+  String get payDashOutstanding => 'बकाया';
+
+  @override
+  String get payDashOverdue => 'देय तिथि पार';
+
+  @override
+  String payDashOverdueInvoices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count इनवॉइस', one: '1 इनवॉइस');
+    return '$_temp0';
+  }
+
+  @override
+  String get payDashUnapplied => 'बिना मिलान की रकम';
+
+  @override
+  String get payDashViewDetails => 'विवरण देखें';
+
+  @override
+  String payDashTrend(String change, int days) {
+    return 'पिछले $days दिनों से $change';
+  }
+
+  @override
+  String get payDashPartial => 'पुराने भुगतान शामिल नहीं';
+
+  @override
+  String get payDashUnavailable => 'लोड नहीं हुआ। फिर से कोशिश करने के लिए टैप करें।';
+
+  @override
+  String get payDashActionRecord => 'भुगतान दर्ज करें';
+
+  @override
+  String get payDashActionClaim => 'भुगतान दावा';
+
+  @override
+  String get payDashActionCheque => 'चेक जोड़ें';
+
+  @override
+  String get payDashActionBank => 'बैंक ट्रांसफ़र';
+
+  @override
+  String get payDashRecent => 'हाल के भुगतान';
+
+  @override
+  String get payDashReminderTitle => 'भुगतान रिमाइंडर';
+
+  @override
+  String payDashReminderBody(String amount, String customer) {
+    return '$customer का $amount देय तिथि पार कर चुका है';
+  }
+
+  @override
+  String get payDashView => 'देखें';
+
+  @override
+  String get payDashToday => 'आज';
+
+  @override
+  String get payDashYesterday => 'कल';
+
+  @override
+  String get payListTitle => 'सभी भुगतान';
+
+  @override
+  String get payListSubtitle => 'हर नकद रसीद, चेक और बैंक क्रेडिट';
+
+  @override
+  String payListSettlementChip(String state) {
+    return 'निपटान: $state';
+  }
+
+  @override
+  String get payFactClaim => 'दावा';
+
+  @override
+  String get payFactMoney => 'पैसा';
+
+  @override
+  String get payFactSettlement => 'निपटान';
+
+  @override
+  String get payFactApplied => 'इनवॉइस';
+
+  @override
+  String get payDetailsTitle => 'विवरण';
+
+  @override
+  String get payStatusReceived => 'प्राप्त';
+
+  @override
+  String get dashQuickActions => 'त्वरित काम';
+
+  @override
+  String get dashPartial => 'पुराने रिकॉर्ड शामिल नहीं';
+
+  @override
+  String dashVsPrevious(int days) {
+    return 'पिछले $days दिनों की तुलना में';
+  }
+
+  @override
+  String get salesDashSubtitle => 'अपने ऑर्डर, डिस्पैच और रिटर्न संभालें';
+
+  @override
+  String get salesDashTotalOrders => 'कुल ऑर्डर';
+
+  @override
+  String get salesDashDispatched => 'डिस्पैच हुए';
+
+  @override
+  String get salesDashTotalSales => 'कुल बिक्री';
+
+  @override
+  String get salesDashNewOrder => 'नया ऑर्डर';
+
+  @override
+  String get salesDashDispatchOrder => 'ऑर्डर डिस्पैच करें';
+
+  @override
+  String get salesDashProcessReturn => 'रिटर्न दर्ज करें';
+
+  @override
+  String get salesDashSalesReport => 'बिक्री रिपोर्ट';
+
+  @override
+  String salesDashOrderNumber(String number) {
+    return 'ऑर्डर $number';
+  }
+
+  @override
+  String get salesDashGrowth => 'बिक्री में बढ़त';
+
+  @override
+  String get salesDashViewInsights => 'रिपोर्ट देखें';
+
+  @override
+  String get homeGreetingMorning => 'सुप्रभात';
+
+  @override
+  String get homeGreetingAfternoon => 'नमस्कार';
+
+  @override
+  String get homeGreetingEvening => 'शुभ संध्या';
+
+  @override
+  String get homeOverviewTitle => 'यह रहा आपके व्यापार का हाल';
+
+  @override
+  String get homeOrdersToConfirm => 'पुष्टि के लिए ऑर्डर';
+
+  @override
+  String get homeInvoicesDue => 'बकाया इनवॉइस';
+
+  @override
+  String get homeDispatchesPending => 'बाकी डिस्पैच';
+
+  @override
+  String get homeReturnsToInspect => 'जाँच के लिए रिटर्न';
+
+  @override
+  String get homeQuickCreateInvoice => 'इनवॉइस बनाएँ';
+
+  @override
+  String get homeQuickReceivePayment => 'भुगतान लें';
+
+  @override
+  String get homeQuickDispatch => 'डिस्पैच';
+
+  @override
+  String get homeInventoryTitle => 'स्टॉक और गोदाम';
+
+  @override
+  String get homeInStock => 'स्टॉक में';
+
+  @override
+  String get homeOutOfStock => 'स्टॉक खत्म';
+
+  @override
+  String get homeCustomerPayments => 'ग्राहकों के भुगतान';
+
+  @override
+  String get homeWithinDue => 'देय तिथि के भीतर';
+
+  @override
+  String get homeTotalReceivables => 'कुल लेना बाकी';
+
+  @override
+  String homeReceivedInPeriod(int days) {
+    return 'पिछले $days दिनों में मिला';
+  }
+
+  @override
+  String get navMore => 'और';
+
+  @override
+  String get moreSubtitle => 'सभी सुविधाएँ और सेटिंग्स';
+
+  @override
+  String get moreGrowTitle => 'अपना व्यापार बढ़ाएँ';
+
+  @override
+  String get moreGrowBody => 'DispatchPay से अपना थोक व्यापार संभालें';
+
+  @override
+  String get moreExplore => 'सुविधाएँ देखें';
+
+  @override
+  String get moreGroupBusiness => 'व्यापार प्रबंधन';
+
+  @override
+  String get moreGroupReports => 'रिपोर्ट और जानकारी';
+
+  @override
+  String get moreGroupSettings => 'सेटिंग्स और अन्य';
+
+  @override
+  String get moreHelp => 'मदद और सहायता';
+
+  @override
+  String get moreAbout => 'जानकारी';
+
+  @override
+  String get moreAboutBody => 'थोक व्यापार के लिए ऑर्डर, डिस्पैच, इनवॉइस और भुगतान।';
+
+  @override
+  String get moreNeedHelp => 'मदद चाहिए?';
+
+  @override
+  String get moreNeedHelpBody => 'हमारी सहायता टीम आपकी मदद के लिए है';
+
+  @override
+  String get moreContactUs => 'संपर्क करें';
+
+  @override
+  String get hintGodowns => 'गोदाम संभालें';
+
+  @override
+  String get hintProducts => 'उत्पाद संभालें';
+
+  @override
+  String get hintCustomers => 'ग्राहक देखें और संभालें';
+
+  @override
+  String get hintWorkers => 'अपनी टीम संभालें';
+
+  @override
+  String get hintStock => 'स्टॉक और उसकी आवाजाही';
+
+  @override
+  String get hintImports => 'फ़ाइलों से डेटा लाएँ';
+
+  @override
+  String get hintOwnershipTransfer => 'व्यापार नए मालिक को सौंपें';
+
+  @override
+  String get hintInvoices => 'बिल और बकाया';
+
+  @override
+  String get hintInvoiceIssuance => 'नया इनवॉइस बनाएँ';
+
+  @override
+  String get hintCreditNotes => 'क्रेडिट, छूट और TDS';
+
+  @override
+  String get hintReports => 'व्यापार रिपोर्ट';
+
+  @override
+  String get hintExports => 'रिपोर्ट डाउनलोड करें';
+
+  @override
+  String get hintReminders => 'ग्राहकों को भुगतान याद दिलाएँ';
+
+  @override
+  String get hintAudit => 'सभी गतिविधियाँ देखें';
+
+  @override
+  String get hintSettings => 'ऐप की पसंद';
+
+  @override
+  String get hintOfflineSync => 'बिना इंटरनेट काम करें';
+
+  @override
+  String get hintHelp => 'मदद लें';
+
+  @override
+  String get hintAbout => 'ऐप की जानकारी';
+
+  @override
+  String get hintSignOut => 'साइन आउट करें';
+
+  @override
+  String get drawerAllFeatures => 'सभी सुविधाएँ';
+
+  @override
+  String drawerAbout(String app) {
+    return '$app के बारे में';
+  }
+
+  @override
+  String get homePricePending => 'कीमत बाकी';
+
+  @override
+  String get homeOverdueInvoices => 'देय तिथि पार इनवॉइस';
+
+  @override
+  String get cashListSubtitle => 'ग्राहकों से मिली नकद';
+
+  @override
+  String get chequeListSubtitle => 'मिले चेक और उनकी क्लियरिंग';
+
+  @override
+  String get bankListSubtitle => 'बैंक स्टेटमेंट से आई जमा राशि';
+
+  @override
+  String get claimsListSubtitle => 'ग्राहकों के बताए भुगतान';
+
+  @override
+  String get allocationsListSubtitle => 'बिलों पर लगाई गई रकम';
+
+  @override
+  String get moneyCardCashUnapplied => 'बिना लगाई नकद';
+
+  @override
+  String get moneyCardChequeUnapplied => 'बिना लगाए चेक';
+
+  @override
+  String get moneyCardBankUnapplied => 'बिना लगाई बैंक रकम';
+
+  @override
+  String get moneyCardUnassigned => 'बिना ग्राहक की जमा';
+
+  @override
+  String get moneyCardOpenClaims => 'खुले दावे';
+
+  @override
+  String moneyCountRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count रिकॉर्ड', one: '1 रिकॉर्ड');
+    return '$_temp0';
+  }
+
+  @override
+  String moneyCountClaims(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count दावे', one: '1 दावा');
+    return '$_temp0';
+  }
+
+  @override
+  String moneyCountCredits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count जमा', one: '1 जमा');
+    return '$_temp0';
+  }
+
+  @override
+  String get ordersListSubtitle => 'ग्राहकों के ऑर्डर';
+
+  @override
+  String get dispatchesListSubtitle => 'ग्राहकों को भेजा गया माल';
+
+  @override
+  String get returnsListSubtitle => 'ग्राहकों का लौटाया माल';
+
+  @override
+  String get invoicesListSubtitle => 'हर बिल पर ग्राहकों का बकाया';
+
+  @override
+  String get creditsListSubtitle => 'बिलों पर क्रेडिट नोट और समायोजन';
+
+  @override
+  String get statementCardBilled => 'बिल की गई रकम';
+
+  @override
+  String get statementCardCredited => 'भुगतान और क्रेडिट';
+
+  @override
+  String get chequeDetailsTitle => 'चेक का विवरण';
+
+  @override
+  String get invoiceAmountsTitle => 'राशि';
+
+  @override
+  String get customersCardOwing => 'बकाया वाले ग्राहक';
+
+  @override
+  String get customersListSubtitle => 'जिन्हें आप बेचते हैं';
+
+  @override
+  String get productsListSubtitle => 'आप क्या बेचते हैं, दाम और इकाई के साथ';
+
+  @override
+  String get godownsListSubtitle => 'आपका स्टॉक कहाँ रखा है';
+
+  @override
+  String get stockListSubtitle => 'हर गोदाम में मौजूद स्टॉक';
+
+  @override
+  String get customerDetailsTitle => 'संपर्क विवरण';
+
+  @override
+  String get workersListSubtitle => 'आपके व्यवसाय में काम करने वाले लोग';
+
+  @override
+  String get workersCardTotal => 'कर्मचारी';
+
+  @override
+  String get workersCardInvites => 'बाकी निमंत्रण';
+
+  @override
+  String get remindersCardActive => 'चालू नियम';
+
+  @override
+  String get importsListSubtitle => 'फ़ाइल से ग्राहक, उत्पाद और स्टॉक लाएँ';
+
+  @override
+  String get importsCardOnPhone => 'इस फ़ोन से शुरू किए';
+
+  @override
+  String get importFileTitle => 'फ़ाइल';
+
+  @override
+  String get reportsListSubtitle => 'बकाया, देरी और बिना मिलान का पैसा';
+
+  @override
+  String get exportsCardOnPhone => 'इस फ़ोन से शुरू किए';
+
+  @override
+  String get exportsNewTitle => 'नया एक्सपोर्ट';
+
+  @override
+  String get auditListSubtitle => 'किसने क्या बदला, और कब';
+
+  @override
+  String get auditCardTotal => 'मिले बदलाव';
+
+  @override
+  String get businessCardTotal => 'व्यवसाय';
+
+  @override
+  String get businessCardOwned => 'आपके अपने';
+
+  @override
+  String get syncCardWaiting => 'भेजने के लिए बाकी';
+
+  @override
+  String get syncCardFailed => 'देखने की ज़रूरत';
+
+  @override
+  String get voiceCardOnPhone => 'इस फ़ोन से भेजे';
+
+  @override
+  String get voiceSayTitle => 'बोलें या लिखें';
 }

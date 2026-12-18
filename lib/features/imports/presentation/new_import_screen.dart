@@ -6,6 +6,9 @@ import '../../../core/api/generated/models/created_import.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/import_repository.dart';
 import '../data/import_types.dart';
@@ -127,81 +130,75 @@ class _NewImportScreenState extends ConsumerState<NewImportScreen> {
     final canImport = holds(ref, 'IMPORT_MANAGE');
     final type = _type;
     final file = _file;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.importNew)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    final step = _step;
+    return FormPage(
+      title: l10n.importNew,
+      error: _error,
+      submit: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.importChooseType, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          for (final t in ImportType.values.where((t) => t.startable))
-            Builder(
-              builder: (context) {
-                final allowed = canImport && holds(ref, t.permission);
-                final selected = t == type;
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: selected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant),
-                  ),
-                  child: ListTile(
-                    enabled: allowed && !_busy,
-                    leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-                    title: Text(t.label(l10n)),
-                    subtitle: Text(allowed ? t.description(l10n) : l10n.importTypeNotAllowed),
-                    trailing: Icon(t.icon),
-                    onTap: () => _chooseType(t),
-                  ),
-                );
-              },
-            ),
-          if (type != null) ...[
-            const SizedBox(height: 8),
-            _Template(type: type),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _pickFile,
-              icon: const Icon(Icons.attach_file),
-              label: Text(file == null ? l10n.importChooseFile : l10n.importChangeFile),
-            ),
-            if (file != null)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.description_outlined),
-                title: Text(file.name),
-                subtitle: Text(_size(file.bytes.length)),
-              ),
-            if (_fileError != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(_fileError!, style: TextStyle(color: theme.colorScheme.error)),
-              ),
-          ],
-          if (_step != null) ...[
-            const SizedBox(height: 16),
-            const LinearProgressIndicator(),
-            const SizedBox(height: 8),
-            Text(switch (_step!) {
-              _Step.creating => l10n.importStepCreating,
-              _Step.uploading => l10n.importStepUploading,
-              _Step.validating => l10n.importStepValidating,
-            }),
-          ],
-          if (_error != null) ...[
-            const SizedBox(height: 16),
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-          ],
-          const SizedBox(height: 16),
           BusyButton(
             busy: _busy,
             onPressed: type == null || file == null ? null : _start,
             label: _error == null ? l10n.importUploadAndCheck : l10n.importTryAgain,
           ),
-          const SizedBox(height: 8),
-          Text(l10n.importNothingSavedYet, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Text(l10n.importNothingSavedYet, style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
         ],
       ),
+      children: [
+        DashboardSectionTitle(l10n.importChooseType),
+        for (final t in ImportType.values.where((t) => t.startable))
+          Builder(
+            builder: (context) {
+              final allowed = canImport && holds(ref, t.permission);
+              final selected = t == type;
+              return DashboardRow(
+                icon: t.icon,
+                accent: selected ? BrandAccent.green : (allowed ? BrandAccent.blue : BrandAccent.navy),
+                solidBadge: selected,
+                title: t.label(l10n),
+                subtitle: allowed ? t.description(l10n) : l10n.importTypeNotAllowed,
+                trailing: Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Icon(
+                    selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                    color: selected ? BrandAccent.green.of(context) : theme.colorScheme.outline,
+                  ),
+                ),
+                onTap: allowed && !_busy ? () => _chooseType(t) : null,
+              );
+            },
+          ),
+        if (type != null) ...[
+          const SizedBox(height: 8),
+          _Template(type: type),
+          FormSection(
+            title: l10n.importFileTitle,
+            children: [
+              FileChooser(
+                name: file?.name,
+                detail: file == null ? null : _size(file.bytes.length),
+                error: _fileError,
+                label: file == null ? l10n.importChooseFile : l10n.importChangeFile,
+                onPressed: _busy ? null : _pickFile,
+              ),
+            ],
+          ),
+        ],
+        if (step != null)
+          FormSection(
+            children: [
+              const LinearProgressIndicator(),
+              Text(switch (step) {
+                _Step.creating => l10n.importStepCreating,
+                _Step.uploading => l10n.importStepUploading,
+                _Step.validating => l10n.importStepValidating,
+              }),
+            ],
+          ),
+      ],
     );
   }
 }
@@ -217,8 +214,8 @@ class _Template extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final mono = theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace');
-    return Card(
-      color: theme.colorScheme.surfaceContainerLow,
+    return SurfacePanel(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(

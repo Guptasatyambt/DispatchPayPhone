@@ -202,6 +202,11 @@ Map<String, Object?> withoutNulls(Map<String, Object?> body) => {
 Finder field(String label) => find.widgetWithText(TextFormField, label);
 
 /// Scrolls the form until the field labelled [label] shows, then types [text].
+Future<void> reveal(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(finder, 100, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+}
+
 Future<void> enterVisible(WidgetTester tester, String label, String text) async {
   await tester.scrollUntilVisible(field(label), 100, scrollable: find.byType(Scrollable).first);
   await tester.enterText(field(label), text);
@@ -230,9 +235,9 @@ void main() {
       await openFeature(tester, '/f/products');
       await tester.tap(find.text('TEA-500 · Tata · 500 g · per PCS'));
       await tester.pumpAndSettle();
-      expect(find.text('1 BOX = 12 PCS'), findsOneWidget);
-      expect(find.text('chai patti'), findsOneWidget);
-      expect(find.text('Deactivate'), findsOneWidget);
+      await reveal(tester, find.text('1 BOX = 12 PCS'));
+      await reveal(tester, find.text('chai patti'));
+      await reveal(tester, find.text('Deactivate'));
     });
 
     testWidgets('adding a product sends paise and an idempotency key', (tester) async {
@@ -306,7 +311,7 @@ void main() {
         'price': 26000,
         'version': 3,
       });
-      expect(find.text('₹260.00'), findsOneWidget);
+      expect(find.text('₹260.00'), findsWidgets); // the top card and the details
     });
 
     testWidgets('a version conflict explains and reloads', (tester) async {
@@ -326,6 +331,7 @@ void main() {
       final (h, data) = await openFeature(tester, '/f/products');
       await tester.tap(find.text('TEA-500 · Tata · 500 g · per PCS'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Deactivate'));
       await tester.tap(find.text('Deactivate'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Its history stays'), findsOneWidget);
@@ -421,7 +427,7 @@ void main() {
       await openFeature(tester, '/f/customers');
       await tester.tap(find.text('Sharma Stores'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('15 days'), 100);
+      await tester.scrollUntilVisible(find.text('15 days'), 100, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       expect(find.text('Credit limit'), findsOneWidget);
       expect(find.text('₹50,000.00'), findsOneWidget);
@@ -455,7 +461,7 @@ void main() {
       await tester.tap(find.byTooltip('Edit'));
       await tester.pumpAndSettle();
       await tester.enterText(field('Contact person'), 'Ramesh');
-      await tester.enterText(field('Credit limit'), '');
+      await enterVisible(tester, 'Credit limit', '');
       await tester.scrollUntilVisible(find.text('Save'), 100, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -470,7 +476,11 @@ void main() {
       final (h, _) = await openFeature(tester, '/f/customers');
       await tester.tap(find.text('Sharma Stores'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.widgetWithText(TextButton, 'Add'), 100);
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextButton, 'Add'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(find.widgetWithText(TextButton, 'Add'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Add'));

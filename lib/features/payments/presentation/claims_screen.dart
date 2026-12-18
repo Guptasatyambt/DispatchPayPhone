@@ -4,12 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/generated/models/payment_claim_view.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../reports/data/reports_repository.dart';
 import '../data/payments_repository.dart';
 import 'claim_detail_screen.dart';
 import 'claim_editor_screen.dart';
+import 'money_summary.dart';
 import 'payment_texts.dart';
 
 /// Payment claims, newest first: what customers say they paid. Open claims
@@ -31,6 +36,7 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
 
   Future<void> _open(String id) async {
     await pushPage<void>(context, ClaimDetailScreen(claimId: id));
+    ref.invalidate(unmatchedReportProvider(null));
     if (mounted) setState(() => _generation++);
   }
 
@@ -49,31 +55,35 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
     final l10n = context.l10n;
     final repository = ref.read(paymentsRepositoryProvider);
     final status = _status;
-    return Scaffold(
-      appBar: widget.customerId == null ? null : AppBar(title: Text(widget.customerName ?? l10n.featurePaymentClaims)),
-      body: Column(
-        children: [
-          InfoBanner(text: l10n.claimsHelp),
-          StatusFilter(
-            options: [
-              (ClaimStatus.submitted, claimState(l10n, ClaimStatus.submitted).$1),
-              (ClaimStatus.received, claimState(l10n, ClaimStatus.received).$1),
-              (ClaimStatus.withdrawn, claimState(l10n, ClaimStatus.withdrawn).$1),
-              (null, l10n.stockAllTypes),
-            ],
-            selected: status,
-            onSelected: (s) => setState(() => _status = s),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<PaymentClaimView>(
-              key: ValueKey((status, _generation)),
-              loader: (next) => repository.claims(next, status: status, customerId: widget.customerId),
-              emptyMessage: l10n.claimsEmpty,
-              itemBuilder: (context, claim) => ClaimTile(claim: claim, onTap: () => _open(claim.id!)),
+    final everyone = widget.customerId == null;
+    return DesignScaffold(
+      title: everyone ? null : widget.customerName ?? l10n.featurePaymentClaims,
+      body: PagedListView<PaymentClaimView>(
+        key: ValueKey((status, _generation)),
+        loader: (next) => repository.claims(next, status: status, customerId: widget.customerId),
+        emptyMessage: l10n.claimsEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: everyone ? l10n.featurePaymentClaims : null,
+          subtitle: l10n.claimsListSubtitle,
+          showPeriod: false,
+          summary: everyone ? moneySummaryCards(ref, MoneyCards.claims) : const [],
+          actions: InfoBanner(text: l10n.claimsHelp, inset: false),
+          filters: FilterBar(
+            pills: FilterPills<String?>(
+              options: statusOptions(
+                [ClaimStatus.submitted, ClaimStatus.received, ClaimStatus.withdrawn],
+                (s) => claimState(l10n, s),
+                allLabel: l10n.stockAllTypes,
+                allFirst: false,
+              ),
+              selected: status,
+              onSelected: (s) => setState(() => _status = s),
             ),
           ),
-        ],
+        ),
+        itemBuilder: (context, claim) => ClaimTile(claim: claim, onTap: () => _open(claim.id!)),
       ),
       floatingActionButton: holds(ref, 'PAYMENT_CLAIM_SUBMIT')
           ? FloatingActionButton.extended(onPressed: _create, icon: const Icon(Icons.add), label: Text(l10n.claimNew))
@@ -82,6 +92,8 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
   }
 }
 
+/// A payment claim in a list: customer, number, method, reference and the
+/// day it was paid, amount and status.
 class ClaimTile extends StatelessWidget {
   const ClaimTile({super.key, required this.claim, this.onTap});
 
@@ -94,19 +106,19 @@ class ClaimTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (state, tone) = claimState(l10n, claim.status?.json);
     final paidOn = LocalDate.tryParse(claim.paidOn);
-    return ListTile(
+    return DashboardRow(
+      icon: Icons.fact_check_outlined,
+      accent: BrandAccent.purple,
+      title: claim.customer?.name ?? '',
+      subtitle: [
+        claim.number,
+        methodLabel(l10n, claim.method?.json),
+        claim.reference,
+        paidOn?.format(locale),
+      ].nonNulls.where((s) => s.isNotEmpty).join(' · '),
+      badge: StatusChip(label: state, tone: tone),
+      trailing: RowAmount(claim.amount ?? 0),
       onTap: onTap,
-      leading: const Icon(Icons.fact_check_outlined),
-      title: Text(claim.customer?.name ?? ''),
-      subtitle: Text(
-        [
-          claim.number,
-          methodLabel(l10n, claim.method?.json),
-          claim.reference,
-          paidOn?.format(locale),
-        ].nonNulls.where((s) => s.isNotEmpty).join(' · '),
-      ),
-      trailing: AmountAndStatus(amount: claim.amount ?? 0, label: state, tone: tone),
     );
   }
 }
@@ -154,25 +166,36 @@ class StatusFilter extends StatelessWidget {
   );
 }
 
-/// A short explanation above a list or form.
+/// A short explanation above a list or form, on a pale blue panel.
 class InfoBanner extends StatelessWidget {
-  const InfoBanner({super.key, required this.text});
+  const InfoBanner({super.key, required this.text, this.inset = true});
 
   final String text;
+
+  /// With the page margin around it, for pages whose list has none.
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+    final blue = BrandAccent.blue.of(context);
+    final banner = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: BrandAccent.blue.wash(context, strength: 0.07),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: blue.withValues(alpha: 0.18)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 18, color: theme.colorScheme.outline),
+          Icon(Icons.info_outline, size: 18, color: blue),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
         ],
       ),
     );
+    if (!inset) return banner;
+    return Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: banner);
   }
 }

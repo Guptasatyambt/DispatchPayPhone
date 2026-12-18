@@ -5,8 +5,13 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../imports/data/import_repository.dart' show linkOpenerProvider;
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../data/sent_invitations.dart';
 
 /// Opens the phone's share sheet with [text], for any app the owner has.
@@ -80,51 +85,35 @@ class InvitationShareScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(justSent ? l10n.workerInviteSentTitle : l10n.workerInviteShareTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: designPagePadding,
         children: [
-          ListTile(
-            leading: Icon(justSent ? Icons.mark_email_read_outlined : Icons.schedule_send_outlined),
-            title: Text(
-              justSent ? l10n.workerInviteEmailed(invitation.email) : l10n.workerInviteWaiting(invitation.email),
-            ),
-            subtitle: expiresText.isEmpty ? null : Text(l10n.workerInviteExpires(expiresText)),
+          HeroCard(
+            accent: justSent ? BrandAccent.green : BrandAccent.orange,
+            icon: justSent ? Icons.mark_email_read : Icons.schedule_send,
+            title: justSent ? l10n.workerInviteEmailed(invitation.email) : l10n.workerInviteWaiting(invitation.email),
+            meta: expiresText.isEmpty ? null : l10n.workerInviteExpires(expiresText),
           ),
           if (hasLink) ...[
-            SectionHeader(l10n.workerInviteLink),
-            Card(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: SelectableText(invitation.link, style: theme.textTheme.bodyMedium),
-              ),
+            DashboardSectionTitle(l10n.workerInviteLink),
+            SurfacePanel(child: SelectableText(invitation.link, style: theme.textTheme.bodyMedium)),
+            DashboardSectionTitle(l10n.workerInviteSendBy),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in channels)
+                  OutlinedButton.icon(onPressed: c.onPressed, icon: Icon(c.icon), label: Text(c.label)),
+              ],
             ),
-            SectionHeader(l10n.workerInviteSendBy),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final c in channels)
-                    OutlinedButton.icon(onPressed: c.onPressed, icon: Icon(c.icon), label: Text(c.label)),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text(l10n.workerInviteOnlyThem(invitation.email), style: theme.textTheme.bodySmall),
-            ),
+            const SizedBox(height: 16),
+            InfoBanner(text: l10n.workerInviteOnlyThem(invitation.email), inset: false),
           ],
-          if (justSent)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text(l10n.workerInviteNoAccessYet, style: theme.textTheme.bodySmall),
-            ),
-          if (justSent)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-              child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonDone)),
-            ),
+          if (justSent) ...[
+            const SizedBox(height: 8),
+            InfoBanner(text: l10n.workerInviteNoAccessYet, inset: false),
+            const SizedBox(height: 24),
+            FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonDone)),
+          ],
         ],
       ),
     );
@@ -151,23 +140,21 @@ class SentInvitationsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.workerInvitesTitle)),
       body: invitations.isEmpty
-          ? Center(child: Text(l10n.workerInvitesEmpty))
+          ? EmptyView(message: l10n.workerInvitesEmpty, icon: Icons.schedule_send_outlined)
           : ListView(
+              padding: designListPadding,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                  child: Text(l10n.workerInvitesHelp, style: Theme.of(context).textTheme.bodySmall),
-                ),
+                InfoBanner(text: l10n.workerInvitesHelp, inset: false),
+                const SizedBox(height: 12),
                 for (final invitation in invitations)
-                  ListTile(
-                    leading: const CircleAvatar(child: Icon(Icons.schedule_send_outlined)),
-                    title: Text(invitation.email),
+                  DashboardRow(
+                    icon: Icons.schedule_send,
+                    accent: BrandAccent.orange,
+                    title: invitation.email,
                     subtitle: invitation.expiresAt == null
                         ? null
-                        : Text(
-                            l10n.workerInviteExpires(
-                              LocalDate.fromDateTime(invitation.expiresAt!.toLocal()).format(locale),
-                            ),
+                        : l10n.workerInviteExpires(
+                            LocalDate.fromDateTime(invitation.expiresAt!.toLocal()).format(locale),
                           ),
                     trailing: const Icon(Icons.share_outlined),
                     onTap: () => pushPage<void>(context, InvitationShareScreen(invitation: invitation)),

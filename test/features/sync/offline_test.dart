@@ -14,6 +14,7 @@ import 'package:dispatchpay/core/sync/sync_store.dart';
 import 'package:dispatchpay/core/tenancy/business_access.dart';
 import 'package:dispatchpay/features/orders/data/order_repository.dart';
 import 'package:dispatchpay/features/voice/data/voice_repository.dart';
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
@@ -191,6 +192,8 @@ void main() {
     await pumpSome(tester);
     await tester.tap(find.text('Drafts'));
     await pumpSome(tester);
+    await tester.scrollUntilVisible(find.text('Waiting to sync'), 100, scrollable: find.byType(Scrollable).first);
+    await pumpSome(tester);
     expect(find.text('Waiting to sync'), findsOneWidget);
     await tester.tap(find.text('Waiting to sync'));
     await pumpSome(tester);
@@ -244,6 +247,8 @@ void main() {
 
     h.container.read(routerProvider).go(AppFeature.offlineSync.path);
     await pumpSome(tester);
+    await tester.scrollUntilVisible(find.text('Needs a look'), 100, scrollable: find.byType(Scrollable).first);
+    await pumpSome(tester);
     expect(find.text('Not accepted'), findsOneWidget);
     expect(find.text('Needs a look'), findsOneWidget);
     expect(find.textContaining('An earlier change to the same record was not accepted'), findsOneWidget);
@@ -283,6 +288,8 @@ void main() {
     expect(first['expectedVersion'], 0);
 
     h.container.read(routerProvider).go(AppFeature.offlineSync.path);
+    await pumpSome(tester);
+    await tester.scrollUntilVisible(find.text('Needs a look'), 100, scrollable: find.byType(Scrollable).first);
     await pumpSome(tester);
     await tester.tap(find.text('Needs a look'));
     await pumpSome(tester);

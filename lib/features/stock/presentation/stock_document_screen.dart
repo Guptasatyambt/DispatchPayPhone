@@ -13,10 +13,13 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/data/units.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/products_screen.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/stock_repository.dart';
 import 'stock_texts.dart';
@@ -289,22 +292,32 @@ class _StockDocumentScreenState extends ConsumerState<StockDocumentScreen> {
     final list = godowns.value ?? const <GodownView>[];
     // A worker with one godown has nothing to choose.
     if (_godownId == null && list.length == 1) _godownId = list.single.id;
-    const gap = SizedBox(height: 16);
+    final error = _error;
+    final linesError = _linesError;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(_title(l10n))),
+    return FormPage(
+      error: error,
+      title: _title(l10n),
+      submit: godowns is AsyncData && list.isNotEmpty
+          ? BusyButton(busy: _busy, onPressed: _submit, label: l10n.stockReview)
+          : null,
       body: switch (godowns) {
         AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(allGodownsProvider)),
         AsyncData() when list.isEmpty => EmptyView(message: l10n.stockNoGodowns, icon: Icons.warehouse_outlined),
-        AsyncData() => ListView(
-          padding: const EdgeInsets.all(16),
+        AsyncData() => null,
+        _ => const LoadingView(),
+      },
+      children: [
+        InfoBanner(
+          inset: false,
+          text: switch (widget.kind) {
+            StockDocumentKind.inward => l10n.stockInwardHelp,
+            StockDocumentKind.opening => l10n.stockOpeningLongHelp,
+            StockDocumentKind.adjustment => l10n.stockAdjustLongHelp,
+          },
+        ),
+        FormSection(
           children: [
-            Text(switch (widget.kind) {
-              StockDocumentKind.inward => l10n.stockInwardHelp,
-              StockDocumentKind.opening => l10n.stockOpeningLongHelp,
-              StockDocumentKind.adjustment => l10n.stockAdjustLongHelp,
-            }, style: Theme.of(context).textTheme.bodySmall),
-            gap,
             DropdownButtonFormField<String>(
               initialValue: list.any((g) => g.id == _godownId) ? _godownId : null,
               isExpanded: true,
@@ -317,8 +330,7 @@ class _StockDocumentScreenState extends ConsumerState<StockDocumentScreen> {
                       _godownError = null;
                     }),
             ),
-            if (_adjusting) ...[
-              gap,
+            if (_adjusting)
               DropdownButtonFormField<String>(
                 initialValue: _reason,
                 isExpanded: true,
@@ -328,17 +340,19 @@ class _StockDocumentScreenState extends ConsumerState<StockDocumentScreen> {
                     DropdownMenuItem(value: r, child: Text(adjustmentReasonLabel(l10n, r))),
                 ],
                 onChanged: _busy ? null : _setReason,
-              ),
-            ] else ...[
-              gap,
+              )
+            else
               TextField(
                 controller: _reference,
                 enabled: !_busy,
                 maxLength: 100,
                 decoration: InputDecoration(labelText: l10n.stockReference, helperText: l10n.stockReferenceHelp),
               ),
-            ],
-            SectionHeader(l10n.stockProducts),
+          ],
+        ),
+        FormSection(
+          title: l10n.stockProducts,
+          children: [
             for (final line in _lines)
               _LineCard(
                 key: ObjectKey(line),
@@ -352,20 +366,16 @@ class _StockDocumentScreenState extends ConsumerState<StockDocumentScreen> {
                   line.quantity.dispose();
                 }),
               ),
-            if (_linesError != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(_linesError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _busy ? null : _addProduct,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.stockAddProduct),
-              ),
+            if (linesError != null) Text(linesError, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _addProduct,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.stockAddProduct),
             ),
-            gap,
+          ],
+        ),
+        FormSection(
+          children: [
             TextField(
               controller: _note,
               enabled: !_busy,
@@ -380,13 +390,9 @@ class _StockDocumentScreenState extends ConsumerState<StockDocumentScreen> {
                 if (_noteError != null) setState(() => _noteError = null);
               },
             ),
-            if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-            gap,
-            BusyButton(busy: _busy, onPressed: _submit, label: l10n.stockReview),
           ],
         ),
-        _ => const LoadingView(),
-      },
+      ],
     );
   }
 }
@@ -417,8 +423,13 @@ class _LineCard extends ConsumerWidget {
     // The units this product counts in; only the base unit until its conversions load.
     final conversions = ref.watch(productProvider(product.id!)).value?.conversions ?? const <ConversionView>[];
     final units = [baseUnit, for (final c in conversions) ?c.unit];
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
         child: Column(
@@ -426,15 +437,22 @@ class _LineCard extends ConsumerWidget {
           children: [
             Row(
               children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 8, right: 10),
+                  child: AccentBadge(icon: Icons.inventory_2_outlined, accent: BrandAccent.blue, size: 36),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 8),
-                      Text(product.name ?? '', style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        product.name ?? '',
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
                       Text(
                         [?product.sku, if (product.status == productInactive) l10n.productStatusInactive].join(' · '),
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),

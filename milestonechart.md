@@ -29,24 +29,25 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 13  F08c Matching and allocation    1.5 wk      ✅ Done                                           ███
 14  F10–F12 Voice commands          1.5–2 wk    ✅ Done                                              ████
 15  F09 On-phone speech-to-text     1.5–2 wk    ✅ Done                                                  ████
-16  Hardening                       1–1.5 wk    ⏭ Next                                                      ███
+16  Hardening                       1–1.5 wk    ⬜ After 23                                                  ███
 ```
 
 Phase 2 (backend changes of 17 Dec 2026), done before milestone 16:
 
 ```
-#   Milestone                       Size        Status        Timeline (weeks 1 → 9)
-                                                            1   2   3   4   5   6   7   8   9
+#   Milestone                       Size        Status        Timeline (weeks 1 → 13)
+                                                            1   2   3   4   5   6   7   8   9   10  11  12  13
 17  API refresh + price-pending     0.5 day     ✅ Done      █
 18  Automatic invoicing             1.5 wk      ✅ Done      ███
 19  In-app notifications            0.5 wk      ✅ Done        █
 20  Reports and exports             1 wk        ✅ Done          ██
 21  SMS reminders                   1 wk        ✅ Done            ██
 22  Offline sync (M12)              3–4 wk      ✅ Done              ███████
-16  Hardening                       1–1.5 wk    ⏭ Next                     ███
+23  Redesign all screens            3–4 wk      🔄 Doing                    ███████
+16  Hardening                       1–1.5 wk    ⬜ Planned                                ███
 ```
 
-**Progress:** 22 of 23 milestones done. About 1–1.5 weeks remain (milestone 16), plus real Hindi speech measurements.
+**Progress:** 22 of 24 milestones done. About 4–5.5 weeks remain (milestone 23 redesign, then 16), plus real Hindi speech measurements.
 
 **Total:** about 30–35 weeks for one developer. Milestones 20–21 don't depend on 18–19, and 22 doesn't depend on 18–21, so a second developer could take offline sync in parallel and finish about 3 weeks sooner.
 
@@ -70,13 +71,14 @@ Phase 2 (backend changes of 17 Dec 2026), done before milestone 16:
 | 13 | F08c Matching and allocation | Suggested invoices for a payment with their rules and reasons (claim hint, invoice reference, oldest open, equal amount); approve or reject a suggestion with a reason and see past decisions; split and partial allocation to open invoices; allocation list and reversal; customer advances (unapplied payments and credit notes on account) and applying them to invoices; payments and allocations on the customer statement and invoice detail | 1.5 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 14 | F10–F12 Voice commands | Typed or edited transcript sent with locale and capture time; poll for the proposal with backoff; proposal screen with the resolved customer, products, quantities, dates and exact effects; clarification by picking from the proposed candidates; confirm the exact revision (orders and dispatches are created as drafts); cancel; answers to questions; states for needs split, unsupported, failed and expired. Works with the keyboard until milestone 15 adds on-phone speech | 1.5–2 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 15 | F09 On-phone speech-to-text | whisper.cpp bridge (load model, transcribe, cancel, release), microphone permission, Hindi and code-switched model, model download and integrity check, measurements on target phones (speed, memory, battery, accuracy). No audio kept by default | 1.5–2 wk | ✅ Built (tests pass; measured on one phone, see below; real Hindi recordings and 2 more target phones pending) |
-| 16 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⏭ Next |
+| 16 | Hardening | Integration tests against the backend, owner and worker runs on real phones, accessibility in both languages, crash reporting, signed release build | 1–1.5 wk | ⬜ After 23 |
 | 17 | API refresh + price-pending | Client regenerated from the live API (M12, M13, invoicing changes); "Needs prices" invoice status; dispatch and issued invoice sources | 0.5 day | ✅ Done (tests pass) |
 | 18 | Automatic invoicing | Invoice lines and tax on invoice detail; "Needs prices" filter; price a pending invoice; issue an invoice by hand with product lines; dispatch shows the invoice created on confirm, manual link only for older dispatches; return credit notes built on inspection, with line prices editable until approved | 1.5 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 19 | In-app notifications | Bell with unread count; list, mark read, mark all read; opening the invoice, dispatch or credit note it is about | 0.5 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 20 | Reports and exports | Summary, aging and unmatched reports as of a date (`REPORT_READ`); CSV exports queued, polled and downloaded (`EXPORT_CREATE`) | 1 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 21 | SMS reminders | Reminder rules, quiet hours, customer SMS consent, SMS delivery log with attempts (`REMINDER_MANAGE`) | 1 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 22 | Offline sync (M12) | Local cache from snapshot and change feed; all 8 offline command types queued with app-chosen ids and sent in batches; pending never shown as done; conflict and rejected handling; resync on scope change | 3–4 wk | ✅ Done |
+| 23 | Redesign all screens | Every screen in the Payments design language: shared kit, summary cards on every list screen (real figures only), search kept, filter pills, card rows, top cards on detail pages; new backend figures B1–B12 | 3–4 wk | 🔄 All screens done; phone check left |
 
 ## Future update
 

@@ -9,6 +9,7 @@ import '../../core/sync/sync_controller.dart';
 import '../../core/tenancy/business_access.dart';
 import '../../core/tenancy/selected_business.dart';
 import '../../core/ui/async_views.dart';
+import '../../core/ui/brand.dart';
 import '../../core/ui/future_update.dart';
 import '../auth/data/auth_providers.dart';
 import '../auth/presentation/sign_out.dart';
@@ -16,14 +17,14 @@ import '../master_data/presentation/common.dart';
 import '../notifications/presentation/notifications_screen.dart';
 import '../sync/presentation/sync_screen.dart';
 import '../voice/presentation/voice_screen.dart';
+import 'more_screen.dart';
 
-/// Scaffold around every screen of a business: the bottom tabs (Payments,
-/// Invoices, Sales, Insights), the side menu (master data, inventory, team),
-/// the account menu at the top right and the voice microphone docked in the
-/// bottom bar.
+/// Scaffold around every screen of a business: the bottom tabs (Home,
+/// Payments, Sales, More), the side menu, the account menu at the top right
+/// and the voice microphone docked in the bottom bar.
 ///
-/// Back on a screen opened from a tab returns to that tab's hub; back on any
-/// other screen returns to Home, and only Home leaves the app.
+/// Back on a screen returns to its tab's page; back on a tab's page returns
+/// to Home, and only Home leaves the app.
 ///
 /// Loads the member's access first. If the membership was suspended or is
 /// gone, it forgets the business and the router returns to the list.
@@ -59,10 +60,10 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     final accessValue = ref.watch(businessAccessProvider);
     final access = accessValue.value;
-    final place = ShellPlace.of(location, access);
-    final tabs = access?.bottomTabs ?? const <NavSection>[];
+    final place = ShellPlace.of(location);
+    final tabs = access?.bottomTabs ?? const <AppTab>[];
     final voice = access != null && access.canSee(AppFeature.voiceCommands);
-    final back = place.backTarget(access);
+    final back = place.backTarget;
 
     return PopScope(
       canPop: location == '/home',
@@ -79,17 +80,37 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(
-          leading: place.isTabScreen ? BackButton(onPressed: () => context.go(back)) : null,
-          title: Text(
-            place.feature?.label(l10n) ?? access?.businessName ?? l10n.appTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          leading: place.isRoot ? null : BackButton(onPressed: () => context.go(back)),
+          // A tab's page shows the brand, as in the design, over the business
+          // it is in (so a switch is visible; Home has its own business
+          // picker); screens show their name.
+          title: place.isRoot && access != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    BrandWordmark(name: l10n.appTitle, height: 30),
+                    if (place.tab != AppTab.home)
+                      Text(
+                        access.businessName,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                )
+              : Text(
+                  place.feature?.label(l10n) ?? access?.businessName ?? l10n.appTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
           actions: [
             if (access != null) ...[const NotificationsBell(), const AccountButton()],
           ],
         ),
-        drawer: access == null ? null : AppDrawer(access: access, current: place.feature),
+        drawer: access == null ? null : AppDrawer(access: access, location: location),
         body: switch (accessValue) {
           AsyncData(value: final _?) => SyncHeartbeat(
             child: Column(
@@ -113,63 +134,44 @@ class _AppShellState extends ConsumerState<AppShell> {
                 heroTag: 'shell-voice',
                 tooltip: l10n.homeVoiceTooltip,
                 shape: const CircleBorder(),
+                backgroundColor: BrandAccent.green.of(context),
+                foregroundColor: Colors.white,
                 onPressed: () => pushPage<void>(context, const VoiceScreen()),
-                child: const Icon(Icons.mic_none),
+                child: const Icon(Icons.mic, size: 28),
               )
             : null,
-        floatingActionButtonLocation: tabs.isEmpty
-            ? FloatingActionButtonLocation.centerFloat
-            : FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: tabs.isEmpty
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        bottomNavigationBar: access == null
             ? null
-            : AppBottomTabs(
-                tabs: tabs,
-                selected: place.section,
-                notched: voice,
-                onSelected: (section) => context.go(access!.hubPathOf(section)),
-              ),
+            : AppBottomTabs(tabs: tabs, selected: place.tab, notched: voice, onSelected: (tab) => context.go(tab.path)),
       ),
     );
   }
 }
 
-/// Where in the shell a location is: which feature screen (if any) and which
-/// bottom tab it belongs to.
+/// Where in the shell a location is: the tab it belongs to, and the feature
+/// screen shown (none on a tab's own page).
 class ShellPlace {
-  const ShellPlace({this.feature, this.section, this.isHub = false});
+  const ShellPlace({required this.tab, this.feature, this.isRoot = false});
 
-  /// The feature screen shown; null on a hub.
+  final AppTab tab;
   final AppFeature? feature;
 
-  /// The bottom tab the location belongs to; null for side-menu and account screens.
-  final NavSection? section;
+  /// A tab's own page.
+  final bool isRoot;
 
-  final bool isHub;
-
-  /// A feature screen opened from a bottom tab.
-  bool get isTabScreen => !isHub && section != null;
-
-  static ShellPlace of(String location, BusinessAccess? access) {
-    if (location == '/home') {
-      final tabs = access?.bottomTabs ?? const <NavSection>[];
-      return ShellPlace(section: tabs.firstOrNull, isHub: true);
+  static ShellPlace of(String location) {
+    for (final tab in AppTab.values) {
+      if (location == tab.path) return ShellPlace(tab: tab, isRoot: true);
     }
-    if (location == '/settings') return const ShellPlace(feature: AppFeature.settings);
+    if (location == '/settings') return const ShellPlace(tab: AppTab.more, feature: AppFeature.settings);
     final segments = Uri.parse(location).pathSegments;
-    if (segments.length >= 2 && segments.first == 's') {
-      return ShellPlace(section: NavSection.byName(segments[1]), isHub: true);
-    }
     final feature = segments.length >= 2 && segments.first == 'f' ? AppFeature.byName(segments[1]) : null;
-    final section = feature?.section;
-    return ShellPlace(feature: feature, section: section?.placement == NavPlacement.bottom ? section : null);
+    return ShellPlace(tab: feature == null ? AppTab.home : AppTab.of(feature), feature: feature);
   }
 
-  /// Where back leads: the tab's hub from a screen of that tab, otherwise Home.
-  String backTarget(BusinessAccess? access) {
-    final section = this.section;
-    if (isTabScreen && section != null && access != null) return access.hubPathOf(section);
-    return '/home';
-  }
+  /// Where back leads: a screen's tab page, and from a tab's page, Home.
+  String get backTarget => isRoot ? AppTab.home.path : tab.path;
 }
 
 /// The bottom navigation bar. With the microphone, the bar leaves a notch in
@@ -183,17 +185,17 @@ class AppBottomTabs extends StatelessWidget {
     required this.onSelected,
   });
 
-  final List<NavSection> tabs;
-  final NavSection? selected;
+  final List<AppTab> tabs;
+  final AppTab selected;
   final bool notched;
-  final ValueChanged<NavSection> onSelected;
+  final ValueChanged<AppTab> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final items = <Widget>[
-      for (final section in tabs)
+      for (final tab in tabs)
         Expanded(
-          child: _TabButton(section: section, selected: section == selected, onTap: () => onSelected(section)),
+          child: _TabButton(tab: tab, selected: tab == selected, onTap: () => onSelected(tab)),
         ),
     ];
     if (notched) items.insert(tabs.length ~/ 2, const SizedBox(width: 72));
@@ -208,17 +210,16 @@ class AppBottomTabs extends StatelessWidget {
 }
 
 class _TabButton extends StatelessWidget {
-  const _TabButton({required this.section, required this.selected, required this.onTap});
+  const _TabButton({required this.tab, required this.selected, required this.onTap});
 
-  final NavSection section;
+  final AppTab tab;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final color = selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
+    final color = selected ? BrandAccent.green.of(context) : theme.colorScheme.onSurfaceVariant;
     return Semantics(
       selected: selected,
       button: true,
@@ -229,21 +230,21 @@ class _TabButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: selected ? scheme.secondaryContainer : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(selected ? section.selectedIcon : section.icon, color: color),
-            ),
-            const SizedBox(height: 4),
+            Icon(selected ? tab.selectedIcon : tab.icon, color: color),
+            const SizedBox(height: 2),
             Text(
-              section.label(context.l10n),
+              tab.label(context.l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(color: color, fontWeight: selected ? FontWeight.w600 : null),
+              style: theme.textTheme.labelMedium?.copyWith(color: color, fontWeight: selected ? FontWeight.w700 : null),
+            ),
+            const SizedBox(height: 4),
+            // The underline of the selected tab, as in the design.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: 3,
+              width: selected ? 48 : 0,
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
             ),
           ],
         ),
@@ -346,77 +347,171 @@ class _AccountSheet extends ConsumerWidget {
   }
 }
 
-/// The side menu: the business, and the screens of the side-menu sections
-/// (master data, inventory, team) this member may use. Features whose backend
-/// is not built yet carry the future-update badge and still open (to explain
-/// they are coming).
-class AppDrawer extends StatelessWidget {
-  const AppDrawer({super.key, required this.access, this.current});
+/// The side menu of the design: the brand, the business and the member's
+/// role (tap to switch business), the main places, settings, help, about and
+/// signing out. Every other screen is on the More tab.
+class AppDrawer extends ConsumerWidget {
+  const AppDrawer({super.key, required this.access, required this.location});
 
   final BusinessAccess access;
-  final AppFeature? current;
+  final String location;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final children = <Widget>[
-      DrawerHeader(
-        margin: EdgeInsets.zero,
+    final email = ref.watch(meProvider).value?.email;
+    void go(String path) {
+      Navigator.of(context).pop();
+      context.go(path);
+    }
+
+    final entries = <(IconData, BrandAccent, String, String)>[
+      (Icons.home, BrandAccent.blue, AppTab.home.label(l10n), AppTab.home.path),
+      if (access.canUse(NavSection.payments))
+        (Icons.currency_rupee, BrandAccent.green, AppTab.payments.label(l10n), AppTab.payments.path),
+      if (access.canSee(AppFeature.invoices))
+        (Icons.description, BrandAccent.blue, AppFeature.invoices.label(l10n), AppFeature.invoices.path),
+      if (access.canUse(NavSection.sales))
+        (Icons.shopping_cart, BrandAccent.orange, AppTab.sales.label(l10n), AppTab.sales.path),
+      if (access.canSee(AppFeature.stock))
+        (Icons.inventory_2, BrandAccent.purple, NavSection.inventory.label(l10n), AppFeature.stock.path),
+      if (access.canSee(AppFeature.customers))
+        (Icons.people, BrandAccent.blue, AppFeature.customers.label(l10n), AppFeature.customers.path),
+      if (access.canSee(AppFeature.godowns))
+        (Icons.warehouse, BrandAccent.green, AppFeature.godowns.label(l10n), AppFeature.godowns.path),
+      if (access.canSee(AppFeature.reports))
+        (Icons.trending_up, BrandAccent.blue, l10n.moreGroupReports, AppFeature.reports.path),
+      (Icons.settings, BrandAccent.navy, AppFeature.settings.label(l10n), '/settings'),
+      (Icons.grid_view_rounded, BrandAccent.navy, l10n.drawerAllFeatures, AppTab.more.path),
+    ];
+    final initials = access.businessName
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w.characters.first.toUpperCase())
+        .join();
+
+    return Drawer(
+      child: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Text(
-              access.businessName,
-              style: theme.textTheme.headlineSmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  // The brand on a wash with the logo's swoosh colours along the edge.
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [theme.colorScheme.surface, BrandAccent.blue.wash(context, strength: 0.12)],
+                      ),
+                      border: Border(bottom: BorderSide(color: BrandAccent.orange.of(context), width: 3)),
+                    ),
+                    child: BrandWordmark(name: l10n.appTitle, height: 34),
+                  ),
+                  ListTile(
+                    contentPadding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                    leading: CircleAvatar(
+                      radius: 26,
+                      backgroundColor: BrandAccent.green.of(context),
+                      foregroundColor: Colors.white,
+                      child: Text(initials, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                    title: Text(
+                      access.businessName,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      [access.isOwner ? l10n.businessRoleOwner : l10n.businessRoleWorker, ?email].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: IconButton(
+                      tooltip: l10n.businessSwitch,
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      onPressed: () => go('/businesses'),
+                    ),
+                  ),
+                  for (final (icon, accent, label, path) in entries)
+                    _DrawerEntry(
+                      icon: icon,
+                      accent: accent,
+                      label: label,
+                      selected: location == path,
+                      onTap: () => go(path),
+                    ),
+                  if (hasSupport)
+                    _DrawerEntry(
+                      icon: Icons.headset_mic,
+                      accent: BrandAccent.blue,
+                      label: l10n.moreHelp,
+                      onTap: contactSupport,
+                    ),
+                  _DrawerEntry(
+                    icon: Icons.info,
+                    accent: BrandAccent.blue,
+                    label: l10n.drawerAbout(l10n.appTitle),
+                    onTap: () => showAboutDispatchPay(context),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: Icon(Icons.logout, color: BrandAccent.red.of(context)),
+                    title: Text(l10n.settingsSignOut, style: TextStyle(color: BrandAccent.red.of(context))),
+                    onTap: () => confirmAndSignOut(context, ref, SignOutScope.thisDevice),
+                  ),
+                ],
+              ),
             ),
-            Text(access.isOwner ? l10n.businessRoleOwner : l10n.businessRoleWorker, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 4),
-            TextButton.icon(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
-              icon: const Icon(Icons.swap_horiz, size: 18),
-              label: Text(l10n.businessSwitch),
-              onPressed: () {
-                Navigator.of(context).pop();
-                context.go('/businesses');
-              },
-            ),
+            if (hasSupport) const Padding(padding: EdgeInsets.fromLTRB(12, 0, 12, 12), child: NeedHelpBanner()),
           ],
         ),
       ),
-    ];
-    for (final section in NavSection.values.where((s) => s.placement == NavPlacement.drawer)) {
-      final features = AppFeature.values.where((f) => f.section == section && access.canSee(f)).toList();
-      if (features.isEmpty) continue;
-      children.add(
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(
-            section.label(l10n),
-            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+    );
+  }
+}
+
+class _DrawerEntry extends StatelessWidget {
+  const _DrawerEntry({
+    required this.icon,
+    required this.accent,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final BrandAccent accent;
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final blue = BrandAccent.blue.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        selected: selected,
+        selectedTileColor: BrandAccent.blue.wash(context, strength: 0.12),
+        leading: Icon(icon, color: accent.of(context)),
+        title: Text(
+          label,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: selected ? blue : null,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
-      );
-      for (final feature in features) {
-        children.add(
-          ListTile(
-            leading: Icon(feature.icon),
-            title: Text(feature.label(l10n)),
-            trailing: feature.available ? null : const FutureUpdateBadge(),
-            selected: feature == current,
-            onTap: () {
-              Navigator.of(context).pop();
-              context.go(feature.path);
-            },
-          ),
-        );
-      }
-    }
-    return Drawer(
-      child: ListView(padding: EdgeInsets.zero, children: children),
+        trailing: selected ? null : const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
     );
   }
 }

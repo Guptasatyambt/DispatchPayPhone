@@ -11,6 +11,9 @@ import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../../payments/presentation/payment_texts.dart';
@@ -60,43 +63,58 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final canExport = holds(ref, 'EXPORT_CREATE');
-    return Scaffold(
-      body: Column(
+    const accents = {
+      ReportKind.summary: BrandAccent.navy,
+      ReportKind.aging: BrandAccent.orange,
+      ReportKind.unmatched: BrandAccent.purple,
+    };
+    final header = ListPageHeader(
+      title: l10n.featureReports,
+      subtitle: l10n.reportsListSubtitle,
+      showPeriod: false,
+      search: FilterPills<ReportKind>(
+        options: [
+          for (final r in ReportKind.values) (value: r, label: reportLabel(l10n, r), accent: accents[r]!, icon: null),
+        ],
+        selected: _report,
+        onSelected: (r) => setState(() => _report = r),
+      ),
+      filters: Wrap(
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-            child: SegmentedButton<ReportKind>(
-              showSelectedIcon: false,
-              segments: [for (final r in ReportKind.values) ButtonSegment(value: r, label: Text(reportLabel(l10n, r)))],
-              selected: {_report},
-              onSelectionChanged: (s) => setState(() => _report = s.first),
-            ),
-          ),
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.event_outlined),
-            title: Text(_asOf == null ? l10n.reportsAsOfToday : l10n.reportsAsOf(_asOf!.format(locale))),
-            trailing: Wrap(
-              children: [
-                if (_asOf != null)
-                  TextButton(onPressed: () => setState(() => _asOf = null), child: Text(l10n.reportsToday)),
-                const Icon(Icons.arrow_drop_down),
-              ],
-            ),
+          AccentFilterPill(
+            label: _asOf == null ? l10n.reportsAsOfToday : l10n.reportsAsOf(_asOf!.format(locale)),
+            icon: Icons.event_outlined,
+            accent: BrandAccent.blue,
+            selected: _asOf != null,
             onTap: _pickDate,
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async => _refresh(),
-              child: switch (_report) {
-                ReportKind.summary => _SummaryView(asOf: _asOf),
-                ReportKind.aging => _AgingView(asOf: _asOf),
-                ReportKind.unmatched => _UnmatchedView(asOf: _asOf),
-              },
+          if (_asOf != null)
+            AccentFilterPill(
+              label: l10n.reportsToday,
+              icon: Icons.today_outlined,
+              selected: false,
+              onTap: () => setState(() => _asOf = null),
             ),
-          ),
         ],
+      ),
+    );
+    return DesignScaffold(
+      body: RefreshIndicator(
+        onRefresh: () async => _refresh(),
+        child: ListView(
+          padding: designListPadding,
+          children: [
+            header,
+            const SizedBox(height: 16),
+            switch (_report) {
+              ReportKind.summary => _SummaryView(asOf: _asOf),
+              ReportKind.aging => _AgingView(asOf: _asOf),
+              ReportKind.unmatched => _UnmatchedView(asOf: _asOf),
+            },
+          ],
+        ),
       ),
       floatingActionButton: canExport
           ? FloatingActionButton.extended(
@@ -109,12 +127,32 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 }
 
-/// Shows [value] once loaded, with the usual loading and error views.
+/// Shows [value] once loaded, with the usual loading and error views sized
+/// to sit inside the page's list.
 Widget _loaded<T>(AsyncValue<T> value, VoidCallback onRetry, Widget Function(T data) builder) => switch (value) {
   AsyncValue(:final value?) => builder(value),
-  AsyncError(:final error) => ErrorView(error: error, onRetry: onRetry),
-  _ => const LoadingView(),
+  AsyncError(:final error) => SizedBox(
+    height: 280,
+    child: ErrorView(error: error, onRetry: onRetry),
+  ),
+  _ => const SizedBox(height: 200, child: LoadingView()),
 };
+
+/// A note under a report, in the muted caption style.
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
+}
 
 class _SummaryView extends ConsumerWidget {
   const _SummaryView({required this.asOf});
@@ -124,93 +162,69 @@ class _SummaryView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return _loaded(
-      ref.watch(summaryReportProvider(asOf)),
-      () => ref.invalidate(summaryReportProvider(asOf)),
-      (summary) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+    final lang = Localizations.localeOf(context).languageCode;
+    final provider = summaryReportProvider(asOf);
+    void retry() => ref.invalidate(provider);
+    StatCard card(BrandAccent accent, IconData icon, String title, String value, {bool solid = false}) => StatCard(
+      accent: accent,
+      icon: icon,
+      title: title,
+      value: AsyncData(value),
+      solidBadge: solid,
+      footer: StatFooter.none,
+      onTap: null,
+      onRetry: retry,
+    );
+    return _loaded(ref.watch(provider), retry, (summary) {
+      final overdue = summary.overdueAmount ?? 0;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          TwoColumnGrid(
             children: [
-              Expanded(
-                child: _Tile(
-                  label: l10n.reportTotalOutstanding,
-                  value: MoneyText(summary.totalOutstanding ?? 0, style: theme.textTheme.headlineSmall),
-                ),
+              card(
+                BrandAccent.navy,
+                Icons.account_balance_wallet_outlined,
+                l10n.reportTotalOutstanding,
+                Money.format(summary.totalOutstanding ?? 0, locale: lang),
+                solid: true,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Tile(
-                  label: l10n.reportOverdueAmount,
-                  value: MoneyText(
-                    summary.overdueAmount ?? 0,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: (summary.overdueAmount ?? 0) > 0 ? theme.colorScheme.error : null,
-                    ),
-                  ),
-                ),
+              card(
+                BrandAccent.red,
+                Icons.warning_amber_rounded,
+                l10n.reportOverdueAmount,
+                Money.format(overdue, locale: lang),
+                solid: overdue > 0,
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _Tile(
-                  label: l10n.reportOpenInvoices,
-                  value: Text('${summary.openInvoices ?? 0}', style: theme.textTheme.headlineSmall),
-                ),
+              card(
+                BrandAccent.blue,
+                Icons.receipt_long_outlined,
+                l10n.reportOpenInvoices,
+                Money.count(summary.openInvoices ?? 0, locale: lang),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Tile(
-                  label: l10n.reportOverdueInvoices,
-                  value: Text('${summary.overdueInvoices ?? 0}', style: theme.textTheme.headlineSmall),
-                ),
+              card(
+                BrandAccent.orange,
+                Icons.schedule_outlined,
+                l10n.reportOverdueInvoices,
+                Money.count(summary.overdueInvoices ?? 0, locale: lang),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Tile(
-                  label: l10n.reportCustomersOwing,
-                  value: Text('${summary.customersOwing ?? 0}', style: theme.textTheme.headlineSmall),
-                ),
+              card(
+                BrandAccent.purple,
+                Icons.people_outline,
+                l10n.reportCustomersOwing,
+                Money.count(summary.customersOwing ?? 0, locale: lang),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Text(l10n.reportSummaryHelp, style: theme.textTheme.bodySmall),
+          _Caption(l10n.reportSummaryHelp),
         ],
-      ),
-    );
+      );
+    });
   }
 }
 
-/// A figure with its label underneath.
-class _Tile extends StatelessWidget {
-  const _Tile({required this.label, required this.value});
-
-  final String label;
-  final Widget value;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: value),
-          const SizedBox(height: 4),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-    ),
-  );
-}
-
-/// The non-zero buckets of [a], latest last, as label and amount.
+/// The buckets of [a], earliest first, as label and amount.
 List<(String, int)> _buckets(AppLocalizations l10n, AgingAmounts? a) => [
   (l10n.agingNotDue, a?.notDue ?? 0),
   (l10n.aging1To30, a?.days1To30 ?? 0),
@@ -232,18 +246,20 @@ class _AgingView extends ConsumerWidget {
     final canOpen = holds(ref, 'INVOICE_READ');
     return _loaded(ref.watch(agingReportProvider(asOf)), () => ref.invalidate(agingReportProvider(asOf)), (aging) {
       final customers = aging.customers ?? const <AgingCustomerRow>[];
-      return ListView(
-        padding: const EdgeInsets.only(bottom: 96),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionHeader(l10n.agingAllCustomers),
-          for (final (label, amount) in _buckets(l10n, aging.total)) DetailRow(label, MoneyText(amount)),
-          DetailRow(l10n.orderTotal, MoneyText(aging.total?.total ?? 0, style: bold)),
-          SectionHeader(l10n.featureCustomers),
-          if (customers.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.agingEmpty, style: theme.textTheme.bodySmall),
-            ),
+          DetailSection(
+            title: l10n.agingAllCustomers,
+            children: [
+              for (final (label, amount) in _buckets(l10n, aging.total)) DetailRow(label, MoneyText(amount)),
+              DetailRow(l10n.orderTotal, MoneyText(aging.total?.total ?? 0, style: bold)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          DashboardSectionTitle(l10n.featureCustomers),
+          const SizedBox(height: 8),
+          if (customers.isEmpty) EmptyView(message: l10n.agingEmpty),
           for (final row in customers)
             _AgingCustomerTile(
               row: row,
@@ -272,21 +288,36 @@ class _AgingCustomerTile extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final late = (row.amounts?.daysOver90 ?? 0) > 0 || (row.amounts?.days61To90 ?? 0) > 0;
-    return ListTile(
+    final accent = late ? BrandAccent.red : BrandAccent.orange;
+    final buckets = [
+      for (final (label, amount) in _buckets(l10n, row.amounts))
+        if (amount != 0) '$label ${Money.format(amount, locale: locale)}',
+    ];
+    return DashboardRow(
+      icon: Icons.storefront_outlined,
+      accent: accent,
+      title: row.customerName ?? '',
+      subtitle: l10n.agingOpenInvoices(row.openInvoices ?? 0),
+      badge: buckets.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                buckets.join('\n'),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+      trailing: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: MoneyText(
+          row.amounts?.total ?? 0,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: late ? accent.of(context) : null,
+          ),
+        ),
+      ),
       onTap: onTap,
-      title: Text(row.customerName ?? ''),
-      subtitle: Text(
-        [
-          l10n.agingOpenInvoices(row.openInvoices ?? 0),
-          for (final (label, amount) in _buckets(l10n, row.amounts))
-            if (amount != 0) '$label ${Money.format(amount, locale: locale)}',
-        ].join('\n'),
-      ),
-      isThreeLine: true,
-      trailing: MoneyText(
-        row.amounts?.total ?? 0,
-        style: theme.textTheme.titleSmall?.copyWith(color: late ? theme.colorScheme.error : null),
-      ),
     );
   }
 }
@@ -304,53 +335,63 @@ class _UnmatchedView extends ConsumerWidget {
     final lang = Localizations.localeOf(context).languageCode;
     String day(String? wire) => LocalDate.tryParse(wire)?.format(locale) ?? '';
     Widget none() => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: Text(l10n.unmatchedNone, style: theme.textTheme.bodySmall),
     );
-    Widget header(String title, int total) => SectionHeader(title, action: MoneyText(total));
+    Widget amount(int paise) => Padding(padding: const EdgeInsets.only(right: 8), child: RowAmount(paise));
+    Widget header(String title, int total) => Padding(
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+      child: Row(
+        children: [
+          Expanded(child: DashboardSectionTitle(title)),
+          MoneyText(total, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
     return _loaded(ref.watch(unmatchedReportProvider(asOf)), () => ref.invalidate(unmatchedReportProvider(asOf)), (u) {
       final payments = u.unappliedPayments ?? const <UnmatchedPaymentRow>[];
       final credits = u.unassignedBankCredits ?? const <UnmatchedBankCreditRow>[];
       final claims = u.openClaims ?? const <UnmatchedClaimRow>[];
-      return ListView(
-        padding: const EdgeInsets.only(bottom: 96),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Text(l10n.unmatchedHelp, style: theme.textTheme.bodySmall),
-          ),
+          _Caption(l10n.unmatchedHelp),
           header(l10n.unmatchedPayments, u.unappliedTotal ?? 0),
           if (payments.isEmpty) none(),
           for (final p in payments)
-            ListTile(
-              title: Text(p.customerName ?? ''),
-              subtitle: Text(
-                [
-                  [p.number ?? '', sourceLabel(l10n, p.kind), day(p.receivedOn)].join(' · '),
-                  l10n.unmatchedUnappliedOf(
-                    Money.format(p.unappliedAmount ?? 0, locale: lang),
-                    Money.format(p.amount ?? 0, locale: lang),
-                  ),
-                ].join('\n'),
+            DashboardRow(
+              icon: Icons.payments_outlined,
+              accent: BrandAccent.green,
+              title: p.customerName ?? '',
+              subtitle: [p.number ?? '', sourceLabel(l10n, p.kind), day(p.receivedOn)].join(' · '),
+              badge: Text(
+                l10n.unmatchedUnappliedOf(
+                  Money.format(p.unappliedAmount ?? 0, locale: lang),
+                  Money.format(p.amount ?? 0, locale: lang),
+                ),
+                style: theme.textTheme.bodySmall?.copyWith(color: BrandAccent.orange.of(context)),
               ),
-              isThreeLine: true,
-              trailing: MoneyText(p.unappliedAmount ?? 0),
+              trailing: amount(p.unappliedAmount ?? 0),
             ),
           header(l10n.unmatchedBankCredits, u.unassignedTotal ?? 0),
           if (credits.isEmpty) none(),
           for (final c in credits)
-            ListTile(
-              title: Text(c.reference ?? c.number ?? ''),
-              subtitle: Text([c.number ?? '', day(c.txnDate)].join(' · ')),
-              trailing: MoneyText(c.amount ?? 0),
+            DashboardRow(
+              icon: Icons.account_balance_outlined,
+              accent: BrandAccent.blue,
+              title: c.reference ?? c.number ?? '',
+              subtitle: [c.number ?? '', day(c.txnDate)].join(' · '),
+              trailing: amount(c.amount ?? 0),
             ),
           header(l10n.unmatchedClaims, u.openClaimsTotal ?? 0),
           if (claims.isEmpty) none(),
           for (final c in claims)
-            ListTile(
-              title: Text(c.customerName ?? ''),
-              subtitle: Text([c.number ?? '', methodLabel(l10n, c.method), day(c.paidOn), ?c.reference].join(' · ')),
-              trailing: MoneyText(c.amount ?? 0),
+            DashboardRow(
+              icon: Icons.fact_check_outlined,
+              accent: BrandAccent.purple,
+              title: c.customerName ?? '',
+              subtitle: [c.number ?? '', methodLabel(l10n, c.method), day(c.paidOn), ?c.reference].join(' · '),
+              trailing: amount(c.amount ?? 0),
             ),
         ],
       );

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:dispatchpay/app/router.dart';
+import 'package:dispatchpay/core/ui/dashboard.dart';
 import 'package:dispatchpay/features/imports/data/import_repository.dart';
 import 'package:dispatchpay/features/imports/presentation/import_detail_screen.dart';
 import 'package:flutter/material.dart';
@@ -328,7 +329,7 @@ void main() {
     await tester.tap(find.text('New import'));
     await tester.pumpAndSettle();
     expect(find.text('You don\'t have permission to import these.'), findsNWidgets(3));
-    final customers = tester.widget<ListTile>(find.widgetWithText(ListTile, 'Customers'));
-    expect(customers.enabled, isFalse);
+    final customers = tester.widget<DashboardRow>(find.widgetWithText(DashboardRow, 'Customers'));
+    expect(customers.onTap, isNull);
   });
 }

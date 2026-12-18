@@ -3,9 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/payment_item_view.dart';
 import '../../../core/api/generated/models/settlement_view.dart';
+import '../../../core/data/dashboard_period.dart';
+import '../../../core/data/dashboards.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../allocations/presentation/apply_screen.dart';
@@ -14,12 +21,13 @@ import '../data/payments_repository.dart';
 import 'bank_screen.dart';
 import 'cash_receipts_screen.dart';
 import 'cheques_screen.dart';
-import 'claims_screen.dart';
 import 'payment_texts.dart';
+import 'payments_dashboard.dart';
 
-/// All money records (cash, cheques, bank credits), newest first. Each shows
-/// four separate facts: whether a claim backs it, whether the money is in,
-/// whether it settled a payment, and how much is applied to invoices.
+/// All money records (cash, cheques, bank credits), newest first, grouped
+/// by day. Each shows four separate facts: whether a claim backs it,
+/// whether the money is in, whether it settled a payment, and how much is
+/// applied to invoices.
 class PaymentsScreen extends ConsumerStatefulWidget {
   const PaymentsScreen({super.key, this.customerId, this.customerName});
 
@@ -38,6 +46,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
 
   Future<void> _open(PaymentItemView item) async {
     await pushPage<void>(context, PaymentDetailScreen(recordId: item.id!));
+    ref.invalidate(paymentsDashboardProvider);
     if (mounted) setState(() => _generation++);
   }
 
@@ -45,84 +54,85 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final repository = ref.read(paymentsRepositoryProvider);
+    final today = ref.watch(todayProvider);
     final source = _source;
     final settlement = _settlement;
-    final body = Column(
-      children: [
-        StatusFilter(
-          options: [
-            (null, l10n.stockAllTypes),
-            for (final s in [PaymentSource.cash, PaymentSource.cheque, PaymentSource.bankCredit])
-              (s, sourceLabel(l10n, s)),
-          ],
-          selected: source,
-          onSelected: (s) => setState(() => _source = s),
-        ),
-        StatusFilter(
-          options: [
-            (null, l10n.payAnySettlement),
-            for (final s in [SettlementStatus.settled, SettlementStatus.unsettled, SettlementStatus.reversed])
-              (s, settlementState(l10n, s).$1),
-          ],
-          selected: settlement,
-          onSelected: (s) => setState(() => _settlement = s),
-        ),
-        const Divider(height: 1),
-        Expanded(
-          child: PagedListView<PaymentItemView>(
-            key: ValueKey((source, settlement, _generation)),
-            loader: (next) =>
-                repository.payments(next, source: source, settlement: settlement, customerId: widget.customerId),
-            emptyMessage: l10n.paymentsEmpty,
-            itemBuilder: (context, item) => PaymentTile(item: item, onTap: () => _open(item)),
-          ),
-        ),
-      ],
+    final everyone = widget.customerId == null;
+
+    final header = ListPageHeader(
+      title: everyone ? l10n.payListTitle : null,
+      subtitle: l10n.payListSubtitle,
+      summary: everyone ? _summary(context, ref) : const [],
+      filters: _Filters(
+        source: source,
+        settlement: settlement,
+        onSource: (s) => setState(() => _source = s),
+        onSettlement: (s) => setState(() => _settlement = s),
+      ),
     );
-    if (widget.customerId == null) return Scaffold(body: body);
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.customerName ?? l10n.featurePayments)),
-      body: body,
+
+    final body = PagedListView<PaymentItemView>(
+      key: ValueKey((source, settlement, _generation)),
+      loader: (next) =>
+          repository.payments(next, source: source, settlement: settlement, customerId: widget.customerId),
+      emptyMessage: l10n.paymentsEmpty,
+      separated: false,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      header: header,
+      sectionOf: (context, item) => relativeDay(context, today, LocalDate.tryParse(item.date), null),
+      sectionBuilder: (context, day) => DashboardSectionTitle(day),
+      itemBuilder: (context, item) => PaymentRow(item: item, allFacts: true, showDay: false, onTap: () => _open(item)),
     );
+    return DesignScaffold(title: everyone ? null : widget.customerName ?? l10n.featurePayments, body: body);
   }
 }
 
-IconData sourceIcon(String? source) => switch (source) {
-  PaymentSource.cash => Icons.payments_outlined,
-  PaymentSource.cheque => Icons.money_outlined,
-  _ => Icons.account_balance_outlined,
-};
+/// Received in the period and not yet applied, as on the Payments tab; each
+/// only for a member allowed to read it.
+List<Widget> _summary(BuildContext context, WidgetRef ref) {
+  final access = ref.watch(businessAccessProvider).value;
+  if (access == null) return const [];
+  final dashboard = ref.watch(paymentsDashboardProvider(ref.watch(dashboardPeriodProvider)));
+  final readsPayments = access.has(paymentReadPermission);
+  return [
+    if (showFigure(dashboard, readsPayments, (d) => d.received)) ReceivedCard(dashboard: dashboard, opensList: false),
+    if (showFigure(dashboard, readsPayments, (d) => d.unappliedTotal))
+      UnappliedCard(dashboard: dashboard, canOpen: access.canSee(AppFeature.allocations)),
+  ];
+}
 
-class PaymentTile extends StatelessWidget {
-  const PaymentTile({super.key, required this.item, this.onTap});
+/// Kind of money as pills, and settlement as a menu chip.
+class _Filters extends StatelessWidget {
+  const _Filters({required this.source, required this.settlement, required this.onSource, required this.onSettlement});
 
-  final PaymentItemView item;
-  final VoidCallback? onTap;
+  final String? source;
+  final String? settlement;
+  final ValueChanged<String?> onSource;
+  final ValueChanged<String?> onSettlement;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final source = item.source?.json;
-    return ListTile(
-      onTap: onTap,
-      leading: Icon(sourceIcon(source)),
-      title: Text(item.customer?.name ?? l10n.bankNoCustomer),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            [
-              sourceLabel(l10n, source),
-              item.number,
-              LocalDate.tryParse(item.date)?.format(locale),
-            ].nonNulls.join(' · '),
-          ),
-          const SizedBox(height: 4),
-          PaymentFacts(item: item),
+    String label(String? s) => s == null ? l10n.payAnySettlement : settlementState(l10n, s).$1;
+    return FilterBar(
+      pills: FilterPills<String?>(
+        options: [
+          (value: null, label: l10n.stockAllTypes, accent: BrandAccent.navy, icon: Icons.apps),
+          for (final s in [PaymentSource.cash, PaymentSource.cheque, PaymentSource.bankCredit])
+            (value: s, label: sourceLabel(l10n, s), accent: paymentSourceStyle(s).$1, icon: paymentSourceStyle(s).$2),
         ],
+        selected: source,
+        onSelected: onSource,
       ),
-      trailing: MoneyText(item.amount ?? 0),
+      menus: [
+        FilterMenuChip<String>(
+          label: l10n.payFactSettlement,
+          options: const [null, SettlementStatus.settled, SettlementStatus.unsettled, SettlementStatus.reversed],
+          optionLabel: label,
+          selected: settlement,
+          onSelected: onSettlement,
+        ),
+      ],
     );
   }
 }
@@ -178,30 +188,31 @@ class PaymentDetailScreen extends ConsumerWidget {
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: () => ref.refresh(paymentProvider(recordId).future),
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               if (value.item case final item?) ...[
-                _ItemHeader(item: item),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: OutlinedButton.icon(
-                    onPressed: () => _openRecord(context, item),
-                    icon: Icon(sourceIcon(item.source?.json)),
-                    label: Text(l10n.payOpenRecord(sourceLabel(l10n, item.source?.json))),
-                  ),
+                _Hero(item: item),
+                const SizedBox(height: 12),
+                FactGrid(facts: _facts(l10n, item)),
+                DashboardSectionTitle(l10n.payDetailsTitle),
+                _Details(item: item),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => _openRecord(context, item),
+                  icon: Icon(paymentSourceStyle(item.source?.json).$2),
+                  label: Text(l10n.payOpenRecord(sourceLabel(l10n, item.source?.json))),
                 ),
-                if ((item.allocatable ?? false) && (item.unappliedAmount ?? 0) > 0)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: FilledButton.icon(
-                      onPressed: () async {
-                        await pushPage<void>(context, ApplyMoneyScreen(recordId: recordId));
-                        ref.invalidate(paymentProvider(recordId));
-                      },
-                      icon: const Icon(Icons.call_split_outlined),
-                      label: Text(l10n.matchOpen),
-                    ),
+                if ((item.allocatable ?? false) && (item.unappliedAmount ?? 0) > 0) ...[
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: () async {
+                      await pushPage<void>(context, ApplyMoneyScreen(recordId: recordId));
+                      ref.invalidate(paymentProvider(recordId));
+                    },
+                    icon: const Icon(Icons.call_split_outlined),
+                    label: Text(l10n.matchOpen),
                   ),
+                ],
               ],
               for (final s in value.settlements ?? const <SettlementView>[]) _Settlement(settlement: s),
             ],
@@ -214,28 +225,54 @@ class PaymentDetailScreen extends ConsumerWidget {
   }
 }
 
-class _ItemHeader extends StatelessWidget {
-  const _ItemHeader({required this.item});
+/// The record at a glance: kind, customer, amount and where it stands.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.item});
 
   final PaymentItemView item;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final source = item.source?.json;
+    final (accent, icon) = paymentSourceStyle(source);
+    final (status, tone) = paymentStatus(l10n, item);
+    return HeroCard(
+      accent: accent,
+      icon: icon,
+      solidBadge: source != PaymentSource.cheque,
+      title: item.customer?.name ?? l10n.bankNoCustomer,
+      meta: [sourceLabel(l10n, source), LocalDate.tryParse(item.date)?.format(locale)].nonNulls.join(' · '),
+      value: MoneyText(item.amount ?? 0),
+      status: StatusChip(label: status, tone: tone),
+    );
+  }
+}
+
+/// The four facts, each on its own small card.
+List<Fact> _facts(AppLocalizations l10n, PaymentItemView item) {
+  Fact fact(String label, IconData icon, BrandAccent accent, (String, StatusTone) state) =>
+      (label: label, icon: icon, accent: accent, state: state.$1, tone: state.$2);
+  return [
+    fact(l10n.payFactClaim, Icons.receipt_long, BrandAccent.purple, evidenceState(l10n, item.evidenceStatus?.json)),
+    fact(l10n.payFactMoney, Icons.savings, BrandAccent.green, captureState(l10n, item.captureStatus?.json)),
+    fact(l10n.payFactSettlement, Icons.task_alt, BrandAccent.blue, settlementState(l10n, item.settlementStatus?.json)),
+    fact(l10n.payFactApplied, Icons.call_split, BrandAccent.orange, allocationState(l10n, item.allocationStatus?.json)),
+  ];
+}
+
+class _Details extends StatelessWidget {
+  const _Details({required this.item});
+
+  final PaymentItemView item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return DetailPanel(
       children: [
-        ListTile(
-          title: Text(item.customer?.name ?? l10n.bankNoCustomer, style: theme.textTheme.titleLarge),
-          subtitle: Text(sourceLabel(l10n, item.source?.json)),
-          trailing: MoneyText(item.amount ?? 0, style: theme.textTheme.titleMedium),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: PaymentFacts(item: item),
-        ),
         if (LocalDate.tryParse(item.date)?.format(locale) case final d?) DetailRow(l10n.cashReceivedOn, Text(d)),
         if (item.reference != null) DetailRow(l10n.claimReference, SelectableText(item.reference!)),
         if (item.claimNumber != null) DetailRow(l10n.paymentAnswersClaim, Text(item.claimNumber!)),
@@ -259,18 +296,22 @@ class _Settlement extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.paySettlementTitle(settlement.number ?? '')),
-        DetailRow(
-          l10n.payStatus,
-          Align(
-            alignment: Alignment.centerLeft,
-            child: StatusChip(label: state, tone: tone),
-          ),
+        DashboardSectionTitle(l10n.paySettlementTitle(settlement.number ?? '')),
+        DetailPanel(
+          children: [
+            DetailRow(
+              l10n.payStatus,
+              Align(
+                alignment: Alignment.centerLeft,
+                child: StatusChip(label: state, tone: tone),
+              ),
+            ),
+            if (LocalDate.tryParse(settlement.receivedOn)?.format(locale) case final d?)
+              DetailRow(l10n.cashReceivedOn, Text(d)),
+            DetailRow(l10n.payApplied, MoneyText(settlement.allocatedAmount ?? 0)),
+            AllocationList(allocations: settlement.allocations ?? const []),
+          ],
         ),
-        if (LocalDate.tryParse(settlement.receivedOn)?.format(locale) case final d?)
-          DetailRow(l10n.cashReceivedOn, Text(d)),
-        DetailRow(l10n.payApplied, MoneyText(settlement.allocatedAmount ?? 0)),
-        AllocationList(allocations: settlement.allocations ?? const []),
       ],
     );
   }

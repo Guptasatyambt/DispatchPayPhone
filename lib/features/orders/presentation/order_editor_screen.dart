@@ -13,14 +13,15 @@ import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
 import '../../master_data/presentation/products_screen.dart';
+import '../../payments/presentation/payment_form.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/order_repository.dart';
 import 'charge_row.dart';
-
 import 'product_lines.dart';
 
 export 'product_lines.dart' show estimateLineTotal, tryParsePercent;
@@ -234,29 +235,39 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
     final godowns = ref.watch(allGodownsProvider);
     final list = godowns.value ?? const <GodownView>[];
     if (_godownId == null && list.length == 1) _godownId = list.single.id;
-    const gap = SizedBox(height: 16);
+    final error = _error;
+    final linesError = _linesError;
+    final ready = godowns is AsyncData && list.isNotEmpty;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(_editing ? l10n.orderEditTitle : l10n.orderNew)),
+    return FormPage(
+      error: error,
+      title: _editing ? l10n.orderEditTitle : l10n.orderNew,
+      submit: ready
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BusyButton(busy: _busy, onPressed: _save, label: l10n.orderSaveDraft),
+                const SizedBox(height: 6),
+                Text(l10n.orderDraftNote, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+              ],
+            )
+          : null,
       body: switch (godowns) {
         AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(allGodownsProvider)),
         AsyncData() when list.isEmpty => EmptyView(message: l10n.stockNoGodowns, icon: Icons.warehouse_outlined),
-        AsyncData() => ListView(
-          padding: const EdgeInsets.all(16),
+        AsyncData() => null,
+        _ => const LoadingView(),
+      },
+      children: [
+        FormSection(
           children: [
-            InputDecorator(
-              decoration: InputDecoration(labelText: l10n.orderCustomer, errorText: _customerError),
-              child: InkWell(
-                onTap: _busy ? null : _pickCustomer,
-                child: Row(
-                  children: [
-                    Expanded(child: Text(_customerName ?? l10n.orderChooseCustomer)),
-                    const Icon(Icons.arrow_drop_down),
-                  ],
-                ),
-              ),
+            PickerField(
+              label: l10n.orderCustomer,
+              text: _customerName ?? l10n.orderChooseCustomer,
+              error: _customerError,
+              onTap: _busy ? null : _pickCustomer,
             ),
-            gap,
             DropdownButtonFormField<String>(
               initialValue: list.any((g) => g.id == _godownId) ? _godownId : null,
               isExpanded: true,
@@ -269,7 +280,6 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
                       _godownError = null;
                     }),
             ),
-            gap,
             Row(
               children: [
                 Expanded(
@@ -290,7 +300,11 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
                 ),
               ],
             ),
-            SectionHeader(l10n.stockProducts),
+          ],
+        ),
+        FormSection(
+          title: l10n.stockProducts,
+          children: [
             for (final line in _lines)
               ProductLineCard(
                 key: ObjectKey(line),
@@ -302,20 +316,17 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
                   line.dispose();
                 }),
               ),
-            if (_linesError != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(_linesError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _busy ? null : _addProduct,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.stockAddProduct),
-              ),
+            if (linesError != null) Text(linesError, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _addProduct,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.stockAddProduct),
             ),
-            SectionHeader(l10n.orderCharges),
+          ],
+        ),
+        FormSection(
+          title: l10n.orderCharges,
+          children: [
             for (final charge in _charges)
               ChargeRow(
                 key: ObjectKey(charge),
@@ -330,32 +341,20 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
               ),
             if (_charges.length < maxOrderCharges)
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
                   onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
                   icon: const Icon(Icons.add),
                   label: Text(l10n.orderAddCharge),
                 ),
               ),
-            gap,
-            TextField(
-              controller: _note,
-              enabled: !_busy,
-              maxLength: 500,
-              maxLines: 3,
-              minLines: 1,
-              decoration: InputDecoration(labelText: l10n.stockNote),
-            ),
-            LinesEstimate(lines: _lines, charges: _charges, goods: _goods),
-            if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-            gap,
-            Text(l10n.orderDraftNote, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 8),
-            BusyButton(busy: _busy, onPressed: _save, label: l10n.orderSaveDraft),
           ],
         ),
-        _ => const LoadingView(),
-      },
+        FormSection(
+          children: [NoteField(controller: _note, enabled: !_busy)],
+        ),
+        LinesEstimate(lines: _lines, charges: _charges, goods: _goods),
+      ],
     );
   }
 }

@@ -221,6 +221,7 @@ void main() {
   testWidgets('approving applies the edited amount and records the decision', (tester) async {
     final (h, data) = await openAt(tester, AppFeature.payments);
     await openApply(tester);
+    await reveal(tester, find.widgetWithText(FilledButton, 'Apply').first);
     await tester.tap(find.widgetWithText(FilledButton, 'Apply').first);
     await tester.pumpAndSettle();
     expect(find.text('Apply to this invoice?'), findsOneWidget);
@@ -244,6 +245,7 @@ void main() {
   testWidgets('rejecting a suggestion needs a reason', (tester) async {
     final (h, _) = await openAt(tester, AppFeature.payments);
     await openApply(tester);
+    await reveal(tester, find.text('Not this one').first);
     await tester.tap(find.text('Not this one').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Reason').last, 'Customer paid INV-099');
@@ -258,6 +260,7 @@ void main() {
     final (h, data) = await openAt(tester, AppFeature.payments);
     await openApply(tester);
     data.takenNext = true;
+    await reveal(tester, find.widgetWithText(FilledButton, 'Apply').first);
     await tester.tap(find.widgetWithText(FilledButton, 'Apply').first);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Apply').last);

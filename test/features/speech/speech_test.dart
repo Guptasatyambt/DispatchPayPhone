@@ -236,7 +236,7 @@ void main() {
     expect(typed(tester), 'Sharma ji ko 10 carton Lux kal bhejna');
     expect(find.text('Speak'), findsOneWidget);
 
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
     final submit = requestBody(s.h.backend.lastRequest('POST', '/v1/voice-commands'));
     expect(submit['transcript'], 'Sharma ji ko 10 carton Lux kal bhejna');
@@ -257,7 +257,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '');
     await tester.enterText(find.byType(TextField), 'Ramesh se 5000 cash mile');
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
     expect(requestBody(s.h.backend.lastRequest('POST', '/v1/voice-commands'))['asrVersion'], 'keyboard');
   });
@@ -497,4 +497,11 @@ class _BytesAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+/// Taps Send, scrolling it into view first.
+Future<void> _tapSend(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Send'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Send'));
 }

@@ -11,6 +11,8 @@ import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/ui/design.dart';
+import '../../orders/presentation/product_lines.dart';
 import '../data/master_data_repository.dart';
 import '../data/units.dart';
 import 'common.dart';
@@ -155,7 +157,6 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     prefixText: prefix,
     errorText: _fieldErrors[field],
     errorMaxLines: 3,
-    border: const OutlineInputBorder(),
   );
 
   String? _amountValidator(String? v) {
@@ -169,117 +170,124 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     final showCredit = holds(ref, 'CUSTOMER_RECEIVABLES_READ');
     final showOpening = !_editing && holds(ref, 'INVOICE_MANAGE');
     final locale = Localizations.localeOf(context).toLanguageTag();
-    const gap = SizedBox(height: 16);
     const rupee = '₹ '; // l10n-ignore
-    return Scaffold(
-      appBar: AppBar(title: Text(_editing ? l10n.customerEdit : l10n.customerAdd)),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: _editing ? l10n.customerEdit : l10n.customerAdd,
+      submit: BusyButton(
+        busy: _busy,
+        onPressed: () => _save(showCredit: showCredit, showOpening: showOpening),
+        label: l10n.commonSave,
+      ),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: designPagePadding,
           children: [
-            TextFormField(
-              controller: _username,
-              enabled: !_busy,
-              maxLength: 40,
-              autocorrect: false,
-              decoration: _decoration(l10n.customerUsername, 'username', helper: l10n.customerUsernameHelp),
-              validator: (v) => usernamePattern.hasMatch(v?.trim() ?? '') ? null : l10n.customerUsernameInvalid,
-            ),
-            TextFormField(
-              controller: _name,
-              enabled: !_busy,
-              maxLength: 200,
-              textCapitalization: TextCapitalization.words,
-              decoration: _decoration(l10n.customerName, 'name'),
-              validator: (v) => (v?.trim().isEmpty ?? true) ? l10n.mdRequired : null,
-            ),
-            TextFormField(
-              controller: _contact,
-              enabled: !_busy,
-              maxLength: 120,
-              textCapitalization: TextCapitalization.words,
-              decoration: _decoration(l10n.customerContactPerson, 'contactPerson'),
-            ),
-            TextFormField(
-              controller: _phone,
-              enabled: !_busy,
-              maxLength: 20,
-              keyboardType: TextInputType.phone,
-              decoration: _decoration(l10n.customerPhone, 'phone'),
-              validator: (v) =>
-                  (v?.trim().isEmpty ?? true) || phonePattern.hasMatch(v!.trim()) ? null : l10n.customerPhoneInvalid,
-            ),
-            TextFormField(
-              controller: _address,
-              enabled: !_busy,
-              maxLength: 500,
-              minLines: 2,
-              maxLines: 4,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: _decoration(l10n.customerAddress, 'address'),
-            ),
-            if (showCredit) ...[
-              SectionHeader(l10n.customerCredit),
-              TextFormField(
-                controller: _creditLimit,
-                enabled: !_busy,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: _decoration(
-                  l10n.customerCreditLimit,
-                  'creditLimit',
-                  helper: l10n.customerCreditLimitHelp,
-                  prefix: rupee,
+            FormSection(
+              children: [
+                TextFormField(
+                  controller: _username,
+                  enabled: !_busy,
+                  maxLength: 40,
+                  autocorrect: false,
+                  decoration: _decoration(l10n.customerUsername, 'username', helper: l10n.customerUsernameHelp),
+                  validator: (v) => usernamePattern.hasMatch(v?.trim() ?? '') ? null : l10n.customerUsernameInvalid,
                 ),
-                validator: _amountValidator,
-              ),
-              gap,
-              TextFormField(
-                controller: _terms,
-                enabled: !_busy,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                decoration: _decoration(
-                  l10n.customerPaymentTerms,
-                  'paymentTermsDays',
-                  helper: l10n.customerPaymentTermsHelp,
+                TextFormField(
+                  controller: _name,
+                  enabled: !_busy,
+                  maxLength: 200,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoration(l10n.customerName, 'name'),
+                  validator: (v) => (v?.trim().isEmpty ?? true) ? l10n.mdRequired : null,
                 ),
-                validator: (v) {
-                  final days = int.tryParse(v?.trim() ?? '');
-                  if (v == null || v.trim().isEmpty) return null;
-                  return days == null || days > maxPaymentTermsDays ? l10n.customerPaymentTermsInvalid : null;
-                },
-              ),
-            ],
-            if (showOpening) ...[
-              SectionHeader(l10n.customerOpeningBalance),
-              TextFormField(
-                controller: _opening,
-                enabled: !_busy,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: _decoration(
-                  l10n.customerOpeningAmount,
-                  'openingBalance.amount',
-                  helper: l10n.customerOpeningHelp,
-                  prefix: rupee,
+                TextFormField(
+                  controller: _contact,
+                  enabled: !_busy,
+                  maxLength: 120,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoration(l10n.customerContactPerson, 'contactPerson'),
                 ),
-                validator: _amountValidator,
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.event),
-                title: Text(l10n.customerOpeningAsOf),
-                subtitle: Text(_openingDate.format(locale)),
-                onTap: _busy ? null : _pickOpeningDate,
-              ),
-            ],
-            if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-            gap,
-            BusyButton(
-              busy: _busy,
-              onPressed: () => _save(showCredit: showCredit, showOpening: showOpening),
-              label: l10n.commonSave,
+                TextFormField(
+                  controller: _phone,
+                  enabled: !_busy,
+                  maxLength: 20,
+                  keyboardType: TextInputType.phone,
+                  decoration: _decoration(l10n.customerPhone, 'phone'),
+                  validator: (v) => (v?.trim().isEmpty ?? true) || phonePattern.hasMatch(v!.trim())
+                      ? null
+                      : l10n.customerPhoneInvalid,
+                ),
+                TextFormField(
+                  controller: _address,
+                  enabled: !_busy,
+                  maxLength: 500,
+                  minLines: 2,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _decoration(l10n.customerAddress, 'address'),
+                ),
+              ],
             ),
+            if (showCredit)
+              FormSection(
+                title: l10n.customerCredit,
+                children: [
+                  TextFormField(
+                    controller: _creditLimit,
+                    enabled: !_busy,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: _decoration(
+                      l10n.customerCreditLimit,
+                      'creditLimit',
+                      helper: l10n.customerCreditLimitHelp,
+                      prefix: rupee,
+                    ),
+                    validator: _amountValidator,
+                  ),
+                  TextFormField(
+                    controller: _terms,
+                    enabled: !_busy,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                    decoration: _decoration(
+                      l10n.customerPaymentTerms,
+                      'paymentTermsDays',
+                      helper: l10n.customerPaymentTermsHelp,
+                    ),
+                    validator: (v) {
+                      final days = int.tryParse(v?.trim() ?? '');
+                      if (v == null || v.trim().isEmpty) return null;
+                      return days == null || days > maxPaymentTermsDays ? l10n.customerPaymentTermsInvalid : null;
+                    },
+                  ),
+                ],
+              ),
+            if (showOpening)
+              FormSection(
+                title: l10n.customerOpeningBalance,
+                children: [
+                  TextFormField(
+                    controller: _opening,
+                    enabled: !_busy,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: _decoration(
+                      l10n.customerOpeningAmount,
+                      'openingBalance.amount',
+                      helper: l10n.customerOpeningHelp,
+                      prefix: rupee,
+                    ),
+                    validator: _amountValidator,
+                  ),
+                  DateField(
+                    label: l10n.customerOpeningAsOf,
+                    value: _openingDate.format(locale),
+                    onTap: _busy ? null : _pickOpeningDate,
+                  ),
+                ],
+              ),
           ],
         ),
       ),

@@ -7,6 +7,8 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
+import '../../master_data/presentation/common.dart';
 import '../data/business_commands.dart';
 import '../data/invite_links.dart';
 
@@ -112,39 +114,44 @@ class _JoinBusinessScreenState extends ConsumerState<JoinBusinessScreen> {
           title: Text(l10n.joinTitle),
           leading: IconButton(icon: const Icon(Icons.close), tooltip: l10n.commonCancel, onPressed: _leave),
         ),
-        body: ListView(
-          padding: const EdgeInsets.all(24),
+        body: Column(
           children: [
-            Text(_fromLink ? l10n.joinFromLinkHelp : l10n.joinHelp),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _invite,
-              enabled: !_busy,
-              autofocus: !_fromLink,
-              maxLength: inviteMaxLength,
-              minLines: 1,
-              maxLines: 4,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(
-                labelText: l10n.joinLinkLabel,
-                border: const OutlineInputBorder(),
-                errorText: _error,
-                errorMaxLines: 4,
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.content_paste),
-                  tooltip: l10n.joinPaste,
-                  onPressed: _busy ? null : _paste,
-                ),
+            Expanded(
+              child: ListView(
+                padding: designPagePadding,
+                children: [
+                  FormSection(
+                    help: _fromLink ? l10n.joinFromLinkHelp : l10n.joinHelp,
+                    children: [
+                      TextField(
+                        controller: _invite,
+                        enabled: !_busy,
+                        autofocus: !_fromLink,
+                        maxLength: inviteMaxLength,
+                        minLines: 1,
+                        maxLines: 4,
+                        keyboardType: TextInputType.url,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        decoration: InputDecoration(
+                          labelText: l10n.joinLinkLabel,
+                          prefixIcon: const Icon(Icons.link),
+                          errorText: _error,
+                          errorMaxLines: 4,
+                          suffixIcon: IconButton(
+                            icon: const Icon(Icons.content_paste),
+                            tooltip: l10n.joinPaste,
+                            onPressed: _busy ? null : _paste,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy ? null : _join,
-              child: _busy
-                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.joinAction),
+            FormSubmitBar(
+              child: BusyButton(busy: _busy, onPressed: _join, label: l10n.joinAction),
             ),
           ],
         ),

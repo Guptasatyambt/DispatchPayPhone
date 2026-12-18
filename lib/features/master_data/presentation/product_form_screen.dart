@@ -7,6 +7,7 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../data/master_data_repository.dart';
 import '../data/units.dart';
 import 'common.dart';
@@ -117,77 +118,81 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     prefixText: prefix,
     errorText: _fieldErrors[field],
     errorMaxLines: 3,
-    border: const OutlineInputBorder(),
   );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const gap = SizedBox(height: 16);
-    return Scaffold(
-      appBar: AppBar(title: Text(_editing ? l10n.productEdit : l10n.productAdd)),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: _editing ? l10n.productEdit : l10n.productAdd,
+      submit: BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: designPagePadding,
           children: [
-            TextFormField(
-              controller: _sku,
-              enabled: !_busy,
-              maxLength: 64,
-              autocorrect: false,
-              decoration: _decoration(l10n.productSku, 'sku'),
-              validator: (v) => skuPattern.hasMatch(v?.trim() ?? '') ? null : l10n.productSkuInvalid,
+            FormSection(
+              children: [
+                TextFormField(
+                  controller: _sku,
+                  enabled: !_busy,
+                  maxLength: 64,
+                  autocorrect: false,
+                  decoration: _decoration(l10n.productSku, 'sku'),
+                  validator: (v) => skuPattern.hasMatch(v?.trim() ?? '') ? null : l10n.productSkuInvalid,
+                ),
+                TextFormField(
+                  controller: _name,
+                  enabled: !_busy,
+                  maxLength: 200,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoration(l10n.productName, 'name'),
+                  validator: (v) => (v?.trim().isEmpty ?? true) ? l10n.mdRequired : null,
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: _unit,
+                  items: [for (final unit in productUnits) DropdownMenuItem(value: unit, child: Text(unit))],
+                  onChanged: _editing || _busy ? null : (unit) => setState(() => _unit = unit),
+                  decoration: _decoration(
+                    l10n.productBaseUnit,
+                    'baseUnit',
+                    helper: _editing ? l10n.productBaseUnitFixed : l10n.productBaseUnitHelp,
+                  ),
+                  validator: (v) => v == null ? l10n.mdRequired : null,
+                ),
+              ],
             ),
-            TextFormField(
-              controller: _name,
-              enabled: !_busy,
-              maxLength: 200,
-              textCapitalization: TextCapitalization.words,
-              decoration: _decoration(l10n.productName, 'name'),
-              validator: (v) => (v?.trim().isEmpty ?? true) ? l10n.mdRequired : null,
+            FormSection(
+              children: [
+                TextFormField(
+                  controller: _brand,
+                  enabled: !_busy,
+                  maxLength: 120,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoration(l10n.productBrand, 'brand'),
+                ),
+                TextFormField(
+                  controller: _packSize,
+                  enabled: !_busy,
+                  maxLength: 60,
+                  decoration: _decoration(l10n.productPackSize, 'packSize', helper: l10n.productPackSizeHelp),
+                ),
+                TextFormField(
+                  controller: _price,
+                  enabled: !_busy,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: _decoration(
+                    _unit == null ? l10n.productPrice : l10n.productPricePer(_unit!),
+                    'price',
+                    prefix: '₹ ', // l10n-ignore
+                  ),
+                  validator: (v) =>
+                      (v?.trim().isEmpty ?? true) || Money.tryParseRupees(v!) != null ? null : l10n.mdAmountInvalid,
+                ),
+              ],
             ),
-            DropdownButtonFormField<String>(
-              initialValue: _unit,
-              items: [for (final unit in productUnits) DropdownMenuItem(value: unit, child: Text(unit))],
-              onChanged: _editing || _busy ? null : (unit) => setState(() => _unit = unit),
-              decoration: _decoration(
-                l10n.productBaseUnit,
-                'baseUnit',
-                helper: _editing ? l10n.productBaseUnitFixed : l10n.productBaseUnitHelp,
-              ),
-              validator: (v) => v == null ? l10n.mdRequired : null,
-            ),
-            gap,
-            TextFormField(
-              controller: _brand,
-              enabled: !_busy,
-              maxLength: 120,
-              textCapitalization: TextCapitalization.words,
-              decoration: _decoration(l10n.productBrand, 'brand'),
-            ),
-            TextFormField(
-              controller: _packSize,
-              enabled: !_busy,
-              maxLength: 60,
-              decoration: _decoration(l10n.productPackSize, 'packSize', helper: l10n.productPackSizeHelp),
-            ),
-            gap,
-            TextFormField(
-              controller: _price,
-              enabled: !_busy,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: _decoration(
-                _unit == null ? l10n.productPrice : l10n.productPricePer(_unit!),
-                'price',
-                prefix: '₹ ', // l10n-ignore
-              ),
-              validator: (v) =>
-                  (v?.trim().isEmpty ?? true) || Money.tryParseRupees(v!) != null ? null : l10n.mdAmountInvalid,
-            ),
-            if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-            gap,
-            BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
           ],
         ),
       ),
