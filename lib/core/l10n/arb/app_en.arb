@@ -2757,5 +2757,19 @@
   "syncCardWaiting": "Waiting to send",
   "syncCardFailed": "Need a look",
   "voiceCardOnPhone": "Sent from this phone",
-  "voiceSayTitle": "Say or type"
+  "voiceSayTitle": "Say or type",
+  "voiceIntentQueryOutstanding": "Amount owed",
+  "voiceIntentQueryStock": "Stock in hand",
+  "voiceIntentQueryOrder": "Order status",
+  "voiceAnswerNone": "Nothing to show.",
+  "voiceAnswerYes": "Yes",
+  "voiceAnswerNo": "No",
+  "errorUpdateRequired": "This version of the app is no longer supported. Update to continue.",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "This version of the app is no longer supported. Update it to keep working.",
+  "updateRequiredSafe": "Changes waiting to sync stay on this phone and sync after the update.",
+  "updateNow": "Update now",
+  "updateAvailableTitle": "Update available",
+  "updateAvailableBody": "A newer version of the app is ready.",
+  "updateLater": "Later"
 }

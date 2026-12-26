@@ -44,10 +44,11 @@ Phase 2 (backend changes of 17 Dec 2026), done before milestone 16:
 21  SMS reminders                   1 wk        ✅ Done            ██
 22  Offline sync (M12)              3–4 wk      ✅ Done              ███████
 23  Redesign all screens            3–4 wk      🔄 Doing                    ███████
+24  Forced app update               0.5 wk      🔄 App done                                █
 16  Hardening                       1–1.5 wk    ⬜ Planned                                ███
 ```
 
-**Progress:** 22 of 24 milestones done. About 4–5.5 weeks remain (milestone 23 redesign, then 16), plus real Hindi speech measurements.
+**Progress:** 22 of 25 milestones done; 24 (forced app update) is done on the app side and waits on the backend (asks U1–U4 in milestoneplan.md). About 4–5.5 weeks remain (milestone 23 redesign, then 16), plus real Hindi speech measurements.
 
 **Total:** about 30–35 weeks for one developer. Milestones 20–21 don't depend on 18–19, and 22 doesn't depend on 18–21, so a second developer could take offline sync in parallel and finish about 3 weeks sooner.
 

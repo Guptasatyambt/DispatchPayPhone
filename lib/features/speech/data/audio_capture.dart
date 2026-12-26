@@ -19,6 +19,9 @@ abstract class AudioCapture {
   /// Fires when recording stopped by itself at the time limit.
   Future<void> get reachedLimit;
 
+  /// What has been recorded so far (16 kHz mono floats), while recording.
+  Float32List recorded();
+
   /// Stops and returns what was recorded (16 kHz mono floats).
   Future<Float32List> stop();
 
@@ -73,6 +76,9 @@ class RecordAudioCapture implements AudioCapture {
     await _audio?.cancel();
     _audio = null;
   }
+
+  @override
+  Float32List recorded() => pcm16ToFloat(_bytes.toBytes());
 
   @override
   Future<Float32List> stop() async {

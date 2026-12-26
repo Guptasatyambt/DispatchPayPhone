@@ -32,6 +32,7 @@ import '../../payments/presentation/claim_detail_screen.dart';
 import '../../payments/presentation/claims_screen.dart';
 import '../../speech/presentation/speech_panel.dart';
 import '../data/voice_repository.dart';
+import 'voice_answer.dart';
 import 'voice_texts.dart';
 
 /// Says or types what to do, in Hindi or English. Speech is turned into
@@ -529,8 +530,8 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
     final expires = view.expiresAt;
     return [
       HeroCard(
-        accent: toneAccent(tone),
-        icon: Icons.record_voice_over_outlined,
+        accent: status == VoiceStatus.answered ? answerStyle(intent).$2 : toneAccent(tone),
+        icon: status == VoiceStatus.answered ? answerStyle(intent).$1 : Icons.record_voice_over_outlined,
         title: intentLabel(l10n, intent),
         status: StatusChip(label: state, tone: tone),
         footer: view.transcript == null && status != VoiceStatus.received
@@ -804,33 +805,11 @@ class _VoiceCommandScreenState extends ConsumerState<VoiceCommandScreen> {
 
   List<Widget> _answered(VoiceCommandView view) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     if (view.answerError != null) {
       final text = view.answerError == ErrorCodes.accessDenied ? l10n.errorAccessDenied : l10n.voiceNoAnswer;
       return [InfoBanner(text: text, inset: false)];
     }
-    final answer = view.answer;
-    return [
-      DetailSection(
-        title: l10n.voiceAnswerTitle,
-        children: [
-          if (answer is Map)
-            for (final e in answer.entries)
-              DetailRow(fieldLabel('${e.key}'), Text(valueText(e.value, l10n.auditNoValue)))
-          else if (answer is List)
-            for (final a in answer)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Text(valueText(a, l10n.auditNoValue)),
-              )
-          else
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(valueText(answer, l10n.auditNoValue), style: theme.textTheme.titleMedium),
-            ),
-        ],
-      ),
-    ];
+    return [VoiceAnswerView(answer: view.answer, intent: view.proposal?.intent ?? view.intent)];
   }
 
   /// Needs split, unsupported, failed or expired: say why and offer to try again.

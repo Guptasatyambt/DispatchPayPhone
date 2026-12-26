@@ -11,12 +11,16 @@ import '../payments/payments_test.dart' show reveal;
 /// The voice backend for one command: it is read after [readsUntilProposal]
 /// checks, asks which customer was meant, then waits for confirmation.
 class FakeVoice {
-  FakeVoice({this.readsUntilProposal = 1, this.finalStatus});
+  FakeVoice({this.readsUntilProposal = 1, this.finalStatus, this.intent, this.answer});
 
   final int readsUntilProposal;
 
   /// When set, reading ends in this status instead of a proposal.
   final String? finalStatus;
+
+  /// With [finalStatus] ANSWERED: the query and its answer.
+  final String? intent;
+  final Object? answer;
 
   final commands = <String, Map<String, Object?>>{};
   final operations = <String, String>{};
@@ -77,7 +81,10 @@ class FakeVoice {
       case ('GET', '/v1/voice-commands/v1'):
         if (_command['status'] == 'RECEIVED' && ++reads >= readsUntilProposal) {
           if (finalStatus != null) {
-            _command['status'] = finalStatus;
+            _command
+              ..['status'] = finalStatus
+              ..['intent'] = intent
+              ..['answer'] = answer;
           } else {
             _command
               ..['status'] = 'NEEDS_CLARIFICATION'
@@ -284,6 +291,36 @@ void main() {
     await tester.tap(find.text('Edit and send again'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Sharma ko 10 carton bhejo aur Ramesh se 5000 cash mile'), findsOneWidget);
+  });
+
+  testWidgets('a query answer shows its figures as cards, its facts in a panel and its lists as rows', (tester) async {
+    await openVoice(
+      tester,
+      voice: FakeVoice(
+        finalStatus: 'ANSWERED',
+        intent: 'QUERY_OUTSTANDING',
+        answer: {
+          'customerName': 'Sharma Stores',
+          'outstanding': 845000,
+          'openInvoices': 3,
+          'oldestDueDate': '2026-11-20',
+          'invoices': [
+            {'number': 'SH2612-00003', 'dueDate': '2026-12-01', 'outstanding': 300000, 'status': 'OVERDUE'},
+          ],
+        },
+      ),
+    );
+    await send(tester, 'Sharma ka kitna baaki hai');
+    expect(find.text('Amount owed'), findsOneWidget);
+    expect(find.text('Answered'), findsOneWidget);
+    expect(find.text('₹8,450.00'), findsOneWidget);
+    expect(find.text('Open invoices'), findsOneWidget);
+    await reveal(tester, find.text('Sharma Stores'));
+    expect(find.text('Nov 20, 2026'), findsOneWidget);
+    await reveal(tester, find.text('SH2612-00003'));
+    expect(find.text('₹3,000.00'), findsOneWidget);
+    expect(find.text('Due date: Dec 1, 2026'), findsOneWidget);
+    expect(find.text('Status: Overdue'), findsOneWidget);
   });
 
   testWidgets('a command that has not run can be cancelled', (tester) async {

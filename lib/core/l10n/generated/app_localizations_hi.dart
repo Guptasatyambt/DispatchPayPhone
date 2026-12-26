@@ -4975,4 +4975,46 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get voiceSayTitle => 'बोलें या लिखें';
+
+  @override
+  String get voiceIntentQueryOutstanding => 'कितना बकाया है';
+
+  @override
+  String get voiceIntentQueryStock => 'कितना स्टॉक है';
+
+  @override
+  String get voiceIntentQueryOrder => 'ऑर्डर की स्थिति';
+
+  @override
+  String get voiceAnswerNone => 'दिखाने को कुछ नहीं।';
+
+  @override
+  String get voiceAnswerYes => 'हाँ';
+
+  @override
+  String get voiceAnswerNo => 'नहीं';
+
+  @override
+  String get errorUpdateRequired => 'ऐप का यह वर्ज़न अब काम नहीं करता। जारी रखने के लिए अपडेट करें।';
+
+  @override
+  String get updateRequiredTitle => 'अपडेट ज़रूरी है';
+
+  @override
+  String get updateRequiredBody => 'ऐप का यह वर्ज़न अब काम नहीं करता। काम जारी रखने के लिए इसे अपडेट करें।';
+
+  @override
+  String get updateRequiredSafe => 'सिंक होने वाले बदलाव इस फ़ोन में रहते हैं और अपडेट के बाद सिंक हो जाएँगे।';
+
+  @override
+  String get updateNow => 'अभी अपडेट करें';
+
+  @override
+  String get updateAvailableTitle => 'नया अपडेट उपलब्ध है';
+
+  @override
+  String get updateAvailableBody => 'ऐप का नया वर्ज़न तैयार है।';
+
+  @override
+  String get updateLater => 'बाद में';
 }

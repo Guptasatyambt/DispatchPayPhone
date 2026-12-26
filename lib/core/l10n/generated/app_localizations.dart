@@ -9121,6 +9121,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say or type'**
   String get voiceSayTitle;
+
+  /// No description provided for @voiceIntentQueryOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount owed'**
+  String get voiceIntentQueryOutstanding;
+
+  /// No description provided for @voiceIntentQueryStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock in hand'**
+  String get voiceIntentQueryStock;
+
+  /// No description provided for @voiceIntentQueryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order status'**
+  String get voiceIntentQueryOrder;
+
+  /// No description provided for @voiceAnswerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show.'**
+  String get voiceAnswerNone;
+
+  /// No description provided for @voiceAnswerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get voiceAnswerYes;
+
+  /// No description provided for @voiceAnswerNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get voiceAnswerNo;
+
+  /// No description provided for @errorUpdateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app is no longer supported. Update to continue.'**
+  String get errorUpdateRequired;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app is no longer supported. Update it to keep working.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes waiting to sync stay on this phone and sync after the update.'**
+  String get updateRequiredSafe;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version of the app is ready.'**
+  String get updateAvailableBody;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

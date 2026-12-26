@@ -1,8 +1,8 @@
-# DispatchPay app: plan for the remaining milestones (11–23)
+# DispatchPay app: plan for the remaining milestones (11–24)
 
 How to finish phase 1, milestone by milestone. Sizes and status are in [milestonechart.md](milestonechart.md); the backend contract is the [live API](https://dispatchpay.onrender.com/swagger-ui/index.html?urls.primaryName=All+modules+%28M01%E2%80%93M11%29).
 
-Written 13 Dec 2026, for one developer starting Monday 14 Dec. Milestones 17–22 added on 17 Dec 2026 from pages 91–105 of the API reference (`project.pdf`); they come before hardening (16). Milestone 23 (redesign every screen) added on 18 Dec 2026, also before 16.
+Written 13 Dec 2026, for one developer starting Monday 14 Dec. Milestones 17–22 added on 17 Dec 2026 from pages 91–105 of the API reference (`project.pdf`); they come before hardening (16). Milestone 23 (redesign every screen) added on 18 Dec 2026, also before 16. Milestone 24 (forced app update) added on 23 Dec 2026, before 16: the first release must already contain it.
 
 ## Schedule
 
@@ -24,7 +24,8 @@ Phase 2, from 17 Dec 2026:
 | 3–4 | 21 SMS reminders |
 | 5–8 | 22 Offline sync |
 | 9–12 | 23 Redesign every screen in the Payments design language |
-| 13 | 16 Hardening, release candidate |
+| 13 | 24 Forced app update (app side done; backend asks U1–U4) |
+| 14 | 16 Hardening, release candidate |
 
 Holidays and backend fixes are not in these dates; add them as they come. With two developers, one takes 12–13 and the other 14–15 after week 1, and phase 1 ends around 1 Feb.
 
@@ -221,7 +222,7 @@ Added 18 Dec 2026. Payments (`lib/features/payments/presentation/payments_screen
 - **Speech models:** card rows with a radio and a delete button.
 - **Voice:** a card for commands sent from this phone, a "Say or type" panel with Hindi/English pills, and recent commands as card rows. A command page has a top card holding the words heard and a details panel. Each open question is on its own panel. Actions are pinned in the bottom bar.
 
-`AuditTimeline` lost its `inset` setting, now that every page has the page margin. What is left for milestone 23 is a check on a phone, in light and dark mode.
+`AuditTimeline` lost its `inset` setting, now that every page has the page margin. An answered voice query (`voice_answer.dart`) is now shown in the same design. The answer is free-form JSON, so it is laid out from its shape: whole numbers become cards (in rupees when the name says money, never for stock), other facts go in a details panel, and lists become card rows. The three queries have their own names, icons and colours: amount owed, stock in hand and order status. What is left for milestone 23 is a check on a phone, in light and dark mode.
 
 **Step 2: screens, one set per PR.** For each list screen: header, cards, search, `FilterBar`, and a `XxxRow` on `DashboardRow` in place of the `ListTile` tile. Each entity gets an accent and icon style function (as `paymentSourceStyle`). Lists ordered by date are grouped by day. For each detail screen: `HeroCard`, `FactGrid` for the status facts, then `DashboardSectionTitle` with a `SurfacePanel` of `DetailRow`s, then the actions (outlined first, filled last). Forms group their fields into `SurfacePanel` sections.
 
@@ -278,6 +279,32 @@ Money in the new dashboard fields should follow the existing dashboard format (r
 
 **Done when** no screen uses the old `ListTile` list style, every list screen has a header, cards, search and filters, and the available-now cards show live figures.
 
+## 24. Forced app update (0.5 wk) 🔄 app side done, waiting on backend
+
+Lets the backend stop builds it no longer supports: below a minimum build the app shows only an "Update required" screen; below the latest build Home shows a dismissible "Update available" card. Build numbers are the `+N` of `version:` in `pubspec.yaml` (Android versionCode), never version strings. **Raise `+N` on every release.**
+
+App side (done 23 Dec 2026):
+
+1. `lib/core/update/app_update.dart`: reads the installed build (`package_info_plus`), fetches `GET /v1/app/config` at start and on every return to the foreground, remembers the policy in shared preferences (a blocked build stays blocked offline), and decides `none` / `optional` / `required`.
+2. `AppVersionInterceptor` sends `X-App-Build` and `X-App-Platform: android` on every request (refresh calls included); a `426` from any endpoint marks the build as required at once. `426` maps to `FailureKind.updateRequired`.
+3. `redirectFor` sends every route to `/update-required` while required, signed in or not. The screen cannot be left with back. **Update now** uses Google Play's immediate in-app update (`in_app_update`) and falls back to `storeUrl` or the Play Store page.
+4. Home shows `UpdateAvailableBanner`; **Later** hides it until the next newer build.
+5. Unsynced offline commands stay in the local database across the update (a refused sync batch leaves them pending). Never wipe the database for an update; every schema change needs a drift migration.
+6. Until the backend has the endpoint, a `404` means "unknown policy" and nothing is blocked.
+
+Backend asks:
+
+| # | Ask |
+|---|---|
+| U1 | `GET /v1/app/config`, public (no auth, no `X-Business-Id`), optional query `platform=android`. `200` body `{ "minSupportedBuild": int, "latestBuild": int, "storeUrl": string \| null }`. Values set by config/env per platform, changeable without a deploy if possible. Cacheable for a few minutes. |
+| U2 | Read `X-App-Build` (int) and `X-App-Platform` on every request. When the header is present and below `minSupportedBuild`, answer `426` with the usual problem body, `code: "APP_UPDATE_REQUIRED"`, before auth and business checks. A missing header is allowed (older builds, tools). |
+| U3 | Exempt `GET /v1/app/config` from the `426` check; also allow the header in CORS if the API ever serves a browser. |
+| U4 | Add U1 and the `426` response to the OpenAPI spec, then the app regenerates the client. |
+
+**Test:** `test/core/update/app_update_test.dart` (decision, redirect, 426, offline memory, banner and Later, unknown build). On a phone: install build N, set `minSupportedBuild` to N+1 on staging, reopen the app → update screen; set `latestBuild` only → Home card.
+
+**Rollout:** ship U1–U3 with `minSupportedBuild = 1`, then the first app release containing this milestone. Builds released before it never show the screen (they only see `426` errors), so this goes into the first release.
+
 ## Waiting on others
 
 | Need | From | Before |
@@ -288,3 +315,4 @@ Money in the new dashboard fields should follow the existing dashboard format (r
 | `/.well-known/assetlinks.json` for the release key | Backend | Milestone 16 |
 | Hindi text review | Native speaker | Milestone 16 |
 | Dashboard figures B1–B12 for the redesigned cards (see milestone 23) | Backend | Milestone 23, set a |
+| App update policy U1–U4 (see milestone 24) | Backend | Milestone 16 (first release) |

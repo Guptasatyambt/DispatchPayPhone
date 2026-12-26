@@ -24,6 +24,9 @@ String intentLabel(AppLocalizations l10n, String? intent) => switch (intent) {
   'CREATE_DISPATCH' => l10n.voiceIntentCreateDispatch, // l10n-ignore
   'RECORD_CASH_RECEIPT' => l10n.voiceIntentCashReceipt, // l10n-ignore
   'SUBMIT_PAYMENT_CLAIM' => l10n.voiceIntentPaymentClaim, // l10n-ignore
+  'QUERY_OUTSTANDING' => l10n.voiceIntentQueryOutstanding, // l10n-ignore
+  'QUERY_STOCK_BALANCE' => l10n.voiceIntentQueryStock, // l10n-ignore
+  'QUERY_ORDER_STATUS' => l10n.voiceIntentQueryOrder, // l10n-ignore
   null || '' => l10n.voiceIntentUnknown,
   final i => fieldLabel(i),
 };

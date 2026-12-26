@@ -31,6 +31,15 @@ class FakeEngine implements SpeechEngine {
   Float32List? heard;
   String result = 'Sharma ji ko 10 carton Lux kal bhejna';
 
+  /// Texts for successive transcriptions, before falling back to [result].
+  final results = <String>[];
+
+  /// Every transcription asked for: its audio and the text said before it.
+  final calls = <({Float32List samples, String? previous})>[];
+
+  /// When set, the next transcription throws it.
+  Object? failNext;
+
   /// When set, transcription waits for it (to cancel or check what shows meanwhile).
   Completer<void>? hold;
   Completer<String>? _running;
@@ -45,8 +54,14 @@ class FakeEngine implements SpeechEngine {
   Future<void> load(String path) async => loadedPath = path;
 
   @override
-  Future<String> transcribe(Float32List samples, {required String language}) async {
+  Future<String> transcribe(Float32List samples, {required String language, String? previous}) async {
     heard = samples;
+    calls.add((samples: Float32List.fromList(samples), previous: previous));
+    final result = results.isEmpty ? this.result : results.removeAt(0);
+    if (failNext case final e?) {
+      failNext = null;
+      throw e;
+    }
     this.language = language;
     final running = _running = Completer<String>();
     if (hold case final hold?) {
@@ -78,7 +93,7 @@ class FakeCapture implements AudioCapture {
   bool disposed = false;
   int starts = 0;
   int discards = 0;
-  Float32List samples = Float32List(speechSampleRate * 3);
+  Float32List samples = speech(3);
   final _limit = Completer<void>();
 
   @override
@@ -100,6 +115,9 @@ class FakeCapture implements AudioCapture {
   void hitLimit() => _limit.complete();
 
   @override
+  Float32List recorded() => samples;
+
+  @override
   Future<Float32List> stop() async {
     _alive();
     return samples;
@@ -114,6 +132,14 @@ class FakeCapture implements AudioCapture {
   @override
   Future<void> dispose() async => disposed = true;
 }
+
+/// [seconds] of steady sound loud enough to count as speech.
+Float32List speech(double seconds) =>
+    Float32List((seconds * speechSampleRate).round())..fillRange(0, (seconds * speechSampleRate).round(), 0.1);
+
+/// Sound with silence over [from, to) seconds.
+Float32List withPause(double seconds, double from, double to) =>
+    speech(seconds)..fillRange((from * speechSampleRate).round(), (to * speechSampleRate).round(), 0);
 
 class FakeMic extends MicPermission {
   FakeMic(this.access, {this.afterRequest = MicAccess.granted});
@@ -243,6 +269,19 @@ void main() {
     expect(submit['asrVersion'], 'whisper.cpp-1.9.6/base-q5_1');
   });
 
+  testWidgets('a downloaded model is loaded when the screen opens, before Speak', (tester) async {
+    final s = await openSpeech(tester);
+    expect(s.engine.loadedPath, endsWith('ggml-base-q5_1.bin'));
+    expect(s.mic.requests, 0);
+    expect(s.capture.starts, 0);
+  });
+
+  testWidgets('opening the screen never downloads a missing model', (tester) async {
+    final s = await openSpeech(tester, installed: false);
+    expect(s.engine.loadedPath, isNull);
+    expect(s.store.downloads, isEmpty);
+  });
+
   testWidgets('Hindi listens for Hindi; typing over the text keeps it marked as speech, clearing it does not', (
     tester,
   ) async {
@@ -325,7 +364,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('That was too short.'), findsOneWidget);
 
-    s.capture.samples = Float32List(speechSampleRate * 2);
+    s.capture.samples = speech(2);
     s.engine.result = '[BLANK_AUDIO]';
     await tester.tap(find.text('Speak'));
     await tester.pumpAndSettle();

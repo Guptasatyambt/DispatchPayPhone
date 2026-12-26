@@ -4986,4 +4986,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceSayTitle => 'Say or type';
+
+  @override
+  String get voiceIntentQueryOutstanding => 'Amount owed';
+
+  @override
+  String get voiceIntentQueryStock => 'Stock in hand';
+
+  @override
+  String get voiceIntentQueryOrder => 'Order status';
+
+  @override
+  String get voiceAnswerNone => 'Nothing to show.';
+
+  @override
+  String get voiceAnswerYes => 'Yes';
+
+  @override
+  String get voiceAnswerNo => 'No';
+
+  @override
+  String get errorUpdateRequired => 'This version of the app is no longer supported. Update to continue.';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredBody => 'This version of the app is no longer supported. Update it to keep working.';
+
+  @override
+  String get updateRequiredSafe => 'Changes waiting to sync stay on this phone and sync after the update.';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String get updateAvailableBody => 'A newer version of the app is ready.';
+
+  @override
+  String get updateLater => 'Later';
 }

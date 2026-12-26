@@ -1504,5 +1504,19 @@
   "syncCardWaiting": "भेजने के लिए बाकी",
   "syncCardFailed": "देखने की ज़रूरत",
   "voiceCardOnPhone": "इस फ़ोन से भेजे",
-  "voiceSayTitle": "बोलें या लिखें"
+  "voiceSayTitle": "बोलें या लिखें",
+  "voiceIntentQueryOutstanding": "कितना बकाया है",
+  "voiceIntentQueryStock": "कितना स्टॉक है",
+  "voiceIntentQueryOrder": "ऑर्डर की स्थिति",
+  "voiceAnswerNone": "दिखाने को कुछ नहीं।",
+  "voiceAnswerYes": "हाँ",
+  "voiceAnswerNo": "नहीं",
+  "errorUpdateRequired": "ऐप का यह वर्ज़न अब काम नहीं करता। जारी रखने के लिए अपडेट करें।",
+  "updateRequiredTitle": "अपडेट ज़रूरी है",
+  "updateRequiredBody": "ऐप का यह वर्ज़न अब काम नहीं करता। काम जारी रखने के लिए इसे अपडेट करें।",
+  "updateRequiredSafe": "सिंक होने वाले बदलाव इस फ़ोन में रहते हैं और अपडेट के बाद सिंक हो जाएँगे।",
+  "updateNow": "अभी अपडेट करें",
+  "updateAvailableTitle": "नया अपडेट उपलब्ध है",
+  "updateAvailableBody": "ऐप का नया वर्ज़न तैयार है।",
+  "updateLater": "बाद में"
 }

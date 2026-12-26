@@ -8,6 +8,7 @@ import '../config/app_config.dart';
 import '../sync/connection_status.dart';
 import '../tenancy/selected_business.dart';
 import '../time/clock.dart';
+import '../update/app_update.dart';
 import 'generated/dispatch_pay_api.dart';
 import 'interceptors.dart';
 import 'token_refresher.dart';
@@ -45,19 +46,26 @@ class _SessionAccess implements SessionAccess {
 final tokenRefresherProvider = Provider<TokenRefresher>((ref) {
   final config = ref.watch(appConfigProvider);
   // No auth interceptor here: the refresh call must not trigger another refresh.
-  final bare = Dio(_baseOptions(config))..interceptors.add(CorrelationIdInterceptor());
+  final bare = Dio(_baseOptions(config))..interceptors.addAll([CorrelationIdInterceptor(), _appVersion(ref)]);
   if (kDebugMode) bare.interceptors.add(RequestLogInterceptor());
   return TokenRefresher(bareDio: bare, session: _SessionAccess(ref));
 });
 
+AppVersionInterceptor _appVersion(Ref ref) => AppVersionInterceptor(
+  buildNumber: ref.watch(appBuildProvider).buildNumber,
+  onUpdateRequired: () => ref.read(appUpdateProvider.notifier).markRequired(),
+);
+
 /// The one HTTP client for the backend. Interceptor order matters:
-/// correlation id first (so every later step and log has it), then tenant,
+/// correlation id first (so every later step and log has it), then the app
+/// build (and the 426 "update required" check), then tenant,
 /// idempotency guard and auth, then logging of what actually went out.
 final dioProvider = Provider<Dio>((ref) {
   final config = ref.watch(appConfigProvider);
   final dio = Dio(_baseOptions(config));
   dio.interceptors.addAll([
     CorrelationIdInterceptor(),
+    _appVersion(ref),
     ReachabilityInterceptor(
       onReachable: () => ref.read(connectionStatusProvider.notifier).reachable(),
       onUnreachable: () => ref.read(connectionStatusProvider.notifier).unreachable(),

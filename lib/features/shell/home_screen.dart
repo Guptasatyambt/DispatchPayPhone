@@ -22,6 +22,7 @@ import '../audit/data/audit_repository.dart';
 import '../audit/presentation/audit_screen.dart';
 import '../payments/presentation/payments_dashboard.dart'
     show invoiceReadPermission, paymentReadPermission, showFigure, wholeRupees;
+import '../update/update_screens.dart';
 import 'quick_actions.dart';
 
 const _orderRead = 'ORDER_READ';
@@ -179,6 +180,7 @@ class HomeScreen extends ConsumerWidget {
           _BusinessPicker(name: access.businessName),
           const SizedBox(height: 16),
           DashboardHeader(eyebrow: greeting(l10n, now), title: l10n.homeOverviewTitle),
+          const UpdateAvailableBanner(),
           if (access.awaitingAccess)
             Card(
               margin: const EdgeInsets.only(top: 16),
