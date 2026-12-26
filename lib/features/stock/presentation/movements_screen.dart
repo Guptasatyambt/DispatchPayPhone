@@ -8,6 +8,9 @@ import '../../../core/api/generated/models/godown_view.dart';
 import '../../../core/api/generated/models/movement_view.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../master_data/data/master_data_repository.dart';
 import '../data/stock_repository.dart';
@@ -48,46 +51,41 @@ class _MovementsScreenState extends ConsumerState<MovementsScreen> {
         ? [widget.productLabel ?? '', if (godownId != null) ?godownNames[godownId]].join(' · ')
         : l10n.stockHistory;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Column(
-        children: [
-          if (!_forProduct)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: GodownFilter(godowns: godowns, value: godownId, onChanged: (id) => setState(() => _godownId = id)),
-            ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Row(
-              children: [
-                for (final option in [null, ...MovementType.all])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(option == null ? l10n.stockAllTypes : movementTypeLabel(l10n, option)),
-                      selected: type == option,
-                      onSelected: (_) => setState(() => _type = option),
-                    ),
+    return DesignScaffold(
+      title: title,
+      body: PagedListView<MovementView>(
+        key: ValueKey((godownId, type)),
+        loader: (next) => repository.movements(next, godownId: godownId, productId: widget.productId, type: type),
+        emptyMessage: l10n.stockHistoryEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          filters: FilterBar(
+            pills: FilterPills<String?>(
+              options: [
+                (value: null, label: l10n.stockAllTypes, accent: BrandAccent.navy, icon: Icons.apps),
+                for (final option in MovementType.all)
+                  (
+                    value: option,
+                    label: movementTypeLabel(l10n, option),
+                    accent: BrandAccent.blue,
+                    icon: movementTypeIcon(option),
                   ),
               ],
+              selected: type,
+              onSelected: (t) => setState(() => _type = t),
             ),
+            menus: [
+              if (!_forProduct)
+                GodownFilter(godowns: godowns, value: godownId, onChanged: (id) => setState(() => _godownId = id)),
+            ],
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<MovementView>(
-              key: ValueKey((godownId, type)),
-              loader: (next) => repository.movements(next, godownId: godownId, productId: widget.productId, type: type),
-              emptyMessage: l10n.stockHistoryEmpty,
-              itemBuilder: (context, movement) => MovementTile(
-                movement: movement,
-                showProduct: !_forProduct,
-                godownName: godownId == null ? godownNames[movement.godownId] : null,
-              ),
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, movement) => MovementTile(
+          movement: movement,
+          showProduct: !_forProduct,
+          godownName: godownId == null ? godownNames[movement.godownId] : null,
+        ),
       ),
     );
   }
@@ -113,7 +111,8 @@ class MovementTile extends StatelessWidget {
     final entered = movement.enteredQuantity.toDecimalOrNull();
     final enteredUnit = movement.enteredUnit;
     final posted = movement.postedAt;
-    final colour = quantity.sign < 0 ? theme.colorScheme.error : Colors.green.shade700;
+    final accent = quantity.sign < 0 ? BrandAccent.red : BrandAccent.green;
+    final colour = accent.of(context);
     final sign = quantity.sign > 0 ? '+' : '';
 
     final details = [
@@ -125,34 +124,36 @@ class MovementTile extends StatelessWidget {
         l10n.stockEntered(Quantity.formatWithUnit(entered.abs(), enteredUnit, locale: locale)),
     ];
 
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: colour.withValues(alpha: 0.12),
-        foregroundColor: colour,
-        child: Icon(movementTypeIcon(type)),
-      ),
-      title: Text(
-        showProduct ? '${movement.sku ?? ''} · ${movementTypeLabel(l10n, type)}' : movementTypeLabel(l10n, type),
-      ),
-      subtitle: Text([details.join(' · '), ?movement.note].join('\n')),
-      isThreeLine: movement.note != null,
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            '$sign${Quantity.formatWithUnit(quantity, unit, locale: locale)}',
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: colour,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          if (balance != null)
+    final note = movement.note;
+    return DashboardRow(
+      icon: movementTypeIcon(type),
+      accent: accent,
+      title: showProduct ? '${movement.sku ?? ''} · ${movementTypeLabel(l10n, type)}' : movementTypeLabel(l10n, type),
+      subtitle: details.join(' · '),
+      badge: note == null
+          ? null
+          : Text(note, style: theme.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
             Text(
-              l10n.stockBalanceAfter(Quantity.formatWithUnit(balance, unit, locale: locale)),
-              style: theme.textTheme.bodySmall,
+              '$sign${Quantity.formatWithUnit(quantity, unit, locale: locale)}',
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: colour,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-        ],
+            if (balance != null)
+              Text(
+                l10n.stockBalanceAfter(Quantity.formatWithUnit(balance, unit, locale: locale)),
+                style: theme.textTheme.bodySmall,
+              ),
+          ],
+        ),
       ),
     );
   }

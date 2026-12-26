@@ -132,84 +132,81 @@ class ChargeRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final perUnit = charge.basis == ChargeBasis.perUnit;
     final value = charge.amountFor(goods);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: charge.label,
-                  enabled: enabled,
-                  maxLength: perUnit ? maxChargeLabel - 16 : maxChargeLabel,
-                  decoration: InputDecoration(
-                    labelText: l10n.orderChargeLabel,
-                    hintText: l10n.orderChargeHint,
-                    errorText: charge.labelError,
-                    counterText: '',
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: TextField(
+                controller: charge.label,
+                enabled: enabled,
+                maxLength: perUnit ? maxChargeLabel - 16 : maxChargeLabel,
+                decoration: InputDecoration(
+                  labelText: l10n.orderChargeLabel,
+                  hintText: l10n.orderChargeHint,
+                  errorText: charge.labelError,
+                  counterText: '',
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: charge.amount,
-                  enabled: enabled,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                  decoration: InputDecoration(
-                    labelText: perUnit ? l10n.chargeRate : l10n.orderChargeAmount,
-                    prefixText: '₹', // l10n-ignore
-                    errorText: charge.amountError,
-                  ),
-                  onChanged: (_) => onChanged(),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: l10n.stockRemoveLine,
-                onPressed: enabled ? onRemove : null,
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          SegmentedButton<ChargeBasis>(
-            showSelectedIcon: false,
-            style: const ButtonStyle(visualDensity: VisualDensity.compact),
-            segments: [
-              ButtonSegment(value: ChargeBasis.total, label: Text(l10n.chargeOnTotal)),
-              ButtonSegment(value: ChargeBasis.perUnit, label: Text(l10n.chargePerUnit)),
-            ],
-            selected: {charge.basis},
-            onSelectionChanged: enabled
-                ? (value) {
-                    charge
-                      ..basis = value.single
-                      ..amountError = null;
-                    onChanged();
-                  }
-                : null,
-          ),
-          if (perUnit)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                goods.isEmpty
-                    ? l10n.chargeNoQuantities
-                    : l10n.chargeComputed(
-                        value == null ? '—' : Money.format(value, locale: locale), // l10n-ignore
-                        goods.map((g) => Quantity.formatWithUnit(g.quantity, g.unit, locale: locale)).join(' + '),
-                      ),
-                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-        ],
-      ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: TextField(
+                controller: charge.amount,
+                enabled: enabled,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                decoration: InputDecoration(
+                  labelText: perUnit ? l10n.chargeRate : l10n.orderChargeAmount,
+                  prefixText: '₹', // l10n-ignore
+                  errorText: charge.amountError,
+                ),
+                onChanged: (_) => onChanged(),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.stockRemoveLine,
+              onPressed: enabled ? onRemove : null,
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        SegmentedButton<ChargeBasis>(
+          showSelectedIcon: false,
+          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+          segments: [
+            ButtonSegment(value: ChargeBasis.total, label: Text(l10n.chargeOnTotal)),
+            ButtonSegment(value: ChargeBasis.perUnit, label: Text(l10n.chargePerUnit)),
+          ],
+          selected: {charge.basis},
+          onSelectionChanged: enabled
+              ? (value) {
+                  charge
+                    ..basis = value.single
+                    ..amountError = null;
+                  onChanged();
+                }
+              : null,
+        ),
+        if (perUnit)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              goods.isEmpty
+                  ? l10n.chargeNoQuantities
+                  : l10n.chargeComputed(
+                      value == null ? '—' : Money.format(value, locale: locale), // l10n-ignore
+                      goods.map((g) => Quantity.formatWithUnit(g.quantity, g.unit, locale: locale)).join(' + '),
+                    ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+      ],
     );
   }
 }

@@ -10,6 +10,8 @@ import '../../../core/errors/failure_messages.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../data/email_sign_in.dart';
 import 'sign_in_controller.dart';
 
@@ -100,12 +102,21 @@ class SignInScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: state.step == SignInStep.email
-                ? _EmailStep(key: const ValueKey('email'), state: state, sessionExpired: expired)
-                : _CodeStep(key: const ValueKey('code'), state: state),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 28),
+                child: Center(child: BrandWordmark(name: l10n.appTitle, height: 44)),
+              ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: state.step == SignInStep.email
+                    ? _EmailStep(key: const ValueKey('email'), state: state, sessionExpired: expired)
+                    : _CodeStep(key: const ValueKey('code'), state: state),
+              ),
+            ],
           ),
         ),
       ),
@@ -179,45 +190,60 @@ class _EmailStepState extends ConsumerState<_EmailStep> {
       builder: (context, blockedFor) {
         final error = _failureText(l10n, state, blockedFor: blockedFor);
         final canSend = !state.busy && blockedFor == null;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.sessionExpired) ...[
-              Card(
-                color: theme.colorScheme.secondaryContainer,
-                child: Padding(padding: const EdgeInsets.all(12), child: Text(l10n.errorSessionExpired)),
-              ),
-              const SizedBox(height: 16),
-            ],
-            Text(l10n.signInEmailTitle, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(l10n.signInEmailHelp, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.send,
-              autocorrect: false,
-              enableSuggestions: false,
-              autofillHints: const [AutofillHints.email],
-              inputFormatters: [
-                FilteringTextInputFormatter.deny(RegExp(r'\s')),
-                LengthLimitingTextInputFormatter(EmailAddress.maxLength),
+        return SurfacePanel(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.sessionExpired) ...[
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: BrandAccent.blue.wash(context),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Icon(Icons.info_outline, color: BrandAccent.blue.of(context)),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(l10n.errorSessionExpired)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
               ],
-              decoration: InputDecoration(labelText: l10n.signInEmailLabel, errorText: error, errorMaxLines: 3),
-              onSubmitted: canSend ? (_) => _submit() : null,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: canSend ? _submit : null,
-              child: state.busy ? const _ButtonProgress() : Text(l10n.signInSendCode),
-            ),
-            if (state.failure?.correlationId != null && blockedFor == null) ...[
-              const SizedBox(height: 12),
-              Center(child: FailureReference(failure: state.failure!)),
+              Text(l10n.signInEmailTitle, style: _titleStyle(context)),
+              const SizedBox(height: 8),
+              Text(l10n.signInEmailHelp, style: theme.textTheme.bodyMedium),
+              const SizedBox(height: 24),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.send,
+                autocorrect: false,
+                enableSuggestions: false,
+                autofillHints: const [AutofillHints.email],
+                inputFormatters: [
+                  FilteringTextInputFormatter.deny(RegExp(r'\s')),
+                  LengthLimitingTextInputFormatter(EmailAddress.maxLength),
+                ],
+                decoration: InputDecoration(labelText: l10n.signInEmailLabel, errorText: error, errorMaxLines: 3),
+                onSubmitted: canSend ? (_) => _submit() : null,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: canSend ? _submit : null,
+                child: state.busy ? const _ButtonProgress() : Text(l10n.signInSendCode),
+              ),
+              if (state.failure?.correlationId != null && blockedFor == null) ...[
+                const SizedBox(height: 12),
+                Center(child: FailureReference(failure: state.failure!)),
+              ],
             ],
-          ],
+          ),
         );
       },
     );
@@ -288,65 +314,73 @@ class _CodeStepState extends ConsumerState<_CodeStep> {
             : _failureText(l10n, state, blockedFor: blockedFor);
         final canVerify = !state.busy && blockedFor == null && !state.attemptsExhausted && !expired;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.signInCodeTitle, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(l10n.signInCodeSentTo(challenge.email.value), style: theme.textTheme.bodyMedium),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: notifier.changeEmail, child: Text(l10n.signInChangeEmail)),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              enabled: canVerify,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.oneTimeCode],
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-              style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 8),
-              decoration: InputDecoration(labelText: l10n.signInCodeLabel, errorText: error, errorMaxLines: 3),
-              // A complete code (typed or pasted from the email) is sent at once.
-              onChanged: (value) {
-                if (value.length == 6 && canVerify) _verify();
-              },
-              onSubmitted: canVerify ? (_) => _verify() : null,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: canVerify && _controller.text.length == 6 ? _verify : null,
-              child: state.busy ? const _ButtonProgress() : Text(l10n.signInVerify),
-            ),
-            const SizedBox(height: 8),
-            Countdown(
-              until: challenge.resendAvailableAt,
-              builder: (context, resendIn) => resendIn != null
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        l10n.signInResendIn(formatCountdown(resendIn)),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
+        return SurfacePanel(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.signInCodeTitle, style: _titleStyle(context)),
+              const SizedBox(height: 8),
+              Text(l10n.signInCodeSentTo(challenge.email.value), style: theme.textTheme.bodyMedium),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(onPressed: notifier.changeEmail, child: Text(l10n.signInChangeEmail)),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                enabled: canVerify,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 8),
+                decoration: InputDecoration(labelText: l10n.signInCodeLabel, errorText: error, errorMaxLines: 3),
+                // A complete code (typed or pasted from the email) is sent at once.
+                onChanged: (value) {
+                  if (value.length == 6 && canVerify) _verify();
+                },
+                onSubmitted: canVerify ? (_) => _verify() : null,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: canVerify && _controller.text.length == 6 ? _verify : null,
+                child: state.busy ? const _ButtonProgress() : Text(l10n.signInVerify),
+              ),
+              const SizedBox(height: 8),
+              Countdown(
+                until: challenge.resendAvailableAt,
+                builder: (context, resendIn) => resendIn != null
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          l10n.signInResendIn(formatCountdown(resendIn)),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
+                        ),
+                      )
+                    : TextButton(
+                        onPressed: state.busy || blockedFor != null ? null : notifier.resend,
+                        child: Text(l10n.signInResend),
                       ),
-                    )
-                  : TextButton(
-                      onPressed: state.busy || blockedFor != null ? null : notifier.resend,
-                      child: Text(l10n.signInResend),
-                    ),
-            ),
-            if (state.failure?.correlationId != null && state.failure?.code != ErrorCodes.invalidOtp) ...[
-              const SizedBox(height: 12),
-              Center(child: FailureReference(failure: state.failure!)),
+              ),
+              if (state.failure?.correlationId != null && state.failure?.code != ErrorCodes.invalidOtp) ...[
+                const SizedBox(height: 12),
+                Center(child: FailureReference(failure: state.failure!)),
+              ],
             ],
-          ],
+          ),
         );
       },
     );
   }
 }
+
+/// A step's heading, in the navy of the page titles.
+TextStyle? _titleStyle(BuildContext context) => Theme.of(
+  context,
+).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: BrandAccent.navy.of(context));
 
 class _ButtonProgress extends StatelessWidget {
   const _ButtonProgress();
@@ -360,5 +394,17 @@ class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => Scaffold(
+    // The same logo, size and place as the native splash before it, so the
+    // hand-over does not jump; the spinner shows the session is loading.
+    body: Stack(
+      children: [
+        Center(child: BrandWordmark(name: context.l10n.appTitle, height: 54)),
+        const Align(
+          alignment: Alignment(0, 0.5),
+          child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+        ),
+      ],
+    ),
+  );
 }

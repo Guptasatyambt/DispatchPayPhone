@@ -11,12 +11,16 @@ import '../payments/payments_test.dart' show reveal;
 /// The voice backend for one command: it is read after [readsUntilProposal]
 /// checks, asks which customer was meant, then waits for confirmation.
 class FakeVoice {
-  FakeVoice({this.readsUntilProposal = 1, this.finalStatus});
+  FakeVoice({this.readsUntilProposal = 1, this.finalStatus, this.intent, this.answer});
 
   final int readsUntilProposal;
 
   /// When set, reading ends in this status instead of a proposal.
   final String? finalStatus;
+
+  /// With [finalStatus] ANSWERED: the query and its answer.
+  final String? intent;
+  final Object? answer;
 
   final commands = <String, Map<String, Object?>>{};
   final operations = <String, String>{};
@@ -77,7 +81,10 @@ class FakeVoice {
       case ('GET', '/v1/voice-commands/v1'):
         if (_command['status'] == 'RECEIVED' && ++reads >= readsUntilProposal) {
           if (finalStatus != null) {
-            _command['status'] = finalStatus;
+            _command
+              ..['status'] = finalStatus
+              ..['intent'] = intent
+              ..['answer'] = answer;
           } else {
             _command
               ..['status'] = 'NEEDS_CLARIFICATION'
@@ -135,7 +142,7 @@ Future<(AppHarness, FakeVoice)> openVoice(
 /// Types and sends a command, then lets the first check answer.
 Future<void> send(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
-  await tester.tap(find.text('Send'));
+  await _tapSend(tester);
   await tester.pumpAndSettle();
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
@@ -144,7 +151,7 @@ Future<void> send(WidgetTester tester, String text) async {
 void main() {
   testWidgets('a typed command becomes a proposal, is clarified, and confirmed once', (tester) async {
     final (h, voice) = await openVoice(tester);
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
     expect(find.text('Type what to do first.'), findsOneWidget);
 
@@ -226,9 +233,9 @@ void main() {
     h.container.read(routerProvider).go(AppFeature.voiceCommands.path);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Ramesh se paanch hazaar cash mile');
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
@@ -256,7 +263,7 @@ void main() {
   testWidgets('keeps checking with growing waits while the backend reads', (tester) async {
     final (h, _) = await openVoice(tester, voice: FakeVoice(readsUntilProposal: 3));
     await tester.enterText(find.byType(TextField), 'Sharma ji ko 10 carton');
-    await tester.tap(find.text('Send'));
+    await _tapSend(tester);
     // Not pumpAndSettle: that would run the clock past every check.
     final reading = find.text('Understanding what you said…');
     for (var i = 0; i < 20 && reading.evaluate().isEmpty; i++) {
@@ -286,6 +293,36 @@ void main() {
     expect(find.widgetWithText(TextField, 'Sharma ko 10 carton bhejo aur Ramesh se 5000 cash mile'), findsOneWidget);
   });
 
+  testWidgets('a query answer shows its figures as cards, its facts in a panel and its lists as rows', (tester) async {
+    await openVoice(
+      tester,
+      voice: FakeVoice(
+        finalStatus: 'ANSWERED',
+        intent: 'QUERY_OUTSTANDING',
+        answer: {
+          'customerName': 'Sharma Stores',
+          'outstanding': 845000,
+          'openInvoices': 3,
+          'oldestDueDate': '2026-11-20',
+          'invoices': [
+            {'number': 'SH2612-00003', 'dueDate': '2026-12-01', 'outstanding': 300000, 'status': 'OVERDUE'},
+          ],
+        },
+      ),
+    );
+    await send(tester, 'Sharma ka kitna baaki hai');
+    expect(find.text('Amount owed'), findsOneWidget);
+    expect(find.text('Answered'), findsOneWidget);
+    expect(find.text('₹8,450.00'), findsOneWidget);
+    expect(find.text('Open invoices'), findsOneWidget);
+    await reveal(tester, find.text('Sharma Stores'));
+    expect(find.text('Nov 20, 2026'), findsOneWidget);
+    await reveal(tester, find.text('SH2612-00003'));
+    expect(find.text('₹3,000.00'), findsOneWidget);
+    expect(find.text('Due date: Dec 1, 2026'), findsOneWidget);
+    expect(find.text('Status: Overdue'), findsOneWidget);
+  });
+
   testWidgets('a command that has not run can be cancelled', (tester) async {
     final (h, voice) = await openVoice(tester);
     await send(tester, 'Sharma ji ko 10 carton Lux kal bhejna');
@@ -303,6 +340,7 @@ void main() {
     await send(tester, 'Sharma ji ko 12 carton Lux bhejna');
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Recent'));
     expect(find.text('Recent'), findsOneWidget);
     await reveal(tester, find.text('Sharma ji ko 12 carton Lux bhejna'));
     await tester.tap(find.text('Sharma ji ko 12 carton Lux bhejna'));
@@ -466,4 +504,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Sharma ji'), findsOneWidget);
   });
+}
+
+/// Taps Send, scrolling it into view first.
+Future<void> _tapSend(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Send'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Send'));
 }

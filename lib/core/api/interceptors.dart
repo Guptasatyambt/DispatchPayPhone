@@ -17,7 +17,7 @@ abstract final class RequestExtras {
 }
 
 /// Endpoints that work without a signed-in session.
-bool isPublicPath(String path) => path.startsWith('/v1/auth/');
+bool isPublicPath(String path) => path.startsWith('/v1/auth/') || path == '/v1/app/config';
 
 /// Endpoints that are not about one business, so they never carry `X-Business-Id`.
 bool isTenantFreePath(String path) =>
@@ -54,6 +54,31 @@ class CorrelationIdInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     options.headers.putIfAbsent('X-Correlation-Id', _uuid.v4);
     handler.next(options);
+  }
+}
+
+/// Tells the backend which build is calling (`X-App-Build`, `X-App-Platform`),
+/// and reports a `426` refusal: the backend no longer supports this build.
+class AppVersionInterceptor extends Interceptor {
+  AppVersionInterceptor({required this.buildNumber, required this.onUpdateRequired});
+
+  /// Null when unknown: no header is sent.
+  final int? buildNumber;
+  final void Function() onUpdateRequired;
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (buildNumber != null) {
+      options.headers['X-App-Build'] = '$buildNumber';
+      options.headers['X-App-Platform'] = 'android';
+    }
+    handler.next(options);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    if (err.response?.statusCode == 426) onUpdateRequired();
+    handler.next(err);
   }
 }
 

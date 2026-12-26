@@ -6,6 +6,8 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../../master_data/data/master_data_repository.dart';
@@ -93,72 +95,78 @@ class _WorkerDetailScreenState extends ConsumerState<WorkerDetailScreen> {
     final active = worker.status == workerActive;
     final grants = worker.grants;
     final joined = worker.joinedAt;
+    final changePermissions = active
+        ? TextButton(
+            onPressed: _busy ? null : () => _open(PermissionsScreen(worker: worker)),
+            child: Text(l10n.settingsChange),
+          )
+        : null;
+    final changeGodowns = active
+        ? TextButton(
+            onPressed: _busy ? null : () => _open(GodownScopeScreen(worker: worker)),
+            child: Text(l10n.settingsChange),
+          )
+        : null;
     return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: designPagePadding,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(label: workerStatusLabel(l10n, worker.status), tone: workerStatusTone(worker.status)),
-          ),
+        HeroCard(
+          accent: active ? BrandAccent.purple : BrandAccent.navy,
+          icon: Icons.badge,
+          title: worker.email ?? '',
+          meta: [
+            ?worker.mobile,
+            if (joined != null) l10n.workerJoined(LocalDate.fromDateTime(joined.toLocal()).format(locale)),
+          ].join(' · '),
+          status: StatusChip(label: workerStatusLabel(l10n, worker.status), tone: workerStatusTone(worker.status)),
+          footer: active ? null : Text(l10n.workerSuspendedNote, style: TextStyle(color: theme.colorScheme.error)),
         ),
-        DetailRow(l10n.settingsEmail, Text(worker.email ?? '')),
-        if (worker.mobile != null) DetailRow(l10n.settingsMobile, Text(worker.mobile!)),
-        if (joined != null)
-          DetailRow(l10n.workerJoinedLabel, Text(LocalDate.fromDateTime(joined.toLocal()).format(locale))),
-        if (!active)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(l10n.workerSuspendedNote, style: TextStyle(color: theme.colorScheme.error)),
-          ),
-        SectionHeader(
-          l10n.workerPermissions,
-          action: active
-              ? TextButton(
-                  onPressed: _busy ? null : () => _open(PermissionsScreen(worker: worker)),
-                  child: Text(l10n.settingsChange),
-                )
-              : null,
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            DetailRow(l10n.settingsEmail, Text(worker.email ?? '')),
+            if (worker.mobile != null) DetailRow(l10n.settingsMobile, Text(worker.mobile!)),
+            if (joined != null)
+              DetailRow(l10n.workerJoinedLabel, Text(LocalDate.fromDateTime(joined.toLocal()).format(locale))),
+          ],
         ),
-        if (grants.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(l10n.workerNoPermissions, style: muted),
-          ),
-        for (final entry in permissionCatalog.entries)
-          if (entry.value.any(grants.contains))
-            ListTile(
-              dense: true,
-              title: Text(entry.key.label(l10n)),
-              subtitle: Text(entry.value.where(grants.contains).map((p) => permissionLabel(l10n, p)).join(', ')),
-            ),
-        SectionHeader(
-          l10n.workerGodowns,
-          action: active
-              ? TextButton(
-                  onPressed: _busy ? null : () => _open(GodownScopeScreen(worker: worker)),
-                  child: Text(l10n.settingsChange),
-                )
-              : null,
-        ),
-        _GodownScopeSummary(worker: worker),
-        const SizedBox(height: 32),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: active
-              ? OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
-                  onPressed: _busy ? null : () => _suspend(worker),
-                  icon: const Icon(Icons.block),
-                  label: Text(l10n.workerSuspend),
-                )
-              : FilledButton.icon(
-                  onPressed: _busy ? null : () => _open(PermissionsScreen(worker: worker, reactivating: true)),
-                  icon: const Icon(Icons.restart_alt),
-                  label: Text(l10n.workerReactivate),
+        DetailSection(
+          title: l10n.workerPermissions,
+          trailing: changePermissions,
+          children: [
+            if (grants.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: Text(l10n.workerNoPermissions, style: muted),
+              ),
+            for (final entry in permissionCatalog.entries)
+              if (entry.value.any(grants.contains))
+                ListTile(
+                  dense: true,
+                  title: Text(entry.key.label(l10n), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text(entry.value.where(grants.contains).map((p) => permissionLabel(l10n, p)).join(', ')),
                 ),
+          ],
         ),
+        DetailSection(
+          title: l10n.workerGodowns,
+          trailing: changeGodowns,
+          children: [_GodownScopeSummary(worker: worker)],
+        ),
+        const SizedBox(height: 24),
+        if (active)
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
+            onPressed: _busy ? null : () => _suspend(worker),
+            icon: const Icon(Icons.block),
+            label: Text(l10n.workerSuspend),
+          )
+        else
+          FilledButton.icon(
+            onPressed: _busy ? null : () => _open(PermissionsScreen(worker: worker, reactivating: true)),
+            icon: const Icon(Icons.restart_alt),
+            label: Text(l10n.workerReactivate),
+          ),
         if (worker.membershipId != null) AuditTimeline(resourceId: worker.membershipId!, title: worker.email ?? ''),
       ],
     );

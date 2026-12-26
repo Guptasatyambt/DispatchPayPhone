@@ -6,6 +6,8 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
+import '../../master_data/presentation/common.dart';
 import '../data/business_commands.dart';
 
 /// Registers a new business owned by the user, then opens it.
@@ -56,37 +58,31 @@ class _CreateBusinessScreenState extends ConsumerState<CreateBusinessScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.businessCreate)),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(l10n.businessNameHelp),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _name,
-            autofocus: true,
-            enabled: !_busy,
-            maxLength: businessNameMaxLength,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: l10n.businessNameLabel,
-              border: const OutlineInputBorder(),
-              errorText: _error,
-              errorMaxLines: 3,
+    return FormPage(
+      title: l10n.businessCreate,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.businessCreateAction),
+      children: [
+        FormSection(
+          help: l10n.businessNameHelp,
+          children: [
+            TextField(
+              controller: _name,
+              autofocus: true,
+              enabled: !_busy,
+              maxLength: businessNameMaxLength,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: l10n.businessNameLabel,
+                prefixIcon: const Icon(Icons.storefront_outlined),
+                errorText: _error,
+                errorMaxLines: 3,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _submit,
-            child: _busy
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(l10n.businessCreateAction),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

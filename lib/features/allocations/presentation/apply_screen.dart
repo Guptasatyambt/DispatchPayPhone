@@ -11,6 +11,9 @@ import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/data/audit_repository.dart';
 import '../../audit/presentation/audit_texts.dart';
@@ -123,17 +126,22 @@ class _ApplyMoneyScreenState extends ConsumerState<ApplyMoneyScreen> {
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: () async => _reload(),
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: designPagePadding,
             children: [
               _Header(record: value),
               if (!(value.allocatable ?? false))
-                InfoBanner(text: l10n.matchNotAllocatable)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: InfoBanner(text: l10n.matchNotAllocatable, inset: false),
+                )
               else if ((value.unappliedAmount ?? 0) == 0)
-                InfoBanner(text: l10n.matchAllApplied),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: InfoBanner(text: l10n.matchAllApplied, inset: false),
+                ),
               if (open) ...[
-                SectionHeader(l10n.matchSuggestions),
-                if ((value.candidates ?? const []).isEmpty)
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(l10n.matchNoSuggestions)),
+                DashboardSectionTitle(l10n.matchSuggestions),
+                if ((value.candidates ?? const []).isEmpty) SurfacePanel(child: Text(l10n.matchNoSuggestions)),
                 for (final c in value.candidates ?? const <CandidateView>[])
                   _CandidateCard(
                     candidate: c,
@@ -149,14 +157,11 @@ class _ApplyMoneyScreenState extends ConsumerState<ApplyMoneyScreen> {
         _ => const LoadingView(),
       },
       bottomNavigationBar: open && canManage
-          ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _byHand(record),
-                  icon: const Icon(Icons.call_split_outlined),
-                  label: Text(l10n.matchByHand),
-                ),
+          ? FormSubmitBar(
+              child: OutlinedButton.icon(
+                onPressed: _busy ? null : () => _byHand(record),
+                icon: const Icon(Icons.call_split_outlined),
+                label: Text(l10n.matchByHand),
               ),
             )
           : null,
@@ -172,18 +177,25 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          title: Text(record.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          trailing: MoneyText(record.amount ?? 0, style: theme.textTheme.titleMedium),
+        HeroCard(
+          accent: BrandAccent.green,
+          icon: Icons.call_split,
+          title: record.customer?.name ?? '',
+          meta: record.number,
+          value: MoneyText(record.amount ?? 0),
         ),
-        DetailRow(l10n.payApplied, MoneyText(record.allocatedAmount ?? 0)),
-        DetailRow(
-          l10n.matchLeft,
-          MoneyText(record.unappliedAmount ?? 0, style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        DetailPanel(
+          children: [
+            DetailRow(l10n.payApplied, MoneyText(record.allocatedAmount ?? 0)),
+            DetailRow(
+              l10n.matchLeft,
+              MoneyText(record.unappliedAmount ?? 0, style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
         ),
       ],
     );
@@ -206,10 +218,9 @@ class _CandidateCard extends StatelessWidget {
     final due = LocalDate.tryParse(candidate.dueDate)?.format(locale);
     final rejection = candidate.rejection;
     final weakOnly = candidate.strength?.json == MatchStrength.weak;
-    return Card(
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SurfacePanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -339,30 +350,26 @@ class _Decisions extends ConsumerWidget {
     final self = ref.watch(businessAccessProvider).value?.membershipId;
     final names = ref.watch(memberNamesProvider).value ?? const {};
     final locale = Localizations.localeOf(context).toLanguageTag();
+    const approved = 'APPROVED'; // l10n-ignore
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.matchDecisions),
+        DashboardSectionTitle(l10n.matchDecisions),
         for (final d in decisions)
-          ListTile(
-            dense: true,
-            leading: Icon(
-              d.decision?.json == 'APPROVED' ? Icons.check_circle_outline : Icons.block_outlined, // l10n-ignore
-            ),
-            title: Text(
-              d.decision?.json ==
-                      'APPROVED' // l10n-ignore
-                  ? l10n.matchDecisionApproved(d.invoiceNumber ?? l10n.customerOpeningBalance)
-                  : l10n.matchDecisionRejected(d.invoiceNumber ?? l10n.customerOpeningBalance),
-            ),
-            subtitle: Text(
-              [
-                memberLabel(l10n, d.decidedByMembershipId, self: self, names: names),
-                if (d.decidedAt != null) LocalDate.fromDateTime(d.decidedAt!.toLocal()).format(locale),
-                ?d.reason,
-              ].join(' · '),
-            ),
-            trailing: d.amount == null ? null : MoneyText(d.amount!),
+          DashboardRow(
+            icon: d.decision?.json == approved ? Icons.check_circle_outline : Icons.block_outlined,
+            accent: d.decision?.json == approved ? BrandAccent.green : BrandAccent.red,
+            title: d.decision?.json == approved
+                ? l10n.matchDecisionApproved(d.invoiceNumber ?? l10n.customerOpeningBalance)
+                : l10n.matchDecisionRejected(d.invoiceNumber ?? l10n.customerOpeningBalance),
+            subtitle: [
+              memberLabel(l10n, d.decidedByMembershipId, self: self, names: names),
+              if (d.decidedAt != null) LocalDate.fromDateTime(d.decidedAt!.toLocal()).format(locale),
+              ?d.reason,
+            ].join(' · '),
+            trailing: d.amount == null
+                ? null
+                : Padding(padding: const EdgeInsets.only(right: 8), child: MoneyText(d.amount!)),
           ),
       ],
     );
@@ -446,40 +453,30 @@ class _AllocateScreenState extends ConsumerState<AllocateScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    const gap = SizedBox(height: 16);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.matchByHand)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          InfoBanner(
-            text: l10n.allocateHelp(widget.customerName ?? '', Money.format(widget.available, locale: locale)),
-          ),
-          gap,
-          SharesEditor(
-            controller: _shares,
-            customerId: widget.customerId,
-            available: widget.available,
-            enabled: !_busy,
-          ),
-          DateTile(
-            label: l10n.allocateOn,
-            date: _on,
-            emptyText: l10n.creditToday,
-            enabled: !_busy,
-            onChanged: (d) => setState(() => _on = d),
-          ),
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            decoration: InputDecoration(labelText: l10n.stockNote),
-          ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.allocateApply),
-        ],
-      ),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.matchByHand,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.allocateApply),
+      children: [
+        InfoBanner(
+          inset: false,
+          text: l10n.allocateHelp(widget.customerName ?? '', Money.format(widget.available, locale: locale)),
+        ),
+        SharesEditor(controller: _shares, customerId: widget.customerId, available: widget.available, enabled: !_busy),
+        FormSection(
+          children: [
+            DateTile(
+              label: l10n.allocateOn,
+              date: _on,
+              emptyText: l10n.creditToday,
+              enabled: !_busy,
+              onChanged: (d) => setState(() => _on = d),
+            ),
+            NoteField(controller: _note, enabled: !_busy),
+          ],
+        ),
+      ],
     );
   }
 }

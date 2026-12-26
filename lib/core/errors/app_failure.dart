@@ -29,6 +29,9 @@ enum FailureKind {
   /// 429: rate limited; wait [AppFailure.retryAfter].
   rateLimited,
 
+  /// 426: this app build is no longer supported; the app shows the update screen.
+  updateRequired,
+
   /// 5xx.
   server,
 
@@ -84,6 +87,7 @@ abstract final class ErrorCodes {
   static const tooManyRequests = 'TOO_MANY_REQUESTS';
   static const invalidOtp = 'INVALID_OTP';
   static const profileIncomplete = 'PROFILE_INCOMPLETE';
+  static const appUpdateRequired = 'APP_UPDATE_REQUIRED';
 
   // Raised by the app itself, never by the backend.
   static const otpExpired = 'APP_OTP_EXPIRED';
@@ -201,6 +205,7 @@ class AppFailure implements Exception {
       404 => FailureKind.notFound,
       409 || 410 => FailureKind.conflict,
       400 || 422 => FailureKind.validation,
+      426 => FailureKind.updateRequired,
       429 => FailureKind.rateLimited,
       >= 500 => FailureKind.server,
       _ => FailureKind.unexpected,

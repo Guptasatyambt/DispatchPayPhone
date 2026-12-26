@@ -13,6 +13,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/data/audit_repository.dart';
@@ -23,10 +26,13 @@ import '../../imports/data/import_types.dart';
 import '../../imports/presentation/import_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
+import '../../reports/data/reports_repository.dart';
 import '../data/payments_repository.dart';
 import 'claims_screen.dart';
+import 'money_summary.dart';
 import 'payment_form.dart';
 import 'payment_texts.dart';
+import 'payments_dashboard.dart';
 
 /// Money that reached the business's bank accounts, from imported
 /// statements. Credits needing review come first; unassigned ones wait for a
@@ -44,6 +50,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
 
   Future<void> _open(String id) async {
     await pushPage<void>(context, BankCreditDetailScreen(creditId: id));
+    ref.invalidate(unmatchedReportProvider(null));
     if (mounted) setState(() => _generation++);
   }
 
@@ -54,6 +61,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
 
   Future<void> _import() async {
     await pushPage<void>(context, const StatementImportScreen());
+    ref.invalidate(unmatchedReportProvider(null));
     if (mounted) setState(() => _generation++);
   }
 
@@ -63,51 +71,56 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     final repository = ref.read(paymentsRepositoryProvider);
     final status = _status;
     final canImport = holds(ref, 'STATEMENT_IMPORT') && holds(ref, 'IMPORT_MANAGE');
-    return Scaffold(
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _accounts,
-                  icon: const Icon(Icons.account_balance_outlined),
-                  label: Text(l10n.bankAccounts),
+    return DesignScaffold(
+      body: PagedListView<BankCreditView>(
+        key: ValueKey((status, _generation)),
+        loader: (next) => repository.bankCredits(next, status: status),
+        emptyMessage: l10n.bankCreditsEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: l10n.featureBank,
+          subtitle: l10n.bankListSubtitle,
+          showPeriod: false,
+          summary: moneySummaryCards(ref, MoneyCards.bank),
+          actions: ActionTiles(
+            actions: [
+              DashboardAction(
+                icon: Icons.account_balance_outlined,
+                label: l10n.bankAccounts,
+                accent: BrandAccent.navy,
+                onTap: _accounts,
+              ),
+              if (canImport)
+                DashboardAction(
+                  icon: Icons.upload_file,
+                  label: l10n.bankImportStatement,
+                  accent: BrandAccent.green,
+                  onTap: _import,
                 ),
-                if (canImport)
-                  OutlinedButton.icon(
-                    onPressed: _import,
-                    icon: const Icon(Icons.upload_file),
-                    label: Text(l10n.bankImportStatement),
-                  ),
-              ],
-            ),
-          ),
-          StatusFilter(
-            options: [
-              for (final s in BankCreditStatus.all) (s, bankCreditState(l10n, s).$1),
-              (null, l10n.stockAllTypes),
             ],
-            selected: status,
-            onSelected: (s) => setState(() => _status = s),
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<BankCreditView>(
-              key: ValueKey((status, _generation)),
-              loader: (next) => repository.bankCredits(next, status: status),
-              emptyMessage: l10n.bankCreditsEmpty,
-              itemBuilder: (context, credit) => BankCreditTile(credit: credit, onTap: () => _open(credit.id!)),
+          filters: FilterBar(
+            pills: FilterPills<String?>(
+              options: statusOptions(
+                BankCreditStatus.all,
+                (s) => bankCreditState(l10n, s),
+                allLabel: l10n.stockAllTypes,
+                allFirst: false,
+              ),
+              selected: status,
+              onSelected: (s) => setState(() => _status = s),
             ),
           ),
-        ],
+        ),
+        itemBuilder: (context, credit) => BankCreditTile(credit: credit, onTap: () => _open(credit.id!)),
       ),
     );
   }
 }
 
+/// A bank credit in a list: customer (or the bank's description), day,
+/// reference and account, amount and status.
 class BankCreditTile extends StatelessWidget {
   const BankCreditTile({super.key, required this.credit, this.onTap});
 
@@ -119,18 +132,20 @@ class BankCreditTile extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (state, tone) = bankCreditState(l10n, credit.status?.json);
-    return ListTile(
+    final (accent, icon) = paymentSourceStyle(PaymentSource.bankCredit);
+    return DashboardRow(
+      icon: icon,
+      accent: accent,
+      solidBadge: credit.customer != null,
+      title: credit.customer?.name ?? credit.description ?? credit.number ?? '',
+      subtitle: [
+        LocalDate.tryParse(credit.txnDate)?.format(locale),
+        credit.reference,
+        if (credit.bankAccount case final a?) accountLabel(l10n, a.name, a.accountLast4),
+      ].nonNulls.join(' · '),
+      badge: StatusChip(label: state, tone: tone),
+      trailing: RowAmount(credit.amount ?? 0),
       onTap: onTap,
-      leading: const Icon(Icons.account_balance_outlined),
-      title: Text(credit.customer?.name ?? credit.description ?? credit.number ?? ''),
-      subtitle: Text(
-        [
-          LocalDate.tryParse(credit.txnDate)?.format(locale),
-          credit.reference,
-          if (credit.bankAccount case final a?) accountLabel(l10n, a.name, a.accountLast4),
-        ].nonNulls.join(' · '),
-      ),
-      trailing: AmountAndStatus(amount: credit.amount ?? 0, label: state, tone: tone),
     );
   }
 }
@@ -196,15 +211,14 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
         AsyncValue(:final value?) => RefreshIndicator(
           onRefresh: () => ref.refresh(allBankAccountsProvider.future),
           child: ListView(
+            padding: designListPadding,
             children: [
               for (final a in value)
-                ListTile(
-                  leading: Icon(
-                    Icons.account_balance_outlined,
-                    color: a.archived ?? false ? Theme.of(context).disabledColor : null,
-                  ),
-                  title: Text(accountLabel(l10n, a.name, a.accountLast4)),
-                  subtitle: Text([a.bankName, if (a.archived ?? false) l10n.bankArchivedLabel].nonNulls.join(' · ')),
+                DashboardRow(
+                  icon: Icons.account_balance_outlined,
+                  accent: a.archived ?? false ? BrandAccent.navy : BrandAccent.blue,
+                  title: accountLabel(l10n, a.name, a.accountLast4),
+                  subtitle: [a.bankName, if (a.archived ?? false) l10n.bankArchivedLabel].nonNulls.join(' · '),
                   trailing: isOwner && !(a.archived ?? false)
                       ? IconButton(
                           tooltip: l10n.bankArchive,
@@ -416,73 +430,68 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen> {
     final theme = Theme.of(context);
     final accounts = ref.watch(bankAccountsProvider);
     final file = _file;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.bankImportStatement)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    final fileError = _fileError;
+    final error = _error;
+    final step = _step;
+    return FormPage(
+      error: error,
+      title: l10n.bankImportStatement,
+      submit: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.bankImportHelp),
-          const SizedBox(height: 16),
-          switch (accounts) {
-            AsyncValue(:final value?) when value.isEmpty => Text(l10n.bankImportNoAccount),
-            AsyncValue(:final value?) => DropdownButtonFormField<String>(
-              initialValue: _accountId,
-              decoration: InputDecoration(labelText: l10n.bankAccount),
-              items: [
-                for (final a in value)
-                  DropdownMenuItem(value: a.id, child: Text(accountLabel(l10n, a.name, a.accountLast4))),
-              ],
-              onChanged: _busy
-                  ? null
-                  : (id) => setState(() {
-                      _accountId = id;
-                      _restart();
-                    }),
-            ),
-            AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(bankAccountsProvider)),
-            _ => const LinearProgressIndicator(),
-          },
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _pickFile,
-            icon: const Icon(Icons.attach_file),
-            label: Text(file == null ? l10n.importChooseFile : l10n.importChangeFile),
-          ),
-          if (file != null)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.description_outlined),
-              title: Text(file.name),
-            ),
-          if (_fileError != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(_fileError!, style: TextStyle(color: theme.colorScheme.error)),
-            ),
-          if (_step != null) ...[
-            const SizedBox(height: 16),
-            const LinearProgressIndicator(),
-            const SizedBox(height: 8),
-            Text(switch (_step!) {
-              _Step.creating => l10n.importStepCreating,
-              _Step.uploading => l10n.importStepUploading,
-              _Step.validating => l10n.importStepValidating,
-            }),
-          ],
-          if (_error != null) ...[
-            const SizedBox(height: 16),
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-          ],
-          const SizedBox(height: 16),
           BusyButton(
             busy: _busy,
             onPressed: _accountId == null || file == null ? null : _start,
-            label: _error == null ? l10n.importUploadAndCheck : l10n.importTryAgain,
+            label: error == null ? l10n.importUploadAndCheck : l10n.importTryAgain,
           ),
-          const SizedBox(height: 8),
-          Text(l10n.importNothingSavedYet, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Text(l10n.importNothingSavedYet, style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
         ],
       ),
+      children: [
+        InfoBanner(text: l10n.bankImportHelp, inset: false),
+        FormSection(
+          children: [
+            switch (accounts) {
+              AsyncValue(:final value?) when value.isEmpty => Text(l10n.bankImportNoAccount),
+              AsyncValue(:final value?) => DropdownButtonFormField<String>(
+                initialValue: _accountId,
+                decoration: InputDecoration(labelText: l10n.bankAccount),
+                items: [
+                  for (final a in value)
+                    DropdownMenuItem(value: a.id, child: Text(accountLabel(l10n, a.name, a.accountLast4))),
+                ],
+                onChanged: _busy
+                    ? null
+                    : (id) => setState(() {
+                        _accountId = id;
+                        _restart();
+                      }),
+              ),
+              AsyncError(:final error) => ErrorView(error: error, onRetry: () => ref.invalidate(bankAccountsProvider)),
+              _ => const LinearProgressIndicator(),
+            },
+            FileChooser(
+              name: file?.name,
+              error: fileError,
+              label: file == null ? l10n.importChooseFile : l10n.importChangeFile,
+              onPressed: _busy ? null : _pickFile,
+            ),
+          ],
+        ),
+        if (step != null)
+          FormSection(
+            children: [
+              const LinearProgressIndicator(),
+              Text(switch (step) {
+                _Step.creating => l10n.importStepCreating,
+                _Step.uploading => l10n.importStepUploading,
+                _Step.validating => l10n.importStepValidating,
+              }),
+            ],
+          ),
+      ],
     );
   }
 }
@@ -649,50 +658,65 @@ class _CreditBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (state, tone) = bankCreditState(l10n, credit.status?.json);
     final self = ref.watch(businessAccessProvider).value?.membershipId;
     final names = ref.watch(memberNamesProvider).value ?? const {};
     final status = credit.status?.json;
+    final (accent, icon) = paymentSourceStyle(PaymentSource.bankCredit);
+    final txnDate = LocalDate.tryParse(credit.txnDate)?.format(locale);
+    final note = switch (status) {
+      BankCreditStatus.needsReview => l10n.bankNeedsReviewNote(credit.reviewReason ?? ''),
+      BankCreditStatus.unassigned => l10n.bankUnassignedNote,
+      _ => null,
+    };
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
-        ListTile(
-          title: Text(credit.customer?.name ?? l10n.bankNoCustomer, style: theme.textTheme.titleLarge),
-          subtitle: credit.description == null ? null : Text(credit.description!),
-          trailing: AmountAndStatus(amount: credit.amount ?? 0, label: state, tone: tone),
+        HeroCard(
+          accent: accent,
+          icon: icon,
+          solidBadge: credit.customer != null,
+          title: credit.customer?.name ?? l10n.bankNoCustomer,
+          meta: [credit.description, txnDate].nonNulls.join(' · '),
+          value: MoneyText(credit.amount ?? 0),
+          status: StatusChip(label: state, tone: tone),
         ),
-        if (status == BankCreditStatus.needsReview)
-          InfoBanner(text: l10n.bankNeedsReviewNote(credit.reviewReason ?? ''))
-        else if (status == BankCreditStatus.unassigned)
-          InfoBanner(text: l10n.bankUnassignedNote),
-        if (LocalDate.tryParse(credit.txnDate)?.format(locale) case final d?) DetailRow(l10n.bankTxnDate, Text(d)),
-        if (credit.reference != null) DetailRow(l10n.claimReference, SelectableText(credit.reference!)),
-        if (credit.bankAccount case final a?)
-          DetailRow(l10n.bankAccount, Text(accountLabel(l10n, a.name, a.accountLast4))),
-        if (credit.reviewedByMembershipId != null)
-          DetailRow(
-            l10n.bankReviewedBy,
-            Text(memberLabel(l10n, credit.reviewedByMembershipId, self: self, names: names)),
-          ),
-        if (credit.reviewNote != null) DetailRow(l10n.stockNote, Text(credit.reviewNote!)),
-        if ((credit.payments ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.bankPaymentsTitle),
-          for (final p in credit.payments!)
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.payments_outlined),
-              title: Text(p.number ?? ''),
-              subtitle: Text(
-                [
-                  LocalDate.tryParse(p.receivedOn)?.format(locale),
-                  settlementState(l10n, p.status?.json).$1,
-                ].nonNulls.join(' · '),
+        if (note != null) ...[const SizedBox(height: 8), InfoBanner(text: note, inset: false)],
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (txnDate != null) DetailRow(l10n.bankTxnDate, Text(txnDate)),
+            if (credit.reference != null) DetailRow(l10n.claimReference, SelectableText(credit.reference!)),
+            if (credit.bankAccount case final a?)
+              DetailRow(l10n.bankAccount, Text(accountLabel(l10n, a.name, a.accountLast4))),
+            if (credit.reviewedByMembershipId != null)
+              DetailRow(
+                l10n.bankReviewedBy,
+                Text(memberLabel(l10n, credit.reviewedByMembershipId, self: self, names: names)),
               ),
-              trailing: MoneyText(p.allocatedAmount ?? 0),
-            ),
-        ],
+            if (credit.reviewNote != null) DetailRow(l10n.stockNote, Text(credit.reviewNote!)),
+          ],
+        ),
+        if ((credit.payments ?? const []).isNotEmpty)
+          DetailSection(
+            title: l10n.bankPaymentsTitle,
+            children: [
+              for (final p in credit.payments!)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(p.number ?? ''),
+                  subtitle: Text(
+                    [
+                      LocalDate.tryParse(p.receivedOn)?.format(locale),
+                      settlementState(l10n, p.status?.json).$1,
+                    ].nonNulls.join(' · '),
+                  ),
+                  trailing: MoneyText(p.allocatedAmount ?? 0),
+                ),
+            ],
+          ),
         if (credit.id != null) AuditTimeline(resourceId: credit.id!, title: credit.number ?? ''),
       ],
     );
@@ -724,6 +748,8 @@ class _CreditPicker extends ConsumerWidget {
               ], next: chunk.next);
             },
             emptyMessage: l10n.bankCreditsEmpty,
+            separated: false,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             itemBuilder: (context, credit) =>
                 BankCreditTile(credit: credit, onTap: () => Navigator.of(context).pop(credit)),
           ),
@@ -821,40 +847,37 @@ class _BankCreditAssignScreenState extends ConsumerState<BankCreditAssignScreen>
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final credit = widget.credit;
-    const gap = SizedBox(height: 16);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.bankAssign)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          InfoBanner(
-            text: l10n.bankAssignHelp(
-              Money.format(credit.amount ?? 0, locale: locale),
-              credit.reference ?? credit.description ?? '',
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.bankAssign,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.bankAssign),
+      children: [
+        InfoBanner(
+          inset: false,
+          text: l10n.bankAssignHelp(
+            Money.format(credit.amount ?? 0, locale: locale),
+            credit.reference ?? credit.description ?? '',
+          ),
+        ),
+        FormSection(
+          children: [
+            PickerField(
+              label: l10n.orderCustomer,
+              text: _customerName ?? l10n.orderChooseCustomer,
+              error: _customerError,
+              onTap: _busy ? null : _pickCustomer,
             ),
-          ),
-          gap,
-          PickerField(
-            label: l10n.orderCustomer,
-            text: _customerName ?? l10n.orderChooseCustomer,
-            error: _customerError,
-            onTap: _busy ? null : _pickCustomer,
-          ),
-          gap,
-          PickerField(
-            label: l10n.paymentAnswersClaim,
-            text: _claimLabel ?? l10n.paymentNoClaim,
-            onTap: _busy || _customerId == null ? null : _pickClaim,
-          ),
-          if (_customerId != null) ...[
-            gap,
-            SharesEditor(controller: _shares, customerId: _customerId, available: credit.amount, enabled: !_busy),
+            PickerField(
+              label: l10n.paymentAnswersClaim,
+              text: _claimLabel ?? l10n.paymentNoClaim,
+              onTap: _busy || _customerId == null ? null : _pickClaim,
+            ),
           ],
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.bankAssign),
-        ],
-      ),
+        ),
+        if (_customerId != null)
+          SharesEditor(controller: _shares, customerId: _customerId, available: credit.amount, enabled: !_busy),
+      ],
     );
   }
 }

@@ -407,7 +407,7 @@ void main() {
 
     // The new draft opens, with the backend's figures.
     expect(find.text('Draft order'), findsOneWidget);
-    expect(find.text('Station road'), findsOneWidget);
+    expect(find.textContaining('Station road'), findsOneWidget);
     await reveal(tester, find.text('Total'));
     expect(find.text('₹763.66'), findsOneWidget);
     expect(data.orders['o2']!['status'], 'DRAFT');
@@ -449,7 +449,9 @@ void main() {
       );
     final (h, _) = await openOrders(tester, data: data);
     await openOrder(tester, 'Drafts');
+    await reveal(tester, find.text('No price'));
     expect(find.text('No price'), findsOneWidget);
+    await reveal(tester, find.text('The total shows once every product has a price.'));
     expect(find.text('The total shows once every product has a price.'), findsOneWidget);
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();

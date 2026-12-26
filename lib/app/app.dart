@@ -6,6 +6,7 @@ import '../core/api/api_client.dart';
 import '../core/config/app_config.dart';
 import '../core/l10n/l10n.dart';
 import '../core/ui/theme.dart';
+import '../core/update/app_update.dart';
 import 'router.dart';
 
 class DispatchPayApp extends ConsumerWidget {
@@ -22,6 +23,7 @@ class DispatchPayApp extends ConsumerWidget {
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => AppUpdateWatcher(child: child ?? const SizedBox.shrink()),
       locale: language?.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

@@ -9,6 +9,7 @@ import '../../../core/errors/failure_messages.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
@@ -30,15 +31,20 @@ class PickerField extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => InputDecorator(
-    decoration: InputDecoration(labelText: label, errorText: error, enabled: onTap != null),
-    child: InkWell(
-      onTap: onTap,
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(12),
+    child: InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        errorText: error,
+        enabled: onTap != null,
+        suffixIcon: onTap != null ? const Icon(Icons.expand_more) : null,
+      ),
       child: Row(
         children: [
-          Expanded(child: Text(text)),
+          Expanded(child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis)),
           ?trailing,
-          if (onTap != null) const Icon(Icons.arrow_drop_down),
         ],
       ),
     ),
@@ -65,6 +71,28 @@ class MoneyField extends StatelessWidget {
       prefixText: '₹ ', // l10n-ignore
       errorText: error,
     ),
+  );
+}
+
+/// An optional note of up to 500 characters.
+class NoteField extends StatelessWidget {
+  const NoteField({super.key, required this.controller, this.enabled = true, this.label, this.error});
+
+  final TextEditingController controller;
+  final bool enabled;
+
+  /// Defaults to "Note".
+  final String? label;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    enabled: enabled,
+    maxLength: 500,
+    maxLines: 3,
+    minLines: 1,
+    decoration: InputDecoration(labelText: label ?? context.l10n.stockNote, errorText: error),
   );
 }
 
@@ -103,18 +131,26 @@ class DateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final theme = Theme.of(context);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      subtitle: Text(
-        error ?? date?.format(locale) ?? emptyText,
-        style: error == null ? null : TextStyle(color: theme.colorScheme.error),
-      ),
+    final date = this.date;
+    return InkWell(
       onTap: enabled ? () => _pick(context) : null,
-      trailing: date != null && clearable && enabled
-          ? IconButton(icon: const Icon(Icons.clear), onPressed: () => onChanged(null))
-          : const Icon(Icons.calendar_today_outlined),
+      borderRadius: BorderRadius.circular(12),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          errorText: error,
+          enabled: enabled,
+          prefixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
+          suffixIcon: date != null && clearable && enabled
+              ? IconButton(
+                  icon: const Icon(Icons.clear),
+                  tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                  onPressed: () => onChanged(null),
+                )
+              : null,
+        ),
+        child: Text(date?.format(locale) ?? emptyText),
+      ),
     );
   }
 }
@@ -326,61 +362,53 @@ class SharesEditor extends StatelessWidget {
       builder: (context, _) {
         final total = controller.total;
         final over = available != null && total > available!;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return FormSection(
+          title: l10n.sharesTitle,
+          help: l10n.sharesHelp,
           children: [
-            Text(l10n.sharesTitle, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text(l10n.sharesHelp, style: theme.textTheme.bodySmall),
             for (final e in controller.entries)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.label),
-                            Text(
-                              l10n.invoiceOutstandingShort(Money.format(e.outstanding, locale: locale)),
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(e.label),
+                          Text(
+                            l10n.invoiceOutstandingShort(Money.format(e.outstanding, locale: locale)),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 2,
-                      child: MoneyField(
-                        controller: e.amount,
-                        label: l10n.orderChargeAmount,
-                        error: e.error,
-                        enabled: enabled,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: MoneyField(
+                      controller: e.amount,
+                      label: l10n.orderChargeAmount,
+                      error: e.error,
+                      enabled: enabled,
                     ),
-                    IconButton(
-                      tooltip: l10n.sharesRemove,
-                      icon: const Icon(Icons.close),
-                      onPressed: enabled ? () => controller.remove(e) : null,
-                    ),
-                  ],
-                ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.sharesRemove,
+                    icon: const Icon(Icons.close),
+                    onPressed: enabled ? () => controller.remove(e) : null,
+                  ),
+                ],
               ),
             if (available != null && controller.entries.isNotEmpty && total != available)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  over
-                      ? l10n.sharesOver(Money.format(available!, locale: locale))
-                      : l10n.sharesLeft(Money.format(available! - total, locale: locale)),
-                  style: over ? TextStyle(color: theme.colorScheme.error) : theme.textTheme.bodySmall,
-                ),
+              Text(
+                over
+                    ? l10n.sharesOver(Money.format(available!, locale: locale))
+                    : l10n.sharesLeft(Money.format(available! - total, locale: locale)),
+                style: over ? TextStyle(color: theme.colorScheme.error) : theme.textTheme.bodySmall,
               ),
             Align(
               alignment: AlignmentDirectional.centerStart,

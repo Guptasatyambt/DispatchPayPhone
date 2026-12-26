@@ -85,6 +85,22 @@ static bool should_start_encoder(struct whisper_context * ctx, struct whisper_st
     return !should_abort(user_data);
 }
 
+// Whisper pads every clip to 30 s (1500 encoder frames, 50 a second) and
+// encodes all of it. A command is a few seconds, so encode only the clip plus
+// a margin: a window cut too close loses the last words or makes whisper
+// repeat itself, hence the margin and the floor. 0 means the full 30 s.
+#define DPS_FRAMES_PER_SECOND 50
+#define DPS_FULL_AUDIO_CTX 1500
+#define DPS_MIN_AUDIO_CTX 384
+#define DPS_MARGIN_SECONDS 2
+
+static int dps_audio_ctx(int n_samples) {
+    const int seconds = (n_samples + WHISPER_SAMPLE_RATE - 1) / WHISPER_SAMPLE_RATE;
+    int ctx = (seconds + DPS_MARGIN_SECONDS) * DPS_FRAMES_PER_SECOND;
+    if (ctx < DPS_MIN_AUDIO_CTX) ctx = DPS_MIN_AUDIO_CTX;
+    return ctx >= DPS_FULL_AUDIO_CTX ? 0 : ctx;
+}
+
 // Transcribes [samples] (16 kHz mono floats) in [language] ("hi", "en" or
 // "auto") into [out]. [prompt] (may be NULL) is sample text in the expected
 // script and vocabulary, which keeps Hindi in Devanagari (not Urdu script).
@@ -111,6 +127,10 @@ DPS_EXPORT int dps_transcribe(void * ctx, const float * samples, int n_samples, 
     // (which can take half a minute) instead of waiting it out.
     params.max_tokens = 96;
     params.single_segment = true;
+    // No re-decoding at higher temperatures when a pass looks unsure: each
+    // retry costs a whole decode, and the prompt already keeps output steady.
+    params.temperature_inc = 0.0f;
+    params.audio_ctx = dps_audio_ctx(n_samples);
     params.abort_callback = should_abort;
     params.abort_callback_user_data = (void *) cancel;
     params.encoder_begin_callback = should_start_encoder;

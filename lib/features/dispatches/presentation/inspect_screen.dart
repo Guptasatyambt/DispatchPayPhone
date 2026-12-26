@@ -11,7 +11,9 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_texts.dart';
@@ -158,98 +160,84 @@ class _InspectScreenState extends ConsumerState<InspectScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    const gap = SizedBox(height: 16);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.inspectTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(l10n.inspectHelp, style: Theme.of(context).textTheme.bodySmall),
-          for (final line in _lines)
-            Card(
-              margin: const EdgeInsets.only(top: 12),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(line.line.productName ?? line.line.sku ?? '', style: Theme.of(context).textTheme.titleMedium),
-                    Text(
-                      l10n.inspectReturned(
-                        Quantity.formatWithUnit(line.returned, line.line.unit ?? '', locale: locale),
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: line.restock,
-                      enabled: !_busy,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                      decoration: InputDecoration(
-                        labelText: l10n.inspectRestock,
-                        suffixText: line.line.unit,
-                        errorText: line.error,
-                      ),
-                      onChanged: (_) => setState(() => line.error = null),
-                    ),
-                    if (line.writesOff) ...[
-                      const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        initialValue: line.writeOffReason,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l10n.inspectWriteOffReason, errorText: line.reasonError),
-                        items: [
-                          for (final r in WriteOffReason.all)
-                            DropdownMenuItem(value: r, child: Text(writeOffReasonLabel(l10n, r))),
-                        ],
-                        onChanged: _busy
-                            ? null
-                            : (r) => setState(() {
-                                line.writeOffReason = r;
-                                line.reasonError = null;
-                              }),
-                      ),
-                    ],
-                  ],
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.inspectTitle,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.inspectSave),
+      children: [
+        InfoBanner(text: l10n.inspectHelp, inset: false),
+        for (final line in _lines)
+          FormSection(
+            children: [
+              FormLine(
+                title: line.line.productName ?? line.line.sku ?? '',
+                subtitle: l10n.inspectReturned(
+                  Quantity.formatWithUnit(line.returned, line.line.unit ?? '', locale: locale),
                 ),
               ),
-            ),
-          gap,
-          DropdownButtonFormField<String>(
-            initialValue: _creditNote,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.creditNote),
-            items: [
-              for (final d in CreditNoteDecision.all) DropdownMenuItem(value: d, child: Text(creditNoteLabel(l10n, d))),
+              TextField(
+                controller: line.restock,
+                enabled: !_busy,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                decoration: InputDecoration(
+                  labelText: l10n.inspectRestock,
+                  suffixText: line.line.unit,
+                  errorText: line.error,
+                ),
+                onChanged: (_) => setState(() => line.error = null),
+              ),
+              if (line.writesOff)
+                DropdownButtonFormField<String>(
+                  initialValue: line.writeOffReason,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l10n.inspectWriteOffReason, errorText: line.reasonError),
+                  items: [
+                    for (final r in WriteOffReason.all)
+                      DropdownMenuItem(value: r, child: Text(writeOffReasonLabel(l10n, r))),
+                  ],
+                  onChanged: _busy
+                      ? null
+                      : (r) => setState(() {
+                          line.writeOffReason = r;
+                          line.reasonError = null;
+                        }),
+                ),
             ],
-            onChanged: _busy ? null : (d) => setState(() => _creditNote = d ?? CreditNoteDecision.pending),
           ),
-          if (_creditNote == CreditNoteDecision.required)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(l10n.inspectCreditNoteAuto, style: Theme.of(context).textTheme.bodySmall),
+        FormSection(
+          title: l10n.creditNote,
+          children: [
+            DropdownButtonFormField<String>(
+              initialValue: _creditNote,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.creditNote),
+              items: [
+                for (final d in CreditNoteDecision.all)
+                  DropdownMenuItem(value: d, child: Text(creditNoteLabel(l10n, d))),
+              ],
+              onChanged: _busy ? null : (d) => setState(() => _creditNote = d ?? CreditNoteDecision.pending),
             ),
-          gap,
-          TextField(
-            controller: _note,
-            enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(
-              labelText: _noteNeeded ? l10n.inspectNoteNeeded : l10n.inspectNote,
-              errorText: _noteError,
+            if (_creditNote == CreditNoteDecision.required)
+              Text(l10n.inspectCreditNoteAuto, style: Theme.of(context).textTheme.bodySmall),
+            TextField(
+              controller: _note,
+              enabled: !_busy,
+              maxLength: 500,
+              maxLines: 3,
+              minLines: 1,
+              decoration: InputDecoration(
+                labelText: _noteNeeded ? l10n.inspectNoteNeeded : l10n.inspectNote,
+                errorText: _noteError,
+              ),
+              onChanged: (_) {
+                if (_noteError != null) setState(() => _noteError = null);
+              },
             ),
-            onChanged: (_) {
-              if (_noteError != null) setState(() => _noteError = null);
-            },
-          ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.inspectSave),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

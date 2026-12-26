@@ -5,6 +5,9 @@ import 'package:intl/intl.dart';
 import '../../../core/api/generated/models/sms_delivery_view.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
@@ -33,51 +36,40 @@ class _DeliveriesScreenState extends ConsumerState<DeliveriesScreen> {
     final l10n = context.l10n;
     final repository = ref.read(remindersRepositoryProvider);
     final status = _status;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.customerName == null ? l10n.deliveriesTitle : '${l10n.deliveriesTitle} · ${widget.customerName}',
-        ),
-      ),
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: Row(
-              spacing: 8,
-              children: [
-                ChoiceChip(
-                  label: Text(l10n.notificationsAll),
-                  selected: status == null,
-                  onSelected: (_) => setState(() => _status = null),
-                ),
-                for (final s in DeliveryStatus.values)
-                  ChoiceChip(
-                    label: Text(deliveryState(l10n, s.wire).$1),
-                    selected: status == s,
-                    onSelected: (_) => setState(() => _status = s),
-                  ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async => setState(() => _generation++),
-              child: PagedListView<SmsDeliveryView>(
-                key: ValueKey((status, _generation)),
-                loader: (next) => repository.deliveries(next, status: status, customerId: widget.customerId),
-                emptyMessage: l10n.deliveriesEmpty,
-                itemBuilder: (context, d) => DeliveryTile(
-                  delivery: d,
-                  showCustomer: widget.customerId == null,
-                  onTap: () => pushPage<void>(context, DeliveryDetailScreen(delivery: d)),
-                ),
+    return DesignScaffold(
+      title: widget.customerName == null ? l10n.deliveriesTitle : '${l10n.deliveriesTitle} · ${widget.customerName}',
+      body: RefreshIndicator(
+        onRefresh: () async => setState(() => _generation++),
+        child: PagedListView<SmsDeliveryView>(
+          key: ValueKey((status, _generation)),
+          loader: (next) => repository.deliveries(next, status: status, customerId: widget.customerId),
+          emptyMessage: l10n.deliveriesEmpty,
+          separated: false,
+          padding: designListPadding,
+          header: ListPageHeader(
+            filters: FilterBar(
+              pills: FilterPills<DeliveryStatus?>(
+                options: [
+                  (value: null, label: l10n.notificationsAll, accent: BrandAccent.navy, icon: Icons.apps),
+                  for (final s in DeliveryStatus.values)
+                    (
+                      value: s,
+                      label: deliveryState(l10n, s.wire).$1,
+                      accent: toneAccent(deliveryState(l10n, s.wire).$2),
+                      icon: null,
+                    ),
+                ],
+                selected: status,
+                onSelected: (s) => setState(() => _status = s),
               ),
             ),
           ),
-        ],
+          itemBuilder: (context, d) => DeliveryTile(
+            delivery: d,
+            showCustomer: widget.customerId == null,
+            onTap: () => pushPage<void>(context, DeliveryDetailScreen(delivery: d)),
+          ),
+        ),
       ),
     );
   }
@@ -98,22 +90,18 @@ class DeliveryTile extends StatelessWidget {
     final (label, tone) = deliveryState(l10n, delivery.status?.json);
     final planned = LocalDate.tryParse(delivery.plannedFor);
     final reason = delivery.reason;
-    return ListTile(
+    return DashboardRow(
       onTap: onTap,
-      leading: const Icon(Icons.sms_outlined),
-      title: Text(showCustomer ? delivery.customerName ?? '' : delivery.invoiceNumber ?? ''),
-      subtitle: Text(
-        [
-          [
-            if (showCustomer && delivery.invoiceNumber != null) delivery.invoiceNumber!,
-            if (planned != null) planned.format(locale),
-            if (delivery.offsetDays != null) offsetLabel(l10n, delivery.offsetDays!),
-          ].join(' · '),
-          if (reason != null) deliveryReason(l10n, reason),
-        ].join('\n'),
-      ),
-      isThreeLine: reason != null,
-      trailing: StatusChip(label: label, tone: tone),
+      icon: Icons.sms,
+      accent: toneAccent(tone),
+      title: showCustomer ? delivery.customerName ?? '' : delivery.invoiceNumber ?? '',
+      subtitle: [
+        if (showCustomer && delivery.invoiceNumber != null) delivery.invoiceNumber!,
+        if (planned != null) planned.format(locale),
+        if (delivery.offsetDays != null) offsetLabel(l10n, delivery.offsetDays!),
+        if (reason != null) deliveryReason(l10n, reason),
+      ].join(' · '),
+      badge: StatusChip(label: label, tone: tone),
     );
   }
 }
@@ -134,45 +122,61 @@ class DeliveryDetailScreen extends ConsumerWidget {
     final planned = LocalDate.tryParse(delivery.plannedFor);
     final attempts = delivery.attemptLog ?? const [];
     final invoiceId = delivery.invoiceId;
+    final canOpenInvoice = invoiceId != null && holds(ref, 'INVOICE_READ');
     return Scaffold(
       appBar: AppBar(title: Text(delivery.customerName ?? l10n.deliveriesTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: designPagePadding,
         children: [
-          ListTile(
-            title: Text(delivery.ruleName ?? '', style: theme.textTheme.titleMedium),
-            subtitle: delivery.offsetDays == null ? null : Text(offsetLabel(l10n, delivery.offsetDays!)),
-            trailing: StatusChip(label: label, tone: tone),
+          HeroCard(
+            accent: toneAccent(tone),
+            icon: Icons.sms,
+            title: delivery.ruleName ?? '',
+            meta: delivery.offsetDays == null ? null : offsetLabel(l10n, delivery.offsetDays!),
+            status: StatusChip(label: label, tone: tone),
+            footer: delivery.reason == null
+                ? null
+                : Text(deliveryReason(l10n, delivery.reason!), style: theme.textTheme.bodyMedium),
           ),
-          if (delivery.reason != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(deliveryReason(l10n, delivery.reason!), style: theme.textTheme.bodyMedium),
+          if (delivery.invoiceNumber != null) ...[
+            const SizedBox(height: 12),
+            DashboardRow(
+              icon: Icons.request_quote,
+              accent: BrandAccent.blue,
+              title: delivery.invoiceNumber!,
+              onTap: canOpenInvoice ? () => pushPage<void>(context, InvoiceDetailScreen(invoiceId: invoiceId)) : null,
             ),
-          if (delivery.invoiceNumber != null)
-            ListTile(
-              leading: const Icon(Icons.request_quote_outlined),
-              title: Text(delivery.invoiceNumber!),
-              trailing: invoiceId != null && holds(ref, 'INVOICE_READ') ? const Icon(Icons.chevron_right) : null,
-              onTap: invoiceId != null && holds(ref, 'INVOICE_READ')
-                  ? () => pushPage<void>(context, InvoiceDetailScreen(invoiceId: invoiceId))
-                  : null,
-            ),
-          if (delivery.phone != null) DetailRow(l10n.customerPhone, Text(delivery.phone!)),
-          if (planned != null) DetailRow(l10n.deliveryPlannedFor, Text(planned.format(locale))),
-          if (delivery.sentAt != null) DetailRow(l10n.deliverySentAt, Text(at(delivery.sentAt!))),
-          if (delivery.nextAttemptAt != null && delivery.sentAt == null)
-            DetailRow(l10n.deliveryNextTry, Text(at(delivery.nextAttemptAt!))),
-          if (delivery.providerStatus != null) DetailRow(l10n.deliveryProviderStatus, Text(delivery.providerStatus!)),
-          if (delivery.lastError != null) DetailRow(l10n.deliveryError, Text(delivery.lastError!)),
-          SectionHeader(l10n.deliveryAttempts(delivery.attempts ?? attempts.length)),
-          for (final a in attempts)
-            ListTile(
-              dense: true,
-              leading: CircleAvatar(radius: 14, child: Text((a.attempt ?? 0).toString())),
-              title: Text([attemptOutcome(l10n, a.outcome), ?a.providerStatus].where((s) => s.isNotEmpty).join(' · ')),
-              subtitle: Text([if (a.attemptedAt != null) at(a.attemptedAt!), ?a.error].join('\n')),
-            ),
+          ],
+          DetailSection(
+            title: l10n.payDetailsTitle,
+            children: [
+              if (delivery.phone != null) DetailRow(l10n.customerPhone, Text(delivery.phone!)),
+              if (planned != null) DetailRow(l10n.deliveryPlannedFor, Text(planned.format(locale))),
+              if (delivery.sentAt != null) DetailRow(l10n.deliverySentAt, Text(at(delivery.sentAt!))),
+              if (delivery.nextAttemptAt != null && delivery.sentAt == null)
+                DetailRow(l10n.deliveryNextTry, Text(at(delivery.nextAttemptAt!))),
+              if (delivery.providerStatus != null)
+                DetailRow(l10n.deliveryProviderStatus, Text(delivery.providerStatus!)),
+              if (delivery.lastError != null) DetailRow(l10n.deliveryError, Text(delivery.lastError!)),
+            ],
+          ),
+          if (attempts.isNotEmpty)
+            DetailSection(
+              title: l10n.deliveryAttempts(delivery.attempts ?? attempts.length),
+              children: [
+                for (final a in attempts)
+                  ListTile(
+                    dense: true,
+                    leading: CircleAvatar(radius: 14, child: Text((a.attempt ?? 0).toString())),
+                    title: Text(
+                      [attemptOutcome(l10n, a.outcome), ?a.providerStatus].where((s) => s.isNotEmpty).join(' · '),
+                    ),
+                    subtitle: Text([if (a.attemptedAt != null) at(a.attemptedAt!), ?a.error].join('\n')),
+                  ),
+              ],
+            )
+          else
+            DashboardSectionTitle(l10n.deliveryAttempts(delivery.attempts ?? 0)),
         ],
       ),
     );

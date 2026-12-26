@@ -2618,6 +2618,279 @@
         },
         "type": "object"
       },
+      "DashboardCount": {
+        "properties": {
+          "current": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "previous": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardCustomerPayments": {
+        "properties": {
+          "notDue": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "receivedInPeriod": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "totalOutstanding": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardDailyAmount": {
+        "properties": {
+          "amount": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardHome": {
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "customerPayments": {
+            "$ref": "#/components/schemas/DashboardCustomerPayments"
+          },
+          "days": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "from": {
+            "type": "string"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/DashboardInventory"
+          },
+          "queues": {
+            "$ref": "#/components/schemas/DashboardQueues"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardInventory": {
+        "properties": {
+          "godowns": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "inStock": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "outOfStock": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardMostOverdue": {
+        "properties": {
+          "amount": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "customerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardOrders": {
+        "properties": {
+          "current": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "previous": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "previousValue": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "value": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardOutstanding": {
+        "properties": {
+          "overdue": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "overdueInvoices": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardPayments": {
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "days": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "from": {
+            "type": "string"
+          },
+          "mostOverdue": {
+            "$ref": "#/components/schemas/DashboardMostOverdue"
+          },
+          "outstanding": {
+            "$ref": "#/components/schemas/DashboardOutstanding"
+          },
+          "received": {
+            "$ref": "#/components/schemas/DashboardReceived"
+          },
+          "unappliedTotal": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardQueues": {
+        "properties": {
+          "dispatchesPending": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "invoicesDue": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "ordersToConfirm": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "overdueInvoices": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "pricePending": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "returnsToInspect": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardReceived": {
+        "properties": {
+          "current": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardDailyAmount"
+            },
+            "type": "array"
+          },
+          "previous": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DashboardSales": {
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "days": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "dispatched": {
+            "$ref": "#/components/schemas/DashboardCount"
+          },
+          "from": {
+            "type": "string"
+          },
+          "orders": {
+            "$ref": "#/components/schemas/DashboardOrders"
+          },
+          "returns": {
+            "$ref": "#/components/schemas/DashboardCount"
+          }
+        },
+        "type": "object"
+      },
       "DecisionRequest": {
         "properties": {
           "note": {
@@ -10568,6 +10841,162 @@
         ]
       }
     },
+    "/v1/dashboard/home": {
+      "get": {
+        "description": "Returns work waiting (draft orders and dispatches, open, price-pending and overdue invoices, returns to\n inspect), stock counts and what customers owe and paid in the period.",
+        "operationId": "dashboardHome",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardHome"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns work waiting (draft orders and dispatches, open, price-pending and overdue invoices, returns to\n inspect), stock counts and what customers owe and paid in the period.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/dashboard/payments": {
+      "get": {
+        "description": "Returns money received in the period (with the period before and per day), what is outstanding and\n overdue, unapplied receipts and the customer most overdue.",
+        "operationId": "dashboardPayments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardPayments"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns money received in the period (with the period before and per day), what is outstanding and\n overdue, unapplied receipts and the customer most overdue.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/dashboard/sales": {
+      "get": {
+        "description": "Returns orders confirmed (count and value), dispatches and returns in the period against the period before.",
+        "operationId": "dashboardSales",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSales"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns orders confirmed (count and value), dispatches and returns in the period against the period before.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
     "/v1/dispatch-settings": {
       "get": {
         "description": "Returns the business's dispatch settings, such as the reversal window.",
@@ -17263,6 +17692,10 @@
     {
       "description": "M09.S09: every money record of the business selected with {@value BusinessAccess#HEADER} (cash\n receipts, cheques and bank credits) with separate evidence, capture, settlement and allocation\n statuses. Amounts are paise.",
       "name": "payment-controller"
+    },
+    {
+      "description": "Dashboards for the business selected with {@value BusinessAccess#HEADER} over the last <code>days</code>\n days (1 to 365, default 30), today included. A figure is <code>null</code> when the caller lacks the\n read permission of its module; money is rupees as a decimal string.",
+      "name": "dashboard-controller"
     },
     {
       "description": "Audit history of the business selected with {@value BusinessAccess#HEADER}, newest first.\n Optional filters: <code>resourceType</code>, <code>resourceId</code>, and <code>from</code> (inclusive) /\n <code>to</code> (exclusive) as ISO-8601 instants. History is read-only: there is no write endpoint.",

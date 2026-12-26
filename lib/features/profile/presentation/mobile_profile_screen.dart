@@ -7,8 +7,10 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
+import '../../../core/ui/design.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../auth/presentation/sign_out.dart';
+import '../../master_data/presentation/common.dart';
 import '../data/mobile_number.dart';
 import '../data/profile.dart';
 
@@ -71,7 +73,6 @@ class _MobileProfileScreenState extends ConsumerState<MobileProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final required = ref.watch(profileIncompleteProvider);
     return Scaffold(
       appBar: AppBar(
@@ -89,40 +90,42 @@ class _MobileProfileScreenState extends ConsumerState<MobileProfileScreen> {
             ),
         ],
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(l10n.profileMobileTitle, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(l10n.profileMobileHelp, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              enabled: !_busy,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.telephoneNumberNational],
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-              decoration: InputDecoration(
-                labelText: l10n.profileMobileLabel,
-                prefixText: '+91 ',
-                border: const OutlineInputBorder(),
-                errorText: _error,
-                errorMaxLines: 3,
-              ),
-              onSubmitted: (_) => _save(),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: designPagePadding,
+              children: [
+                FormSection(
+                  title: l10n.profileMobileTitle,
+                  help: l10n.profileMobileHelp,
+                  children: [
+                    TextField(
+                      controller: _controller,
+                      autofocus: true,
+                      enabled: !_busy,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.telephoneNumberNational],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                      decoration: InputDecoration(
+                        labelText: l10n.profileMobileLabel,
+                        prefixIcon: const Icon(Icons.phone_android),
+                        prefixText: '+91 ',
+                        errorText: _error,
+                        errorMaxLines: 3,
+                      ),
+                      onSubmitted: (_) => _save(),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _busy ? null : _save,
-              child: _busy
-                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.profileMobileSave),
-            ),
-          ],
-        ),
+          ),
+          FormSubmitBar(
+            child: BusyButton(busy: _busy, onPressed: _save, label: l10n.profileMobileSave),
+          ),
+        ],
       ),
     );
   }

@@ -9,6 +9,8 @@ import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../data/master_data_repository.dart';
 import '../data/units.dart';
 import 'common.dart';
@@ -81,80 +83,75 @@ class _ConversionsScreenState extends ConsumerState<ConversionsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final otherUnits = productUnits.where((u) => u != _baseUnit).toList();
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.conversionsTitle)),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.conversionsTitle,
+      submit: BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: designPagePadding,
           children: [
-            Text(l10n.conversionsHelp(_baseUnit)),
-            const SizedBox(height: 16),
-            for (final row in _rows)
-              Padding(
-                key: ObjectKey(row),
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(padding: EdgeInsets.only(top: 16), child: Text('1 ')), // l10n-ignore
-                    Expanded(
-                      flex: 4,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: row.unit,
-                        isExpanded: true,
-                        items: [for (final u in otherUnits) DropdownMenuItem(value: u, child: Text(u))],
-                        onChanged: _busy ? null : (u) => setState(() => row.unit = u),
-                        decoration: InputDecoration(
-                          labelText: l10n.conversionUnit,
-                          border: const OutlineInputBorder(),
-                          errorMaxLines: 2,
+            InfoBanner(text: l10n.conversionsHelp(_baseUnit), inset: false),
+            FormSection(
+              title: l10n.productUnits,
+              children: [
+                for (final row in _rows)
+                  KeyedSubtree(
+                    key: ObjectKey(row),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(padding: EdgeInsets.only(top: 16), child: Text('1 ')), // l10n-ignore
+                        Expanded(
+                          flex: 4,
+                          child: DropdownButtonFormField<String>(
+                            initialValue: row.unit,
+                            isExpanded: true,
+                            items: [for (final u in otherUnits) DropdownMenuItem(value: u, child: Text(u))],
+                            onChanged: _busy ? null : (u) => setState(() => row.unit = u),
+                            decoration: InputDecoration(labelText: l10n.conversionUnit, errorMaxLines: 2),
+                            validator: (u) {
+                              if (u == null) return l10n.mdRequired;
+                              return _rows.where((r) => r.unit == u).length > 1 ? l10n.conversionDuplicate : null;
+                            },
+                          ),
                         ),
-                        validator: (u) {
-                          if (u == null) return l10n.mdRequired;
-                          return _rows.where((r) => r.unit == u).length > 1 ? l10n.conversionDuplicate : null;
-                        },
-                      ),
-                    ),
-                    const Padding(padding: EdgeInsets.fromLTRB(8, 16, 8, 0), child: Text('=')), // l10n-ignore
-                    Expanded(
-                      flex: 5,
-                      child: TextFormField(
-                        controller: row.factor,
-                        enabled: !_busy,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(
-                          labelText: l10n.conversionFactor,
-                          suffixText: _baseUnit,
-                          border: const OutlineInputBorder(),
-                          errorMaxLines: 3,
+                        const Padding(padding: EdgeInsets.fromLTRB(8, 16, 8, 0), child: Text('=')), // l10n-ignore
+                        Expanded(
+                          flex: 5,
+                          child: TextFormField(
+                            controller: row.factor,
+                            enabled: !_busy,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(
+                              labelText: l10n.conversionFactor,
+                              suffixText: _baseUnit,
+                              errorMaxLines: 3,
+                            ),
+                            validator: (v) => Quantity.tryParse(v ?? '') == null ? l10n.conversionFactorInvalid : null,
+                          ),
                         ),
-                        validator: (v) => Quantity.tryParse(v ?? '') == null ? l10n.conversionFactorInvalid : null,
-                      ),
+                        IconButton(
+                          padding: const EdgeInsets.only(top: 8),
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: l10n.conversionRemove,
+                          onPressed: _busy ? null : () => _remove(row),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      padding: const EdgeInsets.only(top: 8),
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: l10n.conversionRemove,
-                      onPressed: _busy ? null : () => _remove(row),
-                    ),
-                  ],
+                  ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _busy ? null : _add,
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.conversionAdd),
+                  ),
                 ),
-              ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _busy ? null : _add,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.conversionAdd),
-              ),
+              ],
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 16),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
-            const SizedBox(height: 16),
-            BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
           ],
         ),
       ),

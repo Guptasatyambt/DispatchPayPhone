@@ -8,6 +8,8 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../data/master_data_repository.dart';
@@ -138,78 +140,83 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final aliases = product.aliases ?? const [];
     final conversions = product.conversions ?? const [];
     final muted = TextStyle(color: Theme.of(context).colorScheme.outline);
+    final price = product.price;
     return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: designPagePadding,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(
-              label: inactive ? l10n.productStatusInactive : l10n.productStatusActive,
-              tone: inactive ? StatusTone.neutral : StatusTone.success,
+        HeroCard(
+          accent: inactive ? BrandAccent.navy : BrandAccent.blue,
+          icon: Icons.inventory_2,
+          title: product.name ?? '',
+          meta: [product.sku, product.brand, product.packSize].nonNulls.where((s) => s.isNotEmpty).join(' · '),
+          value: price == null ? null : MoneyText(price),
+          status: StatusChip(
+            label: inactive ? l10n.productStatusInactive : l10n.productStatusActive,
+            tone: inactive ? StatusTone.neutral : StatusTone.success,
+          ),
+        ),
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            DetailRow(l10n.productSku, Text(product.sku ?? '')),
+            DetailRow(l10n.productBaseUnit, Text(unit)),
+            if (product.brand != null) DetailRow(l10n.productBrand, Text(product.brand!)),
+            if (product.packSize != null) DetailRow(l10n.productPackSize, Text(product.packSize!)),
+            DetailRow(
+              l10n.productPricePer(unit),
+              price == null ? Text('—', style: muted) : MoneyText(price), // l10n-ignore
             ),
-          ),
+          ],
         ),
-        DetailRow(l10n.productSku, Text(product.sku ?? '')),
-        DetailRow(l10n.productBaseUnit, Text(unit)),
-        if (product.brand != null) DetailRow(l10n.productBrand, Text(product.brand!)),
-        if (product.packSize != null) DetailRow(l10n.productPackSize, Text(product.packSize!)),
-        DetailRow(
-          l10n.productPricePer(unit),
-          product.price == null ? Text('—', style: muted) : MoneyText(product.price!), // l10n-ignore
-        ),
-        SectionHeader(
-          l10n.productUnits,
-          action: canManage ? TextButton(onPressed: () => _editConversions(product), child: Text(l10n.mdEdit)) : null,
-        ),
-        if (conversions.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(l10n.conversionsEmpty(unit), style: muted),
-          ),
-        for (final conversion in conversions)
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.swap_horiz),
-            title: Text(
-              l10n.productConversionLine(
-                conversion.unit ?? '',
-                Quantity.formatWithUnit((conversion.factor ?? '0').toDecimal(), unit, locale: locale),
+        DetailSection(
+          title: l10n.productUnits,
+          trailing: canManage ? TextButton(onPressed: () => _editConversions(product), child: Text(l10n.mdEdit)) : null,
+          children: [
+            if (conversions.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: Text(l10n.conversionsEmpty(unit), style: muted),
               ),
-            ),
-          ),
-        SectionHeader(
-          l10n.mdAliases,
-          action: canManage ? TextButton(onPressed: () => _addAlias(product), child: Text(l10n.mdAliasAdd)) : null,
+            for (final conversion in conversions)
+              ListTile(
+                dense: true,
+                leading: Icon(Icons.swap_horiz, color: BrandAccent.blue.of(context)),
+                title: Text(
+                  l10n.productConversionLine(
+                    conversion.unit ?? '',
+                    Quantity.formatWithUnit((conversion.factor ?? '0').toDecimal(), unit, locale: locale),
+                  ),
+                ),
+              ),
+          ],
         ),
-        if (aliases.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(l10n.mdAliasesEmpty, style: muted),
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [for (final alias in aliases) Chip(label: Text(alias.alias ?? ''))],
-          ),
+        DetailSection(
+          title: l10n.mdAliases,
+          trailing: canManage ? TextButton(onPressed: () => _addAlias(product), child: Text(l10n.mdAliasAdd)) : null,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: aliases.isEmpty
+                  ? Text(l10n.mdAliasesEmpty, style: muted)
+                  : Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [for (final alias in aliases) Chip(label: Text(alias.alias ?? ''))],
+                    ),
+            ),
+          ],
         ),
         if (canManage) ...[
-          const SizedBox(height: 32),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: inactive
-                ? FilledButton.tonal(
-                    onPressed: _busy ? null : () => _setStatus(product, productActive),
-                    child: Text(l10n.productActivate),
-                  )
-                : OutlinedButton(
-                    onPressed: _busy ? null : () => _setStatus(product, productInactive),
-                    child: Text(l10n.productDeactivate),
-                  ),
-          ),
+          const SizedBox(height: 24),
+          inactive
+              ? FilledButton.tonal(
+                  onPressed: _busy ? null : () => _setStatus(product, productActive),
+                  child: Text(l10n.productActivate),
+                )
+              : OutlinedButton(
+                  onPressed: _busy ? null : () => _setStatus(product, productInactive),
+                  child: Text(l10n.productDeactivate),
+                ),
         ],
         if (product.id != null) AuditTimeline(resourceId: product.id!, title: product.name ?? ''),
       ],

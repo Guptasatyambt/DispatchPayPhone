@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/product_summary.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../data/master_data_repository.dart';
 import '../data/units.dart';
 import 'common.dart';
+import 'master_summary.dart';
 import 'product_detail_screen.dart';
 import 'product_form_screen.dart';
 
@@ -24,6 +29,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   var _list = GlobalKey<PagedListViewState<ProductSummary>>();
   String _query = '';
   bool _includeInactive = false;
+
+  /// Keeps the search field (and its keyboard) while the list reloads.
+  final _searchKey = GlobalKey();
 
   void _filter({String? query, bool? includeInactive}) => setState(() {
     _query = query ?? _query;
@@ -47,33 +55,37 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final repository = ref.read(masterDataRepositoryProvider);
     final query = _query;
     final includeInactive = _includeInactive;
-    return Scaffold(
-      body: Column(
-        children: [
-          SearchBox(
+    return DesignScaffold(
+      body: PagedListView<ProductSummary>(
+        key: _list,
+        loader: (next) => repository.products(next, query: query, includeInactive: includeInactive),
+        emptyMessage: l10n.productsEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.products.label(l10n),
+          subtitle: l10n.productsListSubtitle,
+          showPeriod: false,
+          summary: masterSummaryCards(context, ref, MasterCards.products),
+          search: DesignSearchField(
+            key: _searchKey,
             hint: l10n.productsSearchHint,
+            initial: query,
             onChanged: (q) => _filter(query: q),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Align(
+          filters: FilterBar(
+            pills: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: FilterChip(
-                label: Text(l10n.productsShowInactive),
+              child: AccentFilterPill(
+                label: l10n.productsShowInactive,
+                icon: Icons.visibility_off_outlined,
                 selected: includeInactive,
-                onSelected: (value) => _filter(includeInactive: value),
+                onTap: () => _filter(includeInactive: !includeInactive),
               ),
             ),
           ),
-          Expanded(
-            child: PagedListView<ProductSummary>(
-              key: _list,
-              loader: (next) => repository.products(next, query: query, includeInactive: includeInactive),
-              emptyMessage: l10n.productsEmpty,
-              itemBuilder: (context, product) => ProductTile(product: product, onTap: () => _open(product)),
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, product) => ProductTile(product: product, onTap: () => _open(product)),
       ),
       floatingActionButton: holds(ref, 'PRODUCT_MANAGE')
           ? FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.add), label: Text(l10n.productAdd))
@@ -102,26 +114,31 @@ class ProductTile extends StatelessWidget {
       l10n.productPerUnit(product.baseUnit ?? ''),
     ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
     final aliases = product.matchedAliases ?? const [];
-    return ListTile(
+    final price = product.price;
+    return DashboardRow(
       onTap: onTap,
-      title: Text(product.name ?? ''),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(details),
-          if (aliases.isNotEmpty)
-            Text(
-              l10n.mdMatched(aliases.join(', ')),
-              style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
-            ),
-        ],
-      ),
-      isThreeLine: aliases.isNotEmpty,
-      trailing: inactive
-          ? StatusChip(label: l10n.productStatusInactive)
-          : product.price == null
+      icon: Icons.inventory_2,
+      accent: inactive ? BrandAccent.navy : BrandAccent.blue,
+      title: product.name ?? '',
+      subtitle: details,
+      badge: inactive || aliases.isNotEmpty
+          ? Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (inactive) StatusChip(label: l10n.productStatusInactive),
+                if (aliases.isNotEmpty)
+                  Text(
+                    l10n.mdMatched(aliases.join(', ')),
+                    style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+                  ),
+              ],
+            )
+          : null,
+      trailing: price == null
           ? null
-          : MoneyText(product.price!),
+          : MoneyText(price, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
     );
   }
 }
@@ -173,6 +190,8 @@ class _ProductPickerState extends ConsumerState<_ProductPicker> {
               key: ValueKey(query),
               loader: (next) => repository.products(next, query: query, includeInactive: widget.includeInactive),
               emptyMessage: l10n.productsEmpty,
+              separated: false,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               itemBuilder: (context, product) =>
                   ProductTile(product: product, onTap: () => Navigator.of(context).pop(product)),
             ),

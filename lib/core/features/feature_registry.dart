@@ -4,20 +4,20 @@ import '../l10n/l10n.dart';
 
 /// Where a section of features is reached from.
 enum NavPlacement {
-  /// A tab of the bottom navigation bar, opening the section's hub.
+  /// A bottom tab of its own (Payments, Sales), opening the section's page.
   bottom,
 
-  /// The side menu.
-  drawer,
+  /// A group on the More page.
+  more,
 
-  /// The account menu at the top right.
+  /// The More page, and the account menu at the top right.
   account,
 
-  /// Not in any menu (Home is the first tab; voice is the microphone button).
+  /// Not in any menu (Home is a tab; voice is the microphone button).
   hidden,
 }
 
-/// Groups of features, in side-menu order.
+/// Groups of features.
 enum NavSection {
   overview,
   masterData,
@@ -41,44 +41,15 @@ enum NavSection {
     account => l10n.navSectionAccount,
   };
 
-  /// The bottom navigation tabs, in display order. The first one the member
-  /// may use is Home.
-  static const bottomTabs = [payments, receivables, sales, insights];
-
   NavPlacement get placement => switch (this) {
-    payments || receivables || sales || insights => NavPlacement.bottom,
-    masterData || inventory || team => NavPlacement.drawer,
+    payments || sales => NavPlacement.bottom,
+    masterData || inventory || team || receivables || insights => NavPlacement.more,
     account => NavPlacement.account,
     overview => NavPlacement.hidden,
   };
 
-  /// The section's hub; for the first tab the member may use, Home is used instead.
+  /// The section's page, for the sections that have a tab.
   String get hubPath => '/s/$name';
-
-  IconData get icon => switch (this) {
-    payments => Icons.currency_rupee_outlined,
-    receivables => Icons.request_quote_outlined,
-    sales => Icons.local_shipping_outlined,
-    insights => Icons.insights_outlined,
-    _ => Icons.circle_outlined,
-  };
-
-  IconData get selectedIcon => switch (this) {
-    payments => Icons.currency_rupee,
-    receivables => Icons.request_quote,
-    sales => Icons.local_shipping,
-    insights => Icons.insights,
-    _ => Icons.circle,
-  };
-
-  /// The feature whose recent records fill the lower half of the hub.
-  AppFeature? get historyFeature => switch (this) {
-    payments => AppFeature.payments,
-    receivables => AppFeature.invoices,
-    sales => AppFeature.orders,
-    insights => AppFeature.audit,
-    _ => null,
-  };
 
   static NavSection? byName(String? name) {
     for (final section in values) {
@@ -86,6 +57,59 @@ enum NavSection {
     }
     return null;
   }
+}
+
+/// The bottom navigation tabs, in display order. Every screen belongs to one:
+/// Payments and Sales hold their sections' screens, More holds the rest.
+enum AppTab {
+  home,
+  payments,
+  sales,
+  more;
+
+  /// The tab's own page.
+  String get path => switch (this) {
+    home => '/home',
+    payments => NavSection.payments.hubPath,
+    sales => NavSection.sales.hubPath,
+    more => '/more',
+  };
+
+  String label(AppLocalizations l10n) => switch (this) {
+    home => l10n.featureHome,
+    payments => l10n.navSectionPayments,
+    sales => l10n.navSectionSales,
+    more => l10n.navMore,
+  };
+
+  IconData get icon => switch (this) {
+    home => Icons.home_outlined,
+    payments => Icons.currency_rupee_outlined,
+    sales => Icons.bar_chart_outlined,
+    more => Icons.grid_view_outlined,
+  };
+
+  IconData get selectedIcon => switch (this) {
+    home => Icons.home,
+    payments => Icons.currency_rupee,
+    sales => Icons.bar_chart,
+    more => Icons.grid_view_rounded,
+  };
+
+  /// The section a tab shows, if it is a section's page.
+  NavSection? get section => switch (this) {
+    payments => NavSection.payments,
+    sales => NavSection.sales,
+    _ => null,
+  };
+
+  /// The tab a feature's screen belongs to.
+  static AppTab of(AppFeature feature) => switch (feature.section) {
+    NavSection.payments => payments,
+    NavSection.sales => sales,
+    NavSection.overview => home,
+    _ => more,
+  };
 }
 
 /// Every feature of the product, including those whose backend API is not

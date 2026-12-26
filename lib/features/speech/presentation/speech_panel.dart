@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/audio_capture.dart';
 import '../data/model_store.dart';
 import '../data/pcm.dart';
+import '../data/speech_chunker.dart';
 import '../data/speech_model.dart';
 import '../data/whisper_engine.dart';
 import 'speech_models_screen.dart';
@@ -45,6 +47,8 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
   /// microphone) and disposed with the panel.
   AudioCapture? _recorder;
   AudioCapture get _capture => _recorder ??= ref.read(audioCaptureProvider)();
+  /// Writes down the recording in progress chunk by chunk while it is said.
+  SpeechChunker? _chunks;
   _Phase _phase = _Phase.idle;
   String? _message;
   double _progress = 0;
@@ -58,6 +62,22 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_preload());
+  }
+
+  /// Loads an already downloaded model while the member is still reading the
+  /// screen, so Speak starts recording at once. Never downloads, and stays
+  /// quiet on failure: Speak loads again and reports a damaged model then.
+  Future<void> _preload() async {
+    if (!_engine.supported) return;
+    try {
+      final store = ref.read(speechModelStoreProvider);
+      final file = await store.installed(store.chosen);
+      if (file == null || !mounted) return;
+      await _engine.load(file.path);
+    } on Object {
+      // Left to Speak.
+    }
   }
 
   @override
@@ -65,6 +85,7 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
     WidgetsBinding.instance.removeObserver(this);
     _download?.cancel();
     _stopMeters();
+    _chunks?.cancel();
     if (_recorder case final recorder?) unawaited(recorder.dispose()); // also drops a recording in progress
     // Leaving voice commands frees the model's memory; it loads again next time.
     unawaited(_engine.release());
@@ -76,6 +97,7 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
     if (_phase == _Phase.recording && (state == AppLifecycleState.paused || state == AppLifecycleState.hidden)) {
       // A call or another app took over: drop the half-said command.
       _stopMeters();
+      _chunks?.cancel();
       unawaited(_capture.discard());
       _set(_Phase.idle, message: context.l10n.speechStoppedInBackground);
     }
@@ -121,6 +143,8 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
       _set(_Phase.idle, message: l10n.speechFailed);
       return;
     }
+    // A chunk of a recording just dropped may still be stopping.
+    await _chunks?.idle;
     if (!mounted) return;
     try {
       await _capture.start();
@@ -128,6 +152,8 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
       _set(_Phase.idle, message: l10n.speechFailed);
       return;
     }
+    _chunks = SpeechChunker(engine: _engine, recorded: _capture.recorded, language: whisperLanguage(widget.locale))
+      ..start();
     _seconds = 0;
     _level = 0;
     _levels = _capture.level.listen((v) => mounted ? setState(() => _level = v) : null);
@@ -226,6 +252,7 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
 
   Future<void> _discard() async {
     _stopMeters();
+    _chunks?.cancel();
     try {
       await _capture.discard();
     } on Object {
@@ -237,22 +264,26 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
   Future<void> _finish() async {
     final l10n = context.l10n;
     _stopMeters();
+    final chunks = _chunks!;
     final Float32List samples;
     try {
       samples = await _capture.stop();
     } on Object {
+      chunks.cancel();
       _set(_Phase.idle, message: l10n.speechFailed);
       return;
     }
     if (samples.length < _minSamples) {
+      chunks.cancel();
       _set(_Phase.idle, message: l10n.speechTooShort);
       return;
     }
     _set(_Phase.transcribing);
     try {
-      final text = await _engine.transcribe(samples, language: whisperLanguage(widget.locale));
+      // Most of a long recording is already written down by now.
+      final text = await chunks.finish(samples);
       if (!mounted) return;
-      if (text.isEmpty || _isNoise(text)) {
+      if (text.isEmpty) {
         _set(_Phase.idle, message: l10n.speechNothingHeard);
         return;
       }
@@ -265,9 +296,6 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
       _set(_Phase.idle, message: l10n.speechFailed);
     }
   }
-
-  /// Whisper writes things like "[BLANK_AUDIO]" or "(music)" for silence.
-  static bool _isNoise(String text) => RegExp(r'^[\[(].*[\])]$').hasMatch(text.trim());
 
   @override
   Widget build(BuildContext context) {
@@ -323,7 +351,7 @@ class _SpeechPanelState extends ConsumerState<SpeechPanel> with WidgetsBindingOb
             ),
             _Phase.transcribing => _Working(
               text: l10n.speechTranscribing,
-              action: TextButton(onPressed: _engine.cancel, child: Text(l10n.commonCancel)),
+              action: TextButton(onPressed: () => _chunks?.cancel(), child: Text(l10n.commonCancel)),
             ),
           },
           if (_message != null && !busy)
@@ -348,24 +376,21 @@ class _Working extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                if (icon != null) ...[icon!, const SizedBox(width: 8)],
-                Expanded(child: Text(text)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: value),
-            if (action != null) Align(alignment: Alignment.centerRight, child: action),
-          ],
-        ),
+    return SurfacePanel(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[icon!, const SizedBox(width: 8)],
+              Expanded(child: Text(text)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(value: value),
+          if (action != null) Align(alignment: Alignment.centerRight, child: action),
+        ],
       ),
     );
   }

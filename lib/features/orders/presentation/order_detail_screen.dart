@@ -17,16 +17,21 @@ import '../../../core/format/money.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/presentation/audit_timeline.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../dispatches/presentation/dispatch_texts.dart';
+import '../../dispatches/presentation/dispatches_screen.dart';
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/order_repository.dart';
 import 'order_editor_screen.dart';
 import 'order_quantities_screen.dart';
 import 'order_texts.dart';
+import 'sales_summary.dart';
 
 /// One order: customer, godown, dates, every line with what was dispatched,
 /// cancelled and is left, totals, cancellations and dispatches. The actions
@@ -244,75 +249,89 @@ class _OrderBody extends StatelessWidget {
     final totals = order.totals;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
         if (order.id != null) PendingSyncBanner(recordId: order.id!),
-        ListTile(
-          title: Text(order.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: Text(order.godownName ?? ''),
-          trailing: StatusChip(label: orderStatusLabel(l10n, status), tone: orderStatusTone(status)),
+        HeroCard(
+          accent: orderStyle(status).$1,
+          icon: orderStyle(status).$2,
+          title: order.customer?.name ?? '',
+          meta: [orderTitle(l10n, order.number), ?order.godownName].join(' · '),
+          value: totals == null ? null : MoneyText(totals.total ?? 0),
+          status: StatusChip(label: orderStatusLabel(l10n, status), tone: orderStatusTone(status)),
         ),
-        if (requested != null) DetailRow(l10n.orderRequestedDate, Text(requested.format(locale))),
-        DetailRow(l10n.orderPromisedDate, Text(promised?.format(locale) ?? l10n.orderNoDate)),
-        if (order.note != null) DetailRow(l10n.stockNote, Text(order.note!)),
-        if (draft)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(l10n.orderDraftNote, style: theme.textTheme.bodySmall),
-          ),
-        SectionHeader(l10n.stockProducts),
-        for (final line in lines) _LineTile(line: line, showProgress: !draft),
-        for (final charge in order.charges ?? const <OrderChargeView>[])
-          ListTile(dense: true, title: Text(charge.label ?? ''), trailing: MoneyText(charge.amount ?? 0)),
-        SectionHeader(l10n.orderTotals),
-        if (totals == null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(l10n.orderTotalUnknown, style: theme.textTheme.bodySmall),
-          )
-        else ...[
-          DetailRow(l10n.orderAmount, MoneyText(totals.amount ?? 0)),
-          if ((totals.discount ?? 0) != 0) DetailRow(l10n.orderDiscount, MoneyText(-(totals.discount ?? 0))),
-          if ((totals.tax ?? 0) != 0) DetailRow(l10n.orderTax, MoneyText(totals.tax ?? 0)),
-          if ((totals.charges ?? 0) != 0) DetailRow(l10n.orderCharges, MoneyText(totals.charges ?? 0)),
-          DetailRow(
-            l10n.orderTotal,
-            MoneyText(totals.total ?? 0, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-          ),
-        ],
-        if ((order.cancellations ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.orderCancellations),
-          for (final c in order.cancellations ?? const <OrderCancellationView>[])
-            ListTile(
-              leading: const Icon(Icons.block),
-              title: Text(orderCancelReasonLabel(l10n, c.reason?.json)),
-              subtitle: Text(
-                [
-                  if (c.cancelledAt != null) LocalDate.fromDateTime(c.cancelledAt!.toLocal()).format(locale),
-                  for (final l in c.lines ?? const <CancellationLineView>[])
-                    l10n.stockReviewLine(
-                      Quantity.formatWithUnit(
-                        l.quantity.toDecimalOrNull() ?? Decimal.zero,
-                        l.unit ?? '',
-                        locale: locale,
-                      ),
-                      lineNames[l.orderLineId] ?? '',
-                    ),
-                  ?c.note,
-                ].join('\n'),
+        if (draft) ...[const SizedBox(height: 8), InfoBanner(text: l10n.orderDraftNote, inset: false)],
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (requested != null) DetailRow(l10n.orderRequestedDate, Text(requested.format(locale))),
+            DetailRow(l10n.orderPromisedDate, Text(promised?.format(locale) ?? l10n.orderNoDate)),
+            if (order.note != null) DetailRow(l10n.stockNote, Text(order.note!)),
+          ],
+        ),
+        DetailSection(
+          title: l10n.stockProducts,
+          children: [
+            for (final line in lines) _LineTile(line: line, showProgress: !draft),
+            for (final charge in order.charges ?? const <OrderChargeView>[])
+              ListTile(dense: true, title: Text(charge.label ?? ''), trailing: MoneyText(charge.amount ?? 0)),
+          ],
+        ),
+        DetailSection(
+          title: l10n.orderTotals,
+          children: [
+            if (totals == null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(l10n.orderTotalUnknown, style: theme.textTheme.bodySmall),
+              )
+            else ...[
+              DetailRow(l10n.orderAmount, MoneyText(totals.amount ?? 0)),
+              if ((totals.discount ?? 0) != 0) DetailRow(l10n.orderDiscount, MoneyText(-(totals.discount ?? 0))),
+              if ((totals.tax ?? 0) != 0) DetailRow(l10n.orderTax, MoneyText(totals.tax ?? 0)),
+              if ((totals.charges ?? 0) != 0) DetailRow(l10n.orderCharges, MoneyText(totals.charges ?? 0)),
+              DetailRow(
+                l10n.orderTotal,
+                MoneyText(totals.total ?? 0, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               ),
-            ),
-        ],
+            ],
+          ],
+        ),
+        if ((order.cancellations ?? const []).isNotEmpty)
+          DetailSection(
+            title: l10n.orderCancellations,
+            children: [
+              for (final c in order.cancellations ?? const <OrderCancellationView>[])
+                ListTile(
+                  leading: const Icon(Icons.block),
+                  title: Text(orderCancelReasonLabel(l10n, c.reason?.json)),
+                  subtitle: Text(
+                    [
+                      if (c.cancelledAt != null) LocalDate.fromDateTime(c.cancelledAt!.toLocal()).format(locale),
+                      for (final l in c.lines ?? const <CancellationLineView>[])
+                        l10n.stockReviewLine(
+                          Quantity.formatWithUnit(
+                            l.quantity.toDecimalOrNull() ?? Decimal.zero,
+                            l.unit ?? '',
+                            locale: locale,
+                          ),
+                          lineNames[l.orderLineId] ?? '',
+                        ),
+                      ?c.note,
+                    ].join('\n'),
+                  ),
+                ),
+            ],
+          ),
         if ((order.dispatches ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.orderDispatches),
+          DashboardSectionTitle(l10n.orderDispatches),
           for (final d in order.dispatches ?? const <OrderDispatchRef>[])
-            ListTile(
-              leading: const Icon(Icons.local_shipping_outlined),
-              title: Text(d.number ?? l10n.orderDispatchDraft),
-              subtitle: d.createdAt == null
-                  ? null
-                  : Text(LocalDate.fromDateTime(d.createdAt!.toLocal()).format(locale)),
-              trailing: StatusChip(label: dispatchStatusLabel(l10n, d.status), tone: dispatchStatusTone(d.status)),
+            DashboardRow(
+              icon: Icons.local_shipping,
+              accent: dispatchAccent(d.status),
+              title: d.number ?? l10n.orderDispatchDraft,
+              subtitle: d.createdAt == null ? null : LocalDate.fromDateTime(d.createdAt!.toLocal()).format(locale),
+              badge: StatusChip(label: dispatchStatusLabel(l10n, d.status), tone: dispatchStatusTone(d.status)),
               onTap: onOpenDispatch == null || d.id == null ? null : () => onOpenDispatch!(d.id!),
             ),
         ],

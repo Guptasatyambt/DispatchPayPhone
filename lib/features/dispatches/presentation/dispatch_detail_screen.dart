@@ -17,10 +17,14 @@ import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../../notifications/data/notifications_repository.dart';
 import '../../orders/presentation/order_detail_screen.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../../receivables/data/receivables_repository.dart';
 import '../../receivables/presentation/dispatch_invoices_section.dart';
 import '../../stock/data/stock_repository.dart';
@@ -29,6 +33,7 @@ import '../data/dispatch_repository.dart';
 import 'dispatch_editor_screen.dart';
 import 'dispatch_quantities_screen.dart';
 import 'dispatch_texts.dart';
+import 'dispatches_screen.dart';
 import 'return_detail_screen.dart';
 
 /// Whether [dispatch] can still be reversed at [now]: confirmed, inside the
@@ -240,7 +245,6 @@ class _DispatchBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final status = dispatch.status?.json;
     final draft = status == DispatchStatus.draft;
@@ -253,97 +257,116 @@ class _DispatchBody extends StatelessWidget {
     final cancellation = dispatch.cancellation;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
         if (dispatch.id != null) PendingSyncBanner(recordId: dispatch.id!),
-        ListTile(
-          title: Text(dispatch.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: Text(dispatch.godownName ?? ''),
-          trailing: StatusChip(label: dispatchStatusLabel(l10n, status), tone: dispatchStatusTone(status)),
+        HeroCard(
+          accent: dispatchAccent(status),
+          icon: Icons.local_shipping,
+          solidBadge: confirmed,
+          title: dispatch.customer?.name ?? '',
+          meta: [dispatchTitle(l10n, dispatch.number), ?dispatch.godownName].join(' · '),
+          status: StatusChip(label: dispatchStatusLabel(l10n, status), tone: dispatchStatusTone(status)),
         ),
-        if (dispatch.orderNumber != null)
-          ListTile(
-            leading: const Icon(Icons.receipt_long_outlined),
-            title: Text(l10n.dispatchForOrder(dispatch.orderNumber!)),
-            trailing: onOpenOrder == null ? null : const Icon(Icons.chevron_right),
+        if (confirmed && hasOutstanding(dispatch) && until != null) ...[
+          const SizedBox(height: 8),
+          InfoBanner(
+            text: windowClosed(dispatch, now) ? l10n.dispatchWindowClosed : l10n.dispatchReversibleUntil(day(until)),
+            inset: false,
+          ),
+        ],
+        if (dispatch.orderNumber != null) ...[
+          const SizedBox(height: 12),
+          DashboardRow(
+            icon: Icons.receipt_long,
+            accent: BrandAccent.purple,
+            title: l10n.dispatchForOrder(dispatch.orderNumber!),
             onTap: onOpenOrder,
-          )
-        else
-          DetailRow(l10n.orderDispatches, Text(l10n.dispatchDirect)),
-        DetailRow(l10n.dispatchDate, Text(date?.format(locale) ?? l10n.dispatchDateDefault)),
-        if (dispatch.vehicleNumber != null) DetailRow(l10n.dispatchVehicle, Text(dispatch.vehicleNumber!)),
-        if (dispatch.driverName != null) DetailRow(l10n.dispatchDriver, Text(dispatch.driverName!)),
-        if (dispatch.driverPhone != null) DetailRow(l10n.dispatchDriverPhone, Text(dispatch.driverPhone!)),
-        if (dispatch.transportReference != null)
-          DetailRow(l10n.dispatchTransportReference, Text(dispatch.transportReference!)),
-        if (dispatch.note != null) DetailRow(l10n.stockNote, Text(dispatch.note!)),
-        if (confirmed && hasOutstanding(dispatch) && until != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              windowClosed(dispatch, now) ? l10n.dispatchWindowClosed : l10n.dispatchReversibleUntil(day(until)),
-              style: theme.textTheme.bodySmall,
-            ),
           ),
-        SectionHeader(l10n.stockProducts),
-        for (final line in lines) _LineTile(line: line, showProgress: !draft && status != DispatchStatus.cancelled),
+        ],
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (dispatch.orderNumber == null) DetailRow(l10n.orderDispatches, Text(l10n.dispatchDirect)),
+            DetailRow(l10n.dispatchDate, Text(date?.format(locale) ?? l10n.dispatchDateDefault)),
+            if (dispatch.vehicleNumber != null) DetailRow(l10n.dispatchVehicle, Text(dispatch.vehicleNumber!)),
+            if (dispatch.driverName != null) DetailRow(l10n.dispatchDriver, Text(dispatch.driverName!)),
+            if (dispatch.driverPhone != null) DetailRow(l10n.dispatchDriverPhone, Text(dispatch.driverPhone!)),
+            if (dispatch.transportReference != null)
+              DetailRow(l10n.dispatchTransportReference, Text(dispatch.transportReference!)),
+            if (dispatch.note != null) DetailRow(l10n.stockNote, Text(dispatch.note!)),
+          ],
+        ),
+        DetailSection(
+          title: l10n.stockProducts,
+          children: [
+            for (final line in lines) _LineTile(line: line, showProgress: !draft && status != DispatchStatus.cancelled),
+          ],
+        ),
         DispatchInvoicesSection(dispatch: dispatch),
-        if (cancellation != null) ...[
-          SectionHeader(l10n.orderCancellations),
-          ListTile(
-            leading: const Icon(Icons.block),
-            title: Text(dispatchCancelReasonLabel(l10n, cancellation.reason?.json)),
-            subtitle: Text(
-              [if (cancellation.cancelledAt != null) day(cancellation.cancelledAt!), ?cancellation.note].join('\n'),
-            ),
+        if (cancellation != null)
+          DetailSection(
+            title: l10n.orderCancellations,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.block),
+                title: Text(dispatchCancelReasonLabel(l10n, cancellation.reason?.json)),
+                subtitle: Text(
+                  [if (cancellation.cancelledAt != null) day(cancellation.cancelledAt!), ?cancellation.note].join('\n'),
+                ),
+              ),
+            ],
           ),
-        ],
-        if ((dispatch.reversals ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.dispatchReversals),
-          for (final r in dispatch.reversals ?? const <ReversalView>[])
-            ListTile(
-              leading: const Icon(Icons.undo),
-              title: Text(reversalReasonLabel(l10n, r.reason?.json)),
-              subtitle: Text(
-                [
-                  if (r.reversedAt != null) day(r.reversedAt!),
-                  for (final l in r.lines ?? const <ReversalLineView>[])
-                    l10n.stockReviewLine(
-                      Quantity.formatWithUnit(
-                        l.quantity.toDecimalOrNull() ?? Decimal.zero,
-                        l.unit ?? '',
-                        locale: locale,
-                      ),
-                      lineNames[l.dispatchLineId] ?? '',
-                    ),
-                  ?r.note,
-                ].join('\n'),
-              ),
-            ),
-        ],
+        if ((dispatch.reversals ?? const []).isNotEmpty)
+          DetailSection(
+            title: l10n.dispatchReversals,
+            children: [
+              for (final r in dispatch.reversals ?? const <ReversalView>[])
+                ListTile(
+                  leading: const Icon(Icons.undo),
+                  title: Text(reversalReasonLabel(l10n, r.reason?.json)),
+                  subtitle: Text(
+                    [
+                      if (r.reversedAt != null) day(r.reversedAt!),
+                      for (final l in r.lines ?? const <ReversalLineView>[])
+                        l10n.stockReviewLine(
+                          Quantity.formatWithUnit(
+                            l.quantity.toDecimalOrNull() ?? Decimal.zero,
+                            l.unit ?? '',
+                            locale: locale,
+                          ),
+                          lineNames[l.dispatchLineId] ?? '',
+                        ),
+                      ?r.note,
+                    ].join('\n'),
+                  ),
+                ),
+            ],
+          ),
         if ((dispatch.returns ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.dispatchReturns),
+          DashboardSectionTitle(l10n.dispatchReturns),
           for (final r in dispatch.returns ?? const <ReturnRef>[])
-            ListTile(
-              leading: const Icon(Icons.assignment_return_outlined),
-              title: Text(returnTitle(l10n, r.number)),
-              subtitle: r.receivedAt == null ? null : Text(day(r.receivedAt!)),
-              trailing: StatusChip(
-                label: returnStatusLabel(l10n, r.status?.json),
-                tone: returnStatusTone(r.status?.json),
-              ),
+            DashboardRow(
+              icon: Icons.assignment_return,
+              accent: r.status?.json == ReturnStatus.inspected ? BrandAccent.green : BrandAccent.orange,
+              title: returnTitle(l10n, r.number),
+              subtitle: r.receivedAt == null ? null : day(r.receivedAt!),
+              badge: StatusChip(label: returnStatusLabel(l10n, r.status?.json), tone: returnStatusTone(r.status?.json)),
               onTap: r.id == null ? null : () => onOpenReturn(r.id!),
             ),
         ],
-        if ((dispatch.history ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.dispatchHistory),
-          for (final h in dispatch.history ?? const <AuditSummary>[])
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.history, size: 20),
-              title: Text(historyEntry(l10n, h, locale)),
-            ),
-        ],
+        if ((dispatch.history ?? const []).isNotEmpty)
+          DetailSection(
+            title: l10n.dispatchHistory,
+            children: [
+              for (final h in dispatch.history ?? const <AuditSummary>[])
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.history, size: 20),
+                  title: Text(historyEntry(l10n, h, locale)),
+                ),
+            ],
+          ),
       ],
     );
   }

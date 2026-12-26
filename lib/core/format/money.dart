@@ -34,6 +34,10 @@ abstract final class Money {
   static String toInputText(int paise) =>
       '${paise < 0 ? '-' : ''}${paise.abs() ~/ 100}.${(paise.abs() % 100).toString().padLeft(2, '0')}';
 
+  /// A whole count with the same grouping: `12500` → `12,500`.
+  static String count(int value, {String locale = 'en'}) =>
+      NumberFormat('#,##,##0', _numberLocale(locale)).format(value);
+
   // intl knows Indian digit grouping for both; the explicit pattern above
   // fixes the grouping, the locale picks the digits and separators.
   static String _numberLocale(String locale) => locale.startsWith('hi') ? 'hi' : 'en_IN';

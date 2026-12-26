@@ -8,6 +8,7 @@ import '../../../core/format/local_date.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
 import '../../master_data/presentation/products_screen.dart';
@@ -15,6 +16,7 @@ import '../../notifications/data/notifications_repository.dart';
 import '../../orders/data/order_repository.dart';
 import '../../orders/presentation/charge_row.dart';
 import '../../orders/presentation/product_lines.dart';
+import '../../payments/presentation/payment_form.dart';
 import '../data/receivables_repository.dart';
 import 'invoice_detail_screen.dart';
 
@@ -241,107 +243,114 @@ class _IssueFormState extends ConsumerState<_IssueForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    const gap = SizedBox(height: 16);
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    final error = _error;
+    final linesError = _linesError;
+    return Column(
       children: [
-        InputDecorator(
-          decoration: InputDecoration(labelText: l10n.orderCustomer, errorText: _customerError),
-          child: InkWell(
-            onTap: _busy || widget.customerId != null ? null : _pickCustomer,
-            child: Row(
-              children: [
-                Expanded(child: Text(_customerName ?? l10n.orderChooseCustomer)),
-                if (widget.customerId == null) const Icon(Icons.arrow_drop_down),
-              ],
-            ),
-          ),
-        ),
-        gap,
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: DateField(
-                label: l10n.invoiceDate,
-                value: _date.format(locale),
-                onTap: _busy ? null : () => _pickDate(due: false),
+        Expanded(
+          child: ListView(
+            padding: designPagePadding,
+            children: [
+              FormSection(
+                children: [
+                  PickerField(
+                    label: l10n.orderCustomer,
+                    text: _customerName ?? l10n.orderChooseCustomer,
+                    error: _customerError,
+                    onTap: _busy || widget.customerId != null ? null : _pickCustomer,
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: DateField(
+                          label: l10n.invoiceDate,
+                          value: _date.format(locale),
+                          onTap: _busy ? null : () => _pickDate(due: false),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: DateField(
+                          label: l10n.invoiceDueDate,
+                          value: _due?.format(locale) ?? l10n.invoiceDueFromTerms,
+                          error: _dueError,
+                          onTap: _busy ? null : () => _pickDate(due: true),
+                          onClear: _due == null || _busy ? null : () => setState(() => _due = null),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: DateField(
-                label: l10n.invoiceDueDate,
-                value: _due?.format(locale) ?? l10n.invoiceDueFromTerms,
-                error: _dueError,
-                onTap: _busy ? null : () => _pickDate(due: true),
-                onClear: _due == null || _busy ? null : () => setState(() => _due = null),
+              FormSection(
+                title: l10n.stockProducts,
+                children: [
+                  for (final line in _lines)
+                    ProductLineCard(
+                      key: ObjectKey(line),
+                      line: line,
+                      enabled: !_busy,
+                      onChanged: () => setState(() {}),
+                      onRemove: () => setState(() {
+                        _lines.remove(line);
+                        line.dispose();
+                      }),
+                    ),
+                  if (linesError != null)
+                    Text(linesError, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _addProduct,
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.stockAddProduct),
+                  ),
+                ],
               ),
-            ),
-          ],
+              FormSection(
+                title: l10n.orderCharges,
+                children: [
+                  for (final charge in _charges)
+                    ChargeRow(
+                      key: ObjectKey(charge),
+                      charge: charge,
+                      goods: _goods,
+                      enabled: !_busy,
+                      onChanged: () => setState(() {}),
+                      onRemove: () => setState(() {
+                        _charges.remove(charge);
+                        charge.dispose();
+                      }),
+                    ),
+                  if (_charges.length < maxOrderCharges)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
+                        icon: const Icon(Icons.add),
+                        label: Text(l10n.orderAddCharge),
+                      ),
+                    ),
+                ],
+              ),
+              FormSection(
+                children: [NoteField(controller: _note, enabled: !_busy)],
+              ),
+              LinesEstimate(lines: _lines, charges: _charges, goods: _goods),
+            ],
+          ),
         ),
-        SectionHeader(l10n.stockProducts),
-        for (final line in _lines)
-          ProductLineCard(
-            key: ObjectKey(line),
-            line: line,
-            enabled: !_busy,
-            onChanged: () => setState(() {}),
-            onRemove: () => setState(() {
-              _lines.remove(line);
-              line.dispose();
-            }),
-          ),
-        if (_linesError != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_linesError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: _busy ? null : _addProduct,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.stockAddProduct),
+        FormSubmitBar(
+          error: error,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BusyButton(busy: _busy, onPressed: _issue, label: l10n.invoiceIssue),
+              const SizedBox(height: 6),
+              Text(l10n.invoiceIssueHelp, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+            ],
           ),
         ),
-        SectionHeader(l10n.orderCharges),
-        for (final charge in _charges)
-          ChargeRow(
-            key: ObjectKey(charge),
-            charge: charge,
-            goods: _goods,
-            enabled: !_busy,
-            onChanged: () => setState(() {}),
-            onRemove: () => setState(() {
-              _charges.remove(charge);
-              charge.dispose();
-            }),
-          ),
-        if (_charges.length < maxOrderCharges)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _busy ? null : () => setState(() => _charges.add(ChargeEdit())),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.orderAddCharge),
-            ),
-          ),
-        gap,
-        TextField(
-          controller: _note,
-          enabled: !_busy,
-          maxLength: 500,
-          maxLines: 3,
-          minLines: 1,
-          decoration: InputDecoration(labelText: l10n.stockNote),
-        ),
-        LinesEstimate(lines: _lines, charges: _charges, goods: _goods),
-        if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-        gap,
-        Text(l10n.invoiceIssueHelp, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
-        BusyButton(busy: _busy, onPressed: _issue, label: l10n.invoiceIssue),
       ],
     );
   }

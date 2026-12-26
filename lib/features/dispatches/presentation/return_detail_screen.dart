@@ -11,9 +11,13 @@ import '../../../core/format/local_date.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
 import '../../notifications/data/notifications_repository.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../../receivables/data/receivables_repository.dart';
 import '../../receivables/presentation/credit_detail_screen.dart';
 import '../../receivables/presentation/credit_editor_screen.dart';
@@ -155,66 +159,74 @@ class _ReturnBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final status = returned.status?.json;
     final inspected = status == ReturnStatus.inspected;
     String day(DateTime at) => LocalDate.fromDateTime(at.toLocal()).format(locale);
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
         if (returned.id != null) PendingSyncBanner(recordId: returned.id!),
-        ListTile(
-          title: Text(returned.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: Text(returned.godownName ?? ''),
-          trailing: StatusChip(label: returnStatusLabel(l10n, status), tone: returnStatusTone(status)),
+        HeroCard(
+          accent: inspected ? BrandAccent.green : BrandAccent.orange,
+          icon: Icons.assignment_return,
+          title: returned.customer?.name ?? '',
+          meta: [returnTitle(l10n, returned.number), ?returned.godownName].join(' · '),
+          status: StatusChip(label: returnStatusLabel(l10n, status), tone: returnStatusTone(status)),
         ),
-        if (returned.dispatch?.number != null)
-          ListTile(
-            leading: const Icon(Icons.local_shipping_outlined),
-            title: Text(l10n.returnForDispatch(returned.dispatch!.number!)),
-            trailing: onOpenDispatch == null ? null : const Icon(Icons.chevron_right),
+        if (!inspected) ...[const SizedBox(height: 8), InfoBanner(text: l10n.returnHelp, inset: false)],
+        if (returned.dispatch?.number != null) ...[
+          const SizedBox(height: 12),
+          DashboardRow(
+            icon: Icons.local_shipping,
+            accent: BrandAccent.blue,
+            title: l10n.returnForDispatch(returned.dispatch!.number!),
             onTap: onOpenDispatch,
           ),
-        if (returned.receivedAt != null) DetailRow(l10n.returnStatusReceived, Text(day(returned.receivedAt!))),
-        if (returned.inspectedAt != null) DetailRow(l10n.returnStatusInspected, Text(day(returned.inspectedAt!))),
-        DetailRow(l10n.creditNote, Text(creditNoteLabel(l10n, returned.creditNoteDecision?.json))),
-        if (creditNote case final credit?)
-          ListTile(
-            leading: const Icon(Icons.rule_outlined),
-            title: Text(creditTitle(l10n, CreditKind.creditNote, credit.number)),
-            subtitle: Text(l10n.returnCreditNoteBuilt),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                MoneyText(credit.amount ?? 0),
-                StatusChip(
-                  label: creditStatusLabel(l10n, credit.status?.json),
-                  tone: creditStatusTone(credit.status?.json),
-                ),
-              ],
+        ],
+        if (creditNote case final credit?) ...[
+          if (returned.dispatch?.number == null) const SizedBox(height: 12),
+          DashboardRow(
+            icon: Icons.rule,
+            accent: BrandAccent.orange,
+            title: creditTitle(l10n, CreditKind.creditNote, credit.number),
+            subtitle: l10n.returnCreditNoteBuilt,
+            badge: StatusChip(
+              label: creditStatusLabel(l10n, credit.status?.json),
+              tone: creditStatusTone(credit.status?.json),
             ),
+            trailing: RowAmount(credit.amount ?? 0),
             onTap: onOpenCreditNote,
           ),
-        if (returned.note != null) DetailRow(l10n.stockNote, Text(returned.note!)),
-        if (returned.inspectionNote != null) DetailRow(l10n.inspectNote, Text(returned.inspectionNote!)),
-        if (!inspected)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(l10n.returnHelp, style: theme.textTheme.bodySmall),
-          ),
-        SectionHeader(l10n.stockProducts),
-        for (final line in returned.lines ?? const <ReturnLineView>[]) _LineTile(line: line, inspected: inspected),
-        if ((returned.history ?? const []).isNotEmpty) ...[
-          SectionHeader(l10n.dispatchHistory),
-          for (final h in returned.history ?? const <AuditSummary>[])
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.history, size: 20),
-              title: Text(historyEntry(l10n, h, locale)),
-            ),
         ],
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (returned.receivedAt != null) DetailRow(l10n.returnStatusReceived, Text(day(returned.receivedAt!))),
+            if (returned.inspectedAt != null) DetailRow(l10n.returnStatusInspected, Text(day(returned.inspectedAt!))),
+            DetailRow(l10n.creditNote, Text(creditNoteLabel(l10n, returned.creditNoteDecision?.json))),
+            if (returned.note != null) DetailRow(l10n.stockNote, Text(returned.note!)),
+            if (returned.inspectionNote != null) DetailRow(l10n.inspectNote, Text(returned.inspectionNote!)),
+          ],
+        ),
+        DetailSection(
+          title: l10n.stockProducts,
+          children: [
+            for (final line in returned.lines ?? const <ReturnLineView>[]) _LineTile(line: line, inspected: inspected),
+          ],
+        ),
+        if ((returned.history ?? const []).isNotEmpty)
+          DetailSection(
+            title: l10n.dispatchHistory,
+            children: [
+              for (final h in returned.history ?? const <AuditSummary>[])
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.history, size: 20),
+                  title: Text(historyEntry(l10n, h, locale)),
+                ),
+            ],
+          ),
       ],
     );
   }

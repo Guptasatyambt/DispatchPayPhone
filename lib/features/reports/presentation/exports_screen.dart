@@ -11,6 +11,9 @@ import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../imports/data/import_repository.dart' show linkOpenerProvider;
 import '../../master_data/presentation/common.dart';
@@ -92,36 +95,47 @@ class _ExportsScreenState extends ConsumerState<ExportsScreen> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final history = ref.watch(exportHistoryProvider);
     final body = ListView(
-      padding: const EdgeInsets.all(16),
+      padding: designListPadding,
       children: [
-        Text(l10n.exportsHelp, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 16),
-        DropdownButtonFormField<ReportKind>(
-          initialValue: _report,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: l10n.exportsReport),
-          items: [for (final r in ReportKind.values) DropdownMenuItem(value: r, child: Text(reportLabel(l10n, r)))],
-          onChanged: _busy ? null : (r) => setState(() => _report = r ?? _report),
+        ListPageHeader(
+          title: widget.embedded ? l10n.featureExports : null,
+          showPeriod: false,
+          summary: [
+            CountCard(
+              accent: BrandAccent.green,
+              icon: Icons.file_download_outlined,
+              title: l10n.exportsCardOnPhone,
+              count: history.length,
+            ),
+          ],
         ),
+        const SizedBox(height: 12),
+        _Caption(l10n.exportsHelp),
         const SizedBox(height: 16),
-        DateField(
-          label: l10n.reportsAsOfLabel,
-          value: _asOf == null ? l10n.reportsToday : _asOf!.format(locale),
-          onTap: _busy ? null : _pickDate,
-          onClear: _asOf == null || _busy ? null : () => setState(() => _asOf = null),
+        FormSection(
+          title: l10n.exportsNewTitle,
+          children: [
+            DropdownButtonFormField<ReportKind>(
+              initialValue: _report,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.exportsReport),
+              items: [for (final r in ReportKind.values) DropdownMenuItem(value: r, child: Text(reportLabel(l10n, r)))],
+              onChanged: _busy ? null : (r) => setState(() => _report = r ?? _report),
+            ),
+            DateField(
+              label: l10n.reportsAsOfLabel,
+              value: _asOf == null ? l10n.reportsToday : _asOf!.format(locale),
+              onTap: _busy ? null : _pickDate,
+              onClear: _asOf == null || _busy ? null : () => setState(() => _asOf = null),
+            ),
+            if (_error != null) FormErrorBanner(_error!, top: 0),
+            BusyButton(busy: _busy, onPressed: _create, label: l10n.exportsCreate),
+          ],
         ),
-        if (_error != null) ...[
-          const SizedBox(height: 12),
-          Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        ],
-        const SizedBox(height: 16),
-        BusyButton(busy: _busy, onPressed: _create, label: l10n.exportsCreate),
-        SectionHeader(l10n.exportsRecent),
-        if (history.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(l10n.exportsEmpty, style: Theme.of(context).textTheme.bodySmall),
-          ),
+        const SizedBox(height: 20),
+        DashboardSectionTitle(l10n.exportsRecent),
+        const SizedBox(height: 8),
+        if (history.isEmpty) _Caption(l10n.exportsEmpty),
         for (final record in history)
           _ExportTile(
             record: record,
@@ -132,12 +146,24 @@ class _ExportsScreenState extends ConsumerState<ExportsScreen> {
           ),
       ],
     );
-    if (widget.embedded) return body;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.featureExports)),
-      body: body,
-    );
+    return DesignScaffold(title: widget.embedded ? null : l10n.featureExports, body: body);
   }
+}
+
+/// A muted note line.
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
 }
 
 class _ExportTile extends ConsumerWidget {
@@ -152,12 +178,13 @@ class _ExportTile extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final status = ref.watch(exportProvider(record.id)).value?.status?.json;
     final (label, tone) = exportState(l10n, status);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.description_outlined),
-      title: Text(reportLabel(l10n, record.report)),
-      subtitle: Text(record.asOf == null ? l10n.reportsAsOfToday : l10n.reportsAsOf(record.asOf!.format(locale))),
-      trailing: status == null ? null : StatusChip(label: label, tone: tone),
+    return DashboardRow(
+      icon: Icons.description_outlined,
+      accent: status == null ? BrandAccent.navy : toneAccent(tone),
+      title: reportLabel(l10n, record.report),
+      subtitle: record.asOf == null ? l10n.reportsAsOfToday : l10n.reportsAsOf(record.asOf!.format(locale)),
+      badge: status == null ? null : StatusChip(label: label, tone: tone),
+      trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
     );
   }
@@ -311,36 +338,44 @@ class _ExportBody extends StatelessWidget {
       _ => null,
     };
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
-        ListTile(
-          title: Text(report == null ? '' : reportLabel(l10n, report), style: theme.textTheme.titleLarge),
-          subtitle: Text(asOf == null ? l10n.reportsAsOfToday : l10n.reportsAsOf(asOf.format(locale))),
-          trailing: StatusChip(label: label, tone: tone),
+        HeroCard(
+          accent: toneAccent(tone),
+          icon: Icons.description_outlined,
+          title: report == null ? '' : reportLabel(l10n, report),
+          meta: asOf == null ? l10n.reportsAsOfToday : l10n.reportsAsOf(asOf.format(locale)),
+          status: StatusChip(label: label, tone: tone),
+          footer: ExportStatus.isWorking(status) || help != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (ExportStatus.isWorking(status)) ...[const LinearProgressIndicator(), const SizedBox(height: 8)],
+                    if (help != null) Text(help, style: theme.textTheme.bodyMedium),
+                  ],
+                )
+              : null,
         ),
-        if (ExportStatus.isWorking(status)) const LinearProgressIndicator(),
-        if (help != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Text(help, style: theme.textTheme.bodyMedium),
-          ),
         if (status == ExportStatus.ready) ...[
-          DetailRow(
-            l10n.exportFile,
-            Text([?view.fileName, if (view.rowCount != null) l10n.exportRows(view.rowCount!)].join(' · ')),
+          const SizedBox(height: 16),
+          DetailSection(
+            title: l10n.importFileTitle,
+            children: [
+              DetailRow(
+                l10n.exportFile,
+                Text([?view.fileName, if (view.rowCount != null) l10n.exportRows(view.rowCount!)].join(' · ')),
+              ),
+              if (expires != null)
+                DetailRow(l10n.exportKept, Text(LocalDate.fromDateTime(expires.toLocal()).format(locale))),
+            ],
           ),
-          if (expires != null)
-            DetailRow(l10n.exportKept, Text(LocalDate.fromDateTime(expires.toLocal()).format(locale))),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: BusyButton(busy: busy, onPressed: onDownload, label: l10n.exportDownload),
-          ),
+          const SizedBox(height: 16),
+          BusyButton(busy: busy, onPressed: onDownload, label: l10n.exportDownload),
         ],
-        if ((status == ExportStatus.failed || status == ExportStatus.expired) && onExportAgain != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: BusyButton(busy: busy, onPressed: onExportAgain!, label: l10n.exportAgain),
-          ),
+        if ((status == ExportStatus.failed || status == ExportStatus.expired) && onExportAgain != null) ...[
+          const SizedBox(height: 16),
+          BusyButton(busy: busy, onPressed: onExportAgain!, label: l10n.exportAgain),
+        ],
       ],
     );
   }

@@ -10,6 +10,8 @@ import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/data/audit_repository.dart';
@@ -18,10 +20,13 @@ import '../../audit/presentation/audit_timeline.dart';
 import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/customers_screen.dart';
 import '../../receivables/presentation/invoice_detail_screen.dart';
+import '../../reports/data/reports_repository.dart';
 import '../data/payments_repository.dart';
 import 'claims_screen.dart';
+import 'money_summary.dart';
 import 'payment_form.dart';
 import 'payment_texts.dart';
+import 'payments_dashboard.dart';
 
 /// Cash receipts, newest first. With only `CASH_RECEIPT_RECORD` a member
 /// sees the cash they received themselves.
@@ -38,6 +43,7 @@ class _CashReceiptsScreenState extends ConsumerState<CashReceiptsScreen> {
 
   Future<void> _open(String id) async {
     await pushPage<void>(context, CashReceiptDetailScreen(receiptId: id));
+    ref.invalidate(unmatchedReportProvider(null));
     if (mounted) setState(() => _generation++);
   }
 
@@ -53,28 +59,31 @@ class _CashReceiptsScreenState extends ConsumerState<CashReceiptsScreen> {
     final l10n = context.l10n;
     final repository = ref.read(paymentsRepositoryProvider);
     final status = _status;
-    return Scaffold(
-      body: Column(
-        children: [
-          StatusFilter(
-            options: [
-              (null, l10n.stockAllTypes),
-              (ReceiptStatus.settled, receiptState(l10n, ReceiptStatus.settled).$1),
-              (ReceiptStatus.reversed, receiptState(l10n, ReceiptStatus.reversed).$1),
-            ],
-            selected: status,
-            onSelected: (s) => setState(() => _status = s),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<CashReceiptView>(
-              key: ValueKey((status, _generation)),
-              loader: (next) => repository.cashReceipts(next, status: status),
-              emptyMessage: l10n.cashEmpty,
-              itemBuilder: (context, receipt) => _CashTile(receipt: receipt, onTap: () => _open(receipt.id!)),
+    return DesignScaffold(
+      body: PagedListView<CashReceiptView>(
+        key: ValueKey((status, _generation)),
+        loader: (next) => repository.cashReceipts(next, status: status),
+        emptyMessage: l10n.cashEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: l10n.featureCashReceipts,
+          subtitle: l10n.cashListSubtitle,
+          showPeriod: false,
+          summary: moneySummaryCards(ref, MoneyCards.cash),
+          filters: FilterBar(
+            pills: FilterPills<String?>(
+              options: statusOptions(
+                [ReceiptStatus.settled, ReceiptStatus.reversed],
+                (s) => receiptState(l10n, s),
+                allLabel: l10n.stockAllTypes,
+              ),
+              selected: status,
+              onSelected: (s) => setState(() => _status = s),
             ),
           ),
-        ],
+        ),
+        itemBuilder: (context, receipt) => CashRow(receipt: receipt, onTap: () => _open(receipt.id!)),
       ),
       floatingActionButton: holds(ref, 'CASH_RECEIPT_RECORD')
           ? FloatingActionButton.extended(onPressed: _create, icon: const Icon(Icons.add), label: Text(l10n.cashNew))
@@ -83,8 +92,9 @@ class _CashReceiptsScreenState extends ConsumerState<CashReceiptsScreen> {
   }
 }
 
-class _CashTile extends StatelessWidget {
-  const _CashTile({required this.receipt, this.onTap});
+/// A cash receipt in a list: customer, number and day, amount and status.
+class CashRow extends StatelessWidget {
+  const CashRow({super.key, required this.receipt, this.onTap});
 
   final CashReceiptView receipt;
   final VoidCallback? onTap;
@@ -94,12 +104,16 @@ class _CashTile extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (state, tone) = receiptState(l10n, receipt.status?.json);
-    return ListTile(
+    final (accent, icon) = paymentSourceStyle(PaymentSource.cash);
+    return DashboardRow(
+      icon: icon,
+      accent: accent,
+      solidBadge: true,
+      title: receipt.customer?.name ?? '',
+      subtitle: [receipt.number, LocalDate.tryParse(receipt.receivedOn)?.format(locale)].nonNulls.join(' · '),
+      badge: StatusChip(label: state, tone: tone),
+      trailing: RowAmount(receipt.amount ?? 0),
       onTap: onTap,
-      leading: const Icon(Icons.payments_outlined),
-      title: Text(receipt.customer?.name ?? ''),
-      subtitle: Text([receipt.number, LocalDate.tryParse(receipt.receivedOn)?.format(locale)].nonNulls.join(' · ')),
-      trailing: AmountAndStatus(amount: receipt.amount ?? 0, label: state, tone: tone),
     );
   }
 }
@@ -211,67 +225,57 @@ class _CashReceiptEditorScreenState extends ConsumerState<CashReceiptEditorScree
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const gap = SizedBox(height: 16);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.cashNew)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          InfoBanner(text: l10n.cashHelp),
-          gap,
-          PickerField(
-            label: l10n.orderCustomer,
-            text: _customerName ?? l10n.orderChooseCustomer,
-            error: _customerError,
-            onTap: _busy || widget.customerId != null ? null : _pickCustomer,
-          ),
-          gap,
-          MoneyField(controller: _amount, label: l10n.orderChargeAmount, error: _amountError, enabled: !_busy),
-          DateTile(
-            label: l10n.cashReceivedOn,
-            date: _receivedOn,
-            emptyText: l10n.creditToday,
-            enabled: !_busy,
-            onChanged: (d) => setState(() => _receivedOn = d),
-          ),
-          PickerField(
-            label: l10n.paymentAnswersClaim,
-            text: _claimLabel ?? l10n.paymentNoClaim,
-            onTap: _busy || _customerId == null ? null : _pickClaim,
-            trailing: _claimId == null
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.clear),
-                    tooltip: l10n.paymentNoClaim,
-                    onPressed: () => setState(() {
-                      _claimId = null;
-                      _claimLabel = null;
-                    }),
-                  ),
-          ),
-          if (holds(ref, 'ALLOCATION_MANAGE')) ...[
-            gap,
-            SharesEditor(
-              controller: _shares,
-              customerId: _customerId,
-              available: Money.tryParseRupees(_amount.text),
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.cashNew,
+      submit: BusyButton(busy: _busy, onPressed: _submit, label: l10n.cashRecord),
+      children: [
+        InfoBanner(text: l10n.cashHelp, inset: false),
+        FormSection(
+          children: [
+            PickerField(
+              label: l10n.orderCustomer,
+              text: _customerName ?? l10n.orderChooseCustomer,
+              error: _customerError,
+              onTap: _busy || widget.customerId != null ? null : _pickCustomer,
+            ),
+            MoneyField(controller: _amount, label: l10n.orderChargeAmount, error: _amountError, enabled: !_busy),
+            DateTile(
+              label: l10n.cashReceivedOn,
+              date: _receivedOn,
+              emptyText: l10n.creditToday,
               enabled: !_busy,
+              onChanged: (d) => setState(() => _receivedOn = d),
+            ),
+            PickerField(
+              label: l10n.paymentAnswersClaim,
+              text: _claimLabel ?? l10n.paymentNoClaim,
+              onTap: _busy || _customerId == null ? null : _pickClaim,
+              trailing: _claimId == null
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.clear),
+                      tooltip: l10n.paymentNoClaim,
+                      onPressed: () => setState(() {
+                        _claimId = null;
+                        _claimLabel = null;
+                      }),
+                    ),
             ),
           ],
-          gap,
-          TextField(
-            controller: _note,
+        ),
+        if (holds(ref, 'ALLOCATION_MANAGE'))
+          SharesEditor(
+            controller: _shares,
+            customerId: _customerId,
+            available: Money.tryParseRupees(_amount.text),
             enabled: !_busy,
-            maxLength: 500,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(labelText: l10n.stockNote),
           ),
-          if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
-          gap,
-          BusyButton(busy: _busy, onPressed: _submit, label: l10n.cashRecord),
-        ],
-      ),
+        FormSection(
+          children: [NoteField(controller: _note, enabled: !_busy)],
+        ),
+      ],
     );
   }
 }
@@ -360,44 +364,56 @@ class _CashBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (state, tone) = receiptState(l10n, receipt.status?.json);
     final self = ref.watch(businessAccessProvider).value?.membershipId;
     final names = ref.watch(memberNamesProvider).value ?? const {};
     final reversal = receipt.reversal;
     final settled = receipt.status?.json == ReceiptStatus.settled;
+    final (accent, icon) = paymentSourceStyle(PaymentSource.cash);
+    final receivedOn = LocalDate.tryParse(receipt.receivedOn)?.format(locale);
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: designPagePadding,
       children: [
-        ListTile(
-          title: Text(receipt.customer?.name ?? '', style: theme.textTheme.titleLarge),
-          subtitle: Text(l10n.payMethodCash),
-          trailing: AmountAndStatus(amount: receipt.amount ?? 0, label: state, tone: tone),
+        HeroCard(
+          accent: accent,
+          icon: icon,
+          solidBadge: true,
+          title: receipt.customer?.name ?? '',
+          meta: [l10n.payMethodCash, receivedOn].nonNulls.join(' · '),
+          value: MoneyText(receipt.amount ?? 0),
+          status: StatusChip(label: state, tone: tone),
         ),
-        if (LocalDate.tryParse(receipt.receivedOn) case final on?)
-          DetailRow(l10n.cashReceivedOn, Text(on.format(locale))),
-        DetailRow(
-          l10n.cashReceivedBy,
-          Text(memberLabel(l10n, receipt.receivedByMembershipId, self: self, names: names)),
+        DetailSection(
+          title: l10n.payDetailsTitle,
+          children: [
+            if (receivedOn != null) DetailRow(l10n.cashReceivedOn, Text(receivedOn)),
+            DetailRow(
+              l10n.cashReceivedBy,
+              Text(memberLabel(l10n, receipt.receivedByMembershipId, self: self, names: names)),
+            ),
+            if (receipt.claimNumber != null) DetailRow(l10n.paymentAnswersClaim, Text(receipt.claimNumber!)),
+            if (settled) ...[
+              DetailRow(l10n.payApplied, MoneyText(receipt.allocatedAmount ?? 0)),
+              DetailRow(l10n.payUnapplied, MoneyText(receipt.unappliedAmount ?? 0)),
+            ],
+            if (receipt.note != null) DetailRow(l10n.stockNote, Text(receipt.note!)),
+            AllocationList(allocations: receipt.allocations ?? const []),
+          ],
         ),
-        if (receipt.claimNumber != null) DetailRow(l10n.paymentAnswersClaim, Text(receipt.claimNumber!)),
-        if (settled) ...[
-          DetailRow(l10n.payApplied, MoneyText(receipt.allocatedAmount ?? 0)),
-          DetailRow(l10n.payUnapplied, MoneyText(receipt.unappliedAmount ?? 0)),
-        ],
-        if (receipt.note != null) DetailRow(l10n.stockNote, Text(receipt.note!)),
-        if (reversal != null) ...[
-          SectionHeader(l10n.cashReversalTitle),
-          if (reversal.reason != null) DetailRow(l10n.payReason, Text(reversal.reason!)),
-          if (LocalDate.tryParse(reversal.reversedOn) case final on?)
-            DetailRow(l10n.payReversedOn, Text(on.format(locale))),
-          DetailRow(
-            l10n.payReversedBy,
-            Text(memberLabel(l10n, reversal.reversedByMembershipId, self: self, names: names)),
+        if (reversal != null)
+          DetailSection(
+            title: l10n.cashReversalTitle,
+            children: [
+              if (reversal.reason != null) DetailRow(l10n.payReason, Text(reversal.reason!)),
+              if (LocalDate.tryParse(reversal.reversedOn) case final on?)
+                DetailRow(l10n.payReversedOn, Text(on.format(locale))),
+              DetailRow(
+                l10n.payReversedBy,
+                Text(memberLabel(l10n, reversal.reversedByMembershipId, self: self, names: names)),
+              ),
+            ],
           ),
-        ],
-        AllocationList(allocations: receipt.allocations ?? const []),
         if (receipt.id != null) AuditTimeline(resourceId: receipt.id!, title: receipt.number ?? ''),
       ],
     );

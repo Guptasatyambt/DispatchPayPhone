@@ -33,7 +33,12 @@ class WorkerRepository {
   Future<PageChunk<WorkerSummary>> workers(String? next) async {
     final page = int.parse(next ?? '0');
     final result = await _api.workerList(page: page, size: pageSize);
-    return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
+    return PageChunk.fromPage(
+      result.items ?? const [],
+      page: page,
+      totalPages: result.totalPages ?? 0,
+      total: result.totalElements,
+    );
   }
 
   Future<WorkerDetail> worker(String membershipId) => _api.workerGet(id: membershipId);

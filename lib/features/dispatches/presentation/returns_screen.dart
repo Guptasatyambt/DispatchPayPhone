@@ -5,11 +5,16 @@ import '../../../core/api/generated/models/dispatch_summary.dart';
 import '../../../core/api/generated/models/return_summary.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../orders/presentation/sales_summary.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_quantities_screen.dart';
@@ -79,36 +84,38 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
     final l10n = context.l10n;
     final repository = ref.read(dispatchRepositoryProvider);
     final statuses = _statuses;
-    return Scaffold(
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Row(
-              children: [
+    return DesignScaffold(
+      body: PagedListView<ReturnSummary>(
+        key: ValueKey((statuses, _generation)),
+        loader: (next) => repository.returns(next, statuses: statuses),
+        emptyMessage: l10n.returnsEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.returns.label(l10n),
+          subtitle: l10n.returnsListSubtitle,
+          summary: salesSummaryCards(context, ref, SalesCards.returns),
+          filters: FilterBar(
+            pills: FilterPills<_Filter>(
+              options: [
                 for (final filter in _Filter.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(_label(l10n, filter)),
-                      selected: _filter == filter,
-                      onSelected: (_) => setState(() => _filter = filter),
-                    ),
+                  (
+                    value: filter,
+                    label: _label(l10n, filter),
+                    accent: switch (filter) {
+                      _Filter.received => BrandAccent.orange,
+                      _Filter.inspected => BrandAccent.green,
+                      _Filter.all => BrandAccent.navy,
+                    },
+                    icon: null,
                   ),
               ],
+              selected: _filter,
+              onSelected: (f) => setState(() => _filter = f),
             ),
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<ReturnSummary>(
-              key: ValueKey((statuses, _generation)),
-              loader: (next) => repository.returns(next, statuses: statuses),
-              emptyMessage: l10n.returnsEmpty,
-              itemBuilder: (context, returned) => ReturnTile(returned: returned, onTap: () => _open(returned.id!)),
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, returned) => ReturnTile(returned: returned, onTap: () => _open(returned.id!)),
       ),
       floatingActionButton: holds(ref, 'RETURN_RECORD') && holds(ref, 'DISPATCH_READ')
           ? FloatingActionButton.extended(
@@ -134,19 +141,24 @@ class ReturnTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final status = returned.status?.json;
     final received = returned.receivedAt;
-    return ListTile(
-      onTap: onTap,
-      leading: const Icon(Icons.assignment_return_outlined),
-      title: Text(returned.customer?.name ?? ''),
-      subtitle: PendingSyncSubtitle(
-        recordId: returned.id,
-        text: [
-          returnTitle(l10n, returned.number),
-          if (returned.dispatch?.number != null) l10n.returnForDispatch(returned.dispatch!.number!),
-          if (received != null) LocalDate.fromDateTime(received.toLocal()).format(locale),
-        ].join(' · '),
+    return DashboardRow(
+      icon: Icons.assignment_return,
+      accent: status == ReturnStatus.inspected ? BrandAccent.green : BrandAccent.orange,
+      title: returned.customer?.name ?? '',
+      subtitle: [
+        returnTitle(l10n, returned.number),
+        if (returned.dispatch?.number != null) l10n.returnForDispatch(returned.dispatch!.number!),
+        if (received != null) LocalDate.fromDateTime(received.toLocal()).format(locale),
+      ].join(' · '),
+      badge: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
+          StatusChip(label: returnStatusLabel(l10n, status), tone: returnStatusTone(status)),
+          PendingSyncChip(recordId: returned.id),
+        ],
       ),
-      trailing: StatusChip(label: returnStatusLabel(l10n, status), tone: returnStatusTone(status)),
+      onTap: onTap,
     );
   }
 }
@@ -185,6 +197,8 @@ class _DispatchPickerState extends ConsumerState<_DispatchPicker> {
               key: ValueKey(query),
               loader: (next) => repository.dispatches(next, statuses: const [DispatchStatus.confirmed], query: query),
               emptyMessage: l10n.returnsNoDispatches,
+              separated: false,
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               itemBuilder: (context, dispatch) =>
                   DispatchTile(dispatch: dispatch, onTap: () => Navigator.of(context).pop(dispatch)),
             ),

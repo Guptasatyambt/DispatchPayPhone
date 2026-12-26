@@ -10,8 +10,10 @@ import '../../../core/sync/connection_status.dart';
 import '../../../core/sync/sync_controller.dart';
 import '../../../core/sync/sync_engine.dart';
 import '../../../core/sync/sync_store.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
-import '../../master_data/presentation/common.dart';
 
 /// What a queued action does, in words.
 String syncCommandLabel(AppLocalizations l10n, String type) => switch (type) {
@@ -144,52 +146,74 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     final body = RefreshIndicator(
       onRefresh: _syncNow,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: designListPadding,
         children: [
-          ListTile(
-            leading: Icon(online ? Icons.cloud_done_outlined : Icons.cloud_off_outlined),
-            title: Text(online ? l10n.syncOnline : l10n.syncOffline),
-            subtitle: Text(
-              !sync.downloaded
-                  ? l10n.syncNotDownloaded
-                  : last == null
-                  ? l10n.syncDownloaded
-                  : l10n.syncLastSynced(DateFormat.yMMMd(locale).add_jm().format(last.toLocal())),
-            ),
+          if (widget.embedded) ...[
+            ListPageHeader(title: l10n.featureOfflineSync, showPeriod: false),
+            const SizedBox(height: 16),
+          ] else
+            const SizedBox(height: 8),
+          HeroCard(
+            accent: online ? BrandAccent.green : BrandAccent.red,
+            icon: online ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+            solidBadge: true,
+            title: online ? l10n.syncOnline : l10n.syncOffline,
+            meta: !sync.downloaded
+                ? l10n.syncNotDownloaded
+                : last == null
+                ? l10n.syncDownloaded
+                : l10n.syncLastSynced(DateFormat.yMMMd(locale).add_jm().format(last.toLocal())),
+            footer: sync.running || sync.error != null
+                ? sync.running
+                      ? const LinearProgressIndicator()
+                      : Text(failureMessage(l10n, sync.error!), style: TextStyle(color: theme.colorScheme.error))
+                : null,
           ),
-          if (sync.running) const LinearProgressIndicator(),
-          if (sync.error != null && !sync.running)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(failureMessage(l10n, sync.error!), style: TextStyle(color: theme.colorScheme.error)),
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
+          const SizedBox(height: 16),
+          TwoColumnGrid(
+            children: [
+              CountCard(
+                accent: BrandAccent.blue,
+                icon: Icons.schedule_send_outlined,
+                title: l10n.syncCardWaiting,
+                count: sync.pending,
+              ),
+              CountCard(
+                accent: sync.failed > 0 ? BrandAccent.red : BrandAccent.navy,
+                icon: Icons.sync_problem_outlined,
+                title: l10n.syncCardFailed,
+                count: sync.failed,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: online && !sync.running ? _downloadAgain : null,
+                  child: Text(l10n.syncDownloadAgain),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
                   onPressed: online && !sync.running ? _syncNow : null,
                   icon: const Icon(Icons.sync),
                   label: Text(l10n.syncNow),
                 ),
-                OutlinedButton(
-                  onPressed: online && !sync.running ? _downloadAgain : null,
-                  child: Text(l10n.syncDownloadAgain),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Text(l10n.syncHelp, style: theme.textTheme.bodySmall),
-          ),
-          SectionHeader(l10n.syncQueue),
+          const SizedBox(height: 12),
+          Text(l10n.syncHelp, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 20),
+          DashboardSectionTitle(l10n.syncQueue),
+          const SizedBox(height: 8),
           if (_queue != null && queue.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text(l10n.syncQueueEmpty, style: theme.textTheme.bodySmall),
+            Text(
+              l10n.syncQueueEmpty,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           for (final c in queue)
             _QueuedTile(
@@ -200,11 +224,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         ],
       ),
     );
-    if (widget.embedded) return body;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.featureOfflineSync)),
-      body: body,
-    );
+    return DesignScaffold(title: widget.embedded ? null : l10n.featureOfflineSync, body: body);
   }
 }
 
@@ -218,6 +238,7 @@ class _QueuedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final failed = QueuedStatus.failed(command.status);
     final (label, tone) = switch (command.status) {
@@ -226,20 +247,30 @@ class _QueuedTile extends StatelessWidget {
       _ when heldBack => (l10n.syncStatusHeld, StatusTone.neutral),
       _ => (l10n.syncStatusPending, StatusTone.info),
     };
-    return ListTile(
+    return DashboardRow(
       onTap: onTap,
-      title: Text(syncCommandLabel(l10n, command.type)),
-      subtitle: Text(
-        [
-          [
-            if (command.label.isNotEmpty) command.label,
-            DateFormat.yMMMd(locale).add_jm().format(command.occurredAt.toLocal()),
-          ].join(' · '),
-          if (failed) syncErrorText(l10n, command),
-        ].join('\n'),
+      icon: failed ? Icons.sync_problem_outlined : Icons.schedule_send_outlined,
+      accent: toneAccent(tone),
+      title: syncCommandLabel(l10n, command.type),
+      subtitle: [
+        if (command.label.isNotEmpty) command.label,
+        DateFormat.yMMMd(locale).add_jm().format(command.occurredAt.toLocal()),
+      ].join(' · '),
+      badge: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (failed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                syncErrorText(l10n, command),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+              ),
+            ),
+          StatusChip(label: label, tone: tone),
+        ],
       ),
-      isThreeLine: failed,
-      trailing: StatusChip(label: label, tone: tone),
+      trailing: failed ? const Icon(Icons.chevron_right) : null,
     );
   }
 }

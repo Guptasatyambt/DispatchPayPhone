@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/dispatch_summary.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../orders/presentation/sales_summary.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
 import 'dispatch_detail_screen.dart';
@@ -30,6 +35,9 @@ class _DispatchesScreenState extends ConsumerState<DispatchesScreen> {
 
   /// Bumped when coming back from a dispatch, so the list loads again.
   int _generation = 0;
+
+  /// Keeps the search field (and its keyboard) while the list reloads.
+  final _searchKey = GlobalKey();
 
   List<String>? get _statuses => switch (_filter) {
     _Filter.draft => const [DispatchStatus.draft],
@@ -66,37 +74,35 @@ class _DispatchesScreenState extends ConsumerState<DispatchesScreen> {
     final repository = ref.read(dispatchRepositoryProvider);
     final statuses = _statuses;
     final query = _query;
-    return Scaffold(
-      body: Column(
-        children: [
-          SearchBox(hint: l10n.dispatchesSearchHint, onChanged: (q) => setState(() => _query = q)),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
+    return DesignScaffold(
+      body: PagedListView<DispatchSummary>(
+        key: ValueKey((statuses, query, _generation)),
+        loader: (next) => repository.dispatches(next, statuses: statuses, query: query),
+        emptyMessage: l10n.dispatchesEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: AppFeature.dispatches.label(l10n),
+          subtitle: l10n.dispatchesListSubtitle,
+          summary: salesSummaryCards(context, ref, SalesCards.dispatches),
+          search: DesignSearchField(
+            key: _searchKey,
+            hint: l10n.dispatchesSearchHint,
+            initial: query,
+            onChanged: (q) => setState(() => _query = q),
+          ),
+          filters: FilterBar(
+            pills: FilterPills<_Filter>(
+              options: [
                 for (final filter in _Filter.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(_label(l10n, filter)),
-                      selected: _filter == filter,
-                      onSelected: (_) => setState(() => _filter = filter),
-                    ),
-                  ),
+                  (value: filter, label: _label(l10n, filter), accent: _accent(filter), icon: null),
               ],
+              selected: _filter,
+              onSelected: (f) => setState(() => _filter = f),
             ),
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: PagedListView<DispatchSummary>(
-              key: ValueKey((statuses, query, _generation)),
-              loader: (next) => repository.dispatches(next, statuses: statuses, query: query),
-              emptyMessage: l10n.dispatchesEmpty,
-              itemBuilder: (context, dispatch) => DispatchTile(dispatch: dispatch, onTap: () => _open(dispatch.id!)),
-            ),
-          ),
-        ],
+        ),
+        itemBuilder: (context, dispatch) => DispatchTile(dispatch: dispatch, onTap: () => _open(dispatch.id!)),
       ),
       floatingActionButton: holds(ref, 'DISPATCH_CREATE')
           ? FloatingActionButton.extended(
@@ -107,7 +113,21 @@ class _DispatchesScreenState extends ConsumerState<DispatchesScreen> {
           : null,
     );
   }
+
+  BrandAccent _accent(_Filter filter) => switch (filter) {
+    _Filter.draft => BrandAccent.orange,
+    _Filter.confirmed => BrandAccent.green,
+    _Filter.reversed || _Filter.cancelled => BrandAccent.red,
+    _Filter.all => BrandAccent.navy,
+  };
 }
+
+/// The accent of a dispatch by its status.
+BrandAccent dispatchAccent(String? status) => switch (status) {
+  DispatchStatus.draft => BrandAccent.orange,
+  DispatchStatus.reversed || DispatchStatus.cancelled => BrandAccent.red,
+  _ => BrandAccent.blue,
+};
 
 /// One dispatch in a list: customer, number, order, godown, date and status.
 class DispatchTile extends StatelessWidget {
@@ -124,20 +144,26 @@ class DispatchTile extends StatelessWidget {
         LocalDate.tryParse(dispatch.dispatchDate) ??
         (dispatch.createdAt == null ? null : LocalDate.fromDateTime(dispatch.createdAt!.toLocal()));
     final status = dispatch.status?.json;
-    return ListTile(
-      onTap: onTap,
-      leading: const Icon(Icons.local_shipping_outlined),
-      title: Text(dispatch.customer?.name ?? ''),
-      subtitle: PendingSyncSubtitle(
-        recordId: dispatch.id,
-        text: [
-          dispatchTitle(l10n, dispatch.number),
-          dispatch.orderNumber == null ? l10n.dispatchDirect : l10n.dispatchForOrder(dispatch.orderNumber!),
-          ?dispatch.godownName,
-          if (date != null) date.format(locale),
-        ].join(' · '),
+    return DashboardRow(
+      icon: Icons.local_shipping,
+      accent: dispatchAccent(status),
+      solidBadge: status == DispatchStatus.confirmed,
+      title: dispatch.customer?.name ?? '',
+      subtitle: [
+        dispatchTitle(l10n, dispatch.number),
+        dispatch.orderNumber == null ? l10n.dispatchDirect : l10n.dispatchForOrder(dispatch.orderNumber!),
+        ?dispatch.godownName,
+        if (date != null) date.format(locale),
+      ].join(' · '),
+      badge: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
+          StatusChip(label: dispatchStatusLabel(l10n, status), tone: dispatchStatusTone(status)),
+          PendingSyncChip(recordId: dispatch.id),
+        ],
       ),
-      trailing: StatusChip(label: dispatchStatusLabel(l10n, status), tone: dispatchStatusTone(status)),
+      onTap: onTap,
     );
   }
 }

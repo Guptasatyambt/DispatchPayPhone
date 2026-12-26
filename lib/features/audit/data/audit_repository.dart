@@ -49,7 +49,12 @@ class AuditRepository {
       // The backend's `to` is exclusive: the start of the next day.
       to: to == null ? null : startOfDay(to.addDays(1)),
     );
-    return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
+    return PageChunk.fromPage(
+      result.items ?? const [],
+      page: page,
+      totalPages: result.totalPages ?? 0,
+      total: result.totalElements,
+    );
   }
 
   /// Midnight at the start of [day] on the phone, as a UTC instant.

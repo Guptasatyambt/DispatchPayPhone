@@ -71,7 +71,6 @@ class _SearchBoxState extends State<SearchBox> {
       decoration: InputDecoration(
         hintText: widget.hint,
         prefixIcon: const Icon(Icons.search),
-        border: const OutlineInputBorder(),
         isDense: true,
         suffixIcon: _controller.text.isEmpty
             ? null

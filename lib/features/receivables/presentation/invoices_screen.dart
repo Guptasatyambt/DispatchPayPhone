@@ -3,12 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/generated/models/invoice_summary.dart';
 import '../../../core/api/generated/models/invoice_view.dart';
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../../core/ui/value_text.dart';
 import '../../master_data/presentation/common.dart';
+import '../../orders/presentation/sales_summary.dart';
 import '../data/receivables_repository.dart';
 import 'invoice_detail_screen.dart';
 import 'issue_invoice_screen.dart';
@@ -34,6 +39,9 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   String _query = '';
   _Filter _filter = _Filter.open;
   int _generation = 0;
+
+  /// Keeps the search field (and its keyboard) while the list reloads.
+  final _searchKey = GlobalKey();
 
   String _label(AppLocalizations l10n, _Filter filter) => switch (filter) {
     _Filter.open => l10n.invoicesFilterOpen,
@@ -73,59 +81,77 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
     final filter = _filter;
     final query = _query;
     final customerId = widget.customerId;
-    final body = Column(
-      children: [
-        SearchBox(hint: l10n.invoicesSearchHint, onChanged: (q) => setState(() => _query = q)),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              for (final f in _Filter.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(_label(l10n, f)),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const Divider(height: 1),
-        Expanded(
-          child: PagedListView<InvoiceSummary>(
-            key: ValueKey((filter, query, _generation)),
-            loader: (next) => repository.invoices(
-              next,
-              status: switch (filter) {
-                _Filter.open => InvoiceStatus.open,
-                _Filter.pricePending => InvoiceStatus.pricePending,
-                _Filter.settled => InvoiceStatus.settled,
-                _ => null,
-              },
-              overdue: filter == _Filter.overdue,
-              needsReview: filter == _Filter.review ? true : null,
-              query: query,
-              customerId: customerId,
-            ),
-            emptyMessage: l10n.invoicesEmpty,
-            itemBuilder: (context, invoice) => InvoiceTile(invoice: invoice, onTap: () => _open(invoice.id!)),
-          ),
-        ),
-      ],
-    );
+    final everyone = customerId == null;
     final fab = holds(ref, 'INVOICE_MANAGE')
         ? FloatingActionButton.extended(onPressed: _issue, icon: const Icon(Icons.add), label: Text(l10n.invoiceNew))
         : null;
-    return Scaffold(
-      appBar: widget.customerName == null ? null : AppBar(title: Text(widget.customerName!)),
-      body: body,
+    return DesignScaffold(
+      title: widget.customerName,
       floatingActionButton: fab,
+      body: PagedListView<InvoiceSummary>(
+        key: ValueKey((filter, query, _generation)),
+        loader: (next) => repository.invoices(
+          next,
+          status: switch (filter) {
+            _Filter.open => InvoiceStatus.open,
+            _Filter.pricePending => InvoiceStatus.pricePending,
+            _Filter.settled => InvoiceStatus.settled,
+            _ => null,
+          },
+          overdue: filter == _Filter.overdue,
+          needsReview: filter == _Filter.review ? true : null,
+          query: query,
+          customerId: customerId,
+        ),
+        emptyMessage: l10n.invoicesEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: everyone ? AppFeature.invoices.label(l10n) : null,
+          subtitle: l10n.invoicesListSubtitle,
+          showPeriod: false,
+          summary: everyone ? salesSummaryCards(context, ref, SalesCards.invoices) : const [],
+          search: DesignSearchField(
+            key: _searchKey,
+            hint: l10n.invoicesSearchHint,
+            initial: query,
+            onChanged: (q) => setState(() => _query = q),
+          ),
+          filters: FilterBar(
+            pills: FilterPills<_Filter>(
+              options: [
+                for (final f in _Filter.values)
+                  (
+                    value: f,
+                    label: _label(l10n, f),
+                    accent: switch (f) {
+                      _Filter.open => BrandAccent.blue,
+                      _Filter.overdue => BrandAccent.red,
+                      _Filter.review || _Filter.pricePending => BrandAccent.orange,
+                      _Filter.settled => BrandAccent.green,
+                      _Filter.all => BrandAccent.navy,
+                    },
+                    icon: null,
+                  ),
+              ],
+              selected: filter,
+              onSelected: (f) => setState(() => _filter = f),
+            ),
+          ),
+        ),
+        itemBuilder: (context, invoice) => InvoiceTile(invoice: invoice, onTap: () => _open(invoice.id!)),
+      ),
     );
   }
 }
+
+/// The accent of an invoice by where it stands.
+BrandAccent invoiceAccent(StatusTone tone) => switch (tone) {
+  StatusTone.success => BrandAccent.green,
+  StatusTone.danger => BrandAccent.red,
+  StatusTone.warning => BrandAccent.orange,
+  _ => BrandAccent.navy,
+};
 
 /// One invoice in a list: customer, number, dates, what is outstanding and its state.
 class InvoiceTile extends StatelessWidget {
@@ -148,30 +174,21 @@ class InvoiceTile extends StatelessWidget {
     );
     final outstanding = invoice.outstandingAmount ?? 0;
     final pricePending = invoice.status?.json == InvoiceStatus.pricePending;
-    return ListTile(
+    return DashboardRow(
+      icon: Icons.description,
+      accent: invoiceAccent(tone),
+      title: invoice.customer?.name ?? '',
+      subtitle: [
+        invoiceTitle(l10n, invoice.number, invoice.kind?.json),
+        if (date != null) date.format(locale),
+        if (due != null && invoice.status?.json == InvoiceStatus.open) l10n.invoiceDue(due.format(locale)),
+      ].join(' · '),
+      badge: StatusChip(label: state, tone: tone),
+      // Nothing is owed while prices are missing.
+      trailing: pricePending
+          ? null
+          : RowAmount(invoice.status?.json == InvoiceStatus.settled ? invoice.totalAmount ?? 0 : outstanding),
       onTap: onTap,
-      leading: const Icon(Icons.request_quote_outlined),
-      title: Text(invoice.customer?.name ?? ''),
-      subtitle: Text(
-        [
-          invoiceTitle(l10n, invoice.number, invoice.kind?.json),
-          if (date != null) date.format(locale),
-          if (due != null && invoice.status?.json == InvoiceStatus.open) l10n.invoiceDue(due.format(locale)),
-        ].join(' · '),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          // Nothing is owed while prices are missing.
-          if (!pricePending)
-            MoneyText(
-              invoice.status?.json == InvoiceStatus.settled ? invoice.totalAmount ?? 0 : outstanding,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          StatusChip(label: state, tone: tone),
-        ],
-      ),
     );
   }
 }

@@ -11,7 +11,9 @@ import '../../../core/errors/failure_messages.dart';
 import '../../../core/format/money.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../data/receivables_repository.dart';
 
 /// Changes the prices of the returned goods on a pending credit note built
@@ -95,55 +97,39 @@ class _RepriceCreditScreenState extends ConsumerState<RepriceCreditScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.creditReprice)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(l10n.creditRepriceHelp, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
-          for (var i = 0; i < _lines.length; i++)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_lines[i].productName ?? '', style: theme.textTheme.titleMedium),
-                    Text(
-                      [
-                        _lines[i].sku ?? '',
-                        if (_lines[i].quantity.toDecimalOrNull() case final q?)
-                          Quantity.formatWithUnit(q, _lines[i].unit ?? '', locale: locale),
-                      ].join(' · '),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    TextField(
-                      controller: _prices[i],
-                      enabled: !_busy,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                      decoration: InputDecoration(
-                        labelText: l10n.orderPricePer(_lines[i].priceUnit ?? _lines[i].unit ?? ''),
-                        prefixText: '₹', // l10n-ignore
-                        errorText: _errors[i],
-                      ),
-                    ),
-                  ],
+    final error = _error;
+    return FormPage(
+      error: error,
+      title: l10n.creditReprice,
+      submit: BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
+      children: [
+        InfoBanner(text: l10n.creditRepriceHelp, inset: false),
+        for (var i = 0; i < _lines.length; i++)
+          FormSection(
+            children: [
+              FormLine(
+                title: _lines[i].productName ?? '',
+                subtitle: [
+                  _lines[i].sku ?? '',
+                  if (_lines[i].quantity.toDecimalOrNull() case final q?)
+                    Quantity.formatWithUnit(q, _lines[i].unit ?? '', locale: locale),
+                ].join(' · '),
+              ),
+              TextField(
+                controller: _prices[i],
+                enabled: !_busy,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                decoration: InputDecoration(
+                  labelText: l10n.orderPricePer(_lines[i].priceUnit ?? _lines[i].unit ?? ''),
+                  prefixText: '₹', // l10n-ignore
+                  errorText: _errors[i],
                 ),
               ),
-            ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-          ],
-          const SizedBox(height: 16),
-          BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
-        ],
-      ),
+            ],
+          ),
+      ],
     );
   }
 }

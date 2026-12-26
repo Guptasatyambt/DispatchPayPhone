@@ -179,8 +179,8 @@ void main() {
     await reveal(tester, find.text('Done'));
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.text('1 invitation waiting'), findsOneWidget);
-    await tester.tap(find.text('1 invitation waiting'));
+    expect(find.text('Invites waiting'), findsOneWidget);
+    await tester.tap(find.text('Invites waiting'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('meena@example.com'));
     await tester.pumpAndSettle();
@@ -220,7 +220,7 @@ void main() {
     expect(find.textContaining('No app on this phone can open that'), findsOneWidget);
   });
 
-  testWidgets('back leaves a worker first, then the screen for Home', (tester) async {
+  testWidgets('back leaves a worker first, then the screen for its tab', (tester) async {
     final (h, _) = await openWorkers(tester);
     await openRavi(tester);
     await tester.binding.handlePopRoute();
@@ -229,7 +229,7 @@ void main() {
     expect(find.text('ravi@example.com'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(h.location, '/home');
+    expect(h.location, '/more');
   });
 
   testWidgets('detail shows permissions by area and godown names', (tester) async {

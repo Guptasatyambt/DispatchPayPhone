@@ -410,6 +410,7 @@ Future<(AppHarness, FakeReceivables)> openAt(
 }
 
 Future<void> openInvoice(WidgetTester tester, String title) async {
+  await reveal(tester, find.textContaining(title).first);
   await tester.tap(find.textContaining(title).first);
   await tester.pumpAndSettle();
 }
@@ -418,18 +419,21 @@ void main() {
   testWidgets('lists open invoices, with filters for overdue and review', (tester) async {
     final (h, _) = await openAt(tester, '/f/invoices');
     expect(h.backend.lastRequest('GET', '/v1/invoices').queryParameters['status'], 'OPEN');
+    await reveal(tester, find.text('Opening balance · Nov 30, 2026 · Due Nov 30, 2026'));
     expect(find.text('INV-101 · Dec 1, 2026 · Due Dec 16, 2026'), findsOneWidget);
     expect(find.text('Opening balance · Nov 30, 2026 · Due Nov 30, 2026'), findsOneWidget);
-    expect(find.text('₹1,500.00'), findsOneWidget);
+    // Lists show whole rupees, as on the Payments page.
+    expect(find.text('₹1,500'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Overdue'));
     await tester.pumpAndSettle();
     expect(h.backend.lastRequest('GET', '/v1/invoices').queryParameters['overdue'], true);
-    expect(find.textContaining('INV-101'), findsNothing);
+    expect(find.textContaining('INV-101', skipOffstage: false), findsNothing);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Needs review'));
     await tester.pumpAndSettle();
     expect(h.backend.lastRequest('GET', '/v1/invoices').queryParameters['needsReview'], true);
+    await reveal(tester, find.textContaining('INV-101'));
     expect(find.textContaining('INV-101'), findsOneWidget);
   });
 
@@ -650,8 +654,12 @@ void main() {
     expect(find.text('Invoice · INV-101'), findsOneWidget);
     expect(find.text('TDS adjustment · ADJ-000009'), findsOneWidget);
     expect(find.text('Dec 1, 2026 · Balance ₹2,187.20'), findsOneWidget);
-    expect(find.text('Billed ₹2,187.20 · Credited ₹10.00'), findsOneWidget);
-    expect(find.text('₹2,177.20'), findsOneWidget);
+    // The totals are cards above the entries; the closing balance also ends the list.
+    expect(find.text('Billed'), findsOneWidget);
+    expect(find.text('Paid and credited'), findsOneWidget);
+    expect(find.text('₹10.00'), findsWidgets);
+    await reveal(tester, find.text('Closing balance').last);
+    expect(find.text('₹2,177.20'), findsNWidgets(2));
 
     await tester.tap(find.text('Invoice · INV-101'));
     await tester.pumpAndSettle();
@@ -688,7 +696,7 @@ void main() {
     expect(h.backend.lastRequest('GET', '/v1/invoices').queryParameters['status'], 'PRICE_PENDING');
     await openInvoice(tester, 'SH2612-00003');
 
-    expect(find.text('From a dispatch'), findsOneWidget);
+    expect(find.textContaining('From a dispatch'), findsOneWidget);
     expect(find.text('Waiting for prices'), findsOneWidget);
     expect(
       find.text('1 line has no price yet. Nothing is owed on this invoice until every line is priced.'),
@@ -699,7 +707,7 @@ void main() {
 
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.widgetWithText(TextButton, 'Add prices'));
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Add prices'));
     await tapVisible(tester, find.text('Save prices'));
     expect(find.text('Enter a price'), findsOneWidget);
     expect(h.backend.requests.where((r) => r.method == 'PATCH'), isEmpty);
@@ -761,7 +769,7 @@ void main() {
     // The invoice opens; the form starts again behind it.
     expect(data.invoices['i3']!['source'], 'ISSUED');
     expect(find.text('SH2612-00001'), findsOneWidget);
-    expect(find.text('Issued in DispatchPay'), findsOneWidget);
+    expect(find.textContaining('Issued in DispatchPay'), findsOneWidget);
   });
 
   testWidgets('a dispatch invoiced on confirming is not linked by hand', (tester) async {
@@ -775,9 +783,10 @@ void main() {
   testWidgets('a credit note built from a return shows the goods and its prices can change', (tester) async {
     final data = FakeReceivables()..addReturnCredit();
     final (h, _) = await openAt(tester, AppFeature.creditNotes.path, data: data);
+    await reveal(tester, find.textContaining('CN-000001').first);
     await tester.tap(find.textContaining('CN-000001').first);
     await tester.pumpAndSettle();
-    expect(find.text('Goods returned · Built from a return'), findsOneWidget);
+    expect(find.textContaining('Goods returned · Built from a return'), findsOneWidget);
     await reveal(tester, find.text('2 PCS · Price per PCS ₹9.00'));
 
     await tapVisible(tester, find.text('Change prices'));

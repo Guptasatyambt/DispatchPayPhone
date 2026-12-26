@@ -56,7 +56,7 @@ void main() {
     final app = await pumpApp(tester, session: harnessSession(), backend: backend);
     expect(app.location, '/businesses');
     expect(find.text('Your businesses'), findsOneWidget);
-    expect(find.text('Worker · Suspended. Ask the owner to give you access again.'), findsOneWidget);
+    expect(find.text('Suspended. Ask the owner to give you access again.'), findsOneWidget);
 
     await tester.tap(find.text('Verma Stores'));
     await tester.pumpAndSettle();
@@ -192,12 +192,20 @@ void main() {
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Worker'), findsOneWidget);
+    final drawer = find.byType(Drawer);
+    expect(find.descendant(of: drawer, matching: find.textContaining('Worker')), findsOneWidget);
+    expect(find.descendant(of: drawer, matching: find.text('Godowns')), findsOneWidget);
+    expect(find.descendant(of: drawer, matching: find.text('Customers')), findsNothing);
+    Navigator.of(tester.element(drawer)).pop();
+    await tester.pumpAndSettle();
+
+    // The More tab lists only what this worker may open.
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
     expect(find.text('Products'), findsOneWidget);
     expect(find.text('Godowns'), findsOneWidget);
     expect(find.text('Customers'), findsNothing);
     expect(find.text('Workers'), findsNothing);
-    expect(find.text('Audit log'), findsNothing);
     expect(find.text('Cash receipts'), findsNothing);
 
     // A link or stale menu can still point at a feature without access.
@@ -227,7 +235,7 @@ void main() {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Switch business'));
+    await tester.tap(find.descendant(of: find.byType(Drawer), matching: find.byTooltip('Switch business')));
     await tester.pumpAndSettle();
     expect(app.location, '/businesses');
 
@@ -235,6 +243,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.location, '/home');
     expect(app.backend.lastRequest('GET', '/v1/iam/permissions').headers['X-Business-Id'], 'b2');
-    expect(find.widgetWithText(AppBar, 'Verma Stores'), findsOneWidget);
+    // Home names the business it is in.
+    expect(find.text('Verma Stores'), findsOneWidget);
   });
 }

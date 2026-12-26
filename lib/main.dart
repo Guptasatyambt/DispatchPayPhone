@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
@@ -8,6 +9,7 @@ import 'core/auth/session_controller.dart';
 import 'core/config/app_config.dart';
 import 'core/db/app_database.dart';
 import 'core/l10n/l10n.dart';
+import 'core/update/app_update.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,12 +23,16 @@ Future<void> main() async {
   }
 
   final prefs = await SharedPreferences.getInstance();
+  final package = await PackageInfo.fromPlatform();
 
   runApp(
     ProviderScope(
       overrides: [
         appConfigProvider.overrideWithValue(config),
         sharedPreferencesProvider.overrideWithValue(prefs),
+        appBuildProvider.overrideWithValue(
+          AppBuild(buildNumber: int.tryParse(package.buildNumber), packageName: package.packageName),
+        ),
         // What must disappear when a session ends, before sign-in shows. The
         // selected business follows the session by itself (and is remembered
         // per user, so it is not wiped).

@@ -46,3 +46,4 @@ app.*.map.json
 
 # Local-only environment overrides (e.g. a LAN IP for a physical phone)
 /config/*.local.json
+voicerequirements.md

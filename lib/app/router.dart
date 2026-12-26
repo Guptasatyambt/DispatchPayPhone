@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/session_controller.dart';
 import '../core/features/feature_registry.dart';
 import '../core/tenancy/selected_business.dart';
+import '../core/update/app_update.dart';
 import '../features/allocations/presentation/allocations_screen.dart';
 import '../features/audit/presentation/audit_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
@@ -20,10 +21,12 @@ import '../features/master_data/presentation/godowns_screen.dart';
 import '../features/master_data/presentation/products_screen.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
+import '../features/orders/presentation/sales_dashboard.dart';
 import '../features/payments/presentation/bank_screen.dart';
 import '../features/payments/presentation/cash_receipts_screen.dart';
 import '../features/payments/presentation/cheques_screen.dart';
 import '../features/payments/presentation/claims_screen.dart';
+import '../features/payments/presentation/payments_dashboard.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/profile/data/profile.dart';
 import '../features/profile/presentation/mobile_profile_screen.dart';
@@ -36,9 +39,11 @@ import '../features/reports/presentation/reports_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_screen.dart';
-import '../features/shell/section_hub_screen.dart';
+import '../features/shell/more_screen.dart';
+import '../features/shell/tab_page.dart';
 import '../features/stock/presentation/stock_screen.dart';
 import '../features/sync/presentation/sync_screen.dart';
+import '../features/update/update_screens.dart';
 import '../features/voice/presentation/voice_screen.dart';
 import '../features/workers/presentation/workers_screen.dart';
 
@@ -77,16 +82,29 @@ final Map<AppFeature, WidgetBuilder> featureScreens = {
 bool isBusinessLocation(String location) =>
     location == '/home' || location == '/settings' || location.startsWith('/f/') || location.startsWith('/s/');
 
-/// Where the app may be, given the session, whether the profile still needs
-/// a mobile, whether a business is selected and whether an invite link is
-/// waiting; null to stay.
+/// Where the app may be, given whether this build must be updated, the
+/// session, whether the profile still needs a mobile, whether a business is
+/// selected and whether an invite link is waiting; null to stay.
 String? redirectFor(
   SessionStatus status,
   String location, {
+  bool updateRequired = false,
   bool profileIncomplete = false,
   bool hasBusiness = false,
   bool pendingInvite = false,
 }) {
+  // An unsupported build shows nothing else, signed in or not.
+  if (updateRequired) return location == updateRequiredPath ? null : updateRequiredPath;
+  if (location == updateRequiredPath) {
+    return redirectFor(
+          status,
+          '/',
+          profileIncomplete: profileIncomplete,
+          hasBusiness: hasBusiness,
+          pendingInvite: pendingInvite,
+        ) ??
+        '/';
+  }
   const splash = '/';
   const signIn = '/sign-in';
   switch (status) {
@@ -114,6 +132,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..listen(profileIncompleteProvider, (_, _) => bump())
     ..listen(selectedBusinessProvider, (_, _) => bump())
     ..listen(pendingInviteProvider, (_, _) => bump())
+    ..listen(updateRequiredProvider, (_, _) => bump())
     ..onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -122,12 +141,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => redirectFor(
       ref.read(sessionControllerProvider).status,
       state.matchedLocation,
+      updateRequired: ref.read(updateRequiredProvider),
       profileIncomplete: ref.read(profileIncompleteProvider),
       hasBusiness: ref.read(selectedBusinessProvider) != null,
       pendingInvite: ref.read(pendingInviteProvider) != null,
     ),
     routes: [
       GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: updateRequiredPath, builder: (_, _) => const UpdateRequiredScreen()),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/businesses', builder: (_, _) => const BusinessListScreen()),
       GoRoute(path: '/businesses/new', builder: (_, _) => const CreateBusinessScreen()),
@@ -138,11 +159,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
           GoRoute(
             path: '/s/:section',
             redirect: (_, state) =>
-                NavSection.byName(state.pathParameters['section'])?.placement == NavPlacement.bottom ? null : '/home',
-            builder: (_, state) => SectionHubScreen(section: NavSection.byName(state.pathParameters['section'])!),
+                NavSection.byName(state.pathParameters['section'])?.placement == NavPlacement.bottom ? null : '/more',
+            builder: (_, state) => switch (NavSection.byName(state.pathParameters['section'])) {
+              NavSection.sales => const TabPage(section: NavSection.sales, child: SalesDashboard()),
+              _ => const TabPage(section: NavSection.payments, child: PaymentsDashboard()),
+            },
           ),
           GoRoute(
             path: '/f/:feature',

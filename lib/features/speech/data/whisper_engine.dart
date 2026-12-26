@@ -30,7 +30,9 @@ abstract class SpeechEngine {
   bool get loaded;
 
   /// Text for [samples] (16 kHz mono) in [language] (`hi` or `en`).
-  Future<String> transcribe(Float32List samples, {required String language});
+  /// [previous] is what was said just before (the last chunk of the same
+  /// recording): it carries names and spellings across the cut.
+  Future<String> transcribe(Float32List samples, {required String language, String? previous});
 
   /// Stops a running transcription, which then throws [SpeechCancelled].
   void cancel();
@@ -135,28 +137,40 @@ class WhisperEngine implements SpeechEngine {
   @override
   bool get loaded => _context != 0;
 
+  /// Loads and releases run one after another: the screen preloads the model
+  /// when it opens, and Speak (or closing the screen) may come before that
+  /// load is done. Run together, two loads would both keep a model in memory,
+  /// and a release could miss a model that arrives just after it.
+  Future<void> _queue = Future<void>.value();
+
+  Future<void> _serial(Future<void> Function() step) {
+    final done = _queue.then((_) => step());
+    _queue = done.catchError((Object _) {});
+    return done;
+  }
+
   @override
-  Future<void> load(String path) async {
+  Future<void> load(String path) => _serial(() async {
     if (_context != 0 && _path == path) return;
-    await release();
+    await _free();
     final address = await _initInIsolate(path);
     if (address == 0) throw StateError('Could not read the speech model');
     _context = address;
     _path = path;
-  }
+  });
 
   /// Uses the big cores without starving the screen: whisper gains little past four.
   int get _threads => math.max(1, math.min(4, Platform.numberOfProcessors - 2));
 
   @override
-  Future<String> transcribe(Float32List samples, {required String language}) async {
+  Future<String> transcribe(Float32List samples, {required String language, String? previous}) async {
     if (_context == 0) throw StateError('No speech model loaded');
     if (_running != null) throw StateError('Already transcribing');
     final cancel = _cancelFlag = calloc<Int32>();
     final audio = malloc<Float>(math.max(1, samples.length));
     audio.asTypedList(samples.length).setAll(0, samples);
     final lang = language.toNativeUtf8();
-    final prompt = whisperPrompt(language).toNativeUtf8();
+    final prompt = [whisperPrompt(language), ?previous].join(' ').toNativeUtf8();
     final out = malloc<Uint8>(_outCapacity).cast<Utf8>();
     final context = _context, threads = _threads, count = samples.length;
     final (cancelAt, audioAt, langAt, promptAt, outAt) = (
@@ -189,7 +203,9 @@ class WhisperEngine implements SpeechEngine {
   void cancel() => _cancelFlag?.value = 1;
 
   @override
-  Future<void> release() async {
+  Future<void> release() => _serial(_free);
+
+  Future<void> _free() async {
     if (_running case final running?) {
       cancel();
       await running.catchError((_) {});

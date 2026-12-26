@@ -6,6 +6,9 @@ import '../../../core/api/generated/models/notification_view.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../dispatches/presentation/dispatch_detail_screen.dart';
 import '../../master_data/presentation/common.dart';
@@ -89,51 +92,61 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final repository = ref.read(notificationsRepositoryProvider);
-    final unread = ref.watch(unreadNotificationsProvider).value ?? 0;
+    final unreadValue = ref.watch(unreadNotificationsProvider).value;
+    final unread = unreadValue ?? 0;
     final unreadOnly = _unreadOnly;
-    final body = Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          child: Row(
+    final list = RefreshIndicator(
+      onRefresh: () async => _refresh(),
+      child: PagedListView<NotificationView>(
+        key: ValueKey((unreadOnly, _generation)),
+        loader: (next) => repository.notifications(next, unreadOnly: unreadOnly),
+        emptyMessage: unreadOnly ? l10n.notificationsUnreadEmpty : l10n.notificationsEmpty,
+        separated: false,
+        padding: designListPadding,
+        header: ListPageHeader(
+          title: widget.embedded ? l10n.featureNotifications : null,
+          showPeriod: false,
+          summary: [
+            if (unreadValue != null)
+              CountCard(
+                accent: BrandAccent.orange,
+                icon: Icons.mark_email_unread_outlined,
+                title: l10n.notificationsUnread,
+                count: unreadValue,
+                onTap: unreadValue == 0 ? null : () => setState(() => _unreadOnly = true),
+              ),
+          ],
+          search: Row(
             children: [
-              ChoiceChip(
-                label: Text(l10n.notificationsAll),
-                selected: !_unreadOnly,
-                onSelected: (_) => setState(() => _unreadOnly = false),
+              Expanded(
+                child: FilterPills<bool>(
+                  options: [
+                    (value: false, label: l10n.notificationsAll, accent: BrandAccent.navy, icon: null),
+                    (
+                      value: true,
+                      label: unread == 0 ? l10n.notificationsUnread : '${l10n.notificationsUnread} ($unread)',
+                      accent: BrandAccent.orange,
+                      icon: null,
+                    ),
+                  ],
+                  selected: _unreadOnly,
+                  onSelected: (v) => setState(() => _unreadOnly = v),
+                ),
               ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: Text(unread == 0 ? l10n.notificationsUnread : '${l10n.notificationsUnread} ($unread)'),
-                selected: _unreadOnly,
-                onSelected: (_) => setState(() => _unreadOnly = true),
-              ),
-              const Spacer(),
               if (unread > 0)
-                TextButton(onPressed: _busy ? null : _markAllRead, child: Text(l10n.notificationsMarkAllRead)),
+                TextButton.icon(
+                  onPressed: _busy ? null : _markAllRead,
+                  icon: const Icon(Icons.done_all, size: 18),
+                  label: Text(l10n.notificationsMarkAllRead),
+                ),
             ],
           ),
         ),
-        const Divider(height: 1),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () async => _refresh(),
-            child: PagedListView<NotificationView>(
-              key: ValueKey((unreadOnly, _generation)),
-              loader: (next) => repository.notifications(next, unreadOnly: unreadOnly),
-              emptyMessage: unreadOnly ? l10n.notificationsUnreadEmpty : l10n.notificationsEmpty,
-              itemBuilder: (context, n) =>
-                  NotificationTile(notification: n, canOpen: _target(n) != null, onTap: () => _open(n)),
-            ),
-          ),
-        ),
-      ],
+        itemBuilder: (context, n) =>
+            NotificationTile(notification: n, canOpen: _target(n) != null, onTap: () => _open(n)),
+      ),
     );
-    if (widget.embedded) return body;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.featureNotifications)),
-      body: body,
-    );
+    return DesignScaffold(title: widget.embedded ? null : l10n.featureNotifications, body: list);
   }
 }
 
@@ -158,21 +171,23 @@ class NotificationTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final unread = notification.readAt == null;
     final at = notification.createdAt;
-    return ListTile(
-      onTap: onTap,
-      leading: Badge(isLabelVisible: unread, smallSize: 8, child: Icon(iconOf(notification.type))),
-      title: Text(
-        notification.title ?? '',
-        style: unread ? theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold) : null,
-      ),
-      subtitle: Text(
-        [
-          if (notification.body != null) notification.body!,
-          if (at != null) DateFormat.yMMMd(locale).add_jm().format(at.toLocal()),
-        ].join('\n'),
-      ),
-      isThreeLine: notification.body != null && at != null,
+    return DashboardRow(
+      icon: iconOf(notification.type),
+      accent: unread ? BrandAccent.orange : BrandAccent.navy,
+      solidBadge: unread,
+      title: notification.title ?? '',
+      subtitle: notification.body,
+      badge: at == null
+          ? null
+          : Text(
+              DateFormat.yMMMd(locale).add_jm().format(at.toLocal()),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: unread ? FontWeight.w700 : null,
+              ),
+            ),
       trailing: canOpen ? const Icon(Icons.chevron_right) : null,
+      onTap: onTap,
     );
   }
 }

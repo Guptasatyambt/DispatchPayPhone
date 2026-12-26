@@ -5,6 +5,7 @@ import '../../../core/api/generated/models/sms_consent_view.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/reminders_repository.dart';
 import 'deliveries_screen.dart';
@@ -44,17 +45,14 @@ class SmsConsentSection extends ConsumerWidget {
     final consent = ref.watch(smsConsentProvider(customerId));
     final view = consent.value;
     final state = view?.consent?.json;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return DetailSection(
+      title: l10n.consentTitle,
+      trailing: view == null
+          ? null
+          : state == SmsConsent.optedIn
+          ? TextButton(onPressed: () => _optOut(context, ref), child: Text(l10n.consentOptOut))
+          : TextButton(onPressed: () => _optIn(context, ref), child: Text(l10n.consentOptIn)),
       children: [
-        SectionHeader(
-          l10n.consentTitle,
-          action: view == null
-              ? null
-              : state == SmsConsent.optedIn
-              ? TextButton(onPressed: () => _optOut(context, ref), child: Text(l10n.consentOptOut))
-              : TextButton(onPressed: () => _optIn(context, ref), child: Text(l10n.consentOptIn)),
-        ),
         switch (consent) {
           AsyncData(:final value) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

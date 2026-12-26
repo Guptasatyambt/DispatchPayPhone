@@ -6,6 +6,9 @@ import '../../../core/api/generated/models/audit_event_view.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/tenancy/business_access.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../../core/ui/paged_list.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/audit_repository.dart';
@@ -34,6 +37,9 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
   /// Kinds of record seen in the history so far, offered as filters too.
   final _seenTypes = <String>{};
 
+  /// How many changes match the filters, from the first page.
+  int? _total;
+
   bool get _forRecord => widget.resourceId != null;
 
   Future<void> _pick({required bool from}) async {
@@ -59,7 +65,12 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
         .read(auditRepositoryProvider)
         .events(next, resourceType: _type, resourceId: widget.resourceId, from: _from, to: _to);
     final types = {for (final e in chunk.items) ?e.resourceType}.difference({...AuditResource.known, ..._seenTypes});
-    if (types.isNotEmpty && mounted) setState(() => _seenTypes.addAll(types));
+    if (mounted && (types.isNotEmpty || next == null)) {
+      setState(() {
+        _seenTypes.addAll(types);
+        if (next == null) _total = chunk.total;
+      });
+    }
     return chunk;
   }
 
@@ -68,68 +79,100 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final types = [...AuditResource.known, ..._seenTypes.toList()..sort()];
-    final body = Column(
+    final total = _total;
+    final dates = Row(
       children: [
-        if (!_forRecord)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Row(
-              children: [
-                for (final type in [null, ...types])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(type == null ? l10n.stockAllTypes : resourceLabel(l10n, type)),
-                      selected: _type == type,
-                      onSelected: (_) => setState(() => _type = type),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: DateFieldChip(
-                  label: l10n.statementFrom,
-                  value: _from?.format(locale) ?? l10n.statementFromStart,
-                  onTap: () => _pick(from: true),
-                  onClear: _from == null ? null : () => setState(() => _from = null),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: DateFieldChip(
-                  label: l10n.statementTo,
-                  value: _to?.format(locale) ?? l10n.creditToday,
-                  onTap: () => _pick(from: false),
-                  onClear: _to == null ? null : () => setState(() => _to = null),
-                ),
-              ),
-            ],
+        Expanded(
+          child: DateFieldChip(
+            label: l10n.statementFrom,
+            value: _from?.format(locale) ?? l10n.statementFromStart,
+            onTap: () => _pick(from: true),
+            onClear: _from == null ? null : () => setState(() => _from = null),
           ),
         ),
-        const Divider(height: 1),
+        const SizedBox(width: 8),
         Expanded(
-          child: PagedListView<AuditEventView>(
-            key: ValueKey((_type, _from, _to)),
-            loader: _load,
-            emptyMessage: l10n.auditEmpty,
-            itemBuilder: (context, event) => AuditEventTile(event: event, showRecordLink: !_forRecord),
+          child: DateFieldChip(
+            label: l10n.statementTo,
+            value: _to?.format(locale) ?? l10n.creditToday,
+            onTap: () => _pick(from: false),
+            onClear: _to == null ? null : () => setState(() => _to = null),
           ),
         ),
       ],
     );
-    if (!_forRecord) return body;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title ?? l10n.featureAudit)),
-      body: body,
+    final list = PagedListView<AuditEventView>(
+      key: ValueKey((_type, _from, _to)),
+      loader: _load,
+      emptyMessage: l10n.auditEmpty,
+      separated: false,
+      padding: designListPadding,
+      header: _forRecord
+          ? Padding(padding: const EdgeInsets.only(top: 8), child: dates)
+          : ListPageHeader(
+              title: l10n.featureAudit,
+              subtitle: l10n.auditListSubtitle,
+              showPeriod: false,
+              summary: [
+                if (total != null)
+                  CountCard(accent: BrandAccent.navy, icon: Icons.history, title: l10n.auditCardTotal, count: total),
+              ],
+              search: FilterPills<String?>(
+                options: [
+                  for (final type in [null, ...types])
+                    (
+                      value: type,
+                      label: type == null ? l10n.stockAllTypes : resourceLabel(l10n, type),
+                      accent: BrandAccent.navy,
+                      icon: null,
+                    ),
+                ],
+                selected: _type,
+                onSelected: (type) => setState(() => _type = type),
+              ),
+              filters: dates,
+            ),
+      itemBuilder: (context, event) => AuditEventRow(event: event, showRecordLink: !_forRecord),
+    );
+    return DesignScaffold(title: _forRecord ? widget.title ?? l10n.featureAudit : null, body: list);
+  }
+}
+
+/// One change as a card row on the history page: where it came from, what
+/// happened, who did it and when.
+class AuditEventRow extends ConsumerWidget {
+  const AuditEventRow({super.key, required this.event, this.showRecordLink = true});
+
+  final AuditEventView event;
+  final bool showRecordLink;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final self = ref.watch(businessAccessProvider).value?.membershipId;
+    final names = ref.watch(memberNamesProvider).value ?? const {};
+    return DashboardRow(
+      icon: sourceIcon(event.source),
+      accent: sourceAccent(event.source),
+      title: eventTitle(l10n, event),
+      subtitle: l10n.auditByLine(
+        actorLabel(l10n, event, self: self, names: names),
+        eventTime(event.occurredAt, locale),
+      ),
+      onTap: () => showAuditEventSheet(context, event, showRecordLink: showRecordLink),
     );
   }
 }
+
+/// A colour for where a change came from.
+BrandAccent sourceAccent(String? source) => switch (source) {
+  AuditSource.voice => BrandAccent.purple,
+  AuditSource.import => BrandAccent.blue,
+  AuditSource.sync => BrandAccent.green,
+  AuditSource.system => BrandAccent.orange,
+  _ => BrandAccent.navy,
+};
 
 /// One change in a history list: what happened, who did it and when.
 class AuditEventTile extends ConsumerWidget {

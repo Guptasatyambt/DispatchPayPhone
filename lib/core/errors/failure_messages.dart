@@ -57,6 +57,7 @@ String failureMessage(AppLocalizations l10n, AppFailure failure) {
     FailureKind.validation => l10n.errorValidation,
     FailureKind.rateLimited =>
       failure.retryAfter == null ? l10n.errorRateLimitedNoTime : l10n.errorRateLimited(failure.retryAfter!.inSeconds),
+    FailureKind.updateRequired => l10n.errorUpdateRequired,
     FailureKind.server => l10n.errorServer,
     FailureKind.cancelled || FailureKind.unexpected => l10n.errorUnexpected,
   };

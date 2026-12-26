@@ -4,8 +4,11 @@ import 'package:dispatchpay/core/auth/session_controller.dart';
 import 'package:dispatchpay/core/features/feature_registry.dart';
 import 'package:dispatchpay/core/l10n/l10n.dart';
 import 'package:dispatchpay/core/tenancy/selected_business.dart';
+import 'package:dispatchpay/core/ui/brand.dart';
+import 'package:dispatchpay/features/orders/presentation/sales_dashboard.dart';
+import 'package:dispatchpay/features/payments/presentation/payments_dashboard.dart';
 import 'package:dispatchpay/features/shell/app_shell.dart';
-import 'package:dispatchpay/features/shell/section_hub_screen.dart';
+import 'package:dispatchpay/features/shell/more_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,10 +54,12 @@ void main() {
   testWidgets('with a saved session and business the app opens that business', (tester) async {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
     expect(app.location, '/home');
-    // Home is the Payments tab: its screens as buttons over the money received.
-    expect(find.text('Payments received'), findsOneWidget);
-    expect(find.text('Payment claims'), findsOneWidget);
+    // Home: the brand in the app bar, the business, a greeting and the overview.
+    expect(find.byType(BrandWordmark), findsOneWidget);
     expect(find.text('Sharma Traders'), findsOneWidget);
+    expect(find.text("Here's your business overview"), findsOneWidget);
+    expect(find.text('Orders to confirm'), findsOneWidget);
+    expect(find.text('Quick actions'), findsOneWidget);
     expect(app.backend.lastRequest('GET', '/v1/iam/permissions').headers['X-Business-Id'], 'b1');
   });
 
@@ -72,7 +77,7 @@ void main() {
   });
 
   testWidgets('an owner sees every feature in its place, and the future ones are badged', (tester) async {
-    // Tall enough that the lazily built menu lays out every item.
+    // Tall enough that the lazily built pages and menus lay out every item.
     tester.view.physicalSize = const Size(1080, 8000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -80,39 +85,77 @@ void main() {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
     var badges = 0;
 
-    // Bottom tabs, in order; each hub shows its section's screens as buttons.
     final tabBar = find.byType(AppBottomTabs);
     final tabLabels = tester.widgetList<Text>(find.descendant(of: tabBar, matching: find.byType(Text)));
-    expect(tabLabels.map((t) => t.data), ['Payments', 'Invoices', 'Sales', 'Insights']);
-    for (final section in NavSection.bottomTabs) {
-      await tester.tap(find.descendant(of: tabBar, matching: find.text(section.label(en))));
+    expect(tabLabels.map((t) => t.data), ['Home', 'Payments', 'Sales', 'More']);
+    Future<void> openTab(String label) async {
+      await tester.tap(find.descendant(of: tabBar, matching: find.text(label)));
       await tester.pumpAndSettle();
-      final hub = find.byType(SectionHubScreen);
-      for (final feature in AppFeature.values.where((f) => f.section == section)) {
-        expect(
-          find.descendant(of: hub, matching: find.text(feature.label(en))),
-          findsWidgets,
-          reason: feature.name,
-        );
-      }
-      badges += tester.widgetList(find.descendant(of: hub, matching: find.text('Future update'))).length;
     }
-    // Activity history is one of the Insights screens.
-    expect(find.text('Activity history'), findsOneWidget);
 
-    // Side menu: master data, inventory and team only.
-    await tester.tap(find.byTooltip('Open navigation menu'));
-    await tester.pumpAndSettle();
-    final drawer = find.byType(Drawer);
-    for (final feature in AppFeature.values) {
-      final inDrawer = feature.section.placement == NavPlacement.drawer;
+    // Payments: each payment screen is a tile; all money is "See all".
+    await openTab('Payments');
+    expect(app.location, AppTab.payments.path);
+    final payments = find.byType(PaymentsDashboard);
+    for (final feature in AppFeature.values.where((f) => f.section == NavSection.payments)) {
+      if (feature == AppFeature.payments) continue;
       expect(
-        find.descendant(of: drawer, matching: find.text(feature.label(en))),
-        inDrawer ? findsOneWidget : findsNothing,
+        find.descendant(of: payments, matching: find.text(PaymentsDashboard.actionLabel(en, feature))),
+        findsOneWidget,
         reason: feature.name,
       );
     }
-    badges += tester.widgetList(find.descendant(of: drawer, matching: find.text('Future update'))).length;
+
+    // Sales: orders, dispatches and returns as actions.
+    await openTab('Sales');
+    expect(app.location, AppTab.sales.path);
+    final sales = find.byType(SalesDashboard);
+    for (final label in ['New order', 'Dispatch order', 'Process return', 'Sales report', 'Recent orders']) {
+      expect(
+        find.descendant(of: sales, matching: find.text(label)),
+        findsOneWidget,
+        reason: label,
+      );
+    }
+
+    // More: the screens its groups list, each in its group.
+    await openTab('More');
+    expect(app.location, AppTab.more.path);
+    final more = find.byType(MoreScreen);
+    final onMore = [for (final (_, features) in MoreScreen.groups) for (final (feature, _) in features) feature];
+    for (final feature in onMore) {
+      expect(
+        find.descendant(of: more, matching: find.text(feature.label(en))),
+        findsWidgets, // "Invoices" is also its group's title.
+        reason: feature.name,
+      );
+    }
+    badges += tester.widgetList(find.descendant(of: more, matching: find.text('Future update'))).length;
+
+    // Side menu: the main places.
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    final drawer = find.byType(Drawer);
+    for (final label in [
+      'Home',
+      'Payments',
+      'Invoices',
+      'Sales',
+      'Inventory',
+      'Customers',
+      'Godowns',
+      'Reports & insights',
+      'Settings',
+      'All features',
+      'About DispatchPay',
+      'Sign out',
+    ]) {
+      expect(
+        find.descendant(of: drawer, matching: find.text(label)),
+        findsOneWidget,
+        reason: label,
+      );
+    }
     Navigator.of(tester.element(drawer)).pop();
     await tester.pumpAndSettle();
 
@@ -128,7 +171,8 @@ void main() {
       );
     }
     badges += tester.widgetList(find.descendant(of: sheet, matching: find.text('Future update'))).length;
-    expect(badges, AppFeature.values.where((f) => !f.available).length);
+    final account = AppFeature.values.where((f) => f.section.placement == NavPlacement.account);
+    expect(badges, [...onMore, ...account].where((f) => !f.available).length);
     Navigator.of(tester.element(sheet)).pop();
     await tester.pumpAndSettle();
 
@@ -140,18 +184,23 @@ void main() {
     );
   });
 
-  testWidgets('a hub button opens its screen, and back returns to the hub', (tester) async {
+  testWidgets('a tile opens its screen, and back returns to the tab', (tester) async {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
-    await tester.tap(find.text('Payment claims'));
+    await tester.tap(find.descendant(of: find.byType(AppBottomTabs), matching: find.text('Payments')));
+    await tester.pumpAndSettle();
+    // The last tile: scroll the row to it first.
+    await tester.ensureVisible(find.text('Payment claim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Payment claim'));
     await tester.pumpAndSettle();
     expect(app.location, AppFeature.paymentClaims.path);
     expect(find.byType(AppBottomTabs), findsOneWidget, reason: 'the tabs stay');
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(app.location, '/home');
+    expect(app.location, AppTab.payments.path);
   });
 
-  testWidgets('a worker only sees the tabs they may use; the first is Home', (tester) async {
+  testWidgets('a worker only sees the tabs and blocks they may use', (tester) async {
     final app = await pumpApp(
       tester,
       session: harnessSession(),
@@ -165,19 +214,22 @@ void main() {
     );
     final tabBar = find.byType(AppBottomTabs);
     final tabLabels = tester.widgetList<Text>(find.descendant(of: tabBar, matching: find.byType(Text)));
-    expect(tabLabels.map((t) => t.data), ['Sales', 'Insights']);
+    expect(tabLabels.map((t) => t.data), ['Home', 'Sales', 'More']);
     expect(app.location, '/home');
-    expect(find.text('Recent orders'), findsOneWidget);
-    // Dispatches and returns need other permissions.
-    expect(find.text('Dispatches'), findsNothing);
+    expect(find.text('Orders to confirm'), findsOneWidget);
+    // Dispatches, invoices and creating orders need other permissions.
+    expect(find.text('Dispatches pending'), findsNothing);
+    expect(find.text('Invoices due'), findsNothing);
+    expect(find.text('Quick actions'), findsNothing);
 
-    await tester.tap(find.descendant(of: tabBar, matching: find.text('Insights')));
+    await tester.tap(find.descendant(of: tabBar, matching: find.text('Sales')));
     await tester.pumpAndSettle();
-    expect(app.location, NavSection.insights.hubPath);
-    expect(find.text('Recent activity'), findsOneWidget);
+    expect(app.location, AppTab.sales.path);
+    expect(find.text('Recent orders'), findsOneWidget);
+    expect(find.text('Dispatch order'), findsNothing);
   });
 
-  testWidgets('a worker with no tab sees no bottom bar and is pointed to the menu', (tester) async {
+  testWidgets('a worker with nothing on Home is pointed to the menu', (tester) async {
     await pumpApp(
       tester,
       session: harnessSession(),
@@ -189,8 +241,9 @@ void main() {
         },
       ),
     );
-    // Insights has nothing this worker may open, and notifications are every member's: hidden too.
-    expect(find.byType(AppBottomTabs), findsNothing);
+    final tabBar = find.byType(AppBottomTabs);
+    final tabLabels = tester.widgetList<Text>(find.descendant(of: tabBar, matching: find.byType(Text)));
+    expect(tabLabels.map((t) => t.data), ['Home', 'More']);
     expect(find.text('Use the menu to open the screens you have access to.'), findsOneWidget);
   });
 
@@ -213,30 +266,30 @@ void main() {
     expect(find.text('This screen is being built and arrives in a later milestone of this release.'), findsOneWidget);
   });
 
-  testWidgets('back from a tab screen returns to its hub, from anywhere else to Home', (tester) async {
+  testWidgets("back from a screen returns to its tab's page, and from there to Home", (tester) async {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
     final router = app.container.read(routerProvider);
-    for (final (location, hubs) in [
-      (AppFeature.orders.path, [NavSection.sales.hubPath, '/home']),
-      (AppFeature.paymentClaims.path, ['/home']),
-      (AppFeature.workers.path, ['/home']),
-      ('/settings', ['/home']),
+    for (final (location, pages) in [
+      (AppFeature.orders.path, [AppTab.sales.path, '/home']),
+      (AppFeature.paymentClaims.path, [AppTab.payments.path, '/home']),
+      (AppFeature.workers.path, [AppTab.more.path, '/home']),
+      ('/settings', [AppTab.more.path, '/home']),
       ('/businesses', ['/home']),
     ]) {
       router.go(location);
       await tester.pumpAndSettle();
       expect(app.location, location);
-      for (final hub in hubs) {
+      for (final page in pages) {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(app.location, hub, reason: 'back from $location');
+        expect(app.location, page, reason: 'back from $location');
       }
     }
   });
 
   testWidgets('back with the side menu open closes the menu and stays', (tester) async {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1');
-    app.container.read(routerProvider).go(AppFeature.workers.path);
+    app.container.read(routerProvider).go(AppTab.more.path);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -244,7 +297,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
-    expect(app.location, AppFeature.workers.path);
+    expect(app.location, AppTab.more.path);
   });
 
   testWidgets('the microphone opens voice commands for those who may use them', (tester) async {
@@ -271,7 +324,7 @@ void main() {
 
   testWidgets('Hindi is used when chosen, and the choice is remembered', (tester) async {
     final app = await pumpApp(tester, session: harnessSession(), selected: 'b1', prefs: {'app.language': 'hi'});
-    expect(find.text('प्राप्त भुगतान'), findsOneWidget);
+    expect(find.text('यह रहा आपके व्यापार का हाल'), findsOneWidget);
 
     app.container.read(routerProvider).go(AppFeature.ownershipTransfer.path);
     await tester.pumpAndSettle();

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/features/feature_registry.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/ui/async_views.dart';
+import '../../../core/ui/brand.dart';
+import '../../../core/ui/dashboard.dart';
+import '../../../core/ui/design.dart';
 import '../../master_data/presentation/common.dart';
 import '../data/import_repository.dart';
 import 'import_detail_screen.dart';
@@ -19,29 +23,43 @@ class ImportsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final history = ref.watch(importHistoryProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    return Scaffold(
-      body: history.isEmpty
-          ? EmptyView(message: l10n.importsEmpty, icon: Icons.upload_file_outlined)
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 88),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(l10n.importsRecent, style: Theme.of(context).textTheme.titleSmall),
-                ),
-                for (final record in history)
-                  ListTile(
-                    leading: Icon(record.type.icon),
-                    title: Text(record.fileName),
-                    subtitle: Text(
-                      '${record.type.label(l10n)} · ' // l10n-ignore
-                      '${LocalDate.fromDateTime(record.createdAt.toLocal()).format(locale)}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => pushPage<void>(context, ImportDetailScreen(importId: record.id, type: record.type)),
-                  ),
-              ],
-            ),
+    return DesignScaffold(
+      body: ListView(
+        padding: designListPadding,
+        children: [
+          ListPageHeader(
+            title: AppFeature.imports.label(l10n),
+            subtitle: l10n.importsListSubtitle,
+            showPeriod: false,
+            summary: [
+              CountCard(
+                accent: BrandAccent.blue,
+                icon: Icons.upload_file,
+                title: l10n.importsCardOnPhone,
+                count: history.length,
+              ),
+            ],
+          ),
+          if (history.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 32),
+              child: EmptyView(message: l10n.importsEmpty, icon: Icons.upload_file_outlined),
+            )
+          else ...[
+            DashboardSectionTitle(l10n.importsRecent),
+            for (final record in history)
+              DashboardRow(
+                icon: record.type.icon,
+                accent: BrandAccent.blue,
+                title: record.fileName,
+                subtitle:
+                    '${record.type.label(l10n)} · ' // l10n-ignore
+                    '${LocalDate.fromDateTime(record.createdAt.toLocal()).format(locale)}',
+                onTap: () => pushPage<void>(context, ImportDetailScreen(importId: record.id, type: record.type)),
+              ),
+          ],
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => pushPage<void>(context, const NewImportScreen()),
         icon: const Icon(Icons.upload_file),
