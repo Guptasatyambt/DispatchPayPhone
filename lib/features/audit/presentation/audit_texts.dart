@@ -34,6 +34,7 @@ String resourceLabel(AppLocalizations l10n, String? type) {
     AuditResource.stockMovement => l10n.auditResourceStockMovement,
     AuditResource.business => l10n.auditResourceBusiness,
     'product' => l10n.auditResourceProduct,
+    'product_batch' => l10n.auditResourceProductBatch,
     'customer' => l10n.auditResourceCustomer,
     'godown' => l10n.auditResourceGodown,
     'membership' || 'worker' => l10n.auditResourceWorker,
@@ -102,7 +103,7 @@ String actionLabel(AppLocalizations l10n, String? action) {
 String? recordName(AuditEventView event) {
   final changes = event.changes;
   if (changes == null) return null;
-  for (final field in const ['number', 'name', 'sku', 'email']) {
+  for (final field in const ['number', 'name', 'sku', 'batchNumber', 'email']) {
     final change = changes[field];
     final value = change?.after ?? change?.before;
     if (value is String && value.isNotEmpty) return value;

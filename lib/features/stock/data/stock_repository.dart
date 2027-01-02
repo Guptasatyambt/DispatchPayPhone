@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,14 +7,20 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/decimal_wire.dart';
 import '../../../core/api/generated/clients/m05_stock_ledger_client.dart';
 import '../../../core/api/generated/models/balance_view.dart';
+import '../../../core/api/generated/models/batch_balance_view.dart';
 import '../../../core/api/generated/models/inward_request.dart';
 import '../../../core/api/generated/models/movement_view.dart';
+import '../../../core/api/generated/models/product_summary.dart';
 import '../../../core/api/generated/models/stock_adjustment_request.dart';
 import '../../../core/api/generated/models/stock_document_view.dart';
 import '../../../core/api/generated/models/stock_line_request.dart';
 import '../../../core/api/idempotency.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/format/local_date.dart';
 import '../../../core/sync/offline_reader.dart';
 import '../../../core/sync/sync_store.dart';
+import '../../../core/tenancy/business_access.dart';
+import '../../../core/tenancy/selected_business.dart';
 import '../../../core/ui/paged_list.dart';
 
 /// Kinds of stock movement, as the backend names them.
@@ -43,10 +51,23 @@ abstract final class AdjustmentReason {
   static bool onlyRemoves(String reason) => const [damage, loss, theft, expiry].contains(reason);
 }
 
+/// The batch a line of a batch-tracked product is about. An existing batch
+/// is named by its number alone; a new one (receiving only) needs its expiry.
+class StockBatch {
+  const StockBatch(this.number, {this.manufactureDate, this.expiryDate, this.buyingPrice});
+
+  final String number;
+  final LocalDate? manufactureDate;
+  final LocalDate? expiryDate;
+
+  /// Paise per base unit; null for the product's own.
+  final int? buyingPrice;
+}
+
 /// One line of a stock document being written: a product, how much and in
 /// which unit. For adjustments the quantity is signed (negative removes).
 class StockLine {
-  const StockLine({required this.productId, required this.quantity, this.unit});
+  const StockLine({required this.productId, required this.quantity, this.unit, this.batch});
 
   final String productId;
   final Decimal quantity;
@@ -54,7 +75,43 @@ class StockLine {
   /// Null for the product's base unit.
   final String? unit;
 
-  StockLineRequest toRequest() => StockLineRequest(productId: productId, quantity: quantity.toWire(), unit: unit);
+  /// Only, and always, for batch-tracked products.
+  final StockBatch? batch;
+
+  StockLineRequest toRequest() => StockLineRequest(
+    productId: productId,
+    quantity: quantity.toWire(),
+    unit: unit,
+    batchNumber: batch?.number,
+    manufactureDate: batch?.manufactureDate?.toWire(),
+    expiryDate: batch?.expiryDate?.toWire(),
+    buyingPrice: batch?.buyingPrice,
+  );
+}
+
+/// An inward queued on this phone, read back so that one the server refused
+/// can be looked at and corrected.
+class QueuedInward {
+  const QueuedInward(this.command, this.body, this.products);
+
+  final QueuedCommand command;
+  final InwardRequest body;
+
+  /// The product of each line; its name is null when the phone no longer has it.
+  final List<ProductSummary> products;
+
+  bool get opening => body.source == MovementType.opening;
+
+  static Future<QueuedInward> read(OfflineStore store, QueuedCommand command) async {
+    final body = InwardRequest.fromJson((jsonDecode(command.payloadJson) as Map).cast<String, Object?>());
+    return QueuedInward(command, body, [
+      for (final line in body.lines)
+        switch (await store.one(SyncType.product, line.productId)) {
+          final json? => ProductSummary.fromJson(json),
+          null => ProductSummary(id: line.productId, baseUnit: line.unit, batchTracked: line.batchNumber != null),
+        },
+    ]);
+  }
 }
 
 /// Most lines one document may carry.
@@ -92,11 +149,36 @@ class StockRepository {
     return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
   }
 
-  Future<PageChunk<MovementView>> movements(String? next, {String? godownId, String? productId, String? type}) async {
+  /// Stock of each batch per godown, by godown and SKU, then soonest expiry.
+  Future<PageChunk<BatchBalanceView>> batchBalances(
+    String? next, {
+    String? godownId,
+    String? productId,
+    bool nonZero = false,
+  }) async {
+    final page = int.parse(next ?? '0');
+    final result = await _api.stockBatchBalances(
+      page: page,
+      size: balancePageSize,
+      godownId: godownId,
+      productId: productId,
+      nonZero: nonZero,
+    );
+    return PageChunk.fromPage(result.items ?? const [], page: page, totalPages: result.totalPages ?? 0);
+  }
+
+  Future<PageChunk<MovementView>> movements(
+    String? next, {
+    String? godownId,
+    String? productId,
+    String? batchId,
+    String? type,
+  }) async {
     final result = await _api.stockMovements(
       size: movementPageSize,
       godownId: godownId,
       productId: productId,
+      batchId: batchId,
       type: type,
       cursor: next,
     );
@@ -162,3 +244,27 @@ class StockRepository {
 final stockRepositoryProvider = Provider<StockRepository>(
   (ref) => StockRepository(ref.watch(apiProvider).m05StockLedger, offline: ref.watch(offlineReaderProvider)),
 );
+
+/// What a godown has of each batch of a product, by batch id; batches it
+/// has none of are left out.
+final batchStockProvider = FutureProvider.autoDispose
+    .family<Map<String, Decimal>, ({String godownId, String productId})>((ref, of) async {
+      ref.watch(selectedBusinessProvider);
+      final repository = ref.watch(stockRepositoryProvider);
+      final stock = <String, Decimal>{};
+      String? next;
+      do {
+        final chunk = await repository.batchBalances(
+          next,
+          godownId: of.godownId,
+          productId: of.productId,
+          nonZero: true,
+        );
+        for (final b in chunk.items) {
+          final quantity = b.quantity.toDecimalOrNull();
+          if (b.batch?.id case final id? when quantity != null) stock[id] = quantity;
+        }
+        next = chunk.next;
+      } while (next != null);
+      return stock;
+    }, retry: noAutomaticRetry);

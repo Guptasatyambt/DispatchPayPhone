@@ -15,6 +15,7 @@ import '../models/page_response_customer_summary.dart';
 import '../models/page_response_godown_view.dart';
 import '../models/page_response_product_summary.dart';
 import '../models/product_add_alias_request.dart';
+import '../models/product_batch_view.dart';
 import '../models/product_detail.dart';
 import '../models/replace_conversions_request.dart';
 import '../models/update_godown_request.dart';
@@ -124,9 +125,12 @@ abstract class M03GodownsProductsCustomersClient {
     @Query('q') String? q,
   });
 
-  /// Creates a product; requires <code>PRODUCT_MANAGE</code>.
+  /// Creates a product; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> to set.
+  ///  <code>buyingPrice</code>).
   ///
-  /// Creates a product; requires <code>PRODUCT_MANAGE</code>. Returns <code>201</code>; a duplicate SKU is <code>409</code>.
+  /// Creates a product; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> to set.
+  ///  <code>buyingPrice</code>). Returns <code>201</code>; a duplicate SKU is <code>409</code>. A buying price above.
+  ///  the price is saved and listed in <code>warnings</code>.
   @POST('/v1/products')
   Future<ProductDetail> productCreate({
     @Body() required CreateProductRequest body,
@@ -139,11 +143,13 @@ abstract class M03GodownsProductsCustomersClient {
   @GET('/v1/products/{id}')
   Future<ProductDetail> productGet({@Path('id') required String id});
 
-  /// Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code> or.
-  ///  <code>price</code>.
+  /// Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code>,.
+  ///  <code>price</code> or <code>buyingPrice</code>.
   ///
-  /// Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code> or.
-  ///  <code>price</code>. <code>baseUnit</code> may only repeat the current unit. <code>version</code> is required.
+  /// Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code>,.
+  ///  <code>price</code> or <code>buyingPrice</code>. <code>baseUnit</code> may only repeat the current unit.
+  ///  <code>batchTracked</code> changes only while the product has no stock (<code>409</code> otherwise).
+  ///  <code>version</code> is required.
   ///
   /// [body] - JSON object; see the operation description for its fields.
   @PATCH('/v1/products/{id}')
@@ -170,6 +176,28 @@ abstract class M03GodownsProductsCustomersClient {
   Future<ProductDetail> productReplaceConversions({
     @Path('id') required String id,
     @Body() required ReplaceConversionsRequest body,
+    @Header('Idempotency-Key') String? idempotencyKey,
+  });
+
+  /// Lists the product's batches, soonest expiry first; requires <code>PRODUCT_READ</code>.
+  ///
+  /// Lists the product's batches, soonest expiry first; requires <code>PRODUCT_READ</code>.
+  @GET('/v1/products/{productId}/batches')
+  Future<List<ProductBatchView>> productBatchList({@Path('productId') required String productId});
+
+  /// Corrects a batch; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> for.
+  ///  <code>buyingPrice</code>).
+  ///
+  /// Corrects a batch; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> for.
+  ///  <code>buyingPrice</code>). Omitted fields stay; <code>null</code> clears <code>manufactureDate</code> or.
+  ///  <code>buyingPrice</code>. <code>version</code> is required.
+  ///
+  /// [body] - JSON object; see the operation description for its fields.
+  @PATCH('/v1/products/{productId}/batches/{batchId}')
+  Future<ProductBatchView> productBatchUpdate({
+    @Path('productId') required String productId,
+    @Path('batchId') required String batchId,
+    @Body() required dynamic body,
     @Header('Idempotency-Key') String? idempotencyKey,
   });
 }

@@ -24,6 +24,7 @@ import '../../receivables/presentation/credit_editor_screen.dart';
 import '../../receivables/presentation/receivable_texts.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
+import 'dispatch_batches.dart';
 import 'dispatch_detail_screen.dart';
 import 'dispatch_texts.dart';
 import 'inspect_screen.dart';
@@ -254,7 +255,13 @@ class _LineTile extends StatelessWidget {
     ];
     return ListTile(
       title: Text(line.productName ?? line.sku ?? ''),
-      subtitle: result.isEmpty ? null : Text(result.join('\n')),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (result.isNotEmpty) Text(result.join('\n')),
+          ReturnLineBatches(batches: line.batches, unit: line.baseUnit, inspected: inspected),
+        ],
+      ),
       isThreeLine: result.length > 1,
       trailing: Text(qty(line.quantity, line.unit), style: Theme.of(context).textTheme.titleSmall),
     );

@@ -1268,6 +1268,144 @@ abstract class AppLocalizations {
   /// **'Deactivate {name}? It will no longer appear when picking products for new orders. Its history stays.'**
   String productDeactivateConfirm(String name);
 
+  /// No description provided for @productBuyingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying price'**
+  String get productBuyingPrice;
+
+  /// No description provided for @productBuyingPricePer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying price per {unit}'**
+  String productBuyingPricePer(String unit);
+
+  /// No description provided for @productBuyingPriceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What it costs you. Only people you allow can see it.'**
+  String get productBuyingPriceHelp;
+
+  /// No description provided for @productCostAbovePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The buying price is above the selling price.'**
+  String get productCostAbovePrice;
+
+  /// No description provided for @productBatchTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Track batches and expiry'**
+  String get productBatchTracked;
+
+  /// No description provided for @productBatchTrackedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For goods that expire. Can only be changed while there is no stock.'**
+  String get productBatchTrackedHelp;
+
+  /// No description provided for @productBatchTrackedHasStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has stock, so batch tracking cannot be changed now.'**
+  String get productBatchTrackedHasStock;
+
+  /// No description provided for @batchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get batchesTitle;
+
+  /// No description provided for @batchesOpenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch numbers and expiry dates'**
+  String get batchesOpenHelp;
+
+  /// No description provided for @batchesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No batches yet. They are added when you receive stock.'**
+  String get batchesEmpty;
+
+  /// No description provided for @batchNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch number'**
+  String get batchNumber;
+
+  /// No description provided for @batchExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get batchExpiryDate;
+
+  /// No description provided for @batchManufactureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacture date'**
+  String get batchManufactureDate;
+
+  /// No description provided for @batchNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get batchNoDate;
+
+  /// No description provided for @batchClearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get batchClearDate;
+
+  /// No description provided for @batchExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get batchExpired;
+
+  /// No description provided for @batchExpiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String batchExpiresOn(String date);
+
+  /// No description provided for @batchMadeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made {date}'**
+  String batchMadeOn(String date);
+
+  /// No description provided for @batchCostPer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying price {amount} per {unit}'**
+  String batchCostPer(String amount, String unit);
+
+  /// No description provided for @batchEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct batch'**
+  String get batchEdit;
+
+  /// No description provided for @batchEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock already in this batch stays where it is.'**
+  String get batchEditHelp;
+
+  /// No description provided for @batchNumberTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This product already has a batch with this number.'**
+  String get batchNumberTaken;
+
+  /// No description provided for @batchMadeAfterExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'The manufacture date is after the expiry date.'**
+  String get batchMadeAfterExpiry;
+
   /// No description provided for @productPickerTitle.
   ///
   /// In en, this message translates to:
@@ -1573,6 +1711,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Columns'**
   String get importColumns;
+
+  /// No description provided for @importBatchTrackedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'batchTracked: yes for goods with an expiry date, otherwise no or empty.'**
+  String get importBatchTrackedHelp;
+
+  /// No description provided for @importBatchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only batch-tracked products need the batch columns; leave them empty for others. Use one row per batch and dates like 2027-06-30.'**
+  String get importBatchHelp;
 
   /// No description provided for @importColumnsHelp.
   ///
@@ -2018,6 +2168,12 @@ abstract class AppLocalizations {
   /// **'unit has no conversion for this product'**
   String get importRowUnitNotConvertible;
 
+  /// No description provided for @importRowInvalidBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'batch number or dates are missing or wrong'**
+  String get importRowInvalidBatch;
+
   /// No description provided for @importRowStockExists.
   ///
   /// In en, this message translates to:
@@ -2180,6 +2336,24 @@ abstract class AppLocalizations {
   /// **'Also gives: {permission}'**
   String workerPermissionNeeds(String permission);
 
+  /// No description provided for @workerPermissionsSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all permissions'**
+  String get workerPermissionsSelectAll;
+
+  /// No description provided for @workerPermissionsSelectSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all: {section}'**
+  String workerPermissionsSelectSection(String section);
+
+  /// No description provided for @workerPermissionsChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{chosen} of {total} chosen'**
+  String workerPermissionsChosen(int chosen, int total);
+
   /// No description provided for @workerReviewChanges.
   ///
   /// In en, this message translates to:
@@ -2281,6 +2455,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add and edit products'**
   String get permProductManage;
+
+  /// No description provided for @permProductCostRead.
+  ///
+  /// In en, this message translates to:
+  /// **'See and set buying prices'**
+  String get permProductCostRead;
 
   /// No description provided for @permCustomerRead.
   ///
@@ -2978,6 +3158,84 @@ abstract class AppLocalizations {
   /// **'Enter a quantity above zero, with at most 6 decimals.'**
   String get stockQuantityInvalid;
 
+  /// No description provided for @stockBatchChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a batch'**
+  String get stockBatchChoose;
+
+  /// No description provided for @stockBatchChooseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the batch.'**
+  String get stockBatchChooseRequired;
+
+  /// No description provided for @stockBatchRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the batch number.'**
+  String get stockBatchRequired;
+
+  /// No description provided for @stockBatchExpiryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline: enter the expiry date printed on the pack.'**
+  String get stockBatchExpiryOffline;
+
+  /// No description provided for @stockProductUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Product not on this phone'**
+  String get stockProductUnknown;
+
+  /// No description provided for @stockBatchExpiryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A new batch needs an expiry date.'**
+  String get stockBatchExpiryRequired;
+
+  /// No description provided for @stockBatchExpiryIfNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed for a new batch'**
+  String get stockBatchExpiryIfNew;
+
+  /// No description provided for @stockBatchExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing batch, expires {date}'**
+  String stockBatchExisting(String date);
+
+  /// No description provided for @stockBatchTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'This batch is already in the list.'**
+  String get stockBatchTwice;
+
+  /// No description provided for @stockBatchShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {number}'**
+  String stockBatchShown(String number);
+
+  /// No description provided for @stockBatchCostHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the product\'s buying price.'**
+  String get stockBatchCostHelp;
+
+  /// No description provided for @stockByBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock by batch'**
+  String get stockByBatch;
+
+  /// No description provided for @stockByBatchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch stock here. Turn on batch tracking for a product, then receive stock.'**
+  String get stockByBatchEmpty;
+
   /// No description provided for @stockProductAlreadyAdded.
   ///
   /// In en, this message translates to:
@@ -3578,6 +3836,120 @@ abstract class AppLocalizations {
   /// **'LR or transport reference'**
   String get dispatchTransportReference;
 
+  /// No description provided for @batchExpiredAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Expired 1 day ago} other{Expired {days} days ago}}'**
+  String batchExpiredAgo(int days);
+
+  /// No description provided for @batchExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} =1{Expires in 1 day} other{Expires in {days} days}}'**
+  String batchExpiresIn(int days);
+
+  /// No description provided for @dispatchBatchesChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose batches'**
+  String get dispatchBatchesChoose;
+
+  /// No description provided for @dispatchBatchesOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing batches needs internet. Without a choice, the soonest expiring ones are taken.'**
+  String get dispatchBatchesOffline;
+
+  /// No description provided for @dispatchBatchesAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Soonest expiry first'**
+  String get dispatchBatchesAuto;
+
+  /// No description provided for @dispatchBatchesUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these batches'**
+  String get dispatchBatchesUse;
+
+  /// No description provided for @dispatchBatchesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Say how much to take from each batch. Or leave it: the batches that expire soonest are taken when you confirm.'**
+  String get dispatchBatchesHelp;
+
+  /// No description provided for @dispatchBatchesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This godown has no stock in any batch of this product.'**
+  String get dispatchBatchesNone;
+
+  /// No description provided for @dispatchBatchesMustAddUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The batches must add up to the line\'s quantity.'**
+  String get dispatchBatchesMustAddUp;
+
+  /// No description provided for @dispatchBatchesChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen'**
+  String get dispatchBatchesChosen;
+
+  /// No description provided for @dispatchBatchesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{chosen} of {total}'**
+  String dispatchBatchesOf(String chosen, String total);
+
+  /// No description provided for @dispatchBatchAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock {quantity}'**
+  String dispatchBatchAvailable(String quantity);
+
+  /// No description provided for @dispatchBatchMoreThanStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {quantity} in stock now'**
+  String dispatchBatchMoreThanStock(String quantity);
+
+  /// No description provided for @dispatchBatchesPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'If confirmed now, soonest expiry first:'**
+  String get dispatchBatchesPlanned;
+
+  /// No description provided for @dispatchBatchShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A chosen batch does not have enough stock in this godown. Edit the draft and choose other batches.'**
+  String get dispatchBatchShort;
+
+  /// No description provided for @dispatchExpiryNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Some batches have expired or expire soon. See the products below.'**
+  String get dispatchExpiryNotice;
+
+  /// No description provided for @dispatchBeforeBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'These goods may have been sent before their product tracked batches, so they can\'t go back into stock here. Record a return, write them off, then receive them as new stock with a batch.'**
+  String get dispatchBeforeBatches;
+
+  /// No description provided for @returnBatchRestocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in stock {quantity}'**
+  String returnBatchRestocked(String quantity);
+
+  /// No description provided for @inspectBatchOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes back into the batches in the order shown.'**
+  String get inspectBatchOrder;
+
   /// No description provided for @dispatchConfirmTitle.
   ///
   /// In en, this message translates to:
@@ -3997,6 +4369,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dispatch'**
   String get settingsDispatch;
+
+  /// No description provided for @settingsNearExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry warning'**
+  String get settingsNearExpiry;
+
+  /// No description provided for @settingsNearExpiryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days before its expiry date a batch is warned about, on dispatches and in the near-expiry report.'**
+  String get settingsNearExpiryHelp;
+
+  /// No description provided for @settingsNearExpiryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 3650 days.'**
+  String get settingsNearExpiryInvalid;
+
+  /// No description provided for @settingsNearExpiryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{On the expiry date} =1{1 day before} other{{count} days before}}'**
+  String settingsNearExpiryDays(int count);
 
   /// No description provided for @settingsReversalWindow.
   ///
@@ -4795,6 +5191,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product'**
   String get auditResourceProduct;
+
+  /// No description provided for @auditResourceProductBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Product batch'**
+  String get auditResourceProductBatch;
 
   /// No description provided for @auditResourceCustomer.
   ///
@@ -7322,6 +7724,66 @@ abstract class AppLocalizations {
   /// **'Aging'**
   String get reportAgingTab;
 
+  /// No description provided for @reportNearExpiryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Near expiry'**
+  String get reportNearExpiryTab;
+
+  /// No description provided for @nearExpiryDefaultDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days from settings'**
+  String get nearExpiryDefaultDays;
+
+  /// No description provided for @nearExpiryWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Within {days} days'**
+  String nearExpiryWithin(int days);
+
+  /// No description provided for @nearExpiryExpiredBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired batches'**
+  String get nearExpiryExpiredBatches;
+
+  /// No description provided for @nearExpirySoonBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get nearExpirySoonBatches;
+
+  /// No description provided for @nearExpiryExpiredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired value'**
+  String get nearExpiryExpiredValue;
+
+  /// No description provided for @nearExpirySoonValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon value'**
+  String get nearExpirySoonValue;
+
+  /// No description provided for @nearExpiryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Batches in stock that have expired or expire that day.} =1{Batches in stock that have expired or expire within 1 day.} other{Batches in stock that have expired or expire within {days} days.}}'**
+  String nearExpiryHelp(int days);
+
+  /// No description provided for @nearExpiryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No batches to worry about.'**
+  String get nearExpiryEmpty;
+
+  /// No description provided for @exportsNearExpiryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the expiry warning days from settings, for all your godowns.'**
+  String get exportsNearExpiryHelp;
+
   /// No description provided for @reportUnmatchedTab.
   ///
   /// In en, this message translates to:
@@ -8173,6 +8635,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs a look'**
   String get syncStatusConflict;
+
+  /// No description provided for @syncCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct and send again'**
+  String get syncCorrect;
+
+  /// No description provided for @syncCorrectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens it filled in, so you can change what is wrong.'**
+  String get syncCorrectHelp;
 
   /// No description provided for @syncRetry.
   ///

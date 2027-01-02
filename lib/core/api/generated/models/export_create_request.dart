@@ -12,7 +12,8 @@ abstract class ExportCreateRequest with _$ExportCreateRequest {
   const factory ExportCreateRequest({
     String? asOf,
 
-    /// <code>SUMMARY</code>, <code>AGING</code> or <code>UNMATCHED</code>
+    /// <code>SUMMARY</code>, <code>AGING</code>, <code>UNMATCHED</code> or <code>NEAR_EXPIRY</code> (the business's.
+    ///                near-expiry window, over the requester's godowns).
     String? report,
   }) = _ExportCreateRequest;
 

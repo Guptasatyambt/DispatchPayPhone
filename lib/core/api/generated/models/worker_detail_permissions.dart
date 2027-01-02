@@ -14,6 +14,8 @@ enum WorkerDetailPermissions {
   productRead('PRODUCT_READ'),
   @JsonValue('PRODUCT_MANAGE')
   productManage('PRODUCT_MANAGE'),
+  @JsonValue('PRODUCT_COST_READ')
+  productCostRead('PRODUCT_COST_READ'),
   @JsonValue('CUSTOMER_READ')
   customerRead('CUSTOMER_READ'),
   @JsonValue('CUSTOMER_MANAGE')

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/generated/models/dispatch_settings.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
@@ -11,14 +12,74 @@ import '../data/dispatch_repository.dart';
 
 /// Owner only: how many days after confirming a dispatch it can still be
 /// reversed.
-class ReversalWindowTile extends ConsumerStatefulWidget {
+class ReversalWindowTile extends StatelessWidget {
   const ReversalWindowTile({super.key});
 
   @override
-  ConsumerState<ReversalWindowTile> createState() => _ReversalWindowTileState();
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _DaysTile(
+      icon: Icons.undo,
+      title: l10n.settingsReversalWindow,
+      help: l10n.settingsReversalHelp,
+      noLimit: l10n.settingsReversalNoLimit,
+      invalid: l10n.settingsReversalInvalid,
+      daysOf: (settings) => settings.reversalWindowDays,
+      describe: (days) => days == null ? l10n.settingsReversalNoLimit : l10n.settingsReversalDays(days),
+      save: (repository, days, key) => repository.updateSettings(days, key),
+    );
+  }
 }
 
-class _ReversalWindowTileState extends ConsumerState<ReversalWindowTile> {
+/// Owner only: how many days before its expiry a batch is warned about, on
+/// dispatches and in the near-expiry report.
+class NearExpiryDaysTile extends StatelessWidget {
+  const NearExpiryDaysTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _DaysTile(
+      icon: Icons.hourglass_bottom_outlined,
+      title: l10n.settingsNearExpiry,
+      help: l10n.settingsNearExpiryHelp,
+      invalid: l10n.settingsNearExpiryInvalid,
+      daysOf: (settings) => settings.nearExpiryDays,
+      describe: (days) => days == null ? '—' : l10n.settingsNearExpiryDays(days), // l10n-ignore
+      save: (repository, days, key) => repository.updateNearExpiryDays(days!, key),
+    );
+  }
+}
+
+/// A setting counted in days, changed in a dialog.
+class _DaysTile extends ConsumerStatefulWidget {
+  const _DaysTile({
+    required this.icon,
+    required this.title,
+    required this.help,
+    required this.invalid,
+    required this.daysOf,
+    required this.describe,
+    required this.save,
+    this.noLimit,
+  });
+
+  final IconData icon;
+  final String title;
+  final String help;
+  final String invalid;
+
+  /// Shown for an empty value; null when the setting needs a number.
+  final String? noLimit;
+  final int? Function(DispatchSettings settings) daysOf;
+  final String Function(int? days) describe;
+  final Future<DispatchSettings> Function(DispatchRepository repository, int? days, CommandKey key) save;
+
+  @override
+  ConsumerState<_DaysTile> createState() => _DaysTileState();
+}
+
+class _DaysTileState extends ConsumerState<_DaysTile> {
   final _key = CommandKey();
   bool _busy = false;
 
@@ -26,12 +87,12 @@ class _ReversalWindowTileState extends ConsumerState<ReversalWindowTile> {
     final l10n = context.l10n;
     final chosen = await showDialog<(int?,)>(
       context: context,
-      builder: (context) => _WindowDialog(days: current),
+      builder: (context) => _DaysDialog(tile: widget, days: current),
     );
     if (chosen == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ref.read(dispatchRepositoryProvider).updateSettings(chosen.$1, _key);
+      await widget.save(ref.read(dispatchRepositoryProvider), chosen.$1, _key);
       _key.reset();
       ref.invalidate(dispatchSettingsProvider);
       if (mounted) {
@@ -55,12 +116,13 @@ class _ReversalWindowTileState extends ConsumerState<ReversalWindowTile> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final settings = ref.watch(dispatchSettingsProvider);
-    final days = settings.value?.reversalWindowDays;
+    final loaded = settings.value;
+    final days = loaded == null ? null : widget.daysOf(loaded);
     return ListTile(
-      leading: const Icon(Icons.undo),
-      title: Text(l10n.settingsReversalWindow),
+      leading: Icon(widget.icon),
+      title: Text(widget.title),
       subtitle: Text(switch (settings) {
-        AsyncData() => days == null ? l10n.settingsReversalNoLimit : l10n.settingsReversalDays(days),
+        AsyncData() => widget.describe(days),
         AsyncError(:final error) => failureMessage(l10n, AppFailure.from(error)),
         _ => '…', // l10n-ignore
       }),
@@ -76,18 +138,19 @@ class _ReversalWindowTileState extends ConsumerState<ReversalWindowTile> {
   }
 }
 
-/// Asks for the number of days; empty for no limit. Pops a record so that
+/// Asks for the number of days; empty for no limit, where allowed. Pops a record so that
 /// "no limit" (null) differs from closing the dialog.
-class _WindowDialog extends StatefulWidget {
-  const _WindowDialog({required this.days});
+class _DaysDialog extends StatefulWidget {
+  const _DaysDialog({required this.tile, required this.days});
 
+  final _DaysTile tile;
   final int? days;
 
   @override
-  State<_WindowDialog> createState() => _WindowDialogState();
+  State<_DaysDialog> createState() => _DaysDialogState();
 }
 
-class _WindowDialogState extends State<_WindowDialog> {
+class _DaysDialogState extends State<_DaysDialog> {
   late final _days = TextEditingController(text: widget.days?.toString() ?? '');
   String? _error;
 
@@ -99,13 +162,13 @@ class _WindowDialogState extends State<_WindowDialog> {
 
   void _submit() {
     final text = _days.text.trim();
-    if (text.isEmpty) {
+    if (text.isEmpty && widget.tile.noLimit != null) {
       Navigator.of(context).pop((null,));
       return;
     }
     final days = int.tryParse(text);
     if (days == null || days < 0 || days > 3650) {
-      setState(() => _error = context.l10n.settingsReversalInvalid);
+      setState(() => _error = widget.tile.invalid);
       return;
     }
     Navigator.of(context).pop((days,));
@@ -115,11 +178,11 @@ class _WindowDialogState extends State<_WindowDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      title: Text(l10n.settingsReversalWindow),
+      title: Text(widget.tile.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.settingsReversalHelp, style: Theme.of(context).textTheme.bodySmall),
+          Text(widget.tile.help, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 12),
           TextField(
             controller: _days,
@@ -128,7 +191,7 @@ class _WindowDialogState extends State<_WindowDialog> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
               labelText: l10n.settingsReversalDaysLabel,
-              hintText: l10n.settingsReversalNoLimit,
+              hintText: widget.tile.noLimit,
               errorText: _error,
             ),
             onSubmitted: (_) => _submit(),

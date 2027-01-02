@@ -34,12 +34,15 @@ class SyncEngine {
   // ---- download ----
 
   /// Brings the phone's copy up to date. Starts (or resumes) a snapshot when
-  /// there is no change cursor; starts over when the server says the cursor
-  /// is too old or the user's access changed.
+  /// there is no change cursor; starts over when the copy was made for an older
+  /// app version, the server says the cursor is too old or the user's access
+  /// changed.
   Future<void> pull() async {
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
-        if ((await _db.syncCursor(scope))?.changesCursor == null) await _snapshot();
+        final kept = await _db.syncCursor(scope);
+        final outdated = kept != null && kept.copyVersion < AppDatabase.copyVersion;
+        if (outdated || kept?.changesCursor == null) await _snapshot(resumeAt: outdated ? null : kept?.snapshotCursor);
         if (await _changes()) return;
       } on AppFailure catch (failure) {
         if (failure.code != ErrorCodes.resyncRequired) rethrow;
@@ -49,13 +52,14 @@ class SyncEngine {
     }
   }
 
-  Future<void> _snapshot() async {
-    var cursor = (await _db.syncCursor(scope))?.snapshotCursor;
-    // A fresh snapshot replaces whatever an earlier one left behind.
-    if (cursor == null) await _db.resetServerRecords(scope);
+  Future<void> _snapshot({String? resumeAt}) async {
+    var cursor = resumeAt;
     while (true) {
       final page = await _guard(() => _api.syncSnapshot(limit: pageSize, cursor: cursor));
       await _db.transaction(() async {
+        // A fresh snapshot replaces whatever an earlier one left behind, once
+        // the server has answered: until then the old copy stays usable.
+        if (cursor == null) await _db.resetServerRecords(scope);
         for (final item in page.items ?? const <SyncChange>[]) {
           await _apply(item);
         }

@@ -8,6 +8,7 @@ import 'package:retrofit/retrofit.dart';
 import '../models/cursor_page_movement_view.dart';
 import '../models/inward_request.dart';
 import '../models/page_response_balance_view.dart';
+import '../models/page_response_batch_balance_view.dart';
 import '../models/stock_adjustment_request.dart';
 import '../models/stock_document_view.dart';
 
@@ -43,6 +44,24 @@ abstract class M05StockLedgerClient {
     @Query('productId') String? productId,
   });
 
+  /// Lists stock per batch of batch-tracked products, soonest expiry first within a product; requires.
+  ///  <code>STOCK_READ</code>.
+  ///
+  /// Lists stock per batch of batch-tracked products, soonest expiry first within a product; requires.
+  ///  <code>STOCK_READ</code>. <code>nonZero</code> hides empty batches.
+  ///
+  /// [page] - Zero-based page number.
+  ///
+  /// [size] - Page size, at most 100.
+  @GET('/v1/stock/batch-balances')
+  Future<PageResponseBatchBalanceView> stockBatchBalances({
+    @Query('nonZero') bool? nonZero = false,
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('godownId') String? godownId,
+    @Query('productId') String? productId,
+  });
+
   /// Posts an inward stock document (source <code>INWARD</code> by default, or <code>OPENING</code>); requires.
   ///  <code>STOCK_INWARD</code>.
   ///
@@ -68,6 +87,7 @@ abstract class M05StockLedgerClient {
     @Query('size') int? size = 20,
     @Query('godownId') String? godownId,
     @Query('productId') String? productId,
+    @Query('batchId') String? batchId,
     @Query('type') String? type,
     @Query('from') String? from,
     @Query('to') String? to,

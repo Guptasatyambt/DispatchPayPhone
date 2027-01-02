@@ -16,6 +16,7 @@ _StockDocumentView _$StockDocumentViewFromJson(Map<String, dynamic> json) => _St
   reason: json['reason'] == null ? null : StockDocumentViewReason.fromJson(json['reason'] as String),
   reference: json['reference'] as String?,
   type: json['type'] == null ? null : StockDocumentViewType.fromJson(json['type'] as String),
+  warnings: (json['warnings'] as List<dynamic>?)?.map((e) => StockWarning.fromJson(e as Map<String, dynamic>)).toList(),
 );
 
 Map<String, dynamic> _$StockDocumentViewToJson(_StockDocumentView instance) => <String, dynamic>{
@@ -28,4 +29,5 @@ Map<String, dynamic> _$StockDocumentViewToJson(_StockDocumentView instance) => <
   'reason': instance.reason,
   'reference': instance.reference,
   'type': instance.type,
+  'warnings': instance.warnings,
 };

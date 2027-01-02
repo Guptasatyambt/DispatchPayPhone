@@ -21,13 +21,16 @@ import 'stock_texts.dart';
 /// balance it left. Opened for one product in one godown from a balance, or
 /// for everything from the stock screen, with filters by godown and kind.
 class MovementsScreen extends ConsumerStatefulWidget {
-  const MovementsScreen({super.key, this.godownId, this.productId, this.productLabel});
+  const MovementsScreen({super.key, this.godownId, this.productId, this.productLabel, this.batchId});
 
   final String? godownId;
 
   /// Set when opened from a balance: the history of that product only.
   final String? productId;
   final String? productLabel;
+
+  /// Set when opened from a batch: its movements only.
+  final String? batchId;
 
   @override
   ConsumerState<MovementsScreen> createState() => _MovementsScreenState();
@@ -55,7 +58,13 @@ class _MovementsScreenState extends ConsumerState<MovementsScreen> {
       title: title,
       body: PagedListView<MovementView>(
         key: ValueKey((godownId, type)),
-        loader: (next) => repository.movements(next, godownId: godownId, productId: widget.productId, type: type),
+        loader: (next) => repository.movements(
+          next,
+          godownId: godownId,
+          productId: widget.productId,
+          batchId: widget.batchId,
+          type: type,
+        ),
         emptyMessage: l10n.stockHistoryEmpty,
         separated: false,
         padding: designListPadding,
@@ -84,6 +93,7 @@ class _MovementsScreenState extends ConsumerState<MovementsScreen> {
         itemBuilder: (context, movement) => MovementTile(
           movement: movement,
           showProduct: !_forProduct,
+          forBatch: widget.batchId != null,
           godownName: godownId == null ? godownNames[movement.godownId] : null,
         ),
       ),
@@ -93,10 +103,19 @@ class _MovementsScreenState extends ConsumerState<MovementsScreen> {
 
 /// One movement: what happened, when, why, how much and the balance after.
 class MovementTile extends StatelessWidget {
-  const MovementTile({super.key, required this.movement, required this.showProduct, this.godownName});
+  const MovementTile({
+    super.key,
+    required this.movement,
+    required this.showProduct,
+    this.godownName,
+    this.forBatch = false,
+  });
 
   final MovementView movement;
   final bool showProduct;
+
+  /// In a batch's own history: its balance, not the product's.
+  final bool forBatch;
   final String? godownName;
 
   @override
@@ -106,7 +125,7 @@ class MovementTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final type = movement.type?.json;
     final quantity = movement.quantity.toDecimalOrNull() ?? Decimal.zero;
-    final balance = movement.balanceAfter.toDecimalOrNull();
+    final balance = (forBatch ? movement.batchBalanceAfter : movement.balanceAfter).toDecimalOrNull();
     final unit = movement.baseUnit ?? '';
     final entered = movement.enteredQuantity.toDecimalOrNull();
     final enteredUnit = movement.enteredUnit;
@@ -118,6 +137,8 @@ class MovementTile extends StatelessWidget {
     final details = [
       if (posted != null) DateFormat.yMMMd(locale).add_jm().format(posted.toLocal()),
       ?godownName,
+      if (!forBatch)
+        if (movement.batch?.batchNumber case final number?) l10n.stockBatchShown(number),
       if (movement.reason != null) adjustmentReasonLabel(l10n, movement.reason),
       if (movement.reference != null) l10n.stockReferenceShown(movement.reference!),
       if (entered != null && enteredUnit != null && enteredUnit != unit)

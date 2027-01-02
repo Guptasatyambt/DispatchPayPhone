@@ -129,4 +129,25 @@ void main() {
     await old.putServerRecord(a, 'GODOWN', 'g1', '{}', now);
     expect(await old.queuedCommands(a), hasLength(1));
   });
+
+  test('a version 2 database keeps its copy and queue, marked as made for an older app', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute(
+              'CREATE TABLE sync_states (user_id TEXT NOT NULL, business_id TEXT NOT NULL, changes_cursor TEXT NULL, '
+              'snapshot_cursor TEXT NULL, last_synced_at TEXT NULL, PRIMARY KEY (user_id, business_id))',
+            )
+            ..execute("INSERT INTO sync_states VALUES ('u1', 'b1', 'c7', NULL, NULL)")
+            ..userVersion = 2;
+        },
+      ),
+    );
+    addTearDown(old.close);
+    final kept = (await old.syncCursor(a))!;
+    expect((kept.changesCursor, kept.copyVersion), ('c7', 1));
+    await old.saveSyncCursor(a, changesCursor: 'c8', snapshotCursor: null);
+    expect((await old.syncCursor(a))!.copyVersion, AppDatabase.copyVersion);
+  });
 }

@@ -122,6 +122,7 @@ class _ExportsScreenState extends ConsumerState<ExportsScreen> {
               items: [for (final r in ReportKind.values) DropdownMenuItem(value: r, child: Text(reportLabel(l10n, r)))],
               onChanged: _busy ? null : (r) => setState(() => _report = r ?? _report),
             ),
+            if (_report == ReportKind.nearExpiry) _Caption(l10n.exportsNearExpiryHelp),
             DateField(
               label: l10n.reportsAsOfLabel,
               value: _asOf == null ? l10n.reportsToday : _asOf!.format(locale),

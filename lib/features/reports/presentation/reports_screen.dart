@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/decimal_wire.dart';
 import '../../../core/api/generated/models/aging_amounts.dart';
 import '../../../core/api/generated/models/aging_customer_row.dart';
+import '../../../core/api/generated/models/near_expiry_row.dart';
+import '../../../core/api/generated/models/near_expiry_row_status.dart';
 import '../../../core/api/generated/models/unmatched_bank_credit_row.dart';
 import '../../../core/api/generated/models/unmatched_claim_row.dart';
 import '../../../core/api/generated/models/unmatched_payment_row.dart';
@@ -15,15 +18,19 @@ import '../../../core/ui/brand.dart';
 import '../../../core/ui/dashboard.dart';
 import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
+import '../../master_data/data/master_data_repository.dart';
 import '../../master_data/presentation/common.dart';
 import '../../payments/presentation/payment_texts.dart';
 import '../../receivables/presentation/invoices_screen.dart';
+import '../../stock/presentation/movements_screen.dart';
+import '../../stock/presentation/stock_screen.dart' show GodownFilter;
 import '../data/reports_repository.dart';
 import 'exports_screen.dart';
 import 'report_texts.dart';
 
-/// The receivables reports as of a date (today by default): what customers
-/// owe, how late it is by customer, and money not yet matched to invoices.
+/// The reports as of a date (today by default): what customers owe, how late
+/// it is by customer, money not yet matched to invoices, and stock batches
+/// that expired or soon will.
 /// Members who may export open a CSV export of the report shown.
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -37,6 +44,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   /// Null: today in the business's time zone (the backend's default).
   LocalDate? _asOf;
+
+  /// Near expiry only. Null days: the business's own window, from settings.
+  int? _days;
+  String? _godownId;
+
+  NearExpiryQuery get _expiryQuery => (asOf: _asOf, days: _days, godownId: _godownId);
 
   Future<void> _pickDate() async {
     final today = LocalDate.fromDateTime(ref.read(clockProvider)().toLocal());
@@ -56,6 +69,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     ReportKind.summary => ref.invalidate(summaryReportProvider(_asOf)),
     ReportKind.aging => ref.invalidate(agingReportProvider(_asOf)),
     ReportKind.unmatched => ref.invalidate(unmatchedReportProvider(_asOf)),
+    ReportKind.nearExpiry => ref.invalidate(nearExpiryReportProvider(_expiryQuery)),
   };
 
   @override
@@ -67,6 +81,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ReportKind.summary: BrandAccent.navy,
       ReportKind.aging: BrandAccent.orange,
       ReportKind.unmatched: BrandAccent.purple,
+      ReportKind.nearExpiry: BrandAccent.red,
     };
     final header = ListPageHeader(
       title: l10n.featureReports,
@@ -97,6 +112,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               selected: false,
               onTap: () => setState(() => _asOf = null),
             ),
+          if (_report == ReportKind.nearExpiry) ...[
+            FilterMenuChip<int>(
+              label: l10n.nearExpiryDefaultDays,
+              icon: Icons.hourglass_bottom_outlined,
+              options: const [null, 7, 15, 30, 60, 90, 180],
+              optionLabel: (days) => days == null ? l10n.nearExpiryDefaultDays : l10n.nearExpiryWithin(days),
+              selected: _days,
+              onSelected: (days) => setState(() => _days = days),
+            ),
+            GodownFilter(
+              godowns: ref.watch(allGodownsProvider).value,
+              value: _godownId,
+              onChanged: (id) => setState(() => _godownId = id),
+            ),
+          ],
         ],
       ),
     );
@@ -112,6 +142,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ReportKind.summary => _SummaryView(asOf: _asOf),
               ReportKind.aging => _AgingView(asOf: _asOf),
               ReportKind.unmatched => _UnmatchedView(asOf: _asOf),
+              ReportKind.nearExpiry => _NearExpiryView(query: _expiryQuery),
             },
           ],
         ),
@@ -396,5 +427,146 @@ class _UnmatchedView extends ConsumerWidget {
         ],
       );
     });
+  }
+}
+
+class _NearExpiryView extends ConsumerWidget {
+  const _NearExpiryView({required this.query});
+
+  final NearExpiryQuery query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    final provider = nearExpiryReportProvider(query);
+    final canOpen = holds(ref, 'STOCK_READ');
+    void retry() => ref.invalidate(provider);
+    StatCard card(BrandAccent accent, IconData icon, String title, String value, {bool solid = false}) => StatCard(
+      accent: accent,
+      icon: icon,
+      title: title,
+      value: AsyncData(value),
+      solidBadge: solid,
+      footer: StatFooter.none,
+      onTap: null,
+      onRetry: retry,
+    );
+    return _loaded(ref.watch(provider), retry, (report) {
+      final rows = report.rows ?? const <NearExpiryRow>[];
+      final totals = report.totals;
+      final expired = totals?.expiredBatches ?? 0;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TwoColumnGrid(
+            children: [
+              card(
+                BrandAccent.red,
+                Icons.event_busy_outlined,
+                l10n.nearExpiryExpiredBatches,
+                Money.count(expired, locale: lang),
+                solid: expired > 0,
+              ),
+              card(
+                BrandAccent.orange,
+                Icons.hourglass_bottom_outlined,
+                l10n.nearExpirySoonBatches,
+                Money.count(totals?.nearExpiryBatches ?? 0, locale: lang),
+              ),
+              // Only members who may see buying prices get values.
+              if (totals?.expiredValue case final value?)
+                card(
+                  BrandAccent.red,
+                  Icons.currency_rupee,
+                  l10n.nearExpiryExpiredValue,
+                  Money.format(value, locale: lang),
+                ),
+              if (totals?.nearExpiryValue case final value?)
+                card(
+                  BrandAccent.orange,
+                  Icons.currency_rupee,
+                  l10n.nearExpirySoonValue,
+                  Money.format(value, locale: lang),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _Caption(l10n.nearExpiryHelp(report.days ?? 0)),
+          if (rows.isEmpty) EmptyView(message: l10n.nearExpiryEmpty, icon: Icons.layers_outlined),
+          for (final row in rows)
+            _NearExpiryTile(
+              row: row,
+              showGodown: query.godownId == null,
+              onTap: canOpen
+                  ? () => pushPage<void>(
+                      context,
+                      MovementsScreen(
+                        godownId: row.godownId,
+                        productId: row.productId,
+                        productLabel:
+                            '${row.productName ?? row.sku ?? ''} · ${l10n.stockBatchShown(row.batchNumber ?? '')}',
+                        batchId: row.batchId,
+                      ),
+                    )
+                  : null,
+            ),
+        ],
+      );
+    });
+  }
+}
+
+class _NearExpiryTile extends StatelessWidget {
+  const _NearExpiryTile({required this.row, required this.showGodown, this.onTap});
+
+  final NearExpiryRow row;
+  final bool showGodown;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final expired = row.status == NearExpiryRowStatus.expired;
+    final days = row.daysToExpiry;
+    final quantity = row.quantity.toDecimalOrNull();
+    final value = row.value;
+    return DashboardRow(
+      icon: Icons.layers,
+      accent: expired ? BrandAccent.red : BrandAccent.orange,
+      title: row.productName ?? row.sku ?? '',
+      subtitle: [
+        l10n.stockBatchShown(row.batchNumber ?? ''),
+        if (LocalDate.tryParse(row.expiryDate) case final expiry?) l10n.batchExpiresOn(expiry.format(locale)),
+        if (showGodown) ?row.godownName,
+      ].join(' · '),
+      badge: StatusChip(
+        label: days == null || (expired && days >= 0)
+            ? (expired ? l10n.batchExpired : l10n.reportNearExpiryTab)
+            : expired
+            ? l10n.batchExpiredAgo(-days)
+            : l10n.batchExpiresIn(days),
+        tone: expired ? StatusTone.danger : StatusTone.warning,
+      ),
+      trailing: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (quantity != null)
+              QuantityText(
+                quantity,
+                row.baseUnit ?? '',
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            if (value != null) MoneyText(value, style: theme.textTheme.bodySmall),
+          ],
+        ),
+      ),
+      onTap: onTap,
+    );
   }
 }

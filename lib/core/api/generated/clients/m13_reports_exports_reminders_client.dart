@@ -11,6 +11,7 @@ import '../models/dashboard_payments.dart';
 import '../models/dashboard_sales.dart';
 import '../models/export_create_request.dart';
 import '../models/export_view.dart';
+import '../models/near_expiry.dart';
 import '../models/notification_feed.dart';
 import '../models/notification_view.dart';
 import '../models/read_all_response.dart';
@@ -169,6 +170,21 @@ abstract class M13ReportsExportsRemindersClient {
   ///  Requires <code>REPORT_READ</code>.
   @GET('/v1/reports/aging')
   Future<Aging> reportAging({@Query('asOf') String? asOf});
+
+  /// Returns batches with stock that expired by the date or expire within <code>days</code> after it (the.
+  ///  business's near-expiry window by default), soonest expiry first, with stock as of the end of the.
+  ///  date.
+  ///
+  /// Returns batches with stock that expired by the date or expire within <code>days</code> after it (the.
+  ///  business's near-expiry window by default), soonest expiry first, with stock as of the end of the.
+  ///  date. Workers see only their godowns; values need <code>PRODUCT_COST_READ</code>. Requires.
+  ///  <code>REPORT_READ</code>.
+  @GET('/v1/reports/near-expiry')
+  Future<NearExpiry> reportNearExpiry({
+    @Query('asOf') String? asOf,
+    @Query('days') int? days,
+    @Query('godownId') String? godownId,
+  });
 
   /// Returns what customers owe as of the date: outstanding, overdue and counts.
   ///

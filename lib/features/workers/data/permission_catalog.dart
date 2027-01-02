@@ -9,6 +9,7 @@ const permissionCatalog = <PermissionGroup, List<String>>{
   PermissionGroup.masterData: [
     'PRODUCT_READ',
     'PRODUCT_MANAGE',
+    'PRODUCT_COST_READ',
     'CUSTOMER_READ',
     'CUSTOMER_MANAGE',
     'CUSTOMER_RECEIVABLES_READ',
@@ -43,6 +44,7 @@ const permissionCatalog = <PermissionGroup, List<String>>{
 /// with it, since acting on records one cannot open is of no use.
 const _needs = <String, List<String>>{
   'PRODUCT_MANAGE': ['PRODUCT_READ'],
+  'PRODUCT_COST_READ': ['PRODUCT_READ'],
   'CUSTOMER_MANAGE': ['CUSTOMER_READ'],
   'CUSTOMER_RECEIVABLES_READ': ['CUSTOMER_READ'],
   // Receiving and adjusting stock means picking products.
@@ -97,6 +99,11 @@ Set<String> toggleGrant(Set<String> grants, String permission, {required bool gr
   }
   return next;
 }
+
+/// [grants] after ticking or unticking all of [permissions] at once, by the
+/// rules of [toggleGrant].
+Set<String> toggleGrants(Set<String> grants, Iterable<String> permissions, {required bool granted}) =>
+    permissions.fold(grants, (all, p) => toggleGrant(all, p, granted: granted));
 
 /// Grants in catalog order, for requests and review lists.
 List<String> inCatalogOrder(Iterable<String> grants) {

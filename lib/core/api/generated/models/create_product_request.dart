@@ -13,7 +13,13 @@ abstract class CreateProductRequest with _$CreateProductRequest {
     required String baseUnit,
     required String name,
     required String sku,
+
+    /// hold stock in batches with manufacture and expiry dates; defaults to false
+    bool? batchTracked,
     String? brand,
+
+    /// what one base unit costs in paise; needs <code>PRODUCT_COST_READ</code>
+    int? buyingPrice,
 
     /// free text that tells similar products apart, e.g. "500 g" or "Pack of 6"
     String? packSize,

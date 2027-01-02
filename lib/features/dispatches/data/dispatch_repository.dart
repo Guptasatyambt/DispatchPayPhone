@@ -5,6 +5,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/decimal_wire.dart';
 import '../../../core/api/generated/clients/m07_dispatch_returns_client.dart';
 import '../../../core/api/generated/models/create_dispatch_request.dart';
+import '../../../core/api/generated/models/dispatch_batch_pick_request.dart';
 import '../../../core/api/generated/models/dispatch_cancel_request.dart';
 import '../../../core/api/generated/models/dispatch_confirm_request.dart';
 import '../../../core/api/generated/models/dispatch_line_request.dart';
@@ -87,14 +88,26 @@ abstract final class CreditNoteDecision {
   static const all = [pending, required, notRequired];
 }
 
+/// A batch a line takes goods from, and how much in the line's unit.
+class BatchPick {
+  const BatchPick(this.number, this.quantity);
+
+  final String number;
+  final Decimal quantity;
+}
+
 /// A line of a dispatch being written: of an order line, or of a product.
 class DispatchLineDraft {
-  const DispatchLineDraft.ofOrder({required String this.orderLineId, required this.quantity})
+  const DispatchLineDraft.ofOrder({required String this.orderLineId, required this.quantity, this.batches = const []})
     : productId = null,
       unit = null;
 
-  const DispatchLineDraft.ofProduct({required String this.productId, required this.quantity, this.unit})
-    : orderLineId = null;
+  const DispatchLineDraft.ofProduct({
+    required String this.productId,
+    required this.quantity,
+    this.unit,
+    this.batches = const [],
+  }) : orderLineId = null;
 
   final String? orderLineId;
   final String? productId;
@@ -103,8 +116,19 @@ class DispatchLineDraft {
   final Decimal quantity;
   final String? unit;
 
-  DispatchLineRequest toRequest() =>
-      DispatchLineRequest(orderLineId: orderLineId, productId: productId, quantity: quantity.toWire(), unit: unit);
+  /// Adding up to [quantity]; empty to let confirmation take the batches
+  /// that expire soonest.
+  final List<BatchPick> batches;
+
+  DispatchLineRequest toRequest() => DispatchLineRequest(
+    orderLineId: orderLineId,
+    productId: productId,
+    quantity: quantity.toWire(),
+    unit: unit,
+    batches: batches.isEmpty
+        ? null
+        : [for (final b in batches) DispatchBatchPickRequest(batchNumber: b.number, quantity: b.quantity.toWire())],
+  );
 }
 
 /// The details of a dispatch the editor sends, besides its lines.
@@ -292,6 +316,12 @@ class DispatchRepository {
   /// Owner only: days after confirmation a dispatch may be reversed, null for no limit.
   Future<DispatchSettings> updateSettings(int? reversalWindowDays, CommandKey key) {
     final body = {'reversalWindowDays': reversalWindowDays};
+    return _api.dispatchUpdateSettings(body: body, idempotencyKey: key.keyFor(['settings', body]));
+  }
+
+  /// Owner only: how many days before its expiry a batch is warned about.
+  Future<DispatchSettings> updateNearExpiryDays(int days, CommandKey key) {
+    final body = {'nearExpiryDays': days};
     return _api.dispatchUpdateSettings(body: body, idempotencyKey: key.keyFor(['settings', body]));
   }
 
@@ -529,7 +559,7 @@ final returnProvider = FutureProvider.family<ReturnView, String>((ref, id) {
   return ref.watch(dispatchRepositoryProvider).returnOf(id);
 }, retry: noAutomaticRetry);
 
-/// The business's dispatch settings (the reversal window).
+/// The business's dispatch settings (the reversal and near-expiry windows).
 final dispatchSettingsProvider = FutureProvider<DispatchSettings>((ref) {
   ref.watch(selectedBusinessProvider);
   return ref.watch(dispatchRepositoryProvider).settings();

@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DispatchSettings {
 
-/// days after confirmation a dispatch may be reversed; <code>null</code>: no limit
+/// a batch expiring within this many days is near expiry (default 30)
+ int? get nearExpiryDays;/// days after confirmation a dispatch may be reversed; <code>null</code>: no limit
  int? get reversalWindowDays;
 /// Create a copy of DispatchSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -29,16 +30,16 @@ $DispatchSettingsCopyWith<DispatchSettings> get copyWith => _$DispatchSettingsCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DispatchSettings&&(identical(other.reversalWindowDays, reversalWindowDays) || other.reversalWindowDays == reversalWindowDays));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DispatchSettings&&(identical(other.nearExpiryDays, nearExpiryDays) || other.nearExpiryDays == nearExpiryDays)&&(identical(other.reversalWindowDays, reversalWindowDays) || other.reversalWindowDays == reversalWindowDays));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,reversalWindowDays);
+int get hashCode => Object.hash(runtimeType,nearExpiryDays,reversalWindowDays);
 
 @override
 String toString() {
-  return 'DispatchSettings(reversalWindowDays: $reversalWindowDays)';
+  return 'DispatchSettings(nearExpiryDays: $nearExpiryDays, reversalWindowDays: $reversalWindowDays)';
 }
 
 
@@ -49,7 +50,7 @@ abstract mixin class $DispatchSettingsCopyWith<$Res>  {
   factory $DispatchSettingsCopyWith(DispatchSettings value, $Res Function(DispatchSettings) _then) = _$DispatchSettingsCopyWithImpl;
 @useResult
 $Res call({
- int? reversalWindowDays
+ int? nearExpiryDays, int? reversalWindowDays
 });
 
 
@@ -66,9 +67,10 @@ class _$DispatchSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DispatchSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? reversalWindowDays = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? nearExpiryDays = freezed,Object? reversalWindowDays = freezed,}) {
   return _then(_self.copyWith(
-reversalWindowDays: freezed == reversalWindowDays ? _self.reversalWindowDays : reversalWindowDays // ignore: cast_nullable_to_non_nullable
+nearExpiryDays: freezed == nearExpiryDays ? _self.nearExpiryDays : nearExpiryDays // ignore: cast_nullable_to_non_nullable
+as int?,reversalWindowDays: freezed == reversalWindowDays ? _self.reversalWindowDays : reversalWindowDays // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }
@@ -154,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? reversalWindowDays)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? nearExpiryDays,  int? reversalWindowDays)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DispatchSettings() when $default != null:
-return $default(_that.reversalWindowDays);case _:
+return $default(_that.nearExpiryDays,_that.reversalWindowDays);case _:
   return orElse();
 
 }
@@ -175,10 +177,10 @@ return $default(_that.reversalWindowDays);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? reversalWindowDays)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? nearExpiryDays,  int? reversalWindowDays)  $default,) {final _that = this;
 switch (_that) {
 case _DispatchSettings():
-return $default(_that.reversalWindowDays);case _:
+return $default(_that.nearExpiryDays,_that.reversalWindowDays);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +197,10 @@ return $default(_that.reversalWindowDays);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? reversalWindowDays)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? nearExpiryDays,  int? reversalWindowDays)?  $default,) {final _that = this;
 switch (_that) {
 case _DispatchSettings() when $default != null:
-return $default(_that.reversalWindowDays);case _:
+return $default(_that.nearExpiryDays,_that.reversalWindowDays);case _:
   return null;
 
 }
@@ -210,9 +212,11 @@ return $default(_that.reversalWindowDays);case _:
 @JsonSerializable()
 
 class _DispatchSettings implements DispatchSettings {
-  const _DispatchSettings({this.reversalWindowDays});
+  const _DispatchSettings({this.nearExpiryDays, this.reversalWindowDays});
   factory _DispatchSettings.fromJson(Map<String, dynamic> json) => _$DispatchSettingsFromJson(json);
 
+/// a batch expiring within this many days is near expiry (default 30)
+@override final  int? nearExpiryDays;
 /// days after confirmation a dispatch may be reversed; <code>null</code>: no limit
 @override final  int? reversalWindowDays;
 
@@ -229,16 +233,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DispatchSettings&&(identical(other.reversalWindowDays, reversalWindowDays) || other.reversalWindowDays == reversalWindowDays));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DispatchSettings&&(identical(other.nearExpiryDays, nearExpiryDays) || other.nearExpiryDays == nearExpiryDays)&&(identical(other.reversalWindowDays, reversalWindowDays) || other.reversalWindowDays == reversalWindowDays));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,reversalWindowDays);
+int get hashCode => Object.hash(runtimeType,nearExpiryDays,reversalWindowDays);
 
 @override
 String toString() {
-  return 'DispatchSettings(reversalWindowDays: $reversalWindowDays)';
+  return 'DispatchSettings(nearExpiryDays: $nearExpiryDays, reversalWindowDays: $reversalWindowDays)';
 }
 
 
@@ -249,7 +253,7 @@ abstract mixin class _$DispatchSettingsCopyWith<$Res> implements $DispatchSettin
   factory _$DispatchSettingsCopyWith(_DispatchSettings value, $Res Function(_DispatchSettings) _then) = __$DispatchSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- int? reversalWindowDays
+ int? nearExpiryDays, int? reversalWindowDays
 });
 
 
@@ -266,9 +270,10 @@ class __$DispatchSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DispatchSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? reversalWindowDays = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? nearExpiryDays = freezed,Object? reversalWindowDays = freezed,}) {
   return _then(_DispatchSettings(
-reversalWindowDays: freezed == reversalWindowDays ? _self.reversalWindowDays : reversalWindowDays // ignore: cast_nullable_to_non_nullable
+nearExpiryDays: freezed == nearExpiryDays ? _self.nearExpiryDays : nearExpiryDays // ignore: cast_nullable_to_non_nullable
+as int?,reversalWindowDays: freezed == reversalWindowDays ? _self.reversalWindowDays : reversalWindowDays // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }

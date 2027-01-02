@@ -7,6 +7,7 @@ import '../../../core/api/generated/clients/m13_reports_exports_reminders_client
 import '../../../core/api/generated/models/aging.dart';
 import '../../../core/api/generated/models/export_create_request.dart';
 import '../../../core/api/generated/models/export_view.dart';
+import '../../../core/api/generated/models/near_expiry.dart';
 import '../../../core/api/generated/models/summary.dart';
 import '../../../core/api/generated/models/unmatched.dart';
 import '../../../core/api/idempotency.dart';
@@ -17,11 +18,13 @@ import '../../../core/tenancy/business_access.dart';
 import '../../../core/tenancy/selected_business.dart';
 import '../../../core/time/clock.dart';
 
-/// The receivables reports, each as of the end of a business date.
+/// The reports, each as of the end of a business date: three on receivables
+/// and one on stock batches that expired or soon will.
 enum ReportKind {
   summary('SUMMARY'),
   aging('AGING'),
-  unmatched('UNMATCHED');
+  unmatched('UNMATCHED'),
+  nearExpiry('NEAR_EXPIRY');
 
   const ReportKind(this.wire);
 
@@ -58,6 +61,11 @@ class ReportsRepository {
 
   Future<Unmatched> unmatched(LocalDate? asOf) => _api.reportUnmatched(asOf: asOf?.toWire());
 
+  /// Batches with stock that expired by [asOf] or expire within [days] after
+  /// it (the business's own window when null). Values need `PRODUCT_COST_READ`.
+  Future<NearExpiry> nearExpiry(LocalDate? asOf, {int? days, String? godownId}) =>
+      _api.reportNearExpiry(asOf: asOf?.toWire(), days: days, godownId: godownId);
+
   /// Queues a CSV export of [report] as of [asOf].
   Future<ExportView> createExport(ReportKind report, LocalDate? asOf, CommandKey key) {
     final body = ExportCreateRequest(report: report.wire, asOf: asOf?.toWire());
@@ -85,6 +93,13 @@ final agingReportProvider = FutureProvider.autoDispose.family<Aging, LocalDate?>
 final unmatchedReportProvider = FutureProvider.autoDispose.family<Unmatched, LocalDate?>((ref, asOf) {
   ref.watch(selectedBusinessProvider);
   return ref.watch(reportsRepositoryProvider).unmatched(asOf);
+}, retry: noAutomaticRetry);
+
+typedef NearExpiryQuery = ({LocalDate? asOf, int? days, String? godownId});
+
+final nearExpiryReportProvider = FutureProvider.autoDispose.family<NearExpiry, NearExpiryQuery>((ref, query) {
+  ref.watch(selectedBusinessProvider);
+  return ref.watch(reportsRepositoryProvider).nearExpiry(query.asOf, days: query.days, godownId: query.godownId);
 }, retry: noAutomaticRetry);
 
 /// An export the user asked for on this phone. The backend has no list of

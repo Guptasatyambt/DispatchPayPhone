@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProductSummary {
 
- String? get baseUnit; String? get brand; String? get id; List<String>? get matchedAliases; String? get name; String? get packSize; int? get price; String? get sku; String? get status;
+ String? get baseUnit; bool? get batchTracked; String? get brand; String? get id; List<String>? get matchedAliases; String? get name; String? get packSize; int? get price; String? get sku; String? get status;
 /// Create a copy of ProductSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ProductSummaryCopyWith<ProductSummary> get copyWith => _$ProductSummaryCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductSummary&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.matchedAliases, matchedAliases)&&(identical(other.name, name) || other.name == name)&&(identical(other.packSize, packSize) || other.packSize == packSize)&&(identical(other.price, price) || other.price == price)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductSummary&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.batchTracked, batchTracked) || other.batchTracked == batchTracked)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.matchedAliases, matchedAliases)&&(identical(other.name, name) || other.name == name)&&(identical(other.packSize, packSize) || other.packSize == packSize)&&(identical(other.price, price) || other.price == price)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,baseUnit,brand,id,const DeepCollectionEquality().hash(matchedAliases),name,packSize,price,sku,status);
+int get hashCode => Object.hash(runtimeType,baseUnit,batchTracked,brand,id,const DeepCollectionEquality().hash(matchedAliases),name,packSize,price,sku,status);
 
 @override
 String toString() {
-  return 'ProductSummary(baseUnit: $baseUnit, brand: $brand, id: $id, matchedAliases: $matchedAliases, name: $name, packSize: $packSize, price: $price, sku: $sku, status: $status)';
+  return 'ProductSummary(baseUnit: $baseUnit, batchTracked: $batchTracked, brand: $brand, id: $id, matchedAliases: $matchedAliases, name: $name, packSize: $packSize, price: $price, sku: $sku, status: $status)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ProductSummaryCopyWith<$Res>  {
   factory $ProductSummaryCopyWith(ProductSummary value, $Res Function(ProductSummary) _then) = _$ProductSummaryCopyWithImpl;
 @useResult
 $Res call({
- String? baseUnit, String? brand, String? id, List<String>? matchedAliases, String? name, String? packSize, int? price, String? sku, String? status
+ String? baseUnit, bool? batchTracked, String? brand, String? id, List<String>? matchedAliases, String? name, String? packSize, int? price, String? sku, String? status
 });
 
 
@@ -65,10 +65,11 @@ class _$ProductSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ProductSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? baseUnit = freezed,Object? brand = freezed,Object? id = freezed,Object? matchedAliases = freezed,Object? name = freezed,Object? packSize = freezed,Object? price = freezed,Object? sku = freezed,Object? status = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? baseUnit = freezed,Object? batchTracked = freezed,Object? brand = freezed,Object? id = freezed,Object? matchedAliases = freezed,Object? name = freezed,Object? packSize = freezed,Object? price = freezed,Object? sku = freezed,Object? status = freezed,}) {
   return _then(_self.copyWith(
 baseUnit: freezed == baseUnit ? _self.baseUnit : baseUnit // ignore: cast_nullable_to_non_nullable
-as String?,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
+as String?,batchTracked: freezed == batchTracked ? _self.batchTracked : batchTracked // ignore: cast_nullable_to_non_nullable
+as bool?,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
 as String?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,matchedAliases: freezed == matchedAliases ? _self.matchedAliases : matchedAliases // ignore: cast_nullable_to_non_nullable
 as List<String>?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? baseUnit,  String? brand,  String? id,  List<String>? matchedAliases,  String? name,  String? packSize,  int? price,  String? sku,  String? status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? baseUnit,  bool? batchTracked,  String? brand,  String? id,  List<String>? matchedAliases,  String? name,  String? packSize,  int? price,  String? sku,  String? status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductSummary() when $default != null:
-return $default(_that.baseUnit,_that.brand,_that.id,_that.matchedAliases,_that.name,_that.packSize,_that.price,_that.sku,_that.status);case _:
+return $default(_that.baseUnit,_that.batchTracked,_that.brand,_that.id,_that.matchedAliases,_that.name,_that.packSize,_that.price,_that.sku,_that.status);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.baseUnit,_that.brand,_that.id,_that.matchedAliases,_that.n
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? baseUnit,  String? brand,  String? id,  List<String>? matchedAliases,  String? name,  String? packSize,  int? price,  String? sku,  String? status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? baseUnit,  bool? batchTracked,  String? brand,  String? id,  List<String>? matchedAliases,  String? name,  String? packSize,  int? price,  String? sku,  String? status)  $default,) {final _that = this;
 switch (_that) {
 case _ProductSummary():
-return $default(_that.baseUnit,_that.brand,_that.id,_that.matchedAliases,_that.name,_that.packSize,_that.price,_that.sku,_that.status);case _:
+return $default(_that.baseUnit,_that.batchTracked,_that.brand,_that.id,_that.matchedAliases,_that.name,_that.packSize,_that.price,_that.sku,_that.status);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.baseUnit,_that.brand,_that.id,_that.matchedAliases,_that.n
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? baseUnit,  String? brand,  String? id,  List<String>? matchedAliases,  String? name,  String? packSize,  int? price,  String? sku,  String? status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? baseUnit,  bool? batchTracked,  String? brand,  String? id,  List<String>? matchedAliases,  String? name,  String? packSize,  int? price,  String? sku,  String? status)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductSummary() when $default != null:
-return $default(_that.baseUnit,_that.brand,_that.id,_that.matchedAliases,_that.name,_that.packSize,_that.price,_that.sku,_that.status);case _:
+return $default(_that.baseUnit,_that.batchTracked,_that.brand,_that.id,_that.matchedAliases,_that.name,_that.packSize,_that.price,_that.sku,_that.status);case _:
   return null;
 
 }
@@ -217,10 +218,11 @@ return $default(_that.baseUnit,_that.brand,_that.id,_that.matchedAliases,_that.n
 @JsonSerializable()
 
 class _ProductSummary implements ProductSummary {
-  const _ProductSummary({this.baseUnit, this.brand, this.id, final  List<String>? matchedAliases, this.name, this.packSize, this.price, this.sku, this.status}): _matchedAliases = matchedAliases;
+  const _ProductSummary({this.baseUnit, this.batchTracked, this.brand, this.id, final  List<String>? matchedAliases, this.name, this.packSize, this.price, this.sku, this.status}): _matchedAliases = matchedAliases;
   factory _ProductSummary.fromJson(Map<String, dynamic> json) => _$ProductSummaryFromJson(json);
 
 @override final  String? baseUnit;
+@override final  bool? batchTracked;
 @override final  String? brand;
 @override final  String? id;
  final  List<String>? _matchedAliases;
@@ -251,16 +253,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductSummary&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._matchedAliases, _matchedAliases)&&(identical(other.name, name) || other.name == name)&&(identical(other.packSize, packSize) || other.packSize == packSize)&&(identical(other.price, price) || other.price == price)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductSummary&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.batchTracked, batchTracked) || other.batchTracked == batchTracked)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._matchedAliases, _matchedAliases)&&(identical(other.name, name) || other.name == name)&&(identical(other.packSize, packSize) || other.packSize == packSize)&&(identical(other.price, price) || other.price == price)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,baseUnit,brand,id,const DeepCollectionEquality().hash(_matchedAliases),name,packSize,price,sku,status);
+int get hashCode => Object.hash(runtimeType,baseUnit,batchTracked,brand,id,const DeepCollectionEquality().hash(_matchedAliases),name,packSize,price,sku,status);
 
 @override
 String toString() {
-  return 'ProductSummary(baseUnit: $baseUnit, brand: $brand, id: $id, matchedAliases: $matchedAliases, name: $name, packSize: $packSize, price: $price, sku: $sku, status: $status)';
+  return 'ProductSummary(baseUnit: $baseUnit, batchTracked: $batchTracked, brand: $brand, id: $id, matchedAliases: $matchedAliases, name: $name, packSize: $packSize, price: $price, sku: $sku, status: $status)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$ProductSummaryCopyWith<$Res> implements $ProductSummaryCo
   factory _$ProductSummaryCopyWith(_ProductSummary value, $Res Function(_ProductSummary) _then) = __$ProductSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String? baseUnit, String? brand, String? id, List<String>? matchedAliases, String? name, String? packSize, int? price, String? sku, String? status
+ String? baseUnit, bool? batchTracked, String? brand, String? id, List<String>? matchedAliases, String? name, String? packSize, int? price, String? sku, String? status
 });
 
 
@@ -288,10 +290,11 @@ class __$ProductSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ProductSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? baseUnit = freezed,Object? brand = freezed,Object? id = freezed,Object? matchedAliases = freezed,Object? name = freezed,Object? packSize = freezed,Object? price = freezed,Object? sku = freezed,Object? status = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? baseUnit = freezed,Object? batchTracked = freezed,Object? brand = freezed,Object? id = freezed,Object? matchedAliases = freezed,Object? name = freezed,Object? packSize = freezed,Object? price = freezed,Object? sku = freezed,Object? status = freezed,}) {
   return _then(_ProductSummary(
 baseUnit: freezed == baseUnit ? _self.baseUnit : baseUnit // ignore: cast_nullable_to_non_nullable
-as String?,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
+as String?,batchTracked: freezed == batchTracked ? _self.batchTracked : batchTracked // ignore: cast_nullable_to_non_nullable
+as bool?,brand: freezed == brand ? _self.brand : brand // ignore: cast_nullable_to_non_nullable
 as String?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,matchedAliases: freezed == matchedAliases ? _self._matchedAliases : matchedAliases // ignore: cast_nullable_to_non_nullable
 as List<String>?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable

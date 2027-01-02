@@ -8,11 +8,12 @@ part 'product_summary.freezed.dart';
 part 'product_summary.g.dart';
 
 /// A search candidate. <code>matchedAliases</code> shows which approved aliases matched the query;.
-///  <code>price</code> is per base unit in paise.
+///  <code>price</code> is per base unit in paise. <code>batchTracked</code> products hold stock in batches.
 @Freezed()
 abstract class ProductSummary with _$ProductSummary {
   const factory ProductSummary({
     String? baseUnit,
+    bool? batchTracked,
     String? brand,
     String? id,
     List<String>? matchedAliases,

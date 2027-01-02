@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:dispatchpay/app/router.dart';
+import 'package:dispatchpay/core/sync/connection_status.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,7 @@ class FakeDispatches {
   final dispatches = <String, Map<String, Object?>>{};
   final returns = <String, Map<String, Object?>>{};
   int? windowDays;
+  int nearExpiryDays = 30;
 
   /// When set, the next dispatch or return command is refused with this status and code.
   (int, String)? refuseNext;
@@ -38,6 +40,20 @@ class FakeDispatches {
       lines: [_line('dl2', quantity: '3', confirmed: true)],
     );
   }
+
+  static Map<String, Object?> batch(String number, String base, {String? expiry, bool picked = false}) => {
+    'batchId': 'id-$number',
+    'batchNumber': number,
+    'expiryDate': expiry ?? '2027-06-30',
+    'baseQuantity': base,
+    'picked': picked,
+    'reversedQuantity': '0',
+    'returnedQuantity': '0',
+  };
+
+  /// Gives the line of dispatch [id] these batches.
+  void setBatches(String id, List<Map<String, Object?>> batches) =>
+      (dispatches[id]!['lines']! as List<Map<String, Object?>>).single['batches'] = batches;
 
   static Map<String, Object?> _line(
     String id, {
@@ -118,10 +134,40 @@ class FakeDispatches {
     }
     switch ((o.method, o.path)) {
       case ('GET', '/v1/dispatch-settings'):
-        return FakeResponse(200, {'reversalWindowDays': windowDays});
+        return FakeResponse(200, {'reversalWindowDays': windowDays, 'nearExpiryDays': nearExpiryDays});
       case ('PUT', '/v1/dispatch-settings'):
-        windowDays = requestBody(o)['reversalWindowDays'] as int?;
-        return FakeResponse(200, {'reversalWindowDays': windowDays});
+        final body = requestBody(o);
+        // A setting left out is kept.
+        if (body.containsKey('reversalWindowDays')) windowDays = body['reversalWindowDays'] as int?;
+        if (body['nearExpiryDays'] case final int days) nearExpiryDays = days;
+        return FakeResponse(200, {'reversalWindowDays': windowDays, 'nearExpiryDays': nearExpiryDays});
+      case ('GET', '/v1/products/p1/batches'):
+        return const FakeResponse(200, [
+          {'id': 'id-B-099', 'batchNumber': 'B-099', 'expiryDate': '2026-12-10'},
+          {'id': 'id-B-101', 'batchNumber': 'B-101', 'expiryDate': '2027-06-30'},
+          {'id': 'id-B-200', 'batchNumber': 'B-200', 'expiryDate': '2027-09-30'},
+        ]);
+      case ('GET', '/v1/stock/batch-balances'):
+        return const FakeResponse(200, {
+          'items': [
+            {
+              'productId': 'p1',
+              'godownId': 'g1',
+              'batch': {'id': 'id-B-099', 'batchNumber': 'B-099'},
+              'quantity': '6',
+            },
+            {
+              'productId': 'p1',
+              'godownId': 'g1',
+              'batch': {'id': 'id-B-101', 'batchNumber': 'B-101'},
+              'quantity': '24',
+            },
+          ],
+          'page': 0,
+          'size': 50,
+          'totalElements': 2,
+          'totalPages': 1,
+        });
       case ('GET', '/v1/stock/balances'):
         return const FakeResponse(200, {
           'items': [
@@ -413,6 +459,196 @@ void main() {
     expect(find.text('1 BOX'), findsOneWidget);
   });
 
+  Map<String, Object?> sentLine(AppHarness h) =>
+      (requestBody(h.backend.lastRequest('PATCH', '/v1/dispatches/d1'))['lines']! as List<Object?>).single!
+          as Map<String, Object?>;
+
+  Future<void> openEditor(WidgetTester tester) async {
+    await openDispatch(tester, 'Drafts');
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('editing other details keeps the batches chosen on the draft', (tester) async {
+    final data = FakeDispatches()
+      ..setBatches('d1', [
+        FakeDispatches.batch('B-099', '6', picked: true),
+        FakeDispatches.batch('B-101', '18', picked: true),
+      ]);
+    final (h, _) = await openAt(tester, '/f/dispatches', data: data);
+    await openEditor(tester);
+    await enter(tester, 'Driver name', 'Ramesh');
+    await tapVisible(tester, find.text('Save draft'));
+    expect(sentLine(h)['batches'], [
+      {'batchNumber': 'B-099', 'quantity': '0.5'},
+      {'batchNumber': 'B-101', 'quantity': '1.5'},
+    ]);
+  });
+
+  testWidgets('batches only suggested by the server are not sent as chosen', (tester) async {
+    final data = FakeDispatches()..setBatches('d1', [FakeDispatches.batch('B-099', '24')]);
+    final (h, _) = await openAt(tester, '/f/dispatches', data: data);
+    await openEditor(tester);
+    await reveal(tester, find.text('Soonest expiry first'));
+    await tapVisible(tester, find.text('Save draft'));
+    expect(sentLine(h)['batches'], isNull);
+  });
+
+  testWidgets('splits a line over batches that must add up', (tester) async {
+    final data = FakeDispatches()..setBatches('d1', [FakeDispatches.batch('B-099', '24')]);
+    final (h, _) = await openAt(tester, '/f/dispatches', data: data);
+    await openEditor(tester);
+    await tapVisible(tester, find.text('Soonest expiry first'));
+    expect(find.textContaining('In stock 6 PCS'), findsOneWidget);
+    expect(find.text('Batch B-200'), findsNothing); // none in this godown
+
+    await enter(tester, 'Batch B-099', '1');
+    await tester.pumpAndSettle();
+    expect(find.text('Only 6 PCS in stock now'), findsOneWidget);
+    await tester.tap(find.text('Use these batches'));
+    await tester.pumpAndSettle();
+    expect(find.text("The batches must add up to the line's quantity."), findsOneWidget);
+    await enter(tester, 'Batch B-099', '0.5');
+    await enter(tester, 'Batch B-101', '1.5');
+    await tester.pumpAndSettle();
+    expect(find.text('2 BOX of 2 BOX'), findsOneWidget);
+    await tester.tap(find.text('Use these batches'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('B-099: 0.5 BOX, B-101: 1.5 BOX'));
+
+    // Another quantity no longer matches the split.
+    await enter(tester, 'Quantity', '3');
+    await tapVisible(tester, find.text('Save draft'));
+    expect(h.backend.requests.where((r) => r.method == 'PATCH'), isEmpty);
+    await enter(tester, 'Quantity', '2');
+    await tapVisible(tester, find.text('Save draft'));
+    expect(sentLine(h)['batches'], [
+      {'batchNumber': 'B-099', 'quantity': '0.5'},
+      {'batchNumber': 'B-101', 'quantity': '1.5'},
+    ]);
+  });
+
+  testWidgets('batches cannot be chosen offline', (tester) async {
+    final data = FakeDispatches()..setBatches('d1', [FakeDispatches.batch('B-099', '24')]);
+    final (h, _) = await openAt(tester, '/f/dispatches', data: data);
+    await openEditor(tester);
+    h.container.read(connectionStatusProvider.notifier).unreachable();
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Soonest expiry first'));
+    expect(find.textContaining('Choosing batches needs internet.'), findsOneWidget);
+    expect(find.text('Use these batches'), findsNothing);
+  });
+
+  testWidgets('a single chosen batch follows the quantity', (tester) async {
+    final data = FakeDispatches()..setBatches('d1', [FakeDispatches.batch('B-101', '24', picked: true)]);
+    final (h, _) = await openAt(tester, '/f/dispatches', data: data);
+    await openEditor(tester);
+    await enter(tester, 'Quantity', '1');
+    await tapVisible(tester, find.text('Save draft'));
+    expect(sentLine(h)['batches'], [
+      {'batchNumber': 'B-101', 'quantity': '1'},
+    ]);
+  });
+
+  testWidgets('expiry warnings show on the draft and when confirming, without blocking', (tester) async {
+    final data = FakeDispatches()
+      ..setBatches('d1', [
+        FakeDispatches.batch('B-090', '6', expiry: '2026-12-01', picked: true),
+        FakeDispatches.batch('B-099', '18', expiry: '2026-12-10', picked: true),
+      ]);
+    data.dispatches['d1']!['warnings'] = [
+      {'line': 1, 'batchId': 'id-B-090', 'daysToExpiry': -5, 'code': 'BATCH_EXPIRED'},
+      {'line': 1, 'batchId': 'id-B-099', 'daysToExpiry': 4, 'code': 'BATCH_NEAR_EXPIRY'},
+    ];
+    final (h, _) = await openAt(tester, '/f/dispatches', data: data);
+    await openDispatch(tester, 'Drafts');
+    expect(find.textContaining('Some batches have expired'), findsOneWidget);
+
+    data.refuseNext = (409, 'INSUFFICIENT_STOCK');
+    for (final refused in [true, false]) {
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      expect(find.descendant(of: dialog, matching: find.textContaining('· Expired')), findsOneWidget);
+      expect(find.descendant(of: dialog, matching: find.textContaining('Expires in 4 days')), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm').last);
+      await tester.pumpAndSettle();
+      if (refused) {
+        expect(find.textContaining('A chosen batch does not have enough stock'), findsOneWidget);
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(h.backend.requests.where((r) => r.path.endsWith('/confirm')), hasLength(2));
+    expect(find.text('Dispatch DSP-000002 confirmed'), findsOneWidget);
+  });
+
+  testWidgets('goods sent before batches were tracked explain why they cannot be reversed', (tester) async {
+    final (_, data) = await openAt(tester, '/f/dispatches');
+    await openDispatch(tester, 'Dispatched');
+    await tester.tap(find.text('Reverse'));
+    await tester.pumpAndSettle();
+    await choose(tester, find.text('Reason'), 'Wrong quantity');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Reverse'));
+    data.refuseNext = (409, 'CONFLICT');
+    await tester.tap(find.widgetWithText(FilledButton, 'Reverse').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('before their product tracked batches'), findsOneWidget);
+  });
+
+  testWidgets('a return shows its batches before and after inspection', (tester) async {
+    final data = FakeDispatches();
+    data.returns['r1'] = {
+      'id': 'r1',
+      'number': 'RET-000001',
+      'status': 'RECEIVED',
+      'version': 0,
+      'customer': {'id': 'c1', 'name': 'Ravi Stores'},
+      'creditNoteDecision': 'PENDING',
+      'receivedAt': '2026-12-06T10:00:00Z',
+      'lines': <Map<String, Object?>>[
+        {
+          'id': 'r1-l1',
+          'productId': 'p1',
+          'productName': 'Lux soap',
+          'quantity': '1',
+          'unit': 'BOX',
+          'unitFactor': '12',
+          'baseUnit': 'PCS',
+          'baseQuantity': '12',
+          'batches': [
+            {
+              'batchId': 'id-B-090',
+              'batchNumber': 'B-090',
+              'expiryDate': '2026-12-01',
+              'baseQuantity': '5',
+              'restockedQuantity': '5',
+            },
+            {
+              'batchId': 'id-B-101',
+              'batchNumber': 'B-101',
+              'expiryDate': '2027-06-30',
+              'baseQuantity': '7',
+              'restockedQuantity': '7',
+            },
+          ],
+        },
+      ],
+    };
+    await openAt(tester, '/f/returns', data: data);
+    await tester.tap(find.text('Ravi Stores').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inspect'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Batch B-090: 5 PCS'), findsOneWidget);
+    expect(find.textContaining('· Expired'), findsOneWidget);
+    expect(find.text('Goes back into the batches in the order shown.'), findsOneWidget);
+    await tapVisible(tester, find.text('Save inspection'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save inspection').last);
+    await tester.pumpAndSettle();
+    await reveal(tester, find.textContaining('Back in stock 7 PCS'));
+  });
+
   testWidgets('cancels a draft with a reason, Other needing a note', (tester) async {
     final (h, _) = await openAt(tester, '/f/dispatches');
     await openDispatch(tester, 'Drafts');
@@ -572,5 +808,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(requestBody(h.backend.lastRequest('PUT', '/v1/dispatch-settings')), {'reversalWindowDays': 7});
     expect(find.text('7 days'), findsOneWidget);
+  });
+
+  testWidgets('the owner sets the expiry warning days, which cannot be empty', (tester) async {
+    final (h, _) = await openAt(tester, '/settings');
+    await reveal(tester, find.text('Expiry warning'));
+    expect(find.text('30 days before'), findsOneWidget);
+    await tester.tap(find.text('Expiry warning'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter 0 to 3650 days.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '45');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(requestBody(h.backend.lastRequest('PUT', '/v1/dispatch-settings')), {'nearExpiryDays': 45});
+    expect(find.text('45 days before'), findsOneWidget);
   });
 }

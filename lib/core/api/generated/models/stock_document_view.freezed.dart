@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$StockDocumentView {
 
- String? get createdByMembershipId; String? get godownId; String? get id; List<DocumentLineView>? get lines; String? get note; DateTime? get postedAt; StockDocumentViewReason? get reason; String? get reference; StockDocumentViewType? get type;
+ String? get createdByMembershipId; String? get godownId; String? get id; List<DocumentLineView>? get lines; String? get note; DateTime? get postedAt; StockDocumentViewReason? get reason; String? get reference; StockDocumentViewType? get type;/// e.g. a batch bought above the selling price; shown only to cost readers
+ List<StockWarning>? get warnings;
 /// Create a copy of StockDocumentView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +29,16 @@ $StockDocumentViewCopyWith<StockDocumentView> get copyWith => _$StockDocumentVie
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockDocumentView&&(identical(other.createdByMembershipId, createdByMembershipId) || other.createdByMembershipId == createdByMembershipId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.type, type) || other.type == type));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StockDocumentView&&(identical(other.createdByMembershipId, createdByMembershipId) || other.createdByMembershipId == createdByMembershipId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other.warnings, warnings));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,createdByMembershipId,godownId,id,const DeepCollectionEquality().hash(lines),note,postedAt,reason,reference,type);
+int get hashCode => Object.hash(runtimeType,createdByMembershipId,godownId,id,const DeepCollectionEquality().hash(lines),note,postedAt,reason,reference,type,const DeepCollectionEquality().hash(warnings));
 
 @override
 String toString() {
-  return 'StockDocumentView(createdByMembershipId: $createdByMembershipId, godownId: $godownId, id: $id, lines: $lines, note: $note, postedAt: $postedAt, reason: $reason, reference: $reference, type: $type)';
+  return 'StockDocumentView(createdByMembershipId: $createdByMembershipId, godownId: $godownId, id: $id, lines: $lines, note: $note, postedAt: $postedAt, reason: $reason, reference: $reference, type: $type, warnings: $warnings)';
 }
 
 
@@ -48,7 +49,7 @@ abstract mixin class $StockDocumentViewCopyWith<$Res>  {
   factory $StockDocumentViewCopyWith(StockDocumentView value, $Res Function(StockDocumentView) _then) = _$StockDocumentViewCopyWithImpl;
 @useResult
 $Res call({
- String? createdByMembershipId, String? godownId, String? id, List<DocumentLineView>? lines, String? note, DateTime? postedAt, StockDocumentViewReason? reason, String? reference, StockDocumentViewType? type
+ String? createdByMembershipId, String? godownId, String? id, List<DocumentLineView>? lines, String? note, DateTime? postedAt, StockDocumentViewReason? reason, String? reference, StockDocumentViewType? type, List<StockWarning>? warnings
 });
 
 
@@ -65,7 +66,7 @@ class _$StockDocumentViewCopyWithImpl<$Res>
 
 /// Create a copy of StockDocumentView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? createdByMembershipId = freezed,Object? godownId = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,Object? postedAt = freezed,Object? reason = freezed,Object? reference = freezed,Object? type = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? createdByMembershipId = freezed,Object? godownId = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,Object? postedAt = freezed,Object? reason = freezed,Object? reference = freezed,Object? type = freezed,Object? warnings = freezed,}) {
   return _then(_self.copyWith(
 createdByMembershipId: freezed == createdByMembershipId ? _self.createdByMembershipId : createdByMembershipId // ignore: cast_nullable_to_non_nullable
 as String?,godownId: freezed == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
@@ -76,7 +77,8 @@ as String?,postedAt: freezed == postedAt ? _self.postedAt : postedAt // ignore: 
 as DateTime?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as StockDocumentViewReason?,reference: freezed == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as StockDocumentViewType?,
+as StockDocumentViewType?,warnings: freezed == warnings ? _self.warnings : warnings // ignore: cast_nullable_to_non_nullable
+as List<StockWarning>?,
   ));
 }
 
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? createdByMembershipId,  String? godownId,  String? id,  List<DocumentLineView>? lines,  String? note,  DateTime? postedAt,  StockDocumentViewReason? reason,  String? reference,  StockDocumentViewType? type)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? createdByMembershipId,  String? godownId,  String? id,  List<DocumentLineView>? lines,  String? note,  DateTime? postedAt,  StockDocumentViewReason? reason,  String? reference,  StockDocumentViewType? type,  List<StockWarning>? warnings)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StockDocumentView() when $default != null:
-return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,_that.note,_that.postedAt,_that.reason,_that.reference,_that.type);case _:
+return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,_that.note,_that.postedAt,_that.reason,_that.reference,_that.type,_that.warnings);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? createdByMembershipId,  String? godownId,  String? id,  List<DocumentLineView>? lines,  String? note,  DateTime? postedAt,  StockDocumentViewReason? reason,  String? reference,  StockDocumentViewType? type)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? createdByMembershipId,  String? godownId,  String? id,  List<DocumentLineView>? lines,  String? note,  DateTime? postedAt,  StockDocumentViewReason? reason,  String? reference,  StockDocumentViewType? type,  List<StockWarning>? warnings)  $default,) {final _that = this;
 switch (_that) {
 case _StockDocumentView():
-return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,_that.note,_that.postedAt,_that.reason,_that.reference,_that.type);case _:
+return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,_that.note,_that.postedAt,_that.reason,_that.reference,_that.type,_that.warnings);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? createdByMembershipId,  String? godownId,  String? id,  List<DocumentLineView>? lines,  String? note,  DateTime? postedAt,  StockDocumentViewReason? reason,  String? reference,  StockDocumentViewType? type)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? createdByMembershipId,  String? godownId,  String? id,  List<DocumentLineView>? lines,  String? note,  DateTime? postedAt,  StockDocumentViewReason? reason,  String? reference,  StockDocumentViewType? type,  List<StockWarning>? warnings)?  $default,) {final _that = this;
 switch (_that) {
 case _StockDocumentView() when $default != null:
-return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,_that.note,_that.postedAt,_that.reason,_that.reference,_that.type);case _:
+return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,_that.note,_that.postedAt,_that.reason,_that.reference,_that.type,_that.warnings);case _:
   return null;
 
 }
@@ -217,7 +219,7 @@ return $default(_that.createdByMembershipId,_that.godownId,_that.id,_that.lines,
 @JsonSerializable()
 
 class _StockDocumentView implements StockDocumentView {
-  const _StockDocumentView({this.createdByMembershipId, this.godownId, this.id, final  List<DocumentLineView>? lines, this.note, this.postedAt, this.reason, this.reference, this.type}): _lines = lines;
+  const _StockDocumentView({this.createdByMembershipId, this.godownId, this.id, final  List<DocumentLineView>? lines, this.note, this.postedAt, this.reason, this.reference, this.type, final  List<StockWarning>? warnings}): _lines = lines,_warnings = warnings;
   factory _StockDocumentView.fromJson(Map<String, dynamic> json) => _$StockDocumentViewFromJson(json);
 
 @override final  String? createdByMembershipId;
@@ -237,6 +239,17 @@ class _StockDocumentView implements StockDocumentView {
 @override final  StockDocumentViewReason? reason;
 @override final  String? reference;
 @override final  StockDocumentViewType? type;
+/// e.g. a batch bought above the selling price; shown only to cost readers
+ final  List<StockWarning>? _warnings;
+/// e.g. a batch bought above the selling price; shown only to cost readers
+@override List<StockWarning>? get warnings {
+  final value = _warnings;
+  if (value == null) return null;
+  if (_warnings is EqualUnmodifiableListView) return _warnings;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of StockDocumentView
 /// with the given fields replaced by the non-null parameter values.
@@ -251,16 +264,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockDocumentView&&(identical(other.createdByMembershipId, createdByMembershipId) || other.createdByMembershipId == createdByMembershipId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.type, type) || other.type == type));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StockDocumentView&&(identical(other.createdByMembershipId, createdByMembershipId) || other.createdByMembershipId == createdByMembershipId)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other._warnings, _warnings));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,createdByMembershipId,godownId,id,const DeepCollectionEquality().hash(_lines),note,postedAt,reason,reference,type);
+int get hashCode => Object.hash(runtimeType,createdByMembershipId,godownId,id,const DeepCollectionEquality().hash(_lines),note,postedAt,reason,reference,type,const DeepCollectionEquality().hash(_warnings));
 
 @override
 String toString() {
-  return 'StockDocumentView(createdByMembershipId: $createdByMembershipId, godownId: $godownId, id: $id, lines: $lines, note: $note, postedAt: $postedAt, reason: $reason, reference: $reference, type: $type)';
+  return 'StockDocumentView(createdByMembershipId: $createdByMembershipId, godownId: $godownId, id: $id, lines: $lines, note: $note, postedAt: $postedAt, reason: $reason, reference: $reference, type: $type, warnings: $warnings)';
 }
 
 
@@ -271,7 +284,7 @@ abstract mixin class _$StockDocumentViewCopyWith<$Res> implements $StockDocument
   factory _$StockDocumentViewCopyWith(_StockDocumentView value, $Res Function(_StockDocumentView) _then) = __$StockDocumentViewCopyWithImpl;
 @override @useResult
 $Res call({
- String? createdByMembershipId, String? godownId, String? id, List<DocumentLineView>? lines, String? note, DateTime? postedAt, StockDocumentViewReason? reason, String? reference, StockDocumentViewType? type
+ String? createdByMembershipId, String? godownId, String? id, List<DocumentLineView>? lines, String? note, DateTime? postedAt, StockDocumentViewReason? reason, String? reference, StockDocumentViewType? type, List<StockWarning>? warnings
 });
 
 
@@ -288,7 +301,7 @@ class __$StockDocumentViewCopyWithImpl<$Res>
 
 /// Create a copy of StockDocumentView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? createdByMembershipId = freezed,Object? godownId = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,Object? postedAt = freezed,Object? reason = freezed,Object? reference = freezed,Object? type = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? createdByMembershipId = freezed,Object? godownId = freezed,Object? id = freezed,Object? lines = freezed,Object? note = freezed,Object? postedAt = freezed,Object? reason = freezed,Object? reference = freezed,Object? type = freezed,Object? warnings = freezed,}) {
   return _then(_StockDocumentView(
 createdByMembershipId: freezed == createdByMembershipId ? _self.createdByMembershipId : createdByMembershipId // ignore: cast_nullable_to_non_nullable
 as String?,godownId: freezed == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
@@ -299,7 +312,8 @@ as String?,postedAt: freezed == postedAt ? _self.postedAt : postedAt // ignore: 
 as DateTime?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as StockDocumentViewReason?,reference: freezed == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as StockDocumentViewType?,
+as StockDocumentViewType?,warnings: freezed == warnings ? _self._warnings : warnings // ignore: cast_nullable_to_non_nullable
+as List<StockWarning>?,
   ));
 }
 

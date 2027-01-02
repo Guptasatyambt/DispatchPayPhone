@@ -12,19 +12,32 @@ import 'package:dispatchpay/core/sync/connection_status.dart';
 import 'package:dispatchpay/core/sync/sync_controller.dart';
 import 'package:dispatchpay/core/sync/sync_store.dart';
 import 'package:dispatchpay/core/tenancy/business_access.dart';
+import 'package:dispatchpay/features/master_data/data/master_data_repository.dart';
 import 'package:dispatchpay/features/orders/data/order_repository.dart';
+import 'package:dispatchpay/features/stock/presentation/stock_document_screen.dart';
 import 'package:dispatchpay/features/voice/data/voice_repository.dart';
-import 'package:flutter/widgets.dart' show Scrollable;
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
 import '../../support/fake_adapter.dart';
-import '../orders/orders_test.dart' show FakeOrders;
+import '../orders/orders_test.dart' show FakeOrders, enter, reveal, tapVisible;
 
 /// The orders fake, with the sync endpoints serving its records, and a switch
 /// that makes the whole server unreachable.
 class FakeSyncedOrders extends FakeOrders {
   bool down = false;
+  bool refuseInward = false;
+
+  /// Adds Amul milk, a product tracked in batches, with batch B-099.
+  void addMilk() => products['p3'] = {
+    'id': 'p3',
+    'sku': 'MILK-1L',
+    'name': 'Amul milk',
+    'baseUnit': 'PCS',
+    'status': 'ACTIVE',
+    'batchTracked': true,
+  };
   Map<String, Object?> Function(Map<String, Object?> command)? answer;
   final commands = <Map<String, Object?>>[];
 
@@ -32,6 +45,20 @@ class FakeSyncedOrders extends FakeOrders {
   Future<FakeResponse?> handle(RequestOptions o) async {
     if (down) throw const SocketException('no route to host');
     switch (o.path) {
+      case '/v1/stock/inwards':
+        return refuseInward
+            ? FakeResponse(422, problem(422, 'VALIDATION_FAILED'))
+            : const FakeResponse(201, {'id': 'doc1', 'lines': <Object?>[]});
+      case '/v1/products/p3/batches':
+        return const FakeResponse(200, [
+          {
+            'id': 'id-B-099',
+            'batchNumber': 'B-099',
+            'expiryDate': '2027-03-31',
+            'cost': {'buyingPrice': 5800},
+            'version': 0,
+          },
+        ]);
       case '/v1/sync/snapshot':
         return FakeResponse(200, {
           'items': [
@@ -78,11 +105,16 @@ Future<void> syncAndSettle(WidgetTester tester, AppHarness h) async {
 }
 
 /// Opens the app online, downloads the copy, then loses the connection.
-Future<(AppHarness, FakeSyncedOrders)> goOffline(WidgetTester tester) async {
-  final data = FakeSyncedOrders();
+Future<(AppHarness, FakeSyncedOrders)> goOffline(
+  WidgetTester tester, {
+  FakeSyncedOrders? data,
+  Future<void> Function(AppHarness h)? whileOnline,
+}) async {
+  data ??= FakeSyncedOrders();
   final backend = FakeBackend()..onRequest = data.handle;
   final h = await pumpApp(tester, session: harnessSession(), selected: 'b1', backend: backend);
   await syncAndSettle(tester, h);
+  await whileOnline?.call(h);
   data.down = true;
   h.backend.unreachable = true;
   h.container.read(connectionStatusProvider.notifier).unreachable();
@@ -125,6 +157,27 @@ OrderDraft draftFor(String date) => OrderDraft(
     ),
   ],
 );
+
+/// Opens the receive-stock form with [quantity] of Amul milk in batch [batch].
+Future<void> receiveMilk(WidgetTester tester, {required String batch, required String quantity}) async {
+  final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+  unawaited(
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const StockDocumentScreen(kind: StockDocumentKind.inward, godownId: 'g1'),
+      ),
+    ),
+  );
+  await pumpSome(tester);
+  await tapVisible(tester, find.text('Add product'));
+  await pumpSome(tester);
+  await tester.tap(find.text('Amul milk').last);
+  await pumpSome(tester);
+  await enter(tester, 'Batch number', batch);
+  await enter(tester, 'Quantity', quantity);
+  await tester.tap(find.text('Review'));
+  await pumpSome(tester);
+}
 
 /// Back online, as the phone sees it.
 Future<void> goOnline(WidgetTester tester, AppHarness h, FakeSyncedOrders data) async {
@@ -324,5 +377,126 @@ void main() {
     expect(data.commands.single['type'], 'VOICE_COMMAND_SUBMIT');
     expect((data.commands.single['payload']! as Map)['transcript'], 'Ravi ko 2 Lux');
     expect(h.container.read(voiceHistoryProvider).single.id, 'vc1');
+  });
+
+  testWidgets('a new batch received offline needs its expiry at once, and is sent with it', (tester) async {
+    final (h, data) = await goOffline(tester, data: FakeSyncedOrders()..addMilk());
+    await receiveMilk(tester, batch: 'B-101', quantity: '12');
+    expect(find.text('You are offline: enter the expiry date printed on the pack.'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+
+    await tapVisible(tester, find.text('Expiry date'));
+    await tester.tap(find.text('25'));
+    await tester.tap(find.text('OK'));
+    await pumpSome(tester);
+    await tester.tap(find.text('Review'));
+    await pumpSome(tester);
+    await tester.tap(find.text('Save stock'));
+    await pumpSome(tester);
+    expect(find.text("Saved on this phone. It will be sent when you're back online."), findsOneWidget);
+
+    await goOnline(tester, h, data);
+    await syncAndSettle(tester, h);
+    expect(data.commands.single['type'], 'STOCK_INWARD');
+    final line = ((data.commands.single['payload']! as Map)['lines'] as List).single as Map;
+    expect((line['productId'], line['quantity'], line['batchNumber']), ('p3', '12', 'B-101'));
+    expect(line['expiryDate'], matches(RegExp(r'^\d{4}-\d{2}-25$')));
+  });
+
+  testWidgets('a batch seen before is known offline, without its buying price', (tester) async {
+    final (h, data) = await goOffline(
+      tester,
+      data: FakeSyncedOrders()..addMilk(),
+      whileOnline: (h) async {
+        final screen = h.container.listen(productBatchesProvider('p3'), (_, _) {});
+        final batches = await settle(tester, h.container.read(productBatchesProvider('p3').future));
+        screen.close();
+        expect(batches.single.cost?.buyingPrice, 5800);
+      },
+    );
+    await tester.pumpAndSettle();
+    final screen = h.container.listen(productBatchesProvider('p3'), (_, _) {});
+    addTearDown(screen.close);
+    final kept = await settle(tester, h.container.read(productBatchesProvider('p3').future));
+    expect((kept.single.batchNumber, kept.single.cost), ('B-099', null));
+
+    await receiveMilk(tester, batch: 'b-099', quantity: '6');
+    await tester.tap(find.text('Save stock'));
+    await pumpSome(tester);
+    await goOnline(tester, h, data);
+    await syncAndSettle(tester, h);
+    final line = ((data.commands.single['payload']! as Map)['lines'] as List).single as Map;
+    expect((line['batchNumber'], line['expiryDate']), ('B-099', null));
+  });
+
+  /// Receives B-101 offline, has the server refuse it, and opens what it says.
+  Future<(AppHarness, FakeSyncedOrders)> refuseMilk(WidgetTester tester) async {
+    final (h, data) = await goOffline(tester, data: FakeSyncedOrders()..addMilk());
+    await receiveMilk(tester, batch: 'B-101', quantity: '12');
+    await tapVisible(tester, find.text('Expiry date'));
+    await tester.tap(find.text('25'));
+    await tester.tap(find.text('OK'));
+    await pumpSome(tester);
+    await reveal(tester, find.widgetWithText(TextField, 'Note (optional)'));
+    await enter(tester, 'Note (optional)', 'Second van');
+    await tester.tap(find.text('Review'));
+    await pumpSome(tester);
+    await tester.tap(find.text('Save stock'));
+    await pumpSome(tester);
+
+    await goOnline(tester, h, data);
+    data.answer = (c) => {
+      'status': 'REJECTED',
+      'error': {'code': 'VALIDATION_FAILED', 'message': 'The expiry date does not match the batch.'},
+    };
+    await syncAndSettle(tester, h);
+    data.answer = null;
+    h.container.read(routerProvider).go(AppFeature.offlineSync.path);
+    await pumpSome(tester);
+    await tester.pump(const Duration(seconds: 5)); // the saved notice goes
+    await pumpSome(tester);
+    await tapVisible(tester, find.text('Not accepted'));
+    await pumpSome(tester);
+    return (h, data);
+  }
+
+  testWidgets('a refused inward shows what it held and is corrected without typing it again', (tester) async {
+    final (h, data) = await refuseMilk(tester);
+    expect(find.textContaining('12 PCS  Amul milk · Batch B-101 · Expires'), findsOneWidget);
+    expect(find.text('Second van'), findsOneWidget);
+    await tester.tap(find.text('Correct and send again'));
+    await pumpSome(tester);
+    expect(find.text('The expiry date does not match the batch.'), findsOneWidget);
+    await enter(tester, 'Batch number', 'B-102');
+    await tester.tap(find.text('Review'));
+    await pumpSome(tester);
+    await tester.tap(find.text('Save stock'));
+    await pumpSome(tester);
+    await tester.tap(find.text('OK'));
+    await pumpSome(tester);
+
+    // Sent directly, once; the refused one is gone.
+    final body = requestBody(h.backend.lastRequest('POST', '/v1/stock/inwards'));
+    final line = (body['lines']! as List).single as Map;
+    expect((body['godownId'], body['note']), ('g1', 'Second van'));
+    expect((line['productId'], line['quantity'], line['batchNumber']), ('p3', '12', 'B-102'));
+    expect(line['expiryDate'], endsWith('-25'));
+    expect(await settle(tester, h.container.read(offlineStoreProvider)!.commands()), isEmpty);
+    expect(data.commands, hasLength(1));
+  });
+
+  testWidgets('a refused inward stays when its correction is refused or left', (tester) async {
+    final (h, data) = await refuseMilk(tester);
+    data.refuseInward = true;
+    await tester.tap(find.text('Correct and send again'));
+    await pumpSome(tester);
+    await tester.tap(find.text('Review'));
+    await pumpSome(tester);
+    await tester.tap(find.text('Save stock'));
+    await pumpSome(tester);
+    await tester.pageBack();
+    await pumpSome(tester);
+    final left = await settle(tester, h.container.read(offlineStoreProvider)!.commands());
+    expect(left.single.status, QueuedStatus.rejected);
   });
 }

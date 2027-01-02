@@ -90,6 +90,7 @@ String rowErrorText(AppLocalizations l10n, RowError error) {
     'GODOWN_NOT_IN_SCOPE' => l10n.importRowGodownNotInScope,
     'UNIT_NOT_CONVERTIBLE' => l10n.importRowUnitNotConvertible,
     'STOCK_EXISTS' => l10n.importRowStockExists,
+    'INVALID_BATCH' => l10n.importRowInvalidBatch,
     'COLUMN_COUNT' => l10n.importRowColumnCount,
     'COVERED_BY_OPENING_BALANCE' => l10n.importRowCoveredByOpeningBalance,
     _ => error.message ?? error.code ?? '',

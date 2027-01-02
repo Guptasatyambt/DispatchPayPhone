@@ -12,8 +12,10 @@ import '../../../core/ui/brand.dart';
 import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
 import '../../audit/presentation/audit_timeline.dart';
+import '../../payments/presentation/claims_screen.dart';
 import '../data/master_data_repository.dart';
 import '../data/units.dart';
+import 'batches_screen.dart';
 import 'common.dart';
 import 'conversions_screen.dart';
 import 'product_form_screen.dart';
@@ -141,6 +143,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final conversions = product.conversions ?? const [];
     final muted = TextStyle(color: Theme.of(context).colorScheme.outline);
     final price = product.price;
+    final cost = product.cost?.buyingPrice;
+    final tracked = product.batchTracked ?? false;
     return ListView(
       padding: designPagePadding,
       children: [
@@ -155,6 +159,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             tone: inactive ? StatusTone.neutral : StatusTone.success,
           ),
         ),
+        if (hasHighCost(product.warnings)) ...[
+          const SizedBox(height: 8),
+          InfoBanner(text: l10n.productCostAbovePrice, inset: false),
+        ],
         DetailSection(
           title: l10n.payDetailsTitle,
           children: [
@@ -166,6 +174,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               l10n.productPricePer(unit),
               price == null ? Text('—', style: muted) : MoneyText(price), // l10n-ignore
             ),
+            if (holds(ref, 'PRODUCT_COST_READ'))
+              DetailRow(
+                l10n.productBuyingPricePer(unit),
+                cost == null ? Text('—', style: muted) : MoneyText(cost), // l10n-ignore
+              ),
+            if (tracked)
+              ListTile(
+                dense: true,
+                leading: Icon(Icons.layers_outlined, color: BrandAccent.blue.of(context)),
+                title: Text(l10n.batchesTitle),
+                subtitle: Text(l10n.batchesOpenHelp),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => pushPage<void>(context, BatchesScreen(product: product)),
+              ),
           ],
         ),
         DetailSection(

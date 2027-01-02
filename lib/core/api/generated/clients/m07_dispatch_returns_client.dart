@@ -31,7 +31,8 @@ abstract class M07DispatchReturnsClient {
 
   /// Owner only.
   ///
-  /// Owner only. <code>reversalWindowDays</code> is required: 0 to 3650, or <code>null</code> for no limit.
+  /// Owner only. <code>reversalWindowDays</code>: 0 to 3650, or <code>null</code> for no limit;.
+  ///  <code>nearExpiryDays</code>: 0 to 3650. At least one is required; an omitted one is kept.
   ///
   /// [body] - JSON object; see the operation description for its fields.
   @PUT('/v1/dispatch-settings')

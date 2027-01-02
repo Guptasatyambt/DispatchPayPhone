@@ -1196,8 +1196,18 @@ class $SyncStatesTable extends SyncStates with TableInfo<$SyncStatesTable, SyncC
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _copyVersionMeta = const VerificationMeta('copyVersion');
   @override
-  List<GeneratedColumn> get $columns => [userId, businessId, changesCursor, snapshotCursor, lastSyncedAt];
+  late final GeneratedColumn<int> copyVersion = GeneratedColumn<int>(
+    'copy_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [userId, businessId, changesCursor, snapshotCursor, lastSyncedAt, copyVersion];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1232,6 +1242,9 @@ class $SyncStatesTable extends SyncStates with TableInfo<$SyncStatesTable, SyncC
     if (data.containsKey('last_synced_at')) {
       context.handle(_lastSyncedAtMeta, lastSyncedAt.isAcceptableOrUnknown(data['last_synced_at']!, _lastSyncedAtMeta));
     }
+    if (data.containsKey('copy_version')) {
+      context.handle(_copyVersionMeta, copyVersion.isAcceptableOrUnknown(data['copy_version']!, _copyVersionMeta));
+    }
     return context;
   }
 
@@ -1246,6 +1259,7 @@ class $SyncStatesTable extends SyncStates with TableInfo<$SyncStatesTable, SyncC
       changesCursor: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}changes_cursor']),
       snapshotCursor: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}snapshot_cursor']),
       lastSyncedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_synced_at']),
+      copyVersion: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}copy_version'])!,
     );
   }
 
@@ -1261,12 +1275,16 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
   final String? changesCursor;
   final String? snapshotCursor;
   final DateTime? lastSyncedAt;
+
+  /// The [AppDatabase.copyVersion] the copy was downloaded for.
+  final int copyVersion;
   const SyncCursor({
     required this.userId,
     required this.businessId,
     this.changesCursor,
     this.snapshotCursor,
     this.lastSyncedAt,
+    required this.copyVersion,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1282,6 +1300,7 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
     if (!nullToAbsent || lastSyncedAt != null) {
       map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
     }
+    map['copy_version'] = Variable<int>(copyVersion);
     return map;
   }
 
@@ -1292,6 +1311,7 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
       changesCursor: changesCursor == null && nullToAbsent ? const Value.absent() : Value(changesCursor),
       snapshotCursor: snapshotCursor == null && nullToAbsent ? const Value.absent() : Value(snapshotCursor),
       lastSyncedAt: lastSyncedAt == null && nullToAbsent ? const Value.absent() : Value(lastSyncedAt),
+      copyVersion: Value(copyVersion),
     );
   }
 
@@ -1303,6 +1323,7 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
       changesCursor: serializer.fromJson<String?>(json['changesCursor']),
       snapshotCursor: serializer.fromJson<String?>(json['snapshotCursor']),
       lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      copyVersion: serializer.fromJson<int>(json['copyVersion']),
     );
   }
   @override
@@ -1314,6 +1335,7 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
       'changesCursor': serializer.toJson<String?>(changesCursor),
       'snapshotCursor': serializer.toJson<String?>(snapshotCursor),
       'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'copyVersion': serializer.toJson<int>(copyVersion),
     };
   }
 
@@ -1323,12 +1345,14 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
     Value<String?> changesCursor = const Value.absent(),
     Value<String?> snapshotCursor = const Value.absent(),
     Value<DateTime?> lastSyncedAt = const Value.absent(),
+    int? copyVersion,
   }) => SyncCursor(
     userId: userId ?? this.userId,
     businessId: businessId ?? this.businessId,
     changesCursor: changesCursor.present ? changesCursor.value : this.changesCursor,
     snapshotCursor: snapshotCursor.present ? snapshotCursor.value : this.snapshotCursor,
     lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    copyVersion: copyVersion ?? this.copyVersion,
   );
   SyncCursor copyWithCompanion(SyncStatesCompanion data) {
     return SyncCursor(
@@ -1337,6 +1361,7 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
       changesCursor: data.changesCursor.present ? data.changesCursor.value : this.changesCursor,
       snapshotCursor: data.snapshotCursor.present ? data.snapshotCursor.value : this.snapshotCursor,
       lastSyncedAt: data.lastSyncedAt.present ? data.lastSyncedAt.value : this.lastSyncedAt,
+      copyVersion: data.copyVersion.present ? data.copyVersion.value : this.copyVersion,
     );
   }
 
@@ -1347,13 +1372,14 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
           ..write('businessId: $businessId, ')
           ..write('changesCursor: $changesCursor, ')
           ..write('snapshotCursor: $snapshotCursor, ')
-          ..write('lastSyncedAt: $lastSyncedAt')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('copyVersion: $copyVersion')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(userId, businessId, changesCursor, snapshotCursor, lastSyncedAt);
+  int get hashCode => Object.hash(userId, businessId, changesCursor, snapshotCursor, lastSyncedAt, copyVersion);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1362,7 +1388,8 @@ class SyncCursor extends DataClass implements Insertable<SyncCursor> {
           other.businessId == this.businessId &&
           other.changesCursor == this.changesCursor &&
           other.snapshotCursor == this.snapshotCursor &&
-          other.lastSyncedAt == this.lastSyncedAt);
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.copyVersion == this.copyVersion);
 }
 
 class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
@@ -1371,6 +1398,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
   final Value<String?> changesCursor;
   final Value<String?> snapshotCursor;
   final Value<DateTime?> lastSyncedAt;
+  final Value<int> copyVersion;
   final Value<int> rowid;
   const SyncStatesCompanion({
     this.userId = const Value.absent(),
@@ -1378,6 +1406,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
     this.changesCursor = const Value.absent(),
     this.snapshotCursor = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
+    this.copyVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncStatesCompanion.insert({
@@ -1386,6 +1415,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
     this.changesCursor = const Value.absent(),
     this.snapshotCursor = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
+    this.copyVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
        businessId = Value(businessId);
@@ -1395,6 +1425,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
     Expression<String>? changesCursor,
     Expression<String>? snapshotCursor,
     Expression<DateTime>? lastSyncedAt,
+    Expression<int>? copyVersion,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1403,6 +1434,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
       if (changesCursor != null) 'changes_cursor': changesCursor,
       if (snapshotCursor != null) 'snapshot_cursor': snapshotCursor,
       if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (copyVersion != null) 'copy_version': copyVersion,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1413,6 +1445,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
     Value<String?>? changesCursor,
     Value<String?>? snapshotCursor,
     Value<DateTime?>? lastSyncedAt,
+    Value<int>? copyVersion,
     Value<int>? rowid,
   }) {
     return SyncStatesCompanion(
@@ -1421,6 +1454,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
       changesCursor: changesCursor ?? this.changesCursor,
       snapshotCursor: snapshotCursor ?? this.snapshotCursor,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      copyVersion: copyVersion ?? this.copyVersion,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1443,6 +1477,9 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
     if (lastSyncedAt.present) {
       map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
     }
+    if (copyVersion.present) {
+      map['copy_version'] = Variable<int>(copyVersion.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1457,6 +1494,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncCursor> {
           ..write('changesCursor: $changesCursor, ')
           ..write('snapshotCursor: $snapshotCursor, ')
           ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('copyVersion: $copyVersion, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2719,6 +2757,7 @@ typedef $$SyncStatesTableCreateCompanionBuilder =
       Value<String?> changesCursor,
       Value<String?> snapshotCursor,
       Value<DateTime?> lastSyncedAt,
+      Value<int> copyVersion,
       Value<int> rowid,
     });
 typedef $$SyncStatesTableUpdateCompanionBuilder =
@@ -2728,6 +2767,7 @@ typedef $$SyncStatesTableUpdateCompanionBuilder =
       Value<String?> changesCursor,
       Value<String?> snapshotCursor,
       Value<DateTime?> lastSyncedAt,
+      Value<int> copyVersion,
       Value<int> rowid,
     });
 
@@ -2753,6 +2793,9 @@ class $$SyncStatesTableFilterComposer extends Composer<_$AppDatabase, $SyncState
 
   ColumnFilters<DateTime> get lastSyncedAt =>
       $composableBuilder(column: $table.lastSyncedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get copyVersion =>
+      $composableBuilder(column: $table.copyVersion, builder: (column) => ColumnFilters(column));
 }
 
 class $$SyncStatesTableOrderingComposer extends Composer<_$AppDatabase, $SyncStatesTable> {
@@ -2777,6 +2820,9 @@ class $$SyncStatesTableOrderingComposer extends Composer<_$AppDatabase, $SyncSta
 
   ColumnOrderings<DateTime> get lastSyncedAt =>
       $composableBuilder(column: $table.lastSyncedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get copyVersion =>
+      $composableBuilder(column: $table.copyVersion, builder: (column) => ColumnOrderings(column));
 }
 
 class $$SyncStatesTableAnnotationComposer extends Composer<_$AppDatabase, $SyncStatesTable> {
@@ -2799,6 +2845,8 @@ class $$SyncStatesTableAnnotationComposer extends Composer<_$AppDatabase, $SyncS
 
   GeneratedColumn<DateTime> get lastSyncedAt =>
       $composableBuilder(column: $table.lastSyncedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get copyVersion => $composableBuilder(column: $table.copyVersion, builder: (column) => column);
 }
 
 class $$SyncStatesTableTableManager
@@ -2831,6 +2879,7 @@ class $$SyncStatesTableTableManager
                 Value<String?> changesCursor = const Value.absent(),
                 Value<String?> snapshotCursor = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<int> copyVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncStatesCompanion(
                 userId: userId,
@@ -2838,6 +2887,7 @@ class $$SyncStatesTableTableManager
                 changesCursor: changesCursor,
                 snapshotCursor: snapshotCursor,
                 lastSyncedAt: lastSyncedAt,
+                copyVersion: copyVersion,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2847,6 +2897,7 @@ class $$SyncStatesTableTableManager
                 Value<String?> changesCursor = const Value.absent(),
                 Value<String?> snapshotCursor = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<int> copyVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncStatesCompanion.insert(
                 userId: userId,
@@ -2854,6 +2905,7 @@ class $$SyncStatesTableTableManager
                 changesCursor: changesCursor,
                 snapshotCursor: snapshotCursor,
                 lastSyncedAt: lastSyncedAt,
+                copyVersion: copyVersion,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0.map((e) => (e.readTable(table), BaseReferences(db, table, e))).toList(),

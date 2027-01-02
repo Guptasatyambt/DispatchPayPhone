@@ -4,6 +4,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'batch_ref.dart';
+
 part 'document_line_view.freezed.dart';
 part 'document_line_view.g.dart';
 
@@ -16,6 +18,12 @@ abstract class DocumentLineView with _$DocumentLineView {
     /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
     String? baseQuantity,
     String? baseUnit,
+
+    /// the batch moved; <code>null</code> for products that do not track batches
+    BatchRef? batch,
+
+    /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+    String? batchBalanceAfter,
     int? line,
     String? movementId,
     String? productId,

@@ -14,7 +14,7 @@ class FakeStock {
     {'id': 'g2', 'name': 'Station road', 'version': 0},
   ];
 
-  final products = [
+  final products = <Map<String, Object?>>[
     {'id': 'p1', 'sku': 'LUX-100', 'name': 'Lux soap', 'baseUnit': 'PCS', 'status': 'ACTIVE'},
     {'id': 'p2', 'sku': 'SALT-1', 'name': 'Tata salt', 'baseUnit': 'KG', 'status': 'ACTIVE'},
   ];
@@ -42,6 +42,21 @@ class FakeStock {
     },
   ];
 
+  /// Adds a batch-tracked product with one batch, B-099, in the main godown.
+  void addMilk() => products.add({
+    'id': 'p3',
+    'sku': 'MILK-1',
+    'name': 'Amul milk',
+    'baseUnit': 'PCS',
+    'status': 'ACTIVE',
+    'batchTracked': true,
+  });
+
+  static const milkBatch = {'id': 'b1', 'batchNumber': 'B-099', 'expiryDate': '2026-12-01'};
+
+  /// When set, the batch list cannot be read.
+  bool batchesFail = false;
+
   /// When set, the next posting is refused with this error code.
   String? refuseNext;
 
@@ -65,6 +80,47 @@ class FakeStock {
           'size': 50,
           'totalElements': items.length,
           'totalPages': 1,
+        });
+      case ('GET', '/v1/products/p3/batches'):
+        if (batchesFail) return FakeResponse(500, problem(500, 'INTERNAL'));
+        return const FakeResponse(200, [milkBatch]);
+      case ('GET', '/v1/stock/batch-balances'):
+        return const FakeResponse(200, {
+          'items': [
+            {
+              'godownId': 'g1',
+              'godownName': 'Main godown',
+              'productId': 'p3',
+              'sku': 'MILK-1',
+              'productName': 'Amul milk',
+              'baseUnit': 'PCS',
+              'batch': milkBatch,
+              'quantity': '4',
+            },
+          ],
+          'page': 0,
+          'size': 50,
+          'totalElements': 1,
+          'totalPages': 1,
+        });
+      case ('GET', '/v1/stock/movements') when o.queryParameters['batchId'] != null:
+        return const FakeResponse(200, {
+          'items': [
+            {
+              'id': 'mv3',
+              'godownId': 'g1',
+              'productId': 'p3',
+              'sku': 'MILK-1',
+              'type': 'INWARD',
+              'quantity': '4',
+              'baseUnit': 'PCS',
+              'balanceAfter': '90',
+              'batch': {'id': 'b1', 'batchNumber': 'B-099'},
+              'batchBalanceAfter': '4',
+              'postedAt': '2026-12-07T10:00:00Z',
+            },
+          ],
+          'nextCursor': null,
         });
       case ('GET', '/v1/stock/movements'):
         return const FakeResponse(200, {
@@ -119,10 +175,14 @@ class FakeStock {
               {
                 'line': i + 1,
                 'productId': l['productId'],
-                'sku': l['productId'] == 'p1' ? 'LUX-100' : 'SALT-1',
-                'baseUnit': l['productId'] == 'p1' ? 'PCS' : 'KG',
+                'sku': products.firstWhere((p) => p['id'] == l['productId'])['sku'],
+                'baseUnit': products.firstWhere((p) => p['id'] == l['productId'])['baseUnit'],
                 'quantity': l['quantity'],
                 'balanceAfter': '48',
+                if (l['batchNumber'] != null) ...{
+                  'batch': {'id': 'bx', 'batchNumber': l['batchNumber']},
+                  'batchBalanceAfter': '7',
+                },
               },
           ],
         });
@@ -267,7 +327,15 @@ void main() {
     expect(requestBody(request), {
       'godownId': 'g2',
       'lines': [
-        {'productId': 'p1', 'quantity': '2', 'unit': 'BOX'},
+        {
+          'productId': 'p1',
+          'quantity': '2',
+          'unit': 'BOX',
+          'batchNumber': null,
+          'manufactureDate': null,
+          'expiryDate': null,
+          'buyingPrice': null,
+        },
       ],
       'note': null,
       'reference': 'B-77',
@@ -332,12 +400,169 @@ void main() {
     expect(requestBody(request), {
       'godownId': 'g1',
       'lines': [
-        {'productId': 'p1', 'quantity': '-3', 'unit': null},
+        {
+          'productId': 'p1',
+          'quantity': '-3',
+          'unit': null,
+          'batchNumber': null,
+          'manufactureDate': null,
+          'expiryDate': null,
+          'buyingPrice': null,
+        },
       ],
       'reason': 'DAMAGE',
       'note': 'Found behind the shelf',
     });
     expect(find.text('Stock saved'), findsOneWidget);
+  });
+
+  Finder batchNumberField() => find.widgetWithText(TextField, 'Batch number');
+
+  testWidgets('receives a new and an existing batch of one product together', (tester) async {
+    final (h, _) = await openStock(tester, data: FakeStock()..addMilk());
+    await startDocument(tester, 'Receive stock');
+    await choose(tester, find.text('Godown'), 'Main godown');
+    await addProduct(tester, 'Amul milk');
+    await tester.enterText(find.widgetWithText(TextField, 'Quantity'), '2');
+    await review(tester);
+    expect(find.text('Enter the batch number.'), findsOneWidget);
+
+    await reveal(tester, batchNumberField());
+    await tester.enterText(batchNumberField(), 'B-101');
+    await review(tester);
+    expect(find.text('A new batch needs an expiry date.'), findsOneWidget);
+    await reveal(tester, find.text('Expiry date'));
+    await tester.tap(find.text('Expiry date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('25'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.widgetWithText(TextField, 'Buying price per PCS'));
+    await tester.enterText(find.widgetWithText(TextField, 'Buying price per PCS'), '60');
+
+    // The same product again: first the same batch, then the existing one.
+    await addProduct(tester, 'Amul milk');
+    await reveal(tester, batchNumberField().last);
+    await tester.enterText(batchNumberField().last, 'b-101');
+    await reveal(tester, find.widgetWithText(TextField, 'Quantity').last);
+    await tester.enterText(find.widgetWithText(TextField, 'Quantity').last, '6');
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    await reveal(tester, batchNumberField().last);
+    await tester.enterText(batchNumberField().last, 'b-099');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Existing batch, expires'), findsOneWidget);
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Amul milk · Batch B-101 · Expires'), findsOneWidget);
+    await tester.tap(find.text('Save stock'));
+    await tester.pumpAndSettle();
+
+    final lines = requestBody(h.backend.lastRequest('POST', '/v1/stock/inwards'))['lines']! as List;
+    expect(lines, [
+      {
+        'productId': 'p3',
+        'quantity': '2',
+        'unit': null,
+        'batchNumber': 'B-101',
+        'manufactureDate': null,
+        'expiryDate': '2026-12-25',
+        'buyingPrice': 6000,
+      },
+      {
+        'productId': 'p3',
+        'quantity': '6',
+        'unit': null,
+        'batchNumber': 'B-099',
+        'manufactureDate': null,
+        'expiryDate': null,
+        'buyingPrice': null,
+      },
+    ]);
+    expect(find.textContaining('Batch B-101: 7 PCS'), findsOneWidget);
+  });
+
+  testWidgets('a batch already in the document is pointed out', (tester) async {
+    await openStock(tester, data: FakeStock()..addMilk());
+    await startDocument(tester, 'Adjust stock');
+    await choose(tester, find.text('Godown'), 'Main godown');
+    await choose(tester, find.text('Reason'), 'Expired');
+    for (var i = 0; i < 2; i++) {
+      await addProduct(tester, 'Amul milk');
+      await reveal(tester, find.text('Choose a batch'));
+      await tester.tap(find.text('Choose a batch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('B-099').last);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.widgetWithText(TextField, 'Quantity').last);
+      await tester.enterText(find.widgetWithText(TextField, 'Quantity').last, '1');
+    }
+    await review(tester);
+    expect(find.text('This batch is already in the list.'), findsOneWidget);
+  });
+
+  testWidgets('adjusting picks an existing batch and shows what the godown has', (tester) async {
+    final (h, _) = await openStock(tester, data: FakeStock()..addMilk());
+    await startDocument(tester, 'Adjust stock');
+    await choose(tester, find.text('Godown'), 'Main godown');
+    await choose(tester, find.text('Reason'), 'Expired');
+    await addProduct(tester, 'Amul milk');
+    await tester.enterText(find.widgetWithText(TextField, 'Quantity'), '4');
+    await review(tester);
+    expect(find.text('Choose the batch.'), findsOneWidget);
+    await reveal(tester, find.text('Choose a batch'));
+    await tester.tap(find.text('Choose a batch'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('4 PCS'), findsOneWidget);
+    await tester.tap(find.text('B-099'));
+    await tester.pumpAndSettle();
+    await review(tester);
+    await tester.tap(find.text('Save stock'));
+    await tester.pumpAndSettle();
+    final line = (requestBody(h.backend.lastRequest('POST', '/v1/stock/adjustments'))['lines']! as List).single as Map;
+    expect(line['batchNumber'], 'B-099');
+    expect(line['quantity'], '-4');
+    expect(line['expiryDate'], isNull);
+  });
+
+  testWidgets('when batches cannot be read, the server decides about the expiry', (tester) async {
+    final backend = FakeBackend(
+      memberships: [membership('b1', 'Sharma Traders', role: 'WORKER')],
+      workerPermissions: {
+        'b1': ['STOCK_INWARD', 'STOCK_READ', 'PRODUCT_READ'],
+      },
+    );
+    final data = FakeStock()
+      ..addMilk()
+      ..batchesFail = true;
+    final (h, _) = await openStock(tester, backend: backend, data: data);
+    await startDocument(tester, 'Receive stock');
+    await choose(tester, find.text('Godown'), 'Main godown');
+    await addProduct(tester, 'Amul milk');
+    expect(find.text('Needed for a new batch'), findsOneWidget);
+    expect(find.text('Buying price per PCS'), findsNothing); // no cost access
+    await tester.enterText(batchNumberField(), 'B-099');
+    await reveal(tester, find.widgetWithText(TextField, 'Quantity'));
+    await tester.enterText(find.widgetWithText(TextField, 'Quantity'), '1');
+    await review(tester);
+    await tester.tap(find.text('Save stock'));
+    await tester.pumpAndSettle();
+    expect(h.backend.lastRequest('POST', '/v1/stock/inwards'), isNotNull);
+  });
+
+  testWidgets("stock by batch opens a batch's own history", (tester) async {
+    final (h, _) = await openStock(tester, data: FakeStock()..addMilk());
+    await reveal(tester, find.text('Stock by batch'));
+    await tester.tap(find.text('Stock by batch'));
+    await tester.pumpAndSettle();
+    expect(h.backend.lastRequest('GET', '/v1/stock/batch-balances').queryParameters['nonZero'], true);
+    expect(find.text('Expired'), findsOneWidget);
+    expect(find.text('4 PCS'), findsOneWidget);
+    await tester.tap(find.text('Amul milk'));
+    await tester.pumpAndSettle();
+    expect(h.backend.lastRequest('GET', '/v1/stock/movements').queryParameters['batchId'], 'b1');
+    expect(find.text('Balance 4 PCS'), findsOneWidget);
   });
 
   testWidgets('a worker who may only receive sees no balances, and their one godown is chosen', (tester) async {

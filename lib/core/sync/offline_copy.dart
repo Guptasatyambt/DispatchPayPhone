@@ -26,10 +26,12 @@ Future<T> withOfflineCopy<T>(
 }) async {
   final userId = ref.read(sessionControllerProvider).session?.userId;
   final scope = userId == null ? null : TenantScope(userId: userId, businessId: businessId);
+  // Read before waiting: the screen may be gone by the time an answer comes.
   final db = ref.read(appDatabaseProvider);
+  final clock = ref.read(clockProvider);
   try {
     final value = await fetch();
-    if (scope != null) await db.putCache(scope, key, jsonEncode(toJson(value)), ref.read(clockProvider)());
+    if (scope != null) await db.putCache(scope, key, jsonEncode(toJson(value)), clock());
     return value;
   } on Object catch (error) {
     if (scope == null || !isUnreachable(error)) rethrow;

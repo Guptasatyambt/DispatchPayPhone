@@ -1,5 +1,17 @@
 {
   "components": {
+    "responses": {
+      "AppUpdateRequired": {
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "description": "This app build is below the minimum supported build (code APP_UPDATE_REQUIRED); minSupportedBuild, latestBuild and storeUrl say what to install"
+      }
+    },
     "schemas": {
       "AcceptInvitationRequest": {
         "description": "<code>token</code> is the invite link from the email or just its token.",
@@ -339,6 +351,25 @@
             "type": "string"
           },
           "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AppConfig": {
+        "properties": {
+          "latestBuild": {
+            "description": "newest published build",
+            "format": "int32",
+            "type": "integer"
+          },
+          "minSupportedBuild": {
+            "description": "older builds get <code>426 APP_UPDATE_REQUIRED</code> on every other endpoint",
+            "format": "int32",
+            "type": "integer"
+          },
+          "storeUrl": {
+            "description": "where to update the app; <code>null</code> when not configured",
             "type": "string"
           }
         },
@@ -695,6 +726,76 @@
           "version": {
             "format": "int64",
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "BatchBalanceView": {
+        "properties": {
+          "baseUnit": {
+            "type": "string"
+          },
+          "batch": {
+            "$ref": "#/components/schemas/BatchRef"
+          },
+          "godownId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "godownName": {
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BatchCost": {
+        "properties": {
+          "buyingPrice": {
+            "description": "what one base unit of the batch cost in paise; <code>null</code> when not set",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "BatchRef": {
+        "description": "A batch as stock responses show it (its buying price is product data, see the batch list).",
+        "properties": {
+          "batchNumber": {
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "manufactureDate": {
+            "format": "date",
+            "type": "string"
           }
         },
         "type": "object"
@@ -1782,10 +1883,21 @@
             "minLength": 1,
             "type": "string"
           },
+          "batchTracked": {
+            "description": "hold stock in batches with manufacture and expiry dates; defaults to false",
+            "type": "boolean"
+          },
           "brand": {
             "maxLength": 120,
             "minLength": 0,
             "type": "string"
+          },
+          "buyingPrice": {
+            "description": "what one base unit costs in paise; needs <code>PRODUCT_COST_READ</code>",
+            "format": "int64",
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
           },
           "name": {
             "maxLength": 200,
@@ -2992,6 +3104,23 @@
         },
         "type": "object"
       },
+      "DispatchBatchPickRequest": {
+        "properties": {
+          "batchNumber": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DispatchCancelRequest": {
         "properties": {
           "note": {
@@ -3075,9 +3204,51 @@
         },
         "type": "object"
       },
+      "DispatchExpiryWarning": {
+        "description": "A batch that expired, or expires within the business's near-expiry window, relative to the date\n goods leave: today for a draft, the dispatch date once confirmed.",
+        "properties": {
+          "batchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "daysToExpiry": {
+            "description": "negative once expired",
+            "format": "int64",
+            "type": "integer"
+          },
+          "expiryDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "line": {
+            "description": "the dispatch line number",
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DispatchLineRequest": {
         "description": "A direct line (<code>productId</code>, <code>quantity</code>, optional <code>unit</code>) or a line of an\n order's dispatch (<code>orderLineId</code> and <code>quantity</code> in the order line's unit).",
         "properties": {
+          "batches": {
+            "description": "for a batch-tracked product, the batches to take it from (adding up to\n                <code>quantity</code>); omitted, confirmation takes the soonest-expiring ones",
+            "items": {
+              "$ref": "#/components/schemas/DispatchBatchPickRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array"
+          },
           "orderLineId": {
             "format": "uuid",
             "type": "string"
@@ -3113,6 +3284,13 @@
           },
           "baseUnit": {
             "type": "string"
+          },
+          "batches": {
+            "description": "the batches of a batch-tracked product's line; on a draft line without\n                            chosen batches, those confirmation would take now (<code>picked</code> false)",
+            "items": {
+              "$ref": "#/components/schemas/LineBatchView"
+            },
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -3199,6 +3377,11 @@
       },
       "DispatchSettings": {
         "properties": {
+          "nearExpiryDays": {
+            "description": "a batch expiring within this many days is near expiry (default 30)",
+            "format": "int32",
+            "type": "integer"
+          },
           "reversalWindowDays": {
             "description": "days after confirmation a dispatch may be reversed; <code>null</code>: no limit",
             "format": "int32",
@@ -3381,6 +3564,13 @@
           "version": {
             "format": "int64",
             "type": "integer"
+          },
+          "warnings": {
+            "description": "batches that expired or expire soon: on a draft as of today, once confirmed as\n                        of the dispatch date",
+            "items": {
+              "$ref": "#/components/schemas/DispatchExpiryWarning"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -3402,6 +3592,17 @@
             "type": "string"
           },
           "baseUnit": {
+            "type": "string"
+          },
+          "batch": {
+            "$ref": "#/components/schemas/BatchRef",
+            "description": "the batch moved; <code>null</code> for products that do not track batches"
+          },
+          "batchBalanceAfter": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
             "type": "string"
           },
           "line": {
@@ -3460,7 +3661,7 @@
             "type": "string"
           },
           "report": {
-            "description": "<code>SUMMARY</code>, <code>AGING</code> or <code>UNMATCHED</code>",
+            "description": "<code>SUMMARY</code>, <code>AGING</code>, <code>UNMATCHED</code> or <code>NEAR_EXPIRY</code> (the business's\n               near-expiry window, over the requester's godowns)",
             "type": "string"
           }
         },
@@ -3509,7 +3710,8 @@
             "enum": [
               "SUMMARY",
               "AGING",
-              "UNMATCHED"
+              "UNMATCHED",
+              "NEAR_EXPIRY"
             ],
             "type": "string"
           },
@@ -4405,6 +4607,48 @@
         ],
         "type": "object"
       },
+      "LineBatchView": {
+        "description": "A batch of a dispatch line; quantities in the base unit.",
+        "properties": {
+          "baseQuantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "batchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "picked": {
+            "description": "chosen on the draft, rather than by confirmation",
+            "type": "boolean"
+          },
+          "returnedQuantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "reversedQuantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "LinkRequest": {
         "description": "Exactly one of <code>invoiceId</code> and <code>invoice</code>.",
         "properties": {
@@ -4527,6 +4771,19 @@
         },
         "type": "object"
       },
+      "MovementBatch": {
+        "description": "The batch of a movement.",
+        "properties": {
+          "batchNumber": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "MovementSource": {
         "description": "What posted a movement: a stock document line, or an import row.",
         "properties": {
@@ -4557,6 +4814,17 @@
             "type": "string"
           },
           "baseUnit": {
+            "type": "string"
+          },
+          "batch": {
+            "$ref": "#/components/schemas/MovementBatch",
+            "description": "the batch moved; <code>null</code> without one"
+          },
+          "batchBalanceAfter": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
             "type": "string"
           },
           "enteredQuantity": {
@@ -4630,6 +4898,120 @@
             "format": "decimal",
             "pattern": "^-?\\d+(\\.\\d+)?$",
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "NearExpiry": {
+        "properties": {
+          "asOf": {
+            "format": "date",
+            "type": "string"
+          },
+          "days": {
+            "description": "the window: batches expiring within this many days of <code>asOf</code> are near expiry",
+            "format": "int32",
+            "type": "integer"
+          },
+          "godownId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/NearExpiryRow"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/NearExpiryTotals"
+          }
+        },
+        "type": "object"
+      },
+      "NearExpiryRow": {
+        "description": "A batch with stock in a godown that expired by the as-of date or expires within the window.",
+        "properties": {
+          "baseUnit": {
+            "type": "string"
+          },
+          "batchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string"
+          },
+          "daysToExpiry": {
+            "description": "from the as-of date; negative once expired",
+            "format": "int64",
+            "type": "integer"
+          },
+          "expiryDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "godownId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "godownName": {
+            "type": "string"
+          },
+          "manufactureDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "EXPIRED",
+              "NEAR_EXPIRY"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "quantity at the batch's buying price, in paise; <code>null</code> without a buying price or\n                     without {@link Permission#PRODUCT_COST_READ Permission#PRODUCT_COST_READ}",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "NearExpiryTotals": {
+        "description": "Totals of the report. Values are in paise, <code>null</code> without {@link Permission#PRODUCT_COST_READ Permission#PRODUCT_COST_READ}; rows\n without a buying price count as zero.",
+        "properties": {
+          "expiredBatches": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "expiredValue": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "nearExpiryBatches": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "nearExpiryValue": {
+            "format": "int64",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -5317,6 +5699,34 @@
         },
         "type": "object"
       },
+      "PageResponseBatchBalanceView": {
+        "description": "Stable page envelope; never serialize Spring Data's <code>Page</code> directly.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BatchBalanceView"
+            },
+            "type": "array"
+          },
+          "page": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "size": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalElements": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalPages": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "PageResponseCustomerSummary": {
         "description": "Stable page envelope; never serialize Spring Data's <code>Page</code> directly.",
         "properties": {
@@ -5771,6 +6181,7 @@
                 "GODOWN_MANAGE",
                 "PRODUCT_READ",
                 "PRODUCT_MANAGE",
+                "PRODUCT_COST_READ",
                 "CUSTOMER_READ",
                 "CUSTOMER_MANAGE",
                 "CUSTOMER_RECEIVABLES_READ",
@@ -5856,6 +6267,72 @@
         ],
         "type": "object"
       },
+      "Problem": {
+        "description": "RFC 9457 problem details with DispatchPay extensions",
+        "properties": {
+          "code": {
+            "description": "Stable machine-readable error code (ErrorCode)",
+            "type": "string"
+          },
+          "correlationId": {
+            "description": "Echo of X-Correlation-Id",
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "description": "Per-field validation failures (422 VALIDATION_FAILED only)",
+            "items": {
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "instance": {
+            "format": "uri",
+            "type": "string"
+          },
+          "latestBuild": {
+            "description": "Newest published app build (426 APP_UPDATE_REQUIRED only)",
+            "format": "int32",
+            "type": "integer"
+          },
+          "minSupportedBuild": {
+            "description": "Oldest app build still served (426 APP_UPDATE_REQUIRED only)",
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "storeUrl": {
+            "description": "Where to update the app, if configured (426 APP_UPDATE_REQUIRED only)",
+            "format": "uri",
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ProductAddAliasRequest": {
         "properties": {
           "alias": {
@@ -5889,6 +6366,67 @@
         },
         "type": "object"
       },
+      "ProductBatchView": {
+        "properties": {
+          "batchNumber": {
+            "type": "string"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/BatchCost",
+            "description": "<code>null</code> unless the caller holds {@link Permission#PRODUCT_COST_READ Permission#PRODUCT_COST_READ}"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByMembershipId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "manufactureDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "warnings": {
+            "description": "shown only to callers who can see the cost",
+            "items": {
+              "$ref": "#/components/schemas/ProductWarning"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "ProductCost": {
+        "properties": {
+          "buyingPrice": {
+            "description": "what one base unit costs the business in paise; <code>null</code> when not set",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ProductDetail": {
         "properties": {
           "aliases": {
@@ -5900,6 +6438,10 @@
           "baseUnit": {
             "type": "string"
           },
+          "batchTracked": {
+            "description": "whether the product's stock is held in batches with manufacture and expiry dates",
+            "type": "boolean"
+          },
           "brand": {
             "type": "string"
           },
@@ -5908,6 +6450,10 @@
               "$ref": "#/components/schemas/ConversionView"
             },
             "type": "array"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/ProductCost",
+            "description": "<code>null</code> unless the caller holds {@link Permission#PRODUCT_COST_READ Permission#PRODUCT_COST_READ}"
           },
           "createdAt": {
             "format": "date-time",
@@ -5941,15 +6487,25 @@
           "version": {
             "format": "int64",
             "type": "integer"
+          },
+          "warnings": {
+            "description": "shown only to callers who can see the cost",
+            "items": {
+              "$ref": "#/components/schemas/ProductWarning"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "ProductSummary": {
-        "description": "A search candidate. <code>matchedAliases</code> shows which approved aliases matched the query;\n <code>price</code> is per base unit in paise.",
+        "description": "A search candidate. <code>matchedAliases</code> shows which approved aliases matched the query;\n <code>price</code> is per base unit in paise. <code>batchTracked</code> products hold stock in batches.",
         "properties": {
           "baseUnit": {
             "type": "string"
+          },
+          "batchTracked": {
+            "type": "boolean"
           },
           "brand": {
             "type": "string"
@@ -5978,6 +6534,18 @@
             "type": "string"
           },
           "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ProductWarning": {
+        "description": "Something worth a second look that did not stop the request, e.g. {@value ProductRules#BUYING_ABOVE_SELLING}.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
             "type": "string"
           }
         },
@@ -6355,6 +6923,37 @@
         },
         "type": "object"
       },
+      "ReturnLineBatchView": {
+        "description": "A batch a return line came back from, in the base unit; <code>restockedQuantity</code> is <code>null</code>\n until inspected.",
+        "properties": {
+          "baseQuantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          },
+          "batchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "restockedQuantity": {
+            "description": "Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits",
+            "example": "12.5",
+            "format": "decimal",
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ReturnLineRequest": {
         "properties": {
           "dispatchLineId": {
@@ -6383,6 +6982,12 @@
           },
           "baseUnit": {
             "type": "string"
+          },
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineBatchView"
+            },
+            "type": "array"
           },
           "dispatchLineId": {
             "format": "uuid",
@@ -7289,12 +7894,42 @@
               "RETURN"
             ],
             "type": "string"
+          },
+          "warnings": {
+            "description": "e.g. a batch bought above the selling price; shown only to cost readers",
+            "items": {
+              "$ref": "#/components/schemas/StockWarning"
+            },
+            "type": "array"
           }
         },
         "type": "object"
       },
       "StockLineRequest": {
         "properties": {
+          "batchNumber": {
+            "description": "required for batch-tracked products, not allowed for others",
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "buyingPrice": {
+            "description": "inward only: paise per base unit of a new batch, defaulting to the product's;\n                        needs <code>PRODUCT_COST_READ</code>",
+            "format": "int64",
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expiryDate": {
+            "description": "inward only: required for a new batch",
+            "format": "date",
+            "type": "string"
+          },
+          "manufactureDate": {
+            "description": "inward only: of a new batch (or matching an existing one)",
+            "format": "date",
+            "type": "string"
+          },
           "productId": {
             "format": "uuid",
             "type": "string"
@@ -7317,6 +7952,22 @@
           "productId",
           "quantity"
         ],
+        "type": "object"
+      },
+      "StockWarning": {
+        "description": "Something worth a second look that did not stop the posting; <code>line</code> is 1-based.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "line": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "SubmitRequest": {
@@ -7834,6 +8485,7 @@
                 "GODOWN_MANAGE",
                 "PRODUCT_READ",
                 "PRODUCT_MANAGE",
+                "PRODUCT_COST_READ",
                 "CUSTOMER_READ",
                 "CUSTOMER_MANAGE",
                 "CUSTOMER_RECEIVABLES_READ",
@@ -7917,7 +8569,7 @@
     }
   },
   "info": {
-    "description": "Backend API of DispatchPay, modules M00–M08. Pick a module in the definition selector above, or **All modules**.\n\n## Conventions (M00)\n\n- **Authentication**: `Authorization: Bearer <access token>` on every endpoint except `POST /v1/auth/otp/request`, `/v1/auth/otp/verify` and `/v1/auth/token/refresh`. Sign-up and sign-in are the same flow: a code sent to the email. Access tokens last 15 minutes; refresh with the refresh token. Revoked sessions get `401` immediately.\n- **Profile**: a mobile is required (not verified) before any business use. Until it is added with `PUT /v1/iam/me/mobile`, business-scoped endpoints, creating a business and accepting an invitation answer `403 PROFILE_INCOMPLETE`.\n- **Tenant selection**: business-scoped endpoints require `X-Business-Id`. Missing → `422 BUSINESS_NOT_SELECTED`; a business you do not belong to → `404 NOT_FOUND`; suspended membership → `403 MEMBERSHIP_SUSPENDED`. Permissions are checked per request.\n- **Idempotency**: mutating commands take an `Idempotency-Key` header. The same key with the same body replays the stored response with `Idempotency-Replayed: true`; a different body → `409 IDEMPOTENCY_KEY_REUSED`. Failed commands are not stored.\n- **Errors**: `application/problem+json` (RFC 9457) with `code`, `correlationId`, `timestamp` and, for validation, `errors[]`. `401` unauthenticated, `403` access denied, `404` not found (also for other tenants' resources), `409` conflicts and stale `version`, `410` gone, `422` validation, `429` rate limited (with `Retry-After`).\n- **Correlation**: send `X-Correlation-Id` (8–64 chars of `[A-Za-z0-9._-]`) or one is generated; it is echoed on every response and error body.\n- **Pagination**: offset lists take `page` (zero-based) and `size` (default 20, max 100); cursor lists take `cursor` and `size` and return `nextCursor`.\n- **Concurrency**: updates carry the resource `version`; a stale one → `409`.\n- **Time and money**: instants are UTC ISO-8601; dates are ISO `yyyy-MM-dd`; money is integer paise (a JSON number); quantities, unit factors and percentages are decimal strings such as `\"12.5\"` (up to 13 integer and 6 fractional digits, never exponent notation), so clients keep full precision. Requests may send them as strings or numbers.\n- **Status codes**: creating commands return `201`, other commands `200`, even where this document lists only `200`.\n",
+    "description": "Backend API of DispatchPay, modules M00–M13. Pick a module in the definition selector above, or **All modules**.\n\n## Conventions (M00)\n\n- **Authentication**: `Authorization: Bearer <access token>` on every endpoint except `POST /v1/auth/otp/request`, `/v1/auth/otp/verify`, `/v1/auth/token/refresh` and `GET /v1/app/config`. Sign-up and sign-in are the same flow: a code sent to the email. Access tokens last 15 minutes; refresh with the refresh token. Revoked sessions get `401` immediately.\n- **Profile**: a mobile is required (not verified) before any business use. Until it is added with `PUT /v1/iam/me/mobile`, business-scoped endpoints, creating a business and accepting an invitation answer `403 PROFILE_INCOMPLETE`.\n- **Tenant selection**: business-scoped endpoints require `X-Business-Id`. Missing → `422 BUSINESS_NOT_SELECTED`; a business you do not belong to → `404 NOT_FOUND`; suspended membership → `403 MEMBERSHIP_SUSPENDED`. Permissions are checked per request.\n- **Idempotency**: mutating commands take an `Idempotency-Key` header. The same key with the same body replays the stored response with `Idempotency-Replayed: true`; a different body → `409 IDEMPOTENCY_KEY_REUSED`. Failed commands are not stored.\n- **Errors**: `application/problem+json` (RFC 9457) with `code`, `correlationId`, `timestamp` and, for validation, `errors[]`. `401` unauthenticated, `403` access denied, `404` not found (also for other tenants' resources), `409` conflicts and stale `version`, `410` gone, `422` validation, `426` app update required, `429` rate limited (with `Retry-After`).\n- **App version**: the app sends `X-App-Build` (its build number, the `+N` of its version)             and `X-App-Platform` (`android`) on every request. A build below the platform's minimum             gets `426 APP_UPDATE_REQUIRED` before any authentication or business check, with             `minSupportedBuild`, `latestBuild` and `storeUrl` in the body. Requests without the header             are served; an unknown platform is treated as `android`. `GET /v1/app/config` is public             and never answers `426`.\n- **Correlation**: send `X-Correlation-Id` (8–64 chars of `[A-Za-z0-9._-]`) or one is generated; it is echoed on every response and error body.\n- **Pagination**: offset lists take `page` (zero-based) and `size` (default 20, max 100); cursor lists take `cursor` and `size` and return `nextCursor`.\n- **Concurrency**: updates carry the resource `version`; a stale one → `409`.\n- **Time and money**: instants are UTC ISO-8601; dates are ISO `yyyy-MM-dd`; money is integer paise (a JSON number); quantities, unit factors and percentages are decimal strings such as `\"12.5\"` (up to 13 integer and 6 fractional digits, never exponent notation), so clients keep full precision. Requests may send them as strings or numbers.\n- **Status codes**: creating commands return `201`, other commands `200`, even where this document lists only `200`.\n",
     "title": "DispatchPay API",
     "version": "v1"
   },
@@ -8002,6 +8654,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -8053,6 +8708,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8124,6 +8782,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -8138,6 +8799,49 @@
         "summary": "Reverses an active allocation with a reason, reopening its invoice.",
         "tags": [
           "M10 Matching & allocation"
+        ]
+      }
+    },
+    "/v1/app/config": {
+      "get": {
+        "description": "Returns the minimum supported and latest app builds of a platform; public, no sign-in or\n business needed. <code>platform</code> defaults to <code>android</code>; an unknown one gets Android's.",
+        "operationId": "appConfigConfig",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfig"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "security": [],
+        "summary": "Returns the minimum supported and latest app builds of a platform; public, no sign-in or\n business needed.",
+        "tags": [
+          "M00 Platform"
         ]
       }
     },
@@ -8223,6 +8927,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -8264,6 +8971,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8308,6 +9018,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -8350,6 +9063,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8407,6 +9123,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8468,6 +9187,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -8519,6 +9241,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8579,6 +9304,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8674,6 +9402,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -8725,6 +9456,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8796,6 +9530,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -8865,6 +9602,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -8936,6 +9676,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9006,6 +9749,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9057,6 +9803,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -9144,6 +9893,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9204,6 +9956,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9255,6 +10010,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -9325,6 +10083,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -9421,6 +10182,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9481,6 +10245,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9532,6 +10299,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -9603,6 +10373,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9662,6 +10435,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -9732,6 +10508,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -9819,6 +10598,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9879,6 +10661,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -9930,6 +10715,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -9998,6 +10786,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10068,6 +10859,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -10136,6 +10930,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10216,6 +11013,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -10285,6 +11085,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10361,6 +11164,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -10421,6 +11227,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -10472,6 +11281,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10541,6 +11353,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10612,6 +11427,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -10682,6 +11500,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -10733,6 +11554,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10801,6 +11625,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10872,6 +11699,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -10923,6 +11753,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -10976,6 +11809,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11028,6 +11864,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11072,6 +11911,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11089,7 +11931,7 @@
         ]
       },
       "put": {
-        "description": "Owner only. <code>reversalWindowDays</code> is required: 0 to 3650, or <code>null</code> for no limit.",
+        "description": "Owner only. <code>reversalWindowDays</code>: 0 to 3650, or <code>null</code> for no limit;\n <code>nearExpiryDays</code>: 0 to 3650. At least one is required; an omitted one is kept.",
         "operationId": "dispatchUpdateSettings",
         "parameters": [
           {
@@ -11132,6 +11974,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -11259,6 +12104,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11319,6 +12167,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11370,6 +12221,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -11439,6 +12293,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -11510,6 +12367,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11579,6 +12439,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -11650,6 +12513,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11701,6 +12567,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -11772,6 +12641,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11834,6 +12706,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -11885,6 +12760,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -11953,6 +12831,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12012,6 +12893,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12083,6 +12967,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12145,6 +13032,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12197,6 +13087,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12228,6 +13121,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12270,6 +13166,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12314,6 +13213,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12382,6 +13284,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12433,6 +13338,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12504,6 +13412,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12573,6 +13484,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12644,6 +13558,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12695,6 +13612,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12757,6 +13677,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -12842,6 +13765,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12902,6 +13828,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -12953,6 +13882,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13013,6 +13945,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13075,6 +14010,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13215,6 +14153,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -13275,6 +14216,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -13326,6 +14270,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13394,6 +14341,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13464,6 +14414,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13563,6 +14516,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -13606,6 +14562,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13658,6 +14617,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13777,6 +14739,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -13837,6 +14802,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -13888,6 +14856,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -13957,6 +14928,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -14028,6 +15002,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14098,6 +15075,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14166,6 +15146,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -14261,6 +15244,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14321,6 +15307,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14372,6 +15361,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -14442,6 +15434,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14504,6 +15499,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14555,6 +15553,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -14616,6 +15617,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14667,6 +15671,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -14765,6 +15772,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14816,6 +15826,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -14887,6 +15900,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -14938,6 +15954,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -14993,6 +16012,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -15061,6 +16083,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -15146,6 +16171,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15163,7 +16191,7 @@
         ]
       },
       "post": {
-        "description": "Creates a product; requires <code>PRODUCT_MANAGE</code>. Returns <code>201</code>; a duplicate SKU is <code>409</code>.",
+        "description": "Creates a product; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> to set\n <code>buyingPrice</code>). Returns <code>201</code>; a duplicate SKU is <code>409</code>. A buying price above\n the price is saved and listed in <code>warnings</code>.",
         "operationId": "productCreate",
         "parameters": [
           {
@@ -15206,6 +16234,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15217,7 +16248,7 @@
             "description": "Error as RFC 9457 problem details; see the API description for status codes"
           }
         },
-        "summary": "Creates a product; requires <code>PRODUCT_MANAGE</code>.",
+        "summary": "Creates a product; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> to set\n <code>buyingPrice</code>).",
         "tags": [
           "M03 Godowns, products & customers"
         ]
@@ -15258,6 +16289,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15275,7 +16309,7 @@
         ]
       },
       "patch": {
-        "description": "Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code> or\n <code>price</code>. <code>baseUnit</code> may only repeat the current unit. <code>version</code> is required.",
+        "description": "Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code>,\n <code>price</code> or <code>buyingPrice</code>. <code>baseUnit</code> may only repeat the current unit.\n <code>batchTracked</code> changes only while the product has no stock (<code>409</code> otherwise).\n <code>version</code> is required.",
         "operationId": "productUpdate",
         "parameters": [
           {
@@ -15327,6 +16361,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15338,7 +16375,7 @@
             "description": "Error as RFC 9457 problem details; see the API description for status codes"
           }
         },
-        "summary": "Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code> or\n <code>price</code>.",
+        "summary": "Omitted fields are left unchanged; <code>null</code> clears <code>brand</code>, <code>packSize</code>,\n <code>price</code> or <code>buyingPrice</code>.",
         "tags": [
           "M03 Godowns, products & customers"
         ]
@@ -15396,6 +16433,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -15467,6 +16507,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15479,6 +16522,146 @@
           }
         },
         "summary": "Replaces all conversions; each <code>factor</code> is the number of base units in one <code>unit</code>.",
+        "tags": [
+          "M03 Godowns, products & customers"
+        ]
+      }
+    },
+    "/v1/products/{productId}/batches": {
+      "get": {
+        "description": "Lists the product's batches, soonest expiry first; requires <code>PRODUCT_READ</code>.",
+        "operationId": "productBatchList",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProductBatchView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists the product's batches, soonest expiry first; requires <code>PRODUCT_READ</code>.",
+        "tags": [
+          "M03 Godowns, products & customers"
+        ]
+      }
+    },
+    "/v1/products/{productId}/batches/{batchId}": {
+      "patch": {
+        "description": "Corrects a batch; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> for\n <code>buyingPrice</code>). Omitted fields stay; <code>null</code> clears <code>manufactureDate</code> or\n <code>buyingPrice</code>. <code>version</code> is required.",
+        "operationId": "productBatchUpdate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "JSON object; see the operation description for its fields",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductBatchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Corrects a batch; requires <code>PRODUCT_MANAGE</code> (and <code>PRODUCT_COST_READ</code> for\n <code>buyingPrice</code>).",
         "tags": [
           "M03 Godowns, products & customers"
         ]
@@ -15553,6 +16736,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15613,6 +16799,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15664,6 +16853,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -15734,6 +16926,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15803,6 +16998,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15849,6 +17047,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -15910,6 +17111,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -15961,6 +17165,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16030,6 +17237,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16073,6 +17283,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16134,6 +17347,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16186,6 +17402,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16198,6 +17417,78 @@
           }
         },
         "summary": "Returns outstanding amounts per customer by days past due: not due, 1-30, 31-60, 61-90 and over 90.",
+        "tags": [
+          "M13 Reports, exports & reminders"
+        ]
+      }
+    },
+    "/v1/reports/near-expiry": {
+      "get": {
+        "description": "Returns batches with stock that expired by the date or expire within <code>days</code> after it (the\n business's near-expiry window by default), soonest expiry first, with stock as of the end of the\n date. Workers see only their godowns; values need <code>PRODUCT_COST_READ</code>. Requires\n <code>REPORT_READ</code>.",
+        "operationId": "reportNearExpiry",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "asOf",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "godownId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearExpiry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Returns batches with stock that expired by the date or expire within <code>days</code> after it (the\n business's near-expiry window by default), soonest expiry first, with stock as of the end of the\n date.",
         "tags": [
           "M13 Reports, exports & reminders"
         ]
@@ -16237,6 +17528,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16289,6 +17583,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16388,6 +17685,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16448,6 +17748,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16499,6 +17802,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16570,6 +17876,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16611,6 +17920,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16674,6 +17986,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16725,6 +18040,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16787,6 +18105,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -16880,6 +18201,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16892,6 +18216,101 @@
           }
         },
         "summary": "Lists stock balances per godown and product; requires <code>STOCK_READ</code>.",
+        "tags": [
+          "M05 Stock ledger"
+        ]
+      }
+    },
+    "/v1/stock/batch-balances": {
+      "get": {
+        "description": "Lists stock per batch of batch-tracked products, soonest expiry first within a product; requires\n <code>STOCK_READ</code>. <code>nonZero</code> hides empty batches.",
+        "operationId": "stockBatchBalances",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "godownId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "productId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nonZero",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "The selected business; the caller must be a member",
+            "in": "header",
+            "name": "X-Business-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Zero-based page number",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 100",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseBatchBalanceView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error as RFC 9457 problem details; see the API description for status codes"
+          }
+        },
+        "summary": "Lists stock per batch of batch-tracked products, soonest expiry first within a product; requires\n <code>STOCK_READ</code>.",
         "tags": [
           "M05 Stock ledger"
         ]
@@ -16942,6 +18361,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -16975,6 +18397,14 @@
           {
             "in": "query",
             "name": "productId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "batchId",
             "required": false,
             "schema": {
               "type": "string"
@@ -17047,6 +18477,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -17109,6 +18542,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -17162,6 +18598,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -17225,6 +18664,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -17279,6 +18721,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -17330,6 +18775,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -17390,6 +18838,9 @@
               }
             },
             "description": "OK"
+          },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
           },
           "default": {
             "content": {
@@ -17461,6 +18912,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -17531,6 +18985,9 @@
             },
             "description": "OK"
           },
+          "426": {
+            "$ref": "#/components/responses/AppUpdateRequired"
+          },
           "default": {
             "content": {
               "application/problem+json": {
@@ -17561,6 +19018,10 @@
     }
   ],
   "tags": [
+    {
+      "description": "App version policy: the minimum supported and latest app builds, readable before sign-in.",
+      "name": "M00 Platform"
+    },
     {
       "description": "Email OTP sign-up and sign-in, profile mobile, sessions, businesses, current access, invitations and workers.",
       "name": "M01 Identity & access"
@@ -17610,7 +19071,7 @@
       "name": "M12 Offline sync"
     },
     {
-      "description": "Receivables reports as of a date, their CSV exports, SMS payment reminder rules, consent and quiet hours, and notifications (in-app messages and SMS delivery status).",
+      "description": "Receivables reports as of a date, home/sales/payments dashboards, their CSV exports, SMS payment reminder rules, consent and quiet hours, and notifications (in-app messages and SMS delivery status).",
       "name": "M13 Reports, exports & reminders"
     },
     {
@@ -17738,6 +19199,10 @@
       "name": "auth-controller"
     },
     {
+      "description": "Batches of a product of the business selected with {@value BusinessAccess#HEADER}. Batches are\n created by stock lines; here they are listed and corrected.",
+      "name": "product-batch-controller"
+    },
+    {
       "description": "M09.S09: every money record of the business selected with {@value BusinessAccess#HEADER} (cash\n receipts, cheques and bank credits) with separate evidence, capture, settlement and allocation\n statuses. Amounts are paise.",
       "name": "payment-controller"
     },
@@ -17748,6 +19213,10 @@
     {
       "description": "Audit history of the business selected with {@value BusinessAccess#HEADER}, newest first.\n Optional filters: <code>resourceType</code>, <code>resourceId</code>, and <code>from</code> (inclusive) /\n <code>to</code> (exclusive) as ISO-8601 instants. History is read-only: there is no write endpoint.",
       "name": "audit-controller"
+    },
+    {
+      "description": "App version policy, readable before sign-in. Never answers <code>426</code>, so an outdated app can\n always learn that it must update and where.",
+      "name": "app-config-controller"
     }
   ]
 }

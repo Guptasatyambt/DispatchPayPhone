@@ -39,6 +39,19 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   void _toggle(String permission, bool granted) =>
       setState(() => _grants = toggleGrant(_grants, permission, granted: granted));
 
+  /// Ticks all of [permissions], or unticks them when all are ticked already.
+  Widget _selectAll(Iterable<String> permissions, String label, {bool counted = false}) {
+    final chosen = permissions.where(_grants.contains).length;
+    final all = chosen == permissions.length;
+    return CheckboxListTile(
+      tristate: true,
+      value: all ? true : (chosen == 0 ? false : null),
+      onChanged: _busy ? null : (_) => setState(() => _grants = toggleGrants(_grants, permissions, granted: !all)),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: counted ? Text(context.l10n.workerPermissionsChosen(chosen, permissions.length)) : null,
+    );
+  }
+
   Future<void> _review() async {
     final l10n = context.l10n;
     final added = inCatalogOrder(_grants.difference(_before));
@@ -145,10 +158,21 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
               ? l10n.workerReactivateIntro(widget.worker.email ?? '')
               : l10n.workerPermissionsIntro(widget.worker.email ?? ''),
         ),
+        FormSection(
+          children: [
+            _selectAll(
+              [for (final group in permissionCatalog.values) ...group.where((p) => !isFuturePermission(p))],
+              l10n.workerPermissionsSelectAll,
+              counted: true,
+            ),
+          ],
+        ),
         for (final entry in permissionCatalog.entries)
           DetailSection(
             title: entry.key.label(l10n),
             children: [
+              if (entry.value.where((p) => !isFuturePermission(p)).toList() case final open when open.length > 1)
+                _selectAll(open, l10n.workerPermissionsSelectSection(entry.key.label(l10n))),
               for (final permission in entry.value)
                 if (isFuturePermission(permission))
                   CheckboxListTile(

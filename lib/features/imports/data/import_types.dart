@@ -12,7 +12,9 @@ enum ImportType {
     'price',
     'aliases',
     'conversions',
-  ], 'SOAP-01,Lux Soap,PCS,Lux,100 g,2800,lux|lux sabun,BOX=12|CARTON=144'),
+    costColumn,
+    'batchTracked',
+  ], 'SOAP-01,Lux Soap,PCS,Lux,100 g,2800,lux|lux sabun,BOX=12|CARTON=144,2200,no'),
   customers(
     'CUSTOMERS',
     'CUSTOMER_MANAGE',
@@ -30,7 +32,16 @@ enum ImportType {
     ],
     'sharma-stores,Sharma Stores,Ramesh,9812345678,Main Bazar,15,5000000,sharma ji,120000,2026-04-01',
   ),
-  openingStock('OPENING_STOCK', 'STOCK_INWARD', ['sku*', 'godown*', 'quantity*', 'unit'], 'SOAP-01,Main godown,12,BOX'),
+  openingStock('OPENING_STOCK', 'STOCK_INWARD', [
+    'sku*',
+    'godown*',
+    'quantity*',
+    'unit',
+    'batchNumber',
+    'manufactureDate',
+    'expiryDate',
+    costColumn,
+  ], 'MILK-1L,Main godown,12,BOX,B-101,2026-12-01,2027-06-30,6000'),
   invoices('INVOICES', 'INVOICE_MANAGE', [
     'customer*',
     'number*',
@@ -59,8 +70,18 @@ enum ImportType {
   /// One example data row, matching [columns].
   final String example;
 
-  /// The header row of a file of this type.
-  String get header => columns.map((c) => c.replaceAll('*', '')).join(',');
+  /// Buying prices: a file with them is refused without `PRODUCT_COST_READ`.
+  static const costColumn = 'buyingPrice';
+
+  /// The columns a member may fill in, and the example row matching them.
+  (List<String> columns, String example) template({required bool seesCost}) {
+    final skipped = seesCost ? -1 : columns.indexOf(costColumn);
+    if (skipped < 0) return (columns, example);
+    return ([...columns]..removeAt(skipped), (example.split(',')..removeAt(skipped)).join(','));
+  }
+
+  /// The header row of a file with [columns].
+  static String headerOf(List<String> columns) => columns.map((c) => c.replaceAll('*', '')).join(',');
 
   /// Whether it is started from the general import screen.
   bool get startable => this != bankStatement;

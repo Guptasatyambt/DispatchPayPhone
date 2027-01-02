@@ -30,6 +30,9 @@ class FakeSyncServer {
   /// Snapshot pages to fail (by cursor) once, as a dropped connection.
   final failSnapshotAt = <String>{};
 
+  /// Fails the next request for a snapshot's first page.
+  bool failFirstSnapshot = false;
+
   /// Change pages, served in turn; the last one repeats (empty) once used up.
   final changes = <Map<String, Object?>>[];
 
@@ -50,6 +53,10 @@ class FakeSyncServer {
       case '/v1/sync/snapshot':
         final cursor = o.queryParameters['cursor'] as String?;
         if (cursor != null && failSnapshotAt.remove(cursor)) throw const SocketException('connection dropped');
+        if (cursor == null && failFirstSnapshot) {
+          failFirstSnapshot = false;
+          throw const SocketException('connection dropped');
+        }
         final start = cursor == null ? 0 : int.parse(cursor.substring(1)) * pageSize;
         final end = (start + pageSize).clamp(0, snapshot.length);
         final done = end >= snapshot.length;
@@ -181,6 +188,43 @@ void main() {
       expect(await ids(SyncType.godown), ['g1']);
       expect(await ids(SyncType.order), ['o9']);
       expect((await db.syncCursor(scope))!.changesCursor, 'c0');
+    });
+
+    Future<void> makeOutdated() => db.customStatement('UPDATE sync_states SET copy_version = 1');
+
+    test('a copy made for an older app version is downloaded afresh, once', () async {
+      server.snapshot = [upsert(SyncType.product, 'p1')];
+      await engine.pull();
+      await store.queue(type: SyncCommandType.stockInward, payload: {'n': 1});
+      await makeOutdated();
+      server.snapshot = [
+        upsert(SyncType.product, 'p1', {'id': 'p1', 'batchTracked': true}),
+      ];
+
+      // No answer: the old copy stays usable.
+      server.failFirstSnapshot = true;
+      await expectLater(engine.pull(), throwsA(isA<AppFailure>()));
+      expect(await store.hasCopy(), isTrue);
+      expect(await ids(SyncType.product), ['p1']);
+
+      await engine.pull();
+      expect((await store.one(SyncType.product, 'p1'))!['batchTracked'], true);
+      expect(await store.commands(), hasLength(1));
+
+      server.requests.clear();
+      await engine.pull();
+      expect([for (final r in server.requests) r.path], ['/v1/sync/changes']);
+    });
+
+    test('an unfinished download from an older app version starts over', () async {
+      server.snapshot = [for (var i = 1; i <= 5; i++) upsert(SyncType.product, 'p$i')];
+      server.failSnapshotAt.add('s2');
+      await expectLater(engine.pull(), throwsA(isA<AppFailure>()));
+      await makeOutdated();
+      server.requests.clear();
+      await engine.pull();
+      expect(server.requests.first.queryParameters['cursor'], isNull);
+      expect(await ids(SyncType.product), hasLength(5));
     });
 
     test('a cursor older than the kept changes starts a new snapshot', () async {

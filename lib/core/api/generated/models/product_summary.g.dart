@@ -8,6 +8,7 @@ part of 'product_summary.dart';
 
 _ProductSummary _$ProductSummaryFromJson(Map<String, dynamic> json) => _ProductSummary(
   baseUnit: json['baseUnit'] as String?,
+  batchTracked: json['batchTracked'] as bool?,
   brand: json['brand'] as String?,
   id: json['id'] as String?,
   matchedAliases: (json['matchedAliases'] as List<dynamic>?)?.map((e) => e as String).toList(),
@@ -20,6 +21,7 @@ _ProductSummary _$ProductSummaryFromJson(Map<String, dynamic> json) => _ProductS
 
 Map<String, dynamic> _$ProductSummaryToJson(_ProductSummary instance) => <String, dynamic>{
   'baseUnit': instance.baseUnit,
+  'batchTracked': instance.batchTracked,
   'brand': instance.brand,
   'id': instance.id,
   'matchedAliases': instance.matchedAliases,

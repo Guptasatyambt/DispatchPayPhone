@@ -173,7 +173,7 @@ class _NewImportScreenState extends ConsumerState<NewImportScreen> {
           ),
         if (type != null) ...[
           const SizedBox(height: 8),
-          _Template(type: type),
+          _Template(type: type, seesCost: holds(ref, 'PRODUCT_COST_READ')),
           FormSection(
             title: l10n.importFileTitle,
             children: [
@@ -205,15 +205,18 @@ class _NewImportScreenState extends ConsumerState<NewImportScreen> {
 
 /// The columns a file of [type] needs, with an example row.
 class _Template extends StatelessWidget {
-  const _Template({required this.type});
+  const _Template({required this.type, required this.seesCost});
 
   final ImportType type;
+  final bool seesCost;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final mono = theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace');
+    final (columns, example) = type.template(seesCost: seesCost);
+    final header = ImportType.headerOf(columns);
     return SurfacePanel(
       padding: EdgeInsets.zero,
       child: Padding(
@@ -226,7 +229,7 @@ class _Template extends StatelessWidget {
                 Expanded(child: Text(l10n.importColumns, style: theme.textTheme.titleSmall)),
                 TextButton.icon(
                   onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: '${type.header}\n${type.example}\n'));
+                    await Clipboard.setData(ClipboardData(text: '$header\n$example\n'));
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.importTemplateCopied)));
                     }
@@ -240,7 +243,7 @@ class _Template extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final column in type.columns)
+                for (final column in columns)
                   Chip(
                     visualDensity: VisualDensity.compact,
                     label: Text(column.replaceAll('*', '')),
@@ -250,9 +253,16 @@ class _Template extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(l10n.importColumnsHelp, style: theme.textTheme.bodySmall),
+            if (type == ImportType.products || type == ImportType.openingStock) ...[
+              const SizedBox(height: 4),
+              Text(
+                type == ImportType.products ? l10n.importBatchTrackedHelp : l10n.importBatchHelp,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 8),
             Text(l10n.importExample, style: theme.textTheme.labelMedium),
-            SelectableText('${type.header}\n${type.example}', style: mono),
+            SelectableText('$header\n$example', style: mono),
           ],
         ),
       ),

@@ -56,6 +56,30 @@ class FakeMasterData {
     },
   ];
 
+  /// Batches of p1.
+  final batches = <Map<String, Object?>>[
+    {
+      'id': 'b1',
+      'productId': 'p1',
+      'batchNumber': 'B-099',
+      'expiryDate': '2026-12-01',
+      'cost': {'buyingPrice': 6000},
+      'version': 0,
+    },
+    {
+      'id': 'b2',
+      'productId': 'p1',
+      'batchNumber': 'B-101',
+      'manufactureDate': '2026-11-01',
+      'expiryDate': '2027-06-30',
+      'cost': {'buyingPrice': 6000},
+      'version': 2,
+    },
+  ];
+
+  /// When set, a PATCH of a batch or of batch tracking answers 409 with this code.
+  String? refuseWith;
+
   /// When set, the next PATCH answers 409 VERSION_CONFLICT.
   bool conflictNext = false;
 
@@ -126,12 +150,22 @@ class FakeMasterData {
           conflictNext = false;
           return FakeResponse(409, problem(409, 'VERSION_CONFLICT'));
         }
+        if (refuseWith case final code?) return FakeResponse(409, problem(409, code));
         final product = products.firstWhere((p) => p['id'] == id);
         final body = requestBody(o)..remove('version');
         product
           ..addAll(body)
           ..['version'] = (product['version']! as int) + 1;
         return FakeResponse(200, product);
+      case ('GET', 'products', 4) when segments[3] == 'batches':
+        return FakeResponse(200, batches);
+      case ('PATCH', 'products', 5) when segments[3] == 'batches':
+        if (refuseWith case final code?) return FakeResponse(409, problem(409, code));
+        final batch = batches.firstWhere((b) => b['id'] == segments[4]);
+        batch
+          ..addAll(requestBody(o)..remove('version'))
+          ..['version'] = (batch['version']! as int) + 1;
+        return FakeResponse(200, batch);
       case ('PUT', 'products', 4):
         final product = products.firstWhere((p) => p['id'] == id);
         product
@@ -262,6 +296,8 @@ void main() {
         'brand': null,
         'packSize': null,
         'price': 4550,
+        'buyingPrice': null,
+        'batchTracked': false,
       });
       expect(request.headers['Idempotency-Key'], isNotNull);
       expect(data.products, hasLength(3));
@@ -325,6 +361,132 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Someone else changed this record'), findsOneWidget);
+    });
+
+    Future<void> openTea(WidgetTester tester) async {
+      await tester.tap(find.text('TEA-500 · Tata · 500 g · per PCS'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the owner sets the buying price and batch tracking, and sees the warning', (tester) async {
+      final (h, data) = await openFeature(tester, '/f/products');
+      await openTea(tester);
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pumpAndSettle();
+      await enterVisible(tester, 'Buying price per PCS', '300');
+      await reveal(tester, find.text('Track batches and expiry'));
+      await tester.tap(find.text('Track batches and expiry'));
+      await tester.pumpAndSettle();
+      data.products.first
+        ..['cost'] = {'buyingPrice': 30000}
+        ..['warnings'] = [
+          {'code': 'BUYING_PRICE_ABOVE_SELLING_PRICE', 'message': 'x'},
+        ];
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(requestBody(h.backend.lastRequest('PATCH', '/v1/products/p1')), {
+        'buyingPrice': 30000,
+        'batchTracked': true,
+        'version': 3,
+      });
+      expect(find.text('The buying price is above the selling price.'), findsWidgets);
+      await reveal(tester, find.text('₹300.00'));
+      await reveal(tester, find.text('Batches'));
+    });
+
+    testWidgets('without cost access the buying price is neither shown nor sent', (tester) async {
+      final (h, _) = await openFeature(
+        tester,
+        '/f/products',
+        role: 'WORKER',
+        permissions: ['PRODUCT_READ', 'PRODUCT_MANAGE'],
+      );
+      await openTea(tester);
+      expect(find.text('Buying price per PCS'), findsNothing);
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Track batches and expiry'));
+      expect(find.text('Buying price per PCS'), findsNothing);
+      await tester.tap(find.text('Track batches and expiry'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(requestBody(h.backend.lastRequest('PATCH', '/v1/products/p1')), {'batchTracked': true, 'version': 3});
+    });
+
+    testWidgets('batch tracking refused because of stock is explained at the switch', (tester) async {
+      final (_, data) = await openFeature(tester, '/f/products');
+      await openTea(tester);
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Track batches and expiry'));
+      await tester.tap(find.text('Track batches and expiry'));
+      data.refuseWith = 'CONFLICT';
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('This product has stock'), findsOneWidget);
+    });
+
+    Future<(AppHarness, FakeMasterData)> openBatches(
+      WidgetTester tester, {
+      String role = 'OWNER',
+      List<String> permissions = const [],
+    }) async {
+      final (h, data) = await openFeature(tester, '/f/products', role: role, permissions: permissions);
+      data.products.first['batchTracked'] = true;
+      if (role == 'WORKER') {
+        for (final b in data.batches) {
+          b['cost'] = null;
+        }
+      }
+      await openTea(tester);
+      await reveal(tester, find.text('Batches'));
+      await tester.tap(find.text('Batches'));
+      await tester.pumpAndSettle();
+      return (h, data);
+    }
+
+    testWidgets('lists batches, marks expired ones and corrects one', (tester) async {
+      final (h, _) = await openBatches(tester);
+      expect(find.text('Expired'), findsOneWidget);
+      expect(find.textContaining('Buying price ₹60.00 per PCS'), findsNWidgets(2));
+      await tester.tap(find.text('B-101'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Batch number'), 'B-102');
+      await tester.tap(find.byIcon(Icons.clear));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Buying price per PCS'), '65');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final request = h.backend.lastRequest('PATCH', '/v1/products/p1/batches/b2');
+      expect(requestBody(request), {
+        'batchNumber': 'B-102',
+        'manufactureDate': null,
+        'buyingPrice': 6500,
+        'version': 2,
+      });
+      expect(request.headers['Idempotency-Key'], isNotNull);
+      expect(find.text('B-102'), findsOneWidget);
+    });
+
+    testWidgets('a batch number already used shows at the field', (tester) async {
+      final (_, data) = await openBatches(tester);
+      await tester.tap(find.text('B-101'));
+      await tester.pumpAndSettle();
+      data.refuseWith = 'CONFLICT';
+      await tester.enterText(find.widgetWithText(TextField, 'Batch number'), 'b-099');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('already has a batch with this number'), findsOneWidget);
+    });
+
+    testWidgets('a worker who only reads products sees batches without cost and cannot edit', (tester) async {
+      await openBatches(tester, role: 'WORKER', permissions: ['PRODUCT_READ']);
+      expect(find.text('B-101'), findsOneWidget);
+      expect(find.textContaining('Buying price'), findsNothing);
+      await tester.tap(find.text('B-101'));
+      await tester.pumpAndSettle();
+      expect(find.text('Correct batch'), findsNothing);
     });
 
     testWidgets('deactivating asks first and sends the status', (tester) async {

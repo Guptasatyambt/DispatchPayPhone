@@ -6,6 +6,7 @@ String reportLabel(AppLocalizations l10n, ReportKind report) => switch (report) 
   ReportKind.summary => l10n.reportSummaryTab,
   ReportKind.aging => l10n.reportAgingTab,
   ReportKind.unmatched => l10n.reportUnmatchedTab,
+  ReportKind.nearExpiry => l10n.reportNearExpiryTab,
 };
 
 (String, StatusTone) exportState(AppLocalizations l10n, String? status) => switch (status) {

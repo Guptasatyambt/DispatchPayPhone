@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/decimal_wire.dart';
 import '../../../core/api/generated/models/audit_summary.dart';
+import '../../../core/api/generated/models/dispatch_expiry_warning.dart';
 import '../../../core/api/generated/models/dispatch_line_view.dart';
 import '../../../core/api/generated/models/dispatch_view.dart';
 import '../../../core/api/generated/models/return_ref.dart';
@@ -30,6 +31,7 @@ import '../../receivables/presentation/dispatch_invoices_section.dart';
 import '../../stock/data/stock_repository.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
+import 'dispatch_batches.dart';
 import 'dispatch_editor_screen.dart';
 import 'dispatch_quantities_screen.dart';
 import 'dispatch_texts.dart';
@@ -76,7 +78,7 @@ class _DispatchDetailScreenState extends ConsumerState<DispatchDetailScreen> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 
-  Future<void> _showFailure(Object error) async {
+  Future<void> _showFailure(Object error, {String? message}) async {
     final l10n = context.l10n;
     final failure = AppFailure.from(error);
     // Someone else changed it meanwhile: show the dispatch as it is now.
@@ -84,7 +86,7 @@ class _DispatchDetailScreenState extends ConsumerState<DispatchDetailScreen> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        content: Text(failureMessage(l10n, failure)),
+        content: Text(message ?? failureMessage(l10n, failure)),
         actions: [FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonOk))],
       ),
     );
@@ -119,7 +121,16 @@ class _DispatchDetailScreenState extends ConsumerState<DispatchDetailScreen> {
       if (!outcomeUnknown(error)) _confirmKey.reset();
       if (mounted) {
         setState(() => _busy = false);
-        await _showFailure(error);
+        // The godown may have enough in other batches than the chosen ones.
+        final chosen = (dispatch.lines ?? const <DispatchLineView>[]).any(
+          (l) => l.batches?.any((b) => b.picked ?? false) ?? false,
+        );
+        await _showFailure(
+          error,
+          message: chosen && AppFailure.from(error).code == ErrorCodes.insufficientStock
+              ? l10n.dispatchBatchShort
+              : null,
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -275,6 +286,10 @@ class _DispatchBody extends StatelessWidget {
             inset: false,
           ),
         ],
+        if ((draft || confirmed) && (dispatch.warnings ?? const []).isNotEmpty) ...[
+          const SizedBox(height: 8),
+          InfoBanner(text: l10n.dispatchExpiryNotice, inset: false),
+        ],
         if (dispatch.orderNumber != null) ...[
           const SizedBox(height: 12),
           DashboardRow(
@@ -300,7 +315,13 @@ class _DispatchBody extends StatelessWidget {
         DetailSection(
           title: l10n.stockProducts,
           children: [
-            for (final line in lines) _LineTile(line: line, showProgress: !draft && status != DispatchStatus.cancelled),
+            for (final line in lines)
+              _LineTile(
+                line: line,
+                draft: draft,
+                showProgress: !draft && status != DispatchStatus.cancelled,
+                warnings: draft || confirmed ? dispatch.warnings : null,
+              ),
           ],
         ),
         DispatchInvoicesSection(dispatch: dispatch),
@@ -373,9 +394,11 @@ class _DispatchBody extends StatelessWidget {
 }
 
 class _LineTile extends StatelessWidget {
-  const _LineTile({required this.line, required this.showProgress});
+  const _LineTile({required this.line, required this.draft, required this.showProgress, this.warnings});
 
   final DispatchLineView line;
+  final bool draft;
+  final List<DispatchExpiryWarning>? warnings;
   final bool showProgress;
 
   @override
@@ -384,6 +407,7 @@ class _LineTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     String qty(String? wire, String? unit) =>
         Quantity.formatWithUnit(wire.toDecimalOrNull() ?? Decimal.zero, unit ?? '', locale: locale);
+    final batches = line.batches ?? const [];
     final progress = l10n.dispatchLineProgress(
       qty(line.reversedQuantity, line.baseUnit),
       qty(line.returnedQuantity, line.baseUnit),
@@ -391,7 +415,18 @@ class _LineTile extends StatelessWidget {
     );
     return ListTile(
       title: Text(line.productName ?? line.sku ?? ''),
-      subtitle: showProgress ? Text([?line.sku, progress].join('\n')) : (line.sku == null ? null : Text(line.sku!)),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (line.sku != null) Text(line.sku!),
+          if (showProgress) Text(progress),
+          if (batches.isNotEmpty) ...[
+            if (draft && !batches.any((b) => b.picked ?? false))
+              Text(l10n.dispatchBatchesPlanned, style: Theme.of(context).textTheme.bodySmall),
+            DispatchLineBatches(line: line, warnings: warnings),
+          ],
+        ],
+      ),
       isThreeLine: showProgress && line.sku != null,
       trailing: Text(qty(line.quantity, line.unit), style: Theme.of(context).textTheme.titleSmall),
     );
@@ -478,6 +513,11 @@ class _ConfirmDialogState extends ConsumerState<_ConfirmDialog> {
                   line.productName ?? line.sku ?? '',
                 ),
               ),
+              if ((line.batches ?? const []).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: DispatchLineBatches(line: line, warnings: widget.dispatch.warnings),
+                ),
               if (previews[i] case (final now, final after))
                 Padding(
                   padding: const EdgeInsets.only(left: 12, bottom: 6),

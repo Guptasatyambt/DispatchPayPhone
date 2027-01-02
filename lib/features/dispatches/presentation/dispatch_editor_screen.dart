@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,12 +8,14 @@ import '../../../core/api/generated/models/conversion_view.dart';
 import '../../../core/api/generated/models/dispatch_line_view.dart';
 import '../../../core/api/generated/models/dispatch_view.dart';
 import '../../../core/api/generated/models/godown_view.dart';
+import '../../../core/api/generated/models/line_batch_view.dart';
 import '../../../core/api/idempotency.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../core/format/local_date.dart';
 import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/sync/connection_status.dart';
 import '../../../core/ui/async_views.dart';
 import '../../../core/ui/brand.dart';
 import '../../../core/ui/design.dart';
@@ -24,6 +27,7 @@ import '../../payments/presentation/claims_screen.dart';
 import '../../payments/presentation/payment_form.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
+import 'dispatch_batches.dart';
 
 /// A line being written: of an order line (its unit is fixed), or of a
 /// product (any of its units).
@@ -35,6 +39,9 @@ class _Line {
     required this.baseUnit,
     this.orderLineId,
     this.unit,
+    this.tracked = false,
+    this.unitFactor,
+    this.picks = const [],
     String quantity = '',
   }) : quantity = TextEditingController(text: quantity);
 
@@ -48,6 +55,19 @@ class _Line {
   /// Null for the base unit; an order line's own unit.
   String? unit;
   String? error;
+
+  /// Whether the product is known to track batches.
+  final bool tracked;
+
+  /// Base units in one of the draft's unit; null once the unit changes.
+  Decimal? unitFactor;
+
+  /// The batches chosen; empty: the soonest expiring ones, at confirmation.
+  List<BatchPick> picks;
+  String? batchError;
+
+  /// The picks to send for [quantity]: a single batch follows the quantity.
+  List<BatchPick> picksFor(Decimal quantity) => picks.length == 1 ? [BatchPick(picks.single.number, quantity)] : picks;
 
   bool get ofOrder => orderLineId != null;
 }
@@ -87,9 +107,24 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
         orderLineId: l.orderLineId,
         unit: l.orderLineId != null || l.unit != l.baseUnit ? l.unit : null,
         quantity: l.quantity.toDecimalOrNull()?.toString() ?? '',
+        tracked: (l.batches ?? const []).isNotEmpty,
+        unitFactor: l.unitFactor.toDecimalOrNull(),
+        picks: _picksOf(l),
       ),
   ];
   final _key = CommandKey();
+
+  /// The batches chosen on the draft, back in the line's unit. Saving
+  /// replaces the lines, so these must be sent again or they are lost.
+  static List<BatchPick> _picksOf(DispatchLineView line) {
+    final factor = line.unitFactor.toDecimalOrNull() ?? Decimal.one;
+    return [
+      for (final b in line.batches ?? const <LineBatchView>[])
+        if ((b.picked ?? false) && b.batchNumber != null)
+          if (b.baseQuantity.toDecimalOrNull() case final base?)
+            BatchPick(b.batchNumber!, (base / factor).toDecimal(scaleOnInfinitePrecision: 6)),
+    ];
+  }
 
   bool _busy = false;
   String? _error;
@@ -135,10 +170,47 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
     }
     setState(() {
       _lines.add(
-        _Line(productId: product.id!, name: product.name ?? '', sku: product.sku, baseUnit: product.baseUnit ?? ''),
+        _Line(
+          productId: product.id!,
+          name: product.name ?? '',
+          sku: product.sku,
+          baseUnit: product.baseUnit ?? '',
+          tracked: product.batchTracked ?? false,
+        ),
       );
       _linesError = null;
     });
+  }
+
+  Future<void> _pickBatches(_Line line, Decimal? factor) async {
+    final l10n = context.l10n;
+    // What each batch has left is not kept on the phone.
+    if (!ref.read(connectionStatusProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.dispatchBatchesOffline)));
+      return;
+    }
+    final quantity = Quantity.tryParse(line.quantity.text);
+    final godownId = _godownId;
+    setState(() {
+      line.error = quantity == null ? l10n.stockQuantityInvalid : null;
+      if (godownId == null) _godownError = l10n.stockGodownRequired;
+      line.batchError = godownId == null ? l10n.stockGodownRequired : null;
+    });
+    if (quantity == null || godownId == null) return;
+    final picks = await pushPage<List<BatchPick>>(
+      context,
+      BatchPickScreen(
+        productId: line.productId,
+        productName: line.name,
+        godownId: godownId,
+        quantity: quantity,
+        unit: line.unit ?? line.baseUnit,
+        baseUnit: line.baseUnit,
+        unitFactor: factor,
+        picks: line.picksFor(quantity),
+      ),
+    );
+    if (picks != null && mounted) setState(() => line.picks = picks);
   }
 
   String? _text(TextEditingController controller) {
@@ -160,10 +232,19 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
         ok = false;
         continue;
       }
+      final picks = line.picksFor(quantity);
+      final total = picks.fold(Decimal.zero, (sum, p) => sum + p.quantity);
+      line.batchError = picks.isEmpty || total == quantity ? null : l10n.dispatchBatchesMustAddUp;
+      if (line.batchError != null) ok = false;
       result.add(
         line.ofOrder
-            ? DispatchLineDraft.ofOrder(orderLineId: line.orderLineId!, quantity: quantity)
-            : DispatchLineDraft.ofProduct(productId: line.productId, quantity: quantity, unit: line.unit),
+            ? DispatchLineDraft.ofOrder(orderLineId: line.orderLineId!, quantity: quantity, batches: picks)
+            : DispatchLineDraft.ofProduct(
+                productId: line.productId,
+                quantity: quantity,
+                unit: line.unit,
+                batches: picks,
+              ),
       );
     }
     return ok ? result : null;
@@ -232,9 +313,14 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
         _busy = false;
         _error = errorText(l10n, failure);
         for (final entry in failure.fieldMessages.entries) {
-          final match = RegExp(r'^lines\[(\d+)\]').firstMatch(entry.key);
+          final match = RegExp(r'^lines\[(\d+)\](\.batches)?').firstMatch(entry.key);
           final index = match == null ? null : int.parse(match[1]!);
-          if (index != null && index < _lines.length) _lines[index].error = entry.value;
+          if (index == null || index >= _lines.length) continue;
+          if (match![2] != null) {
+            _lines[index].batchError = entry.value;
+          } else {
+            _lines[index].error = entry.value;
+          }
         }
       });
     }
@@ -301,6 +387,13 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
                 onChanged: _busy
                     ? null
                     : (id) => setState(() {
+                        // Other godown, other batches.
+                        if (id != _godownId) {
+                          for (final line in _lines) {
+                            line.picks = const [];
+                            line.batchError = null;
+                          }
+                        }
                         _godownId = id;
                         _godownError = null;
                       }),
@@ -317,6 +410,7 @@ class _DispatchEditorScreenState extends ConsumerState<DispatchEditorScreen> {
                 enabled: !_busy,
                 canRemove: _lines.length > 1 || !_ofOrder,
                 onChanged: () => setState(() {}),
+                onPickBatches: (factor) => _pickBatches(line, factor),
                 onRemove: () => setState(() {
                   _lines.remove(line);
                   line.quantity.dispose();
@@ -385,6 +479,7 @@ class _LineCard extends ConsumerWidget {
     required this.enabled,
     required this.canRemove,
     required this.onChanged,
+    required this.onPickBatches,
     required this.onRemove,
   });
 
@@ -392,16 +487,25 @@ class _LineCard extends ConsumerWidget {
   final bool enabled;
   final bool canRemove;
   final VoidCallback onChanged;
+
+  /// Given the base units in one of the line's unit, when known.
+  final ValueChanged<Decimal?> onPickBatches;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final baseUnit = line.baseUnit;
+    final product = line.productId.isEmpty ? null : ref.watch(productProvider(line.productId)).value;
     // An order line keeps the order's unit; a product counts in any of its units.
-    final conversions = line.ofOrder || line.productId.isEmpty
-        ? const <ConversionView>[]
-        : ref.watch(productProvider(line.productId)).value?.conversions ?? const <ConversionView>[];
+    final conversions = line.ofOrder ? const <ConversionView>[] : product?.conversions ?? const <ConversionView>[];
+    final tracked = line.tracked || (product?.batchTracked ?? false);
+    final factor =
+        line.unitFactor ??
+        (line.unit == null
+            ? Decimal.one
+            : product?.conversions?.where((c) => c.unit == line.unit).firstOrNull?.factor.toDecimalOrNull());
+    final locale = Localizations.localeOf(context).languageCode;
     final units = line.ofOrder
         ? [line.unit ?? baseUnit]
         : {baseUnit, for (final c in conversions) ?c.unit, ?line.unit}.toList();
@@ -473,6 +577,10 @@ class _LineCard extends ConsumerWidget {
                       onChanged: enabled && !line.ofOrder
                           ? (unit) {
                               line.unit = unit == baseUnit ? null : unit;
+                              line.unitFactor = null;
+                              // Split quantities were in the old unit.
+                              if (line.picks.length > 1) line.picks = const [];
+                              line.batchError = null;
                               onChanged();
                             }
                           : null,
@@ -481,6 +589,23 @@ class _LineCard extends ConsumerWidget {
                 ],
               ),
             ),
+            if (tracked)
+              Padding(
+                padding: const EdgeInsets.only(top: 12, right: 8),
+                child: PickerField(
+                  label: l10n.batchesTitle,
+                  text: switch (line.picks) {
+                    [] => l10n.dispatchBatchesAuto,
+                    [final one] => one.number,
+                    final several => [
+                      for (final p in several)
+                        '${p.number}: ${Quantity.formatWithUnit(p.quantity, line.unit ?? baseUnit, locale: locale)}',
+                    ].join(', '),
+                  },
+                  error: line.batchError,
+                  onTap: enabled ? () => onPickBatches(factor) : null,
+                ),
+              ),
           ],
         ),
       ),

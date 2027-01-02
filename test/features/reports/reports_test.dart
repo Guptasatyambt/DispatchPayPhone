@@ -15,6 +15,9 @@ class FakeReports {
   final exports = <String, Map<String, Object?>>{};
   final _reads = <String, int>{};
 
+  /// Whether the member has `PRODUCT_COST_READ`: batch values are null without.
+  bool seesCost = true;
+
   /// What a new export turns into once built.
   String outcome = 'READY';
 
@@ -89,6 +92,48 @@ class FakeReports {
             },
           ],
           'openClaimsTotal': 1500,
+        });
+      case ('GET', '/v1/godowns'):
+        return const FakeResponse(200, {
+          'items': [
+            {'id': 'g1', 'name': 'Main godown', 'status': 'ACTIVE'},
+            {'id': 'g2', 'name': 'Shop', 'status': 'ACTIVE'},
+          ],
+          'page': 0,
+          'size': 30,
+          'totalElements': 2,
+          'totalPages': 1,
+        });
+      case ('GET', '/v1/reports/near-expiry'):
+        Map<String, Object?> row(String batch, String expiry, int days, String status, int value) => {
+          'productId': 'p1',
+          'productName': 'Amul Milk',
+          'sku': 'MILK-1L',
+          'baseUnit': 'PCS',
+          'godownId': 'g1',
+          'godownName': 'Main godown',
+          'batchId': 'id-$batch',
+          'batchNumber': batch,
+          'expiryDate': expiry,
+          'daysToExpiry': days,
+          'status': status,
+          'quantity': '24',
+          'value': seesCost ? value : null,
+        };
+        return FakeResponse(200, {
+          'asOf': '2026-12-06',
+          'days': o.queryParameters['days'] ?? 30,
+          'godownId': o.queryParameters['godownId'],
+          'rows': [
+            row('B-090', '2026-12-01', -5, 'EXPIRED', 120000),
+            row('B-101', '2026-12-16', 10, 'NEAR_EXPIRY', 132000),
+          ],
+          'totals': {
+            'expiredBatches': 1,
+            'nearExpiryBatches': 1,
+            'expiredValue': seesCost ? 120000 : null,
+            'nearExpiryValue': seesCost ? 132000 : null,
+          },
         });
       case ('POST', '/v1/exports'):
         final body = requestBody(o);
@@ -183,6 +228,56 @@ void main() {
     expect(find.textContaining('₹20.00 of ₹120.00 not applied'), findsOneWidget);
     await reveal(tester, find.textContaining('PC-000004'));
     expect(find.text('None.'), findsOneWidget);
+  });
+
+  testWidgets('near expiry lists batches with values, by days and godown', (tester) async {
+    final (h, _, _) = await openReports(tester);
+    await tapVisible(tester, find.text('Near expiry'));
+    Map<String, Object?> query() => h.backend.lastRequest('GET', '/v1/reports/near-expiry').queryParameters;
+    expect(query()['days'], isNull);
+    expect(query()['godownId'], isNull);
+    expect(find.text('Expired value'), findsOneWidget);
+    expect(find.textContaining('expire within 30 days'), findsOneWidget);
+    await reveal(tester, find.textContaining('B-090'));
+    expect(find.text('Expired 5 days ago'), findsOneWidget);
+    await reveal(tester, find.textContaining('B-101'));
+    expect(find.textContaining('B-101'), findsOneWidget);
+    expect(find.textContaining('10 days'), findsOneWidget);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Days from settings'));
+    await tester.tap(find.text('Within 60 days').last);
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('All godowns'));
+    await tester.tap(find.text('Main godown').last);
+    await tester.pumpAndSettle();
+    expect(query()['days'], 60);
+    expect(query()['godownId'], 'g1');
+    expect(find.textContaining('expire within 60 days'), findsOneWidget);
+  });
+
+  testWidgets('near expiry shows no values without cost access', (tester) async {
+    await openReports(tester, data: FakeReports()..seesCost = false);
+    await tapVisible(tester, find.text('Near expiry'));
+    expect(find.text('Expired batches'), findsOneWidget);
+    expect(find.text('Expired value'), findsNothing);
+    await reveal(tester, find.textContaining('B-101'));
+    expect(find.textContaining('₹'), findsNothing);
+  });
+
+  testWidgets('the near-expiry export says which days and godowns it uses', (tester) async {
+    final (h, _, _) = await openReports(tester);
+    await tapVisible(tester, find.text('Near expiry'));
+    await tapVisible(tester, find.text('Export CSV'));
+    expect(find.textContaining('expiry warning days from settings'), findsOneWidget);
+    await reveal(tester, find.text('Create export'));
+    await tester.tap(find.text('Create export'));
+    await settleBeforePoll(tester);
+    expect(requestBody(h.backend.lastRequest('POST', '/v1/exports')), {'asOf': null, 'report': 'NEAR_EXPIRY'});
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Ready'), findsOneWidget);
   });
 
   testWidgets('exports a report, waits for it, and downloads it through a fresh link', (tester) async {

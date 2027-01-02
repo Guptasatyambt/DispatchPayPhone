@@ -4,7 +4,9 @@ Phase 1 covers backend modules M00–M11. The backend now serves M09 payment evi
 
 On 17 Dec 2026 the backend added automatic invoicing, notifications, offline sync (M12) and reports, exports and reminders (M13); see pages 91–105 of the API reference (`project.pdf`). These became milestones 17–22, done before hardening (16).
 
-Status as of 18 Dec 2026. Step-by-step plan for milestones 11–22: [milestoneplan.md](milestoneplan.md).
+On 1 Jan 2027 the backend added product batches, buying price and near-expiry (pages 107–112); this is milestone 25, also before hardening. The next change, batch selling prices and dispatch line prices (pages 112–113 of `config/project.pdf`), is milestone 26; on 2 Jan 2027 it was not yet in the live API.
+
+Status as of 2 Jan 2027. Step-by-step plan for milestones 11–26: [milestoneplan.md](milestoneplan.md).
 
 ## Chart
 
@@ -35,8 +37,8 @@ Sizes are in weeks for one developer. Each `█` is half a week.
 Phase 2 (backend changes of 17 Dec 2026), done before milestone 16:
 
 ```
-#   Milestone                       Size        Status        Timeline (weeks 1 → 13)
-                                                            1   2   3   4   5   6   7   8   9   10  11  12  13
+#   Milestone                       Size        Status        Timeline (weeks 1 → 20)
+                                                            1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18  19  20
 17  API refresh + price-pending     0.5 day     ✅ Done      █
 18  Automatic invoicing             1.5 wk      ✅ Done      ███
 19  In-app notifications            0.5 wk      ✅ Done        █
@@ -44,13 +46,15 @@ Phase 2 (backend changes of 17 Dec 2026), done before milestone 16:
 21  SMS reminders                   1 wk        ✅ Done            ██
 22  Offline sync (M12)              3–4 wk      ✅ Done              ███████
 23  Redesign all screens            3–4 wk      🔄 Doing                    ███████
-24  Forced app update               0.5 wk      🔄 App done                                █
-16  Hardening                       1–1.5 wk    ⬜ Planned                                ███
+24  Forced app update               0.5 wk      🔄 Phone check                             █
+25  Batches and near-expiry         3–3.5 wk    🔄 Doing                                   ███████
+26  Batch and dispatch prices       1–1.5 wk    ⬜ Planned                                        ███
+16  Hardening                       1–1.5 wk    ⬜ Planned                                           ███
 ```
 
-**Progress:** 22 of 25 milestones done; 24 (forced app update) is done on the app side and waits on the backend (asks U1–U4 in milestoneplan.md). About 4–5.5 weeks remain (milestone 23 redesign, then 16), plus real Hindi speech measurements.
+**Progress:** 22 of 27 milestones done; 23 (redesign) and 24 (forced app update, backend live since 2 Jan 2027) need only a phone check. Milestone 25 is coded and needs its phone and live check; then come 26 (1–1.5 weeks, waits for the backend) and 16 (1–1.5 weeks), plus real Hindi speech measurements.
 
-**Total:** about 30–35 weeks for one developer. Milestones 20–21 don't depend on 18–19, and 22 doesn't depend on 18–21, so a second developer could take offline sync in parallel and finish about 3 weeks sooner.
+**Total:** about 34–40 weeks for one developer. Milestones 20–21 don't depend on 18–19, and 22 doesn't depend on 18–21, so a second developer could take offline sync in parallel and finish about 3 weeks sooner.
 
 ## Milestones
 
@@ -80,6 +84,9 @@ Phase 2 (backend changes of 17 Dec 2026), done before milestone 16:
 | 21 | SMS reminders | Reminder rules, quiet hours, customer SMS consent, SMS delivery log with attempts (`REMINDER_MANAGE`) | 1 wk | ✅ Done (tests pass; on-phone check against the live API pending) |
 | 22 | Offline sync (M12) | Local cache from snapshot and change feed; all 8 offline command types queued with app-chosen ids and sent in batches; pending never shown as done; conflict and rejected handling; resync on scope change | 3–4 wk | ✅ Done |
 | 23 | Redesign all screens | Every screen in the Payments design language: shared kit, summary cards on every list screen (real figures only), search kept, filter pills, card rows, top cards on detail pages; new backend figures B1–B12 | 3–4 wk | 🔄 All screens done; phone check left |
+| 24 | Forced app update | "Update required" screen below the minimum build (also on `426`), dismissible "Update available" card on Home; policy from `GET /v1/app/config`, remembered offline | 0.5 wk | 🔄 Phone check left (backend live since 2 Jan 2027) |
+| 25 | Batches, buying price and near-expiry | Buying price (`PRODUCT_COST_READ`), batch-tracked products, batches on inward, opening stock, adjustments, dispatch and returns, stock per batch, expiry warnings, near-expiry report and export, new import columns, offline support | 3–3.5 wk | 🔄 Doing |
+| 26 | Batch selling price and dispatch line prices | Selling price per batch (set with `PRODUCT_MANAGE`), on receiving, opening stock and its import; price on direct dispatch lines, on the draft or at confirmation; warning when the invoice will wait for prices; batch shown on invoice lines | 1–1.5 wk | ⬜ Planned (waits for the backend) |
 
 ## Future update
 

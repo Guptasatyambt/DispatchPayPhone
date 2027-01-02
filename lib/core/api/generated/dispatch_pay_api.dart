@@ -5,6 +5,7 @@
 import 'package:dio/dio.dart';
 
 import 'clients/m10_matching_allocation_client.dart';
+import 'clients/m00_platform_client.dart';
 import 'clients/m02_audit_client.dart';
 import 'clients/m01_identity_access_client.dart';
 import 'clients/m09_payment_evidence_receipts_client.dart';
@@ -20,15 +21,16 @@ import 'clients/m11_voice_commands_client.dart';
 
 /// DispatchPay API `vv1`.
 ///
-/// Backend API of DispatchPay, modules M00–M08. Pick a module in the definition selector above, or **All modules**.
+/// Backend API of DispatchPay, modules M00–M13. Pick a module in the definition selector above, or **All modules**.
 ///
 /// ## Conventions (M00).
 ///
-/// - **Authentication**: `Authorization: Bearer <access token>` on every endpoint except `POST /v1/auth/otp/request`, `/v1/auth/otp/verify` and `/v1/auth/token/refresh`. Sign-up and sign-in are the same flow: a code sent to the email. Access tokens last 15 minutes; refresh with the refresh token. Revoked sessions get `401` immediately.
+/// - **Authentication**: `Authorization: Bearer <access token>` on every endpoint except `POST /v1/auth/otp/request`, `/v1/auth/otp/verify`, `/v1/auth/token/refresh` and `GET /v1/app/config`. Sign-up and sign-in are the same flow: a code sent to the email. Access tokens last 15 minutes; refresh with the refresh token. Revoked sessions get `401` immediately.
 /// - **Profile**: a mobile is required (not verified) before any business use. Until it is added with `PUT /v1/iam/me/mobile`, business-scoped endpoints, creating a business and accepting an invitation answer `403 PROFILE_INCOMPLETE`.
 /// - **Tenant selection**: business-scoped endpoints require `X-Business-Id`. Missing → `422 BUSINESS_NOT_SELECTED`; a business you do not belong to → `404 NOT_FOUND`; suspended membership → `403 MEMBERSHIP_SUSPENDED`. Permissions are checked per request.
 /// - **Idempotency**: mutating commands take an `Idempotency-Key` header. The same key with the same body replays the stored response with `Idempotency-Replayed: true`; a different body → `409 IDEMPOTENCY_KEY_REUSED`. Failed commands are not stored.
-/// - **Errors**: `application/problem+json` (RFC 9457) with `code`, `correlationId`, `timestamp` and, for validation, `errors[]`. `401` unauthenticated, `403` access denied, `404` not found (also for other tenants' resources), `409` conflicts and stale `version`, `410` gone, `422` validation, `429` rate limited (with `Retry-After`).
+/// - **Errors**: `application/problem+json` (RFC 9457) with `code`, `correlationId`, `timestamp` and, for validation, `errors[]`. `401` unauthenticated, `403` access denied, `404` not found (also for other tenants' resources), `409` conflicts and stale `version`, `410` gone, `422` validation, `426` app update required, `429` rate limited (with `Retry-After`).
+/// - **App version**: the app sends `X-App-Build` (its build number, the `+N` of its version)             and `X-App-Platform` (`android`) on every request. A build below the platform's minimum             gets `426 APP_UPDATE_REQUIRED` before any authentication or business check, with             `minSupportedBuild`, `latestBuild` and `storeUrl` in the body. Requests without the header             are served; an unknown platform is treated as `android`. `GET /v1/app/config` is public             and never answers `426`.
 /// - **Correlation**: send `X-Correlation-Id` (8–64 chars of `[A-Za-z0-9._-]`) or one is generated; it is echoed on every response and error body.
 /// - **Pagination**: offset lists take `page` (zero-based) and `size` (default 20, max 100); cursor lists take `cursor` and `size` and return `nextCursor`.
 /// - **Concurrency**: updates carry the resource `version`; a stale one → `409`.
@@ -44,6 +46,7 @@ class DispatchPayApi {
   static String get version => 'v1';
 
   M10MatchingAllocationClient? _m10MatchingAllocation;
+  M00PlatformClient? _m00Platform;
   M02AuditClient? _m02Audit;
   M01IdentityAccessClient? _m01IdentityAccess;
   M09PaymentEvidenceReceiptsClient? _m09PaymentEvidenceReceipts;
@@ -59,6 +62,8 @@ class DispatchPayApi {
 
   M10MatchingAllocationClient get m10MatchingAllocation =>
       _m10MatchingAllocation ??= M10MatchingAllocationClient(_dio, baseUrl: _baseUrl);
+
+  M00PlatformClient get m00Platform => _m00Platform ??= M00PlatformClient(_dio, baseUrl: _baseUrl);
 
   M02AuditClient get m02Audit => _m02Audit ??= M02AuditClient(_dio, baseUrl: _baseUrl);
 

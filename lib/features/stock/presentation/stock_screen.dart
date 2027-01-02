@@ -19,6 +19,7 @@ import '../../master_data/presentation/common.dart';
 import '../../master_data/presentation/master_summary.dart';
 import '../../master_data/presentation/products_screen.dart';
 import '../data/stock_repository.dart';
+import 'batch_balances_screen.dart';
 import 'movements_screen.dart';
 import 'stock_document_screen.dart';
 
@@ -136,6 +137,12 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                 label: l10n.stockHistory,
                 accent: BrandAccent.navy,
                 onTap: () => pushPage<void>(context, MovementsScreen(godownId: godownId)),
+              ),
+              DashboardAction(
+                icon: Icons.layers,
+                label: l10n.stockByBatch,
+                accent: BrandAccent.purple,
+                onTap: () => pushPage<void>(context, BatchBalancesScreen(godownId: godownId, product: product)),
               ),
               if (canInward) ...[
                 DashboardAction(

@@ -83,6 +83,9 @@ class SyncStates extends Table {
   TextColumn get snapshotCursor => text().nullable()();
   DateTimeColumn get lastSyncedAt => dateTime().nullable()();
 
+  /// The [AppDatabase.copyVersion] the copy was downloaded for.
+  IntColumn get copyVersion => integer().withDefault(const Constant(1))();
+
   @override
   Set<Column<Object>> get primaryKey => {userId, businessId};
 }
@@ -124,8 +127,13 @@ class AppDatabase extends _$AppDatabase {
   /// and prod never share this file.
   factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'dispatchpay'));
 
+  /// Raised when records gain fields the app needs offline: an older copy is
+  /// downloaded afresh once, as the change feed never resends what did not
+  /// change. 2: products say whether they track batches.
+  static const copyVersion = 2;
+
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -134,6 +142,8 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(syncRecords);
         await m.createTable(syncStates);
         await m.createTable(syncCommandQueue);
+      } else if (from < 3) {
+        await m.addColumn(syncStates, syncStates.copyVersion);
       }
     },
   );
@@ -311,6 +321,7 @@ class AppDatabase extends _$AppDatabase {
         changesCursor: Value(changesCursor),
         snapshotCursor: Value(snapshotCursor),
         lastSyncedAt: Value(lastSyncedAt ?? existing?.lastSyncedAt),
+        copyVersion: const Value(copyVersion),
       ),
     );
   }

@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'return_line_batch_view.dart';
 import 'return_line_view_write_off_reason.dart';
 
 part 'return_line_view.freezed.dart';
@@ -17,6 +18,7 @@ abstract class ReturnLineView with _$ReturnLineView {
     /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
     String? baseQuantity,
     String? baseUnit,
+    List<ReturnLineBatchView>? batches,
     String? dispatchLineId,
     String? id,
     int? line,

@@ -313,6 +313,60 @@
       }
     }
   },
+  "productBuyingPrice": "Buying price",
+  "productBuyingPricePer": "Buying price per {unit}",
+  "@productBuyingPricePer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productBuyingPriceHelp": "What it costs you. Only people you allow can see it.",
+  "productCostAbovePrice": "The buying price is above the selling price.",
+  "productBatchTracked": "Track batches and expiry",
+  "productBatchTrackedHelp": "For goods that expire. Can only be changed while there is no stock.",
+  "productBatchTrackedHasStock": "This product has stock, so batch tracking cannot be changed now.",
+  "batchesTitle": "Batches",
+  "batchesOpenHelp": "Batch numbers and expiry dates",
+  "batchesEmpty": "No batches yet. They are added when you receive stock.",
+  "batchNumber": "Batch number",
+  "batchExpiryDate": "Expiry date",
+  "batchManufactureDate": "Manufacture date",
+  "batchNoDate": "Not set",
+  "batchClearDate": "Clear date",
+  "batchExpired": "Expired",
+  "batchExpiresOn": "Expires {date}",
+  "@batchExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "batchMadeOn": "Made {date}",
+  "@batchMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "batchCostPer": "Buying price {amount} per {unit}",
+  "@batchCostPer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "batchEdit": "Correct batch",
+  "batchEditHelp": "Stock already in this batch stays where it is.",
+  "batchNumberTaken": "This product already has a batch with this number.",
+  "batchMadeAfterExpiry": "The manufacture date is after the expiry date.",
   "productPickerTitle": "Choose a product",
   "conversionsTitle": "Other units",
   "conversionsHelp": "How many {unit} are in one of each other unit. For example 1 BOX = 12 {unit}.",
@@ -385,6 +439,8 @@
   "importTypeNotAllowed": "You don't have permission to import these.",
   "importChooseType": "What are you importing?",
   "importColumns": "Columns",
+  "importBatchTrackedHelp": "batchTracked: yes for goods with an expiry date, otherwise no or empty.",
+  "importBatchHelp": "Only batch-tracked products need the batch columns; leave them empty for others. Use one row per batch and dates like 2027-06-30.",
   "importColumnsHelp": "The first row must name the columns, in any order. Starred columns are required. Amounts are in paise; separate lists with |.",
   "importExample": "Example",
   "importCopyTemplate": "Copy",
@@ -521,6 +577,7 @@
   "importRowUnknownGodown": "no godown with this name",
   "importRowGodownNotInScope": "godown not in your access",
   "importRowUnitNotConvertible": "unit has no conversion for this product",
+  "importRowInvalidBatch": "batch number or dates are missing or wrong",
   "importRowStockExists": "stock already recorded here",
   "importRowColumnCount": "wrong number of columns",
   "importRowCoveredByOpeningBalance": "dated on or before the customer's opening balance",
@@ -597,6 +654,26 @@
       }
     }
   },
+  "workerPermissionsSelectAll": "Select all permissions",
+  "workerPermissionsSelectSection": "Select all: {section}",
+  "@workerPermissionsSelectSection": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "workerPermissionsChosen": "{chosen} of {total} chosen",
+  "@workerPermissionsChosen": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "workerReviewChanges": "Review changes",
   "workerReviewTitle": "Review changes",
   "workerReviewIntro": "Changes for {email}:",
@@ -631,6 +708,7 @@
   "permGroupOther": "Other",
   "permProductRead": "See products",
   "permProductManage": "Add and edit products",
+  "permProductCostRead": "See and set buying prices",
   "permCustomerRead": "See customers",
   "permCustomerManage": "Add and edit customers",
   "permCustomerReceivablesRead": "See customer credit and dues",
@@ -840,6 +918,33 @@
   "stockNoteRequired": "Say what happened.",
   "stockLinesRequired": "Add at least one product.",
   "stockQuantityInvalid": "Enter a quantity above zero, with at most 6 decimals.",
+  "stockBatchChoose": "Choose a batch",
+  "stockBatchChooseRequired": "Choose the batch.",
+  "stockBatchRequired": "Enter the batch number.",
+  "stockBatchExpiryOffline": "You are offline: enter the expiry date printed on the pack.",
+  "stockProductUnknown": "Product not on this phone",
+  "stockBatchExpiryRequired": "A new batch needs an expiry date.",
+  "stockBatchExpiryIfNew": "Needed for a new batch",
+  "stockBatchExisting": "Existing batch, expires {date}",
+  "@stockBatchExisting": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stockBatchTwice": "This batch is already in the list.",
+  "stockBatchShown": "Batch {number}",
+  "@stockBatchShown": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "stockBatchCostHelp": "Leave empty to use the product's buying price.",
+  "stockByBatch": "Stock by batch",
+  "stockByBatchEmpty": "No batch stock here. Turn on batch tracking for a product, then receive stock.",
   "stockProductAlreadyAdded": "This product is already in the list.",
   "stockTooManyLines": "At most {count} products at a time.",
   "@stockTooManyLines": {
@@ -1060,6 +1165,70 @@
   "dispatchDriver": "Driver name",
   "dispatchDriverPhone": "Driver phone",
   "dispatchTransportReference": "LR or transport reference",
+  "batchExpiredAgo": "{days, plural, =1{Expired 1 day ago} other{Expired {days} days ago}}",
+  "@batchExpiredAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "batchExpiresIn": "{days, plural, =0{Expires today} =1{Expires in 1 day} other{Expires in {days} days}}",
+  "@batchExpiresIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dispatchBatchesChoose": "Choose batches",
+  "dispatchBatchesOffline": "Choosing batches needs internet. Without a choice, the soonest expiring ones are taken.",
+  "dispatchBatchesAuto": "Soonest expiry first",
+  "dispatchBatchesUse": "Use these batches",
+  "dispatchBatchesHelp": "Say how much to take from each batch. Or leave it: the batches that expire soonest are taken when you confirm.",
+  "dispatchBatchesNone": "This godown has no stock in any batch of this product.",
+  "dispatchBatchesMustAddUp": "The batches must add up to the line's quantity.",
+  "dispatchBatchesChosen": "Chosen",
+  "dispatchBatchesOf": "{chosen} of {total}",
+  "@dispatchBatchesOf": {
+    "placeholders": {
+      "chosen": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchBatchAvailable": "In stock {quantity}",
+  "@dispatchBatchAvailable": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchBatchMoreThanStock": "Only {quantity} in stock now",
+  "@dispatchBatchMoreThanStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "dispatchBatchesPlanned": "If confirmed now, soonest expiry first:",
+  "dispatchBatchShort": "A chosen batch does not have enough stock in this godown. Edit the draft and choose other batches.",
+  "dispatchExpiryNotice": "Some batches have expired or expire soon. See the products below.",
+  "dispatchBeforeBatches": "These goods may have been sent before their product tracked batches, so they can't go back into stock here. Record a return, write them off, then receive them as new stock with a batch.",
+  "returnBatchRestocked": "Back in stock {quantity}",
+  "@returnBatchRestocked": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "inspectBatchOrder": "Goes back into the batches in the order shown.",
   "dispatchConfirmTitle": "Confirm this dispatch?",
   "dispatchConfirmHelp": "Stock leaves the godown now and the invoice is created. A confirmed dispatch can't be edited; a mistake is reversed.",
   "dispatchStockAfter": "In stock {now}, after {after}",
@@ -1229,6 +1398,17 @@
   "writeOffDefective": "Defective",
   "writeOffWrongItem": "Wrong item",
   "settingsDispatch": "Dispatch",
+  "settingsNearExpiry": "Expiry warning",
+  "settingsNearExpiryHelp": "How many days before its expiry date a batch is warned about, on dispatches and in the near-expiry report.",
+  "settingsNearExpiryInvalid": "Enter 0 to 3650 days.",
+  "settingsNearExpiryDays": "{count, plural, =0{On the expiry date} =1{1 day before} other{{count} days before}}",
+  "@settingsNearExpiryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsReversalWindow": "Reversal window",
   "settingsReversalNoLimit": "No limit",
   "settingsReversalDays": "{count, plural, =0{Not allowed} =1{1 day} other{{count} days}}",
@@ -1532,6 +1712,7 @@
   "auditResourceStockMovement": "Stock movement",
   "auditResourceBusiness": "Business",
   "auditResourceProduct": "Product",
+  "auditResourceProductBatch": "Product batch",
   "auditResourceCustomer": "Customer",
   "auditResourceGodown": "Godown",
   "auditResourceWorker": "Worker",
@@ -2285,6 +2466,30 @@
   "reportsToday": "Today",
   "reportSummaryTab": "Summary",
   "reportAgingTab": "Aging",
+  "reportNearExpiryTab": "Near expiry",
+  "nearExpiryDefaultDays": "Days from settings",
+  "nearExpiryWithin": "Within {days} days",
+  "@nearExpiryWithin": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "nearExpiryExpiredBatches": "Expired batches",
+  "nearExpirySoonBatches": "Expiring soon",
+  "nearExpiryExpiredValue": "Expired value",
+  "nearExpirySoonValue": "Expiring soon value",
+  "nearExpiryHelp": "{days, plural, =0{Batches in stock that have expired or expire that day.} =1{Batches in stock that have expired or expire within 1 day.} other{Batches in stock that have expired or expire within {days} days.}}",
+  "@nearExpiryHelp": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "nearExpiryEmpty": "No batches to worry about.",
+  "exportsNearExpiryHelp": "Uses the expiry warning days from settings, for all your godowns.",
   "reportUnmatchedTab": "Unmatched money",
   "reportSummaryHelp": "What customers owe at the end of the day. Invoices still waiting for prices are left out.",
   "reportTotalOutstanding": "Total owed",
@@ -2496,6 +2701,8 @@
   "syncStatusHeld": "Waiting on an earlier change",
   "syncStatusRejected": "Not accepted",
   "syncStatusConflict": "Needs a look",
+  "syncCorrect": "Correct and send again",
+  "syncCorrectHelp": "Opens it filled in, so you can change what is wrong.",
   "syncRetry": "Send again",
   "syncRetryHelp": "Sends it again over the record as it is on the server now.",
   "syncDiscard": "Give it up",

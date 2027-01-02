@@ -6,6 +6,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'conversion_view.dart';
 import 'product_alias_view.dart';
+import 'product_cost.dart';
+import 'product_warning.dart';
 
 part 'product_detail.freezed.dart';
 part 'product_detail.g.dart';
@@ -15,8 +17,14 @@ abstract class ProductDetail with _$ProductDetail {
   const factory ProductDetail({
     List<ProductAliasView>? aliases,
     String? baseUnit,
+
+    /// whether the product's stock is held in batches with manufacture and expiry dates
+    bool? batchTracked,
     String? brand,
     List<ConversionView>? conversions,
+
+    /// <code>null</code> unless the caller holds {@link Permission#PRODUCT_COST_READ Permission#PRODUCT_COST_READ}
+    ProductCost? cost,
     DateTime? createdAt,
     String? id,
     String? name,
@@ -28,6 +36,9 @@ abstract class ProductDetail with _$ProductDetail {
     String? status,
     DateTime? updatedAt,
     int? version,
+
+    /// shown only to callers who can see the cost
+    List<ProductWarning>? warnings,
   }) = _ProductDetail;
 
   factory ProductDetail.fromJson(Map<String, Object?> json) => _$ProductDetailFromJson(json);

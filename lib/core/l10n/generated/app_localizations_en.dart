@@ -640,6 +640,83 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get productBuyingPrice => 'Buying price';
+
+  @override
+  String productBuyingPricePer(String unit) {
+    return 'Buying price per $unit';
+  }
+
+  @override
+  String get productBuyingPriceHelp => 'What it costs you. Only people you allow can see it.';
+
+  @override
+  String get productCostAbovePrice => 'The buying price is above the selling price.';
+
+  @override
+  String get productBatchTracked => 'Track batches and expiry';
+
+  @override
+  String get productBatchTrackedHelp => 'For goods that expire. Can only be changed while there is no stock.';
+
+  @override
+  String get productBatchTrackedHasStock => 'This product has stock, so batch tracking cannot be changed now.';
+
+  @override
+  String get batchesTitle => 'Batches';
+
+  @override
+  String get batchesOpenHelp => 'Batch numbers and expiry dates';
+
+  @override
+  String get batchesEmpty => 'No batches yet. They are added when you receive stock.';
+
+  @override
+  String get batchNumber => 'Batch number';
+
+  @override
+  String get batchExpiryDate => 'Expiry date';
+
+  @override
+  String get batchManufactureDate => 'Manufacture date';
+
+  @override
+  String get batchNoDate => 'Not set';
+
+  @override
+  String get batchClearDate => 'Clear date';
+
+  @override
+  String get batchExpired => 'Expired';
+
+  @override
+  String batchExpiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String batchMadeOn(String date) {
+    return 'Made $date';
+  }
+
+  @override
+  String batchCostPer(String amount, String unit) {
+    return 'Buying price $amount per $unit';
+  }
+
+  @override
+  String get batchEdit => 'Correct batch';
+
+  @override
+  String get batchEditHelp => 'Stock already in this batch stays where it is.';
+
+  @override
+  String get batchNumberTaken => 'This product already has a batch with this number.';
+
+  @override
+  String get batchMadeAfterExpiry => 'The manufacture date is after the expiry date.';
+
+  @override
   String get productPickerTitle => 'Choose a product';
 
   @override
@@ -799,6 +876,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importColumns => 'Columns';
+
+  @override
+  String get importBatchTrackedHelp => 'batchTracked: yes for goods with an expiry date, otherwise no or empty.';
+
+  @override
+  String get importBatchHelp =>
+      'Only batch-tracked products need the batch columns; leave them empty for others. Use one row per batch and dates like 2027-06-30.';
 
   @override
   String get importColumnsHelp =>
@@ -1055,6 +1139,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importRowUnitNotConvertible => 'unit has no conversion for this product';
 
   @override
+  String get importRowInvalidBatch => 'batch number or dates are missing or wrong';
+
+  @override
   String get importRowStockExists => 'stock already recorded here';
 
   @override
@@ -1151,6 +1238,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get workerPermissionsSelectAll => 'Select all permissions';
+
+  @override
+  String workerPermissionsSelectSection(String section) {
+    return 'Select all: $section';
+  }
+
+  @override
+  String workerPermissionsChosen(int chosen, int total) {
+    return '$chosen of $total chosen';
+  }
+
+  @override
   String get workerReviewChanges => 'Review changes';
 
   @override
@@ -1211,6 +1311,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permProductManage => 'Add and edit products';
+
+  @override
+  String get permProductCostRead => 'See and set buying prices';
 
   @override
   String get permCustomerRead => 'See customers';
@@ -1594,6 +1697,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockQuantityInvalid => 'Enter a quantity above zero, with at most 6 decimals.';
 
   @override
+  String get stockBatchChoose => 'Choose a batch';
+
+  @override
+  String get stockBatchChooseRequired => 'Choose the batch.';
+
+  @override
+  String get stockBatchRequired => 'Enter the batch number.';
+
+  @override
+  String get stockBatchExpiryOffline => 'You are offline: enter the expiry date printed on the pack.';
+
+  @override
+  String get stockProductUnknown => 'Product not on this phone';
+
+  @override
+  String get stockBatchExpiryRequired => 'A new batch needs an expiry date.';
+
+  @override
+  String get stockBatchExpiryIfNew => 'Needed for a new batch';
+
+  @override
+  String stockBatchExisting(String date) {
+    return 'Existing batch, expires $date';
+  }
+
+  @override
+  String get stockBatchTwice => 'This batch is already in the list.';
+
+  @override
+  String stockBatchShown(String number) {
+    return 'Batch $number';
+  }
+
+  @override
+  String get stockBatchCostHelp => 'Leave empty to use the product\'s buying price.';
+
+  @override
+  String get stockByBatch => 'Stock by batch';
+
+  @override
+  String get stockByBatchEmpty => 'No batch stock here. Turn on batch tracking for a product, then receive stock.';
+
+  @override
   String get stockProductAlreadyAdded => 'This product is already in the list.';
 
   @override
@@ -1928,6 +2074,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dispatchTransportReference => 'LR or transport reference';
 
   @override
+  String batchExpiredAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expired $days days ago',
+      one: 'Expired 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expires in $days days',
+      one: 'Expires in 1 day',
+      zero: 'Expires today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dispatchBatchesChoose => 'Choose batches';
+
+  @override
+  String get dispatchBatchesOffline =>
+      'Choosing batches needs internet. Without a choice, the soonest expiring ones are taken.';
+
+  @override
+  String get dispatchBatchesAuto => 'Soonest expiry first';
+
+  @override
+  String get dispatchBatchesUse => 'Use these batches';
+
+  @override
+  String get dispatchBatchesHelp =>
+      'Say how much to take from each batch. Or leave it: the batches that expire soonest are taken when you confirm.';
+
+  @override
+  String get dispatchBatchesNone => 'This godown has no stock in any batch of this product.';
+
+  @override
+  String get dispatchBatchesMustAddUp => 'The batches must add up to the line\'s quantity.';
+
+  @override
+  String get dispatchBatchesChosen => 'Chosen';
+
+  @override
+  String dispatchBatchesOf(String chosen, String total) {
+    return '$chosen of $total';
+  }
+
+  @override
+  String dispatchBatchAvailable(String quantity) {
+    return 'In stock $quantity';
+  }
+
+  @override
+  String dispatchBatchMoreThanStock(String quantity) {
+    return 'Only $quantity in stock now';
+  }
+
+  @override
+  String get dispatchBatchesPlanned => 'If confirmed now, soonest expiry first:';
+
+  @override
+  String get dispatchBatchShort =>
+      'A chosen batch does not have enough stock in this godown. Edit the draft and choose other batches.';
+
+  @override
+  String get dispatchExpiryNotice => 'Some batches have expired or expire soon. See the products below.';
+
+  @override
+  String get dispatchBeforeBatches =>
+      'These goods may have been sent before their product tracked batches, so they can\'t go back into stock here. Record a return, write them off, then receive them as new stock with a batch.';
+
+  @override
+  String returnBatchRestocked(String quantity) {
+    return 'Back in stock $quantity';
+  }
+
+  @override
+  String get inspectBatchOrder => 'Goes back into the batches in the order shown.';
+
+  @override
   String get dispatchConfirmTitle => 'Confirm this dispatch?';
 
   @override
@@ -2164,6 +2396,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDispatch => 'Dispatch';
+
+  @override
+  String get settingsNearExpiry => 'Expiry warning';
+
+  @override
+  String get settingsNearExpiryHelp =>
+      'How many days before its expiry date a batch is warned about, on dispatches and in the near-expiry report.';
+
+  @override
+  String get settingsNearExpiryInvalid => 'Enter 0 to 3650 days.';
+
+  @override
+  String settingsNearExpiryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before',
+      one: '1 day before',
+      zero: 'On the expiry date',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settingsReversalWindow => 'Reversal window';
@@ -2616,6 +2870,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditResourceProduct => 'Product';
+
+  @override
+  String get auditResourceProductBatch => 'Product batch';
 
   @override
   String get auditResourceCustomer => 'Customer';
@@ -4002,6 +4259,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportAgingTab => 'Aging';
 
   @override
+  String get reportNearExpiryTab => 'Near expiry';
+
+  @override
+  String get nearExpiryDefaultDays => 'Days from settings';
+
+  @override
+  String nearExpiryWithin(int days) {
+    return 'Within $days days';
+  }
+
+  @override
+  String get nearExpiryExpiredBatches => 'Expired batches';
+
+  @override
+  String get nearExpirySoonBatches => 'Expiring soon';
+
+  @override
+  String get nearExpiryExpiredValue => 'Expired value';
+
+  @override
+  String get nearExpirySoonValue => 'Expiring soon value';
+
+  @override
+  String nearExpiryHelp(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Batches in stock that have expired or expire within $days days.',
+      one: 'Batches in stock that have expired or expire within 1 day.',
+      zero: 'Batches in stock that have expired or expire that day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nearExpiryEmpty => 'No batches to worry about.';
+
+  @override
+  String get exportsNearExpiryHelp => 'Uses the expiry warning days from settings, for all your godowns.';
+
+  @override
   String get reportUnmatchedTab => 'Unmatched money';
 
   @override
@@ -4468,6 +4766,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncStatusConflict => 'Needs a look';
+
+  @override
+  String get syncCorrect => 'Correct and send again';
+
+  @override
+  String get syncCorrectHelp => 'Opens it filled in, so you can change what is wrong.';
 
   @override
   String get syncRetry => 'Send again';

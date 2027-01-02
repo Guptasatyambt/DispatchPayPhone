@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:dispatchpay/app/router.dart';
 import 'package:dispatchpay/core/ui/dashboard.dart';
 import 'package:dispatchpay/features/imports/data/import_repository.dart';
+import 'package:dispatchpay/features/imports/data/import_types.dart';
 import 'package:dispatchpay/features/imports/presentation/import_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -331,5 +332,45 @@ void main() {
     expect(find.text('You don\'t have permission to import these.'), findsNWidgets(3));
     final customers = tester.widget<DashboardRow>(find.widgetWithText(DashboardRow, 'Customers'));
     expect(customers.onTap, isNull);
+  });
+
+  testWidgets('the template leaves buying prices out without cost access', (tester) async {
+    await openImports(tester, role: 'WORKER', permissions: ['IMPORT_MANAGE', 'PRODUCT_MANAGE']);
+    await startProductsImport(tester);
+    expect(find.textContaining('batchTracked', skipOffstage: false), findsWidgets);
+    expect(find.textContaining('buyingPrice', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('a wrong batch is explained in the app language', (tester) async {
+    final h = await openImports(tester);
+    h.data
+      ..outcome = 'INVALID'
+      ..rows = [
+        {
+          'rowNumber': 2,
+          'values': {'sku': 'MILK-1L'},
+          'errors': [
+            {'column': 'batchNumber', 'code': 'INVALID_BATCH', 'message': 'This product is tracked in batches'},
+          ],
+        },
+      ];
+    await startProductsImport(tester);
+    await uploadAndCheck(tester);
+    await tester.pump(importPollInterval);
+    await settle(tester);
+    expect(find.textContaining('batch number or dates are missing or wrong', skipOffstage: false), findsOneWidget);
+  });
+
+  test('every template has one example value per column, with or without costs', () {
+    for (final type in ImportType.values.where((t) => t.columns.isNotEmpty)) {
+      for (final seesCost in [true, false]) {
+        final (columns, example) = type.template(seesCost: seesCost);
+        expect(example.split(','), hasLength(columns.length), reason: type.wire);
+        expect(columns.contains(ImportType.costColumn), seesCost && type.columns.contains(ImportType.costColumn));
+      }
+    }
+    final (columns, example) = ImportType.openingStock.template(seesCost: false);
+    expect(ImportType.headerOf(columns), 'sku,godown,quantity,unit,batchNumber,manufactureDate,expiryDate');
+    expect(example, 'MILK-1L,Main godown,12,BOX,B-101,2026-12-01,2027-06-30');
   });
 }

@@ -10,6 +10,9 @@ part 'dispatch_settings.g.dart';
 @Freezed()
 abstract class DispatchSettings with _$DispatchSettings {
   const factory DispatchSettings({
+    /// a batch expiring within this many days is near expiry (default 30)
+    int? nearExpiryDays,
+
     /// days after confirmation a dispatch may be reversed; <code>null</code>: no limit
     int? reversalWindowDays,
   }) = _DispatchSettings;

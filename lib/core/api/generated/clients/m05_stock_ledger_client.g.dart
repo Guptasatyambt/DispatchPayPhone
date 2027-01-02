@@ -94,6 +94,46 @@ class _M05StockLedgerClient implements M05StockLedgerClient {
   }
 
   @override
+  Future<PageResponseBatchBalanceView> stockBatchBalances({
+    bool? nonZero = false,
+    int? page = 0,
+    int? size = 20,
+    String? godownId,
+    String? productId,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'nonZero': nonZero,
+      r'page': page,
+      r'size': size,
+      r'godownId': godownId,
+      r'productId': productId,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<PageResponseBatchBalanceView>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/v1/stock/batch-balances',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late PageResponseBatchBalanceView _value;
+    try {
+      _value = PageResponseBatchBalanceView.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<StockDocumentView> stockInward({
     required InwardRequest body,
     String? idempotencyKey,
@@ -131,6 +171,7 @@ class _M05StockLedgerClient implements M05StockLedgerClient {
     int? size = 20,
     String? godownId,
     String? productId,
+    String? batchId,
     String? type,
     String? from,
     String? to,
@@ -141,6 +182,7 @@ class _M05StockLedgerClient implements M05StockLedgerClient {
       r'size': size,
       r'godownId': godownId,
       r'productId': productId,
+      r'batchId': batchId,
       r'type': type,
       r'from': from,
       r'to': to,

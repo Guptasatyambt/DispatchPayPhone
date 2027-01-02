@@ -17,7 +17,9 @@ mixin _$DocumentLineView {
 
 /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
  String? get balanceAfter;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
- String? get baseQuantity; String? get baseUnit; int? get line; String? get movementId; String? get productId;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+ String? get baseQuantity; String? get baseUnit;/// the batch moved; <code>null</code> for products that do not track batches
+ BatchRef? get batch;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+ String? get batchBalanceAfter; int? get line; String? get movementId; String? get productId;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
  String? get quantity; String? get sku; String? get unit;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
  String? get unitFactor;
 /// Create a copy of DocumentLineView
@@ -32,16 +34,16 @@ $DocumentLineViewCopyWith<DocumentLineView> get copyWith => _$DocumentLineViewCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DocumentLineView&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseQuantity, baseQuantity) || other.baseQuantity == baseQuantity)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.line, line) || other.line == line)&&(identical(other.movementId, movementId) || other.movementId == movementId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DocumentLineView&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseQuantity, baseQuantity) || other.baseQuantity == baseQuantity)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.batchBalanceAfter, batchBalanceAfter) || other.batchBalanceAfter == batchBalanceAfter)&&(identical(other.line, line) || other.line == line)&&(identical(other.movementId, movementId) || other.movementId == movementId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,balanceAfter,baseQuantity,baseUnit,line,movementId,productId,quantity,sku,unit,unitFactor);
+int get hashCode => Object.hash(runtimeType,balanceAfter,baseQuantity,baseUnit,batch,batchBalanceAfter,line,movementId,productId,quantity,sku,unit,unitFactor);
 
 @override
 String toString() {
-  return 'DocumentLineView(balanceAfter: $balanceAfter, baseQuantity: $baseQuantity, baseUnit: $baseUnit, line: $line, movementId: $movementId, productId: $productId, quantity: $quantity, sku: $sku, unit: $unit, unitFactor: $unitFactor)';
+  return 'DocumentLineView(balanceAfter: $balanceAfter, baseQuantity: $baseQuantity, baseUnit: $baseUnit, batch: $batch, batchBalanceAfter: $batchBalanceAfter, line: $line, movementId: $movementId, productId: $productId, quantity: $quantity, sku: $sku, unit: $unit, unitFactor: $unitFactor)';
 }
 
 
@@ -52,11 +54,11 @@ abstract mixin class $DocumentLineViewCopyWith<$Res>  {
   factory $DocumentLineViewCopyWith(DocumentLineView value, $Res Function(DocumentLineView) _then) = _$DocumentLineViewCopyWithImpl;
 @useResult
 $Res call({
- String? balanceAfter, String? baseQuantity, String? baseUnit, int? line, String? movementId, String? productId, String? quantity, String? sku, String? unit, String? unitFactor
+ String? balanceAfter, String? baseQuantity, String? baseUnit, BatchRef? batch, String? batchBalanceAfter, int? line, String? movementId, String? productId, String? quantity, String? sku, String? unit, String? unitFactor
 });
 
 
-
+$BatchRefCopyWith<$Res>? get batch;
 
 }
 /// @nodoc
@@ -69,11 +71,13 @@ class _$DocumentLineViewCopyWithImpl<$Res>
 
 /// Create a copy of DocumentLineView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? balanceAfter = freezed,Object? baseQuantity = freezed,Object? baseUnit = freezed,Object? line = freezed,Object? movementId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? sku = freezed,Object? unit = freezed,Object? unitFactor = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? balanceAfter = freezed,Object? baseQuantity = freezed,Object? baseUnit = freezed,Object? batch = freezed,Object? batchBalanceAfter = freezed,Object? line = freezed,Object? movementId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? sku = freezed,Object? unit = freezed,Object? unitFactor = freezed,}) {
   return _then(_self.copyWith(
 balanceAfter: freezed == balanceAfter ? _self.balanceAfter : balanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,baseQuantity: freezed == baseQuantity ? _self.baseQuantity : baseQuantity // ignore: cast_nullable_to_non_nullable
 as String?,baseUnit: freezed == baseUnit ? _self.baseUnit : baseUnit // ignore: cast_nullable_to_non_nullable
+as String?,batch: freezed == batch ? _self.batch : batch // ignore: cast_nullable_to_non_nullable
+as BatchRef?,batchBalanceAfter: freezed == batchBalanceAfter ? _self.batchBalanceAfter : batchBalanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,line: freezed == line ? _self.line : line // ignore: cast_nullable_to_non_nullable
 as int?,movementId: freezed == movementId ? _self.movementId : movementId // ignore: cast_nullable_to_non_nullable
 as String?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
@@ -84,7 +88,19 @@ as String?,unitFactor: freezed == unitFactor ? _self.unitFactor : unitFactor // 
 as String?,
   ));
 }
+/// Create a copy of DocumentLineView
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BatchRefCopyWith<$Res>? get batch {
+    if (_self.batch == null) {
+    return null;
+  }
 
+  return $BatchRefCopyWith<$Res>(_self.batch!, (value) {
+    return _then(_self.copyWith(batch: value));
+  });
+}
 }
 
 
@@ -166,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? balanceAfter,  String? baseQuantity,  String? baseUnit,  int? line,  String? movementId,  String? productId,  String? quantity,  String? sku,  String? unit,  String? unitFactor)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? balanceAfter,  String? baseQuantity,  String? baseUnit,  BatchRef? batch,  String? batchBalanceAfter,  int? line,  String? movementId,  String? productId,  String? quantity,  String? sku,  String? unit,  String? unitFactor)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DocumentLineView() when $default != null:
-return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.line,_that.movementId,_that.productId,_that.quantity,_that.sku,_that.unit,_that.unitFactor);case _:
+return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.batch,_that.batchBalanceAfter,_that.line,_that.movementId,_that.productId,_that.quantity,_that.sku,_that.unit,_that.unitFactor);case _:
   return orElse();
 
 }
@@ -187,10 +203,10 @@ return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.line,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? balanceAfter,  String? baseQuantity,  String? baseUnit,  int? line,  String? movementId,  String? productId,  String? quantity,  String? sku,  String? unit,  String? unitFactor)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? balanceAfter,  String? baseQuantity,  String? baseUnit,  BatchRef? batch,  String? batchBalanceAfter,  int? line,  String? movementId,  String? productId,  String? quantity,  String? sku,  String? unit,  String? unitFactor)  $default,) {final _that = this;
 switch (_that) {
 case _DocumentLineView():
-return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.line,_that.movementId,_that.productId,_that.quantity,_that.sku,_that.unit,_that.unitFactor);case _:
+return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.batch,_that.batchBalanceAfter,_that.line,_that.movementId,_that.productId,_that.quantity,_that.sku,_that.unit,_that.unitFactor);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +223,10 @@ return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.line,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? balanceAfter,  String? baseQuantity,  String? baseUnit,  int? line,  String? movementId,  String? productId,  String? quantity,  String? sku,  String? unit,  String? unitFactor)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? balanceAfter,  String? baseQuantity,  String? baseUnit,  BatchRef? batch,  String? batchBalanceAfter,  int? line,  String? movementId,  String? productId,  String? quantity,  String? sku,  String? unit,  String? unitFactor)?  $default,) {final _that = this;
 switch (_that) {
 case _DocumentLineView() when $default != null:
-return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.line,_that.movementId,_that.productId,_that.quantity,_that.sku,_that.unit,_that.unitFactor);case _:
+return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.batch,_that.batchBalanceAfter,_that.line,_that.movementId,_that.productId,_that.quantity,_that.sku,_that.unit,_that.unitFactor);case _:
   return null;
 
 }
@@ -222,7 +238,7 @@ return $default(_that.balanceAfter,_that.baseQuantity,_that.baseUnit,_that.line,
 @JsonSerializable()
 
 class _DocumentLineView implements DocumentLineView {
-  const _DocumentLineView({this.balanceAfter, this.baseQuantity, this.baseUnit, this.line, this.movementId, this.productId, this.quantity, this.sku, this.unit, this.unitFactor});
+  const _DocumentLineView({this.balanceAfter, this.baseQuantity, this.baseUnit, this.batch, this.batchBalanceAfter, this.line, this.movementId, this.productId, this.quantity, this.sku, this.unit, this.unitFactor});
   factory _DocumentLineView.fromJson(Map<String, dynamic> json) => _$DocumentLineViewFromJson(json);
 
 /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
@@ -230,6 +246,10 @@ class _DocumentLineView implements DocumentLineView {
 /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
 @override final  String? baseQuantity;
 @override final  String? baseUnit;
+/// the batch moved; <code>null</code> for products that do not track batches
+@override final  BatchRef? batch;
+/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+@override final  String? batchBalanceAfter;
 @override final  int? line;
 @override final  String? movementId;
 @override final  String? productId;
@@ -253,16 +273,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DocumentLineView&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseQuantity, baseQuantity) || other.baseQuantity == baseQuantity)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.line, line) || other.line == line)&&(identical(other.movementId, movementId) || other.movementId == movementId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DocumentLineView&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseQuantity, baseQuantity) || other.baseQuantity == baseQuantity)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.batchBalanceAfter, batchBalanceAfter) || other.batchBalanceAfter == batchBalanceAfter)&&(identical(other.line, line) || other.line == line)&&(identical(other.movementId, movementId) || other.movementId == movementId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,balanceAfter,baseQuantity,baseUnit,line,movementId,productId,quantity,sku,unit,unitFactor);
+int get hashCode => Object.hash(runtimeType,balanceAfter,baseQuantity,baseUnit,batch,batchBalanceAfter,line,movementId,productId,quantity,sku,unit,unitFactor);
 
 @override
 String toString() {
-  return 'DocumentLineView(balanceAfter: $balanceAfter, baseQuantity: $baseQuantity, baseUnit: $baseUnit, line: $line, movementId: $movementId, productId: $productId, quantity: $quantity, sku: $sku, unit: $unit, unitFactor: $unitFactor)';
+  return 'DocumentLineView(balanceAfter: $balanceAfter, baseQuantity: $baseQuantity, baseUnit: $baseUnit, batch: $batch, batchBalanceAfter: $batchBalanceAfter, line: $line, movementId: $movementId, productId: $productId, quantity: $quantity, sku: $sku, unit: $unit, unitFactor: $unitFactor)';
 }
 
 
@@ -273,11 +293,11 @@ abstract mixin class _$DocumentLineViewCopyWith<$Res> implements $DocumentLineVi
   factory _$DocumentLineViewCopyWith(_DocumentLineView value, $Res Function(_DocumentLineView) _then) = __$DocumentLineViewCopyWithImpl;
 @override @useResult
 $Res call({
- String? balanceAfter, String? baseQuantity, String? baseUnit, int? line, String? movementId, String? productId, String? quantity, String? sku, String? unit, String? unitFactor
+ String? balanceAfter, String? baseQuantity, String? baseUnit, BatchRef? batch, String? batchBalanceAfter, int? line, String? movementId, String? productId, String? quantity, String? sku, String? unit, String? unitFactor
 });
 
 
-
+@override $BatchRefCopyWith<$Res>? get batch;
 
 }
 /// @nodoc
@@ -290,11 +310,13 @@ class __$DocumentLineViewCopyWithImpl<$Res>
 
 /// Create a copy of DocumentLineView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? balanceAfter = freezed,Object? baseQuantity = freezed,Object? baseUnit = freezed,Object? line = freezed,Object? movementId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? sku = freezed,Object? unit = freezed,Object? unitFactor = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? balanceAfter = freezed,Object? baseQuantity = freezed,Object? baseUnit = freezed,Object? batch = freezed,Object? batchBalanceAfter = freezed,Object? line = freezed,Object? movementId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? sku = freezed,Object? unit = freezed,Object? unitFactor = freezed,}) {
   return _then(_DocumentLineView(
 balanceAfter: freezed == balanceAfter ? _self.balanceAfter : balanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,baseQuantity: freezed == baseQuantity ? _self.baseQuantity : baseQuantity // ignore: cast_nullable_to_non_nullable
 as String?,baseUnit: freezed == baseUnit ? _self.baseUnit : baseUnit // ignore: cast_nullable_to_non_nullable
+as String?,batch: freezed == batch ? _self.batch : batch // ignore: cast_nullable_to_non_nullable
+as BatchRef?,batchBalanceAfter: freezed == batchBalanceAfter ? _self.batchBalanceAfter : batchBalanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,line: freezed == line ? _self.line : line // ignore: cast_nullable_to_non_nullable
 as int?,movementId: freezed == movementId ? _self.movementId : movementId // ignore: cast_nullable_to_non_nullable
 as String?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
@@ -306,7 +328,19 @@ as String?,
   ));
 }
 
+/// Create a copy of DocumentLineView
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BatchRefCopyWith<$Res>? get batch {
+    if (_self.batch == null) {
+    return null;
+  }
 
+  return $BatchRefCopyWith<$Res>(_self.batch!, (value) {
+    return _then(_self.copyWith(batch: value));
+  });
+}
 }
 
 // dart format on

@@ -638,6 +638,83 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get productBuyingPrice => 'खरीद मूल्य';
+
+  @override
+  String productBuyingPricePer(String unit) {
+    return 'प्रति $unit खरीद मूल्य';
+  }
+
+  @override
+  String get productBuyingPriceHelp => 'आपको यह कितने में पड़ता है। सिर्फ़ वही देख सकते हैं जिन्हें आप अनुमति दें।';
+
+  @override
+  String get productCostAbovePrice => 'खरीद मूल्य बेचने की कीमत से ज़्यादा है।';
+
+  @override
+  String get productBatchTracked => 'बैच और एक्सपायरी का हिसाब रखें';
+
+  @override
+  String get productBatchTrackedHelp => 'एक्सपायर होने वाले माल के लिए। स्टॉक न होने पर ही बदला जा सकता है।';
+
+  @override
+  String get productBatchTrackedHasStock => 'इस सामान का स्टॉक है, इसलिए बैच का हिसाब अभी नहीं बदला जा सकता।';
+
+  @override
+  String get batchesTitle => 'बैच';
+
+  @override
+  String get batchesOpenHelp => 'बैच नंबर और एक्सपायरी तारीख';
+
+  @override
+  String get batchesEmpty => 'अभी कोई बैच नहीं। माल आने पर बैच जुड़ते हैं।';
+
+  @override
+  String get batchNumber => 'बैच नंबर';
+
+  @override
+  String get batchExpiryDate => 'एक्सपायरी तारीख';
+
+  @override
+  String get batchManufactureDate => 'बनने की तारीख';
+
+  @override
+  String get batchNoDate => 'नहीं चुनी';
+
+  @override
+  String get batchClearDate => 'तारीख हटाएँ';
+
+  @override
+  String get batchExpired => 'एक्सपायर';
+
+  @override
+  String batchExpiresOn(String date) {
+    return 'एक्सपायरी $date';
+  }
+
+  @override
+  String batchMadeOn(String date) {
+    return 'बना $date';
+  }
+
+  @override
+  String batchCostPer(String amount, String unit) {
+    return 'खरीद मूल्य $amount प्रति $unit';
+  }
+
+  @override
+  String get batchEdit => 'बैच सुधारें';
+
+  @override
+  String get batchEditHelp => 'इस बैच का मौजूदा स्टॉक वहीं रहेगा।';
+
+  @override
+  String get batchNumberTaken => 'इस सामान का इसी नंबर का बैच पहले से है।';
+
+  @override
+  String get batchMadeAfterExpiry => 'बनने की तारीख एक्सपायरी के बाद की है।';
+
+  @override
   String get productPickerTitle => 'प्रोडक्ट चुनें';
 
   @override
@@ -797,6 +874,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get importColumns => 'कॉलम';
+
+  @override
+  String get importBatchTrackedHelp => 'batchTracked: एक्सपायरी वाले माल के लिए yes, नहीं तो no या खाली।';
+
+  @override
+  String get importBatchHelp =>
+      'बैच वाले कॉलम सिर्फ़ बैच के हिसाब वाले सामान के लिए हैं; बाकी के लिए खाली छोड़ें। हर बैच की अलग पंक्ति, तारीख 2027-06-30 जैसी।';
 
   @override
   String get importColumnsHelp =>
@@ -1058,6 +1142,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get importRowUnitNotConvertible => 'इस प्रोडक्ट के लिए इस इकाई का बदलाव नहीं है';
 
   @override
+  String get importRowInvalidBatch => 'बैच नंबर या तारीखें गलत हैं या नहीं हैं';
+
+  @override
   String get importRowStockExists => 'यहाँ स्टॉक पहले से दर्ज है';
 
   @override
@@ -1154,6 +1241,19 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get workerPermissionsSelectAll => 'सभी अनुमतियाँ चुनें';
+
+  @override
+  String workerPermissionsSelectSection(String section) {
+    return 'सभी चुनें: $section';
+  }
+
+  @override
+  String workerPermissionsChosen(int chosen, int total) {
+    return '$total में से $chosen चुनी गईं';
+  }
+
+  @override
   String get workerReviewChanges => 'बदलाव देखें';
 
   @override
@@ -1214,6 +1314,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get permProductManage => 'प्रोडक्ट जोड़ें और बदलें';
+
+  @override
+  String get permProductCostRead => 'खरीद मूल्य देखें और तय करें';
 
   @override
   String get permCustomerRead => 'ग्राहक देखें';
@@ -1593,6 +1696,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stockQuantityInvalid => 'शून्य से ज़्यादा मात्रा डालें, ज़्यादा से ज़्यादा 6 दशमलव तक।';
 
   @override
+  String get stockBatchChoose => 'बैच चुनें';
+
+  @override
+  String get stockBatchChooseRequired => 'बैच चुनें।';
+
+  @override
+  String get stockBatchRequired => 'बैच नंबर डालें।';
+
+  @override
+  String get stockBatchExpiryOffline => 'आप ऑफ़लाइन हैं: पैक पर छपी एक्सपायरी तारीख डालें।';
+
+  @override
+  String get stockProductUnknown => 'सामान इस फ़ोन पर नहीं है';
+
+  @override
+  String get stockBatchExpiryRequired => 'नए बैच के लिए एक्सपायरी तारीख ज़रूरी है।';
+
+  @override
+  String get stockBatchExpiryIfNew => 'नए बैच के लिए ज़रूरी';
+
+  @override
+  String stockBatchExisting(String date) {
+    return 'मौजूदा बैच, एक्सपायरी $date';
+  }
+
+  @override
+  String get stockBatchTwice => 'यह बैच सूची में पहले से है।';
+
+  @override
+  String stockBatchShown(String number) {
+    return 'बैच $number';
+  }
+
+  @override
+  String get stockBatchCostHelp => 'खाली छोड़ें तो सामान का खरीद मूल्य लगेगा।';
+
+  @override
+  String get stockByBatch => 'बैच के हिसाब से स्टॉक';
+
+  @override
+  String get stockByBatchEmpty => 'यहाँ किसी बैच का स्टॉक नहीं। सामान में बैच का हिसाब चालू करें, फिर माल दर्ज करें।';
+
+  @override
   String get stockProductAlreadyAdded => 'यह प्रोडक्ट पहले से सूची में है।';
 
   @override
@@ -1927,6 +2073,91 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dispatchTransportReference => 'एलआर या ट्रांसपोर्ट नंबर';
 
   @override
+  String batchExpiredAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन पहले एक्सपायर',
+      one: '1 दिन पहले एक्सपायर',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन में एक्सपायर',
+      one: '1 दिन में एक्सपायर',
+      zero: 'आज एक्सपायर',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dispatchBatchesChoose => 'बैच चुनें';
+
+  @override
+  String get dispatchBatchesOffline =>
+      'बैच चुनने के लिए इंटरनेट चाहिए। न चुनने पर सबसे पहले एक्सपायर होने वाले बैच लिए जाएँगे।';
+
+  @override
+  String get dispatchBatchesAuto => 'जल्दी एक्सपायर होने वाले पहले';
+
+  @override
+  String get dispatchBatchesUse => 'ये बैच लें';
+
+  @override
+  String get dispatchBatchesHelp =>
+      'बताएँ किस बैच से कितना लेना है। या छोड़ दें: पक्का करने पर जल्दी एक्सपायर होने वाले बैच लिए जाएँगे।';
+
+  @override
+  String get dispatchBatchesNone => 'इस गोदाम में इस सामान के किसी बैच का स्टॉक नहीं है।';
+
+  @override
+  String get dispatchBatchesMustAddUp => 'बैचों का जोड़ सामान की मात्रा के बराबर होना चाहिए।';
+
+  @override
+  String get dispatchBatchesChosen => 'चुना गया';
+
+  @override
+  String dispatchBatchesOf(String chosen, String total) {
+    return '$total में से $chosen';
+  }
+
+  @override
+  String dispatchBatchAvailable(String quantity) {
+    return 'स्टॉक में $quantity';
+  }
+
+  @override
+  String dispatchBatchMoreThanStock(String quantity) {
+    return 'अभी स्टॉक में सिर्फ़ $quantity';
+  }
+
+  @override
+  String get dispatchBatchesPlanned => 'अभी पक्का करें तो जल्दी एक्सपायर होने वाले पहले:';
+
+  @override
+  String get dispatchBatchShort => 'चुने गए बैच का इस गोदाम में पूरा स्टॉक नहीं है। ड्राफ़्ट में दूसरे बैच चुनें।';
+
+  @override
+  String get dispatchExpiryNotice => 'कुछ बैच एक्सपायर हो गए हैं या जल्दी होने वाले हैं। नीचे सामान देखें।';
+
+  @override
+  String get dispatchBeforeBatches =>
+      'यह माल शायद बैच का हिसाब शुरू होने से पहले भेजा गया था, इसलिए यहाँ स्टॉक में वापस नहीं जा सकता। वापसी दर्ज करें, उसे बट्टे खाते में डालें, फिर बैच के साथ नया स्टॉक दर्ज करें।';
+
+  @override
+  String returnBatchRestocked(String quantity) {
+    return 'स्टॉक में वापस $quantity';
+  }
+
+  @override
+  String get inspectBatchOrder => 'ऊपर दिए क्रम में बैचों में वापस जाएगा।';
+
+  @override
   String get dispatchConfirmTitle => 'यह डिस्पैच पक्का करें?';
 
   @override
@@ -2162,6 +2393,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDispatch => 'डिस्पैच';
+
+  @override
+  String get settingsNearExpiry => 'एक्सपायरी चेतावनी';
+
+  @override
+  String get settingsNearExpiryHelp => 'एक्सपायरी से कितने दिन पहले बैच की चेतावनी मिले, डिस्पैच और रिपोर्ट में।';
+
+  @override
+  String get settingsNearExpiryInvalid => '0 से 3650 दिन डालें।';
+
+  @override
+  String settingsNearExpiryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन पहले',
+      one: '1 दिन पहले',
+      zero: 'एक्सपायरी के दिन',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settingsReversalWindow => 'वापस लेने की समय सीमा';
@@ -2613,6 +2865,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get auditResourceProduct => 'प्रोडक्ट';
+
+  @override
+  String get auditResourceProductBatch => 'सामान का बैच';
 
   @override
   String get auditResourceCustomer => 'ग्राहक';
@@ -3996,6 +4251,47 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportAgingTab => 'बकाया की उम्र';
 
   @override
+  String get reportNearExpiryTab => 'जल्दी एक्सपायर';
+
+  @override
+  String get nearExpiryDefaultDays => 'सेटिंग वाले दिन';
+
+  @override
+  String nearExpiryWithin(int days) {
+    return '$days दिन के अंदर';
+  }
+
+  @override
+  String get nearExpiryExpiredBatches => 'एक्सपायर बैच';
+
+  @override
+  String get nearExpirySoonBatches => 'जल्दी एक्सपायर होने वाले';
+
+  @override
+  String get nearExpiryExpiredValue => 'एक्सपायर माल की कीमत';
+
+  @override
+  String get nearExpirySoonValue => 'जल्दी एक्सपायर माल की कीमत';
+
+  @override
+  String nearExpiryHelp(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'स्टॉक के बैच जो एक्सपायर हो चुके हैं या $days दिन में होंगे।',
+      one: 'स्टॉक के बैच जो एक्सपायर हो चुके हैं या 1 दिन में होंगे।',
+      zero: 'स्टॉक के बैच जो एक्सपायर हो चुके हैं या उसी दिन होंगे।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nearExpiryEmpty => 'चिंता वाला कोई बैच नहीं।';
+
+  @override
+  String get exportsNearExpiryHelp => 'सेटिंग वाले एक्सपायरी चेतावनी के दिन, आपके सभी गोदामों के लिए।';
+
+  @override
   String get reportUnmatchedTab => 'बिना मिलान की रकम';
 
   @override
@@ -4457,6 +4753,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get syncStatusConflict => 'देखना ज़रूरी';
+
+  @override
+  String get syncCorrect => 'ठीक करके फिर से भेजें';
+
+  @override
+  String get syncCorrectHelp => 'इसे भरा हुआ खोलता है, ताकि आप गलती ठीक कर सकें।';
 
   @override
   String get syncRetry => 'फिर से भेजें';

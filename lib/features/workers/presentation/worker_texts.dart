@@ -19,6 +19,7 @@ extension PermissionGroupText on PermissionGroup {
 String permissionLabel(AppLocalizations l10n, String code) => switch (code) {
   'PRODUCT_READ' => l10n.permProductRead,
   'PRODUCT_MANAGE' => l10n.permProductManage,
+  'PRODUCT_COST_READ' => l10n.permProductCostRead,
   'CUSTOMER_READ' => l10n.permCustomerRead,
   'CUSTOMER_MANAGE' => l10n.permCustomerManage,
   'CUSTOMER_RECEIVABLES_READ' => l10n.permCustomerReceivablesRead,

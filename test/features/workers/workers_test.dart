@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dispatchpay/app/router.dart';
 import 'package:dispatchpay/features/imports/data/import_repository.dart';
+import 'package:dispatchpay/features/workers/data/permission_catalog.dart';
 import 'package:dispatchpay/features/workers/presentation/invitation_share_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -282,6 +283,25 @@ void main() {
     expect(requestBody(h.backend.lastRequest('PUT', '/v1/iam/workers/w1/permissions'))['permissions'], isEmpty);
   });
 
+  testWidgets('seeing buying prices is granted with seeing products', (tester) async {
+    final (h, data) = await openWorkers(tester);
+    data.workers['w1']!['permissions'] = <String>[];
+    await openRavi(tester);
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('See and set buying prices'));
+    await tester.tap(find.text('See and set buying prices'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(requestBody(h.backend.lastRequest('PUT', '/v1/iam/workers/w1/permissions'))['permissions'], [
+      'PRODUCT_READ',
+      'PRODUCT_COST_READ',
+    ]);
+  });
+
   testWidgets('the reports and reminders permissions can be granted', (tester) async {
     await openWorkers(tester);
     await openRavi(tester);
@@ -293,6 +313,53 @@ void main() {
       expect(tile.onChanged, isNotNull, reason: label);
     }
     expect(find.text('Future update'), findsNothing);
+  });
+
+  testWidgets('selects and clears a whole section, or everything', (tester) async {
+    final (h, data) = await openWorkers(tester);
+    data.workers['w1']!['permissions'] = ['CUSTOMER_READ'];
+    await openRavi(tester);
+    await tester.tap(find.text('Change').first);
+    await tester.pumpAndSettle();
+    final everything = [for (final group in permissionCatalog.values) ...group.where((p) => !isFuturePermission(p))];
+    final all = find.widgetWithText(CheckboxListTile, 'Select all permissions');
+    final stock = find.widgetWithText(CheckboxListTile, 'Select all: Stock');
+    bool? value(Finder tile) => tester.widget<CheckboxListTile>(tile).value;
+    expect(value(all), isNull); // some, not all
+    expect(find.text('1 of ${everything.length} chosen'), findsOneWidget);
+
+    // A section brings what it needs from others, and leaves the rest alone.
+    await reveal(tester, stock);
+    expect(value(stock), isFalse);
+    await tester.tap(stock);
+    await tester.pumpAndSettle();
+    expect(value(stock), isTrue);
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('+  See products'), findsOneWidget);
+    expect(find.textContaining('+  '), findsNWidgets(4));
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(stock);
+    await tester.pumpAndSettle();
+    expect(value(stock), isFalse);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    await tester.tap(all);
+    await tester.pumpAndSettle();
+    expect(value(all), isTrue);
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final sent = h.backend.requests.lastWhere((r) => r.method == 'PUT' && r.path.endsWith('/permissions'));
+    expect((requestBody(sent)['permissions']! as List).toSet(), everything.toSet());
+  });
+
+  test('clearing a section also clears what depends on it elsewhere', () {
+    final products = permissionCatalog[PermissionGroup.masterData]!;
+    expect(toggleGrants({'STOCK_READ', 'STOCK_INWARD', 'PRODUCT_READ'}, products, granted: false), {'STOCK_READ'});
   });
 
   testWidgets('a version conflict explains and reloads the worker', (tester) async {

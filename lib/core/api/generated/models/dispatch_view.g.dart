@@ -38,6 +38,9 @@ _DispatchView _$DispatchViewFromJson(Map<String, dynamic> json) => _DispatchView
   updatedByMembershipId: json['updatedByMembershipId'] as String?,
   vehicleNumber: json['vehicleNumber'] as String?,
   version: (json['version'] as num?)?.toInt(),
+  warnings: (json['warnings'] as List<dynamic>?)
+      ?.map((e) => DispatchExpiryWarning.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$DispatchViewToJson(_DispatchView instance) => <String, dynamic>{
@@ -68,4 +71,5 @@ Map<String, dynamic> _$DispatchViewToJson(_DispatchView instance) => <String, dy
   'updatedByMembershipId': instance.updatedByMembershipId,
   'vehicleNumber': instance.vehicleNumber,
   'version': instance.version,
+  'warnings': instance.warnings,
 };

@@ -60,7 +60,7 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: Text(access.isOwner ? l10n.businessRoleOwner : l10n.businessRoleWorker),
             trailing: TextButton(onPressed: () => context.go('/businesses'), child: Text(l10n.businessSwitch)),
           ),
-          if (access.isOwner) const ReversalWindowTile(),
+          if (access.isOwner) ...const [ReversalWindowTile(), NearExpiryDaysTile()],
         ],
         header(l10n.settingsAccount),
         if (me != null) ...[

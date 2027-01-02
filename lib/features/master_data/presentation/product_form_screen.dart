@@ -36,6 +36,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   late final _price = TextEditingController(
     text: widget.existing?.price == null ? '' : Money.toInputText(widget.existing!.price!),
   );
+  late final _cost = TextEditingController(
+    text: switch (widget.existing?.cost?.buyingPrice) {
+      final paise? => Money.toInputText(paise),
+      null => '',
+    },
+  );
+  late bool _batchTracked = widget.existing?.batchTracked ?? false;
   late String? _unit = widget.existing?.baseUnit;
   final _key = CommandKey();
   bool _busy = false;
@@ -46,7 +53,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_sku, _name, _brand, _packSize, _price]) {
+    for (final c in [_sku, _name, _brand, _packSize, _price, _cost]) {
       c.dispose();
     }
     super.dispose();
@@ -54,15 +61,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   String? _optional(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
-  Future<void> _save() async {
+  Future<void> _save(bool seesCost) async {
     setState(() {
       _fieldErrors = const {};
       _error = null;
     });
     if (!_form.currentState!.validate()) return;
     final price = _price.text.trim().isEmpty ? null : Money.tryParseRupees(_price.text);
+    // Sent only by those who may see it: for others it would be refused.
+    final cost = !seesCost || _cost.text.trim().isEmpty ? null : Money.tryParseRupees(_cost.text);
     final repository = ref.read(masterDataRepositoryProvider);
     setState(() => _busy = true);
+    var changes = const <String, Object?>{};
     try {
       final ProductDetail saved;
       final existing = widget.existing;
@@ -75,17 +85,21 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             brand: _optional(_brand),
             packSize: _optional(_packSize),
             price: price,
+            buyingPrice: cost,
+            batchTracked: _batchTracked,
           ),
           _key,
         );
       } else {
-        final changes = patchOf(
+        changes = patchOf(
           {
             'sku': existing.sku,
             'name': existing.name,
             'brand': existing.brand,
             'packSize': existing.packSize,
             'price': existing.price,
+            if (seesCost) 'buyingPrice': existing.cost?.buyingPrice,
+            'batchTracked': existing.batchTracked ?? false,
           },
           {
             'sku': _sku.text.trim(),
@@ -93,18 +107,29 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             'brand': _optional(_brand),
             'packSize': _optional(_packSize),
             'price': price,
+            if (seesCost) 'buyingPrice': cost,
+            'batchTracked': _batchTracked,
           },
         );
         saved = changes.isEmpty ? existing : await repository.updateProduct(existing, changes, _key);
       }
-      if (mounted) Navigator.of(context).pop(saved);
+      if (!mounted) return;
+      if (hasHighCost(saved.warnings)) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.productCostAbovePrice)));
+      }
+      Navigator.of(context).pop(saved);
     } on Object catch (error) {
       if (!outcomeUnknown(error)) _key.reset();
       if (!mounted) return;
       final failure = AppFailure.from(error);
+      // Tracking can only change while the product has no stock anywhere.
+      final hasStock =
+          failure.code == ErrorCodes.conflict &&
+          changes.containsKey('batchTracked') &&
+          failure.fieldMessages.keys.every((f) => f == 'batchTracked');
       setState(() {
-        _fieldErrors = failure.fieldMessages;
-        _error = failure.fieldErrors.isEmpty ? errorText(context.l10n, failure) : null;
+        _fieldErrors = hasStock ? {'batchTracked': context.l10n.productBatchTrackedHasStock} : failure.fieldMessages;
+        _error = _fieldErrors.isEmpty ? errorText(context.l10n, failure) : null;
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -124,10 +149,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final error = _error;
+    final seesCost = holds(ref, 'PRODUCT_COST_READ');
+    final trackingError = _fieldErrors['batchTracked'];
     return FormPage(
       error: error,
       title: _editing ? l10n.productEdit : l10n.productAdd,
-      submit: BusyButton(busy: _busy, onPressed: _save, label: l10n.commonSave),
+      submit: BusyButton(busy: _busy, onPressed: () => _save(seesCost), label: l10n.commonSave),
       body: Form(
         key: _form,
         child: ListView(
@@ -190,6 +217,39 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   ),
                   validator: (v) =>
                       (v?.trim().isEmpty ?? true) || Money.tryParseRupees(v!) != null ? null : l10n.mdAmountInvalid,
+                ),
+                if (seesCost)
+                  TextFormField(
+                    controller: _cost,
+                    enabled: !_busy,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: _decoration(
+                      _unit == null ? l10n.productBuyingPrice : l10n.productBuyingPricePer(_unit!),
+                      'buyingPrice',
+                      helper: l10n.productBuyingPriceHelp,
+                      prefix: '₹ ', // l10n-ignore
+                    ),
+                    validator: (v) =>
+                        (v?.trim().isEmpty ?? true) || Money.tryParseRupees(v!) != null ? null : l10n.mdAmountInvalid,
+                  ),
+              ],
+            ),
+            FormSection(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _batchTracked,
+                  onChanged: _busy
+                      ? null
+                      : (v) => setState(() {
+                          _batchTracked = v;
+                          _fieldErrors = {..._fieldErrors}..remove('batchTracked');
+                        }),
+                  title: Text(l10n.productBatchTracked),
+                  subtitle: Text(
+                    trackingError ?? l10n.productBatchTrackedHelp,
+                    style: trackingError == null ? null : TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
                 ),
               ],
             ),

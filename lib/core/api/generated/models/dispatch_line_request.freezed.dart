@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DispatchLineRequest {
 
- String? get orderLineId; String? get productId;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+/// for a batch-tracked product, the batches to take it from (adding up to.
+///                 <code>quantity</code>); omitted, confirmation takes the soonest-expiring ones.
+ List<DispatchBatchPickRequest>? get batches; String? get orderLineId; String? get productId;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
  String? get quantity; String? get unit;
 /// Create a copy of DispatchLineRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -29,16 +31,16 @@ $DispatchLineRequestCopyWith<DispatchLineRequest> get copyWith => _$DispatchLine
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DispatchLineRequest&&(identical(other.orderLineId, orderLineId) || other.orderLineId == orderLineId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unit, unit) || other.unit == unit));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DispatchLineRequest&&const DeepCollectionEquality().equals(other.batches, batches)&&(identical(other.orderLineId, orderLineId) || other.orderLineId == orderLineId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unit, unit) || other.unit == unit));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,orderLineId,productId,quantity,unit);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(batches),orderLineId,productId,quantity,unit);
 
 @override
 String toString() {
-  return 'DispatchLineRequest(orderLineId: $orderLineId, productId: $productId, quantity: $quantity, unit: $unit)';
+  return 'DispatchLineRequest(batches: $batches, orderLineId: $orderLineId, productId: $productId, quantity: $quantity, unit: $unit)';
 }
 
 
@@ -49,7 +51,7 @@ abstract mixin class $DispatchLineRequestCopyWith<$Res>  {
   factory $DispatchLineRequestCopyWith(DispatchLineRequest value, $Res Function(DispatchLineRequest) _then) = _$DispatchLineRequestCopyWithImpl;
 @useResult
 $Res call({
- String? orderLineId, String? productId, String? quantity, String? unit
+ List<DispatchBatchPickRequest>? batches, String? orderLineId, String? productId, String? quantity, String? unit
 });
 
 
@@ -66,9 +68,10 @@ class _$DispatchLineRequestCopyWithImpl<$Res>
 
 /// Create a copy of DispatchLineRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? orderLineId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? unit = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? batches = freezed,Object? orderLineId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? unit = freezed,}) {
   return _then(_self.copyWith(
-orderLineId: freezed == orderLineId ? _self.orderLineId : orderLineId // ignore: cast_nullable_to_non_nullable
+batches: freezed == batches ? _self.batches : batches // ignore: cast_nullable_to_non_nullable
+as List<DispatchBatchPickRequest>?,orderLineId: freezed == orderLineId ? _self.orderLineId : orderLineId // ignore: cast_nullable_to_non_nullable
 as String?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as String?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as String?,unit: freezed == unit ? _self.unit : unit // ignore: cast_nullable_to_non_nullable
@@ -157,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? orderLineId,  String? productId,  String? quantity,  String? unit)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DispatchBatchPickRequest>? batches,  String? orderLineId,  String? productId,  String? quantity,  String? unit)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DispatchLineRequest() when $default != null:
-return $default(_that.orderLineId,_that.productId,_that.quantity,_that.unit);case _:
+return $default(_that.batches,_that.orderLineId,_that.productId,_that.quantity,_that.unit);case _:
   return orElse();
 
 }
@@ -178,10 +181,10 @@ return $default(_that.orderLineId,_that.productId,_that.quantity,_that.unit);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? orderLineId,  String? productId,  String? quantity,  String? unit)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DispatchBatchPickRequest>? batches,  String? orderLineId,  String? productId,  String? quantity,  String? unit)  $default,) {final _that = this;
 switch (_that) {
 case _DispatchLineRequest():
-return $default(_that.orderLineId,_that.productId,_that.quantity,_that.unit);case _:
+return $default(_that.batches,_that.orderLineId,_that.productId,_that.quantity,_that.unit);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +201,10 @@ return $default(_that.orderLineId,_that.productId,_that.quantity,_that.unit);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? orderLineId,  String? productId,  String? quantity,  String? unit)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DispatchBatchPickRequest>? batches,  String? orderLineId,  String? productId,  String? quantity,  String? unit)?  $default,) {final _that = this;
 switch (_that) {
 case _DispatchLineRequest() when $default != null:
-return $default(_that.orderLineId,_that.productId,_that.quantity,_that.unit);case _:
+return $default(_that.batches,_that.orderLineId,_that.productId,_that.quantity,_that.unit);case _:
   return null;
 
 }
@@ -213,8 +216,21 @@ return $default(_that.orderLineId,_that.productId,_that.quantity,_that.unit);cas
 @JsonSerializable()
 
 class _DispatchLineRequest implements DispatchLineRequest {
-  const _DispatchLineRequest({this.orderLineId, this.productId, this.quantity, this.unit});
+  const _DispatchLineRequest({final  List<DispatchBatchPickRequest>? batches, this.orderLineId, this.productId, this.quantity, this.unit}): _batches = batches;
   factory _DispatchLineRequest.fromJson(Map<String, dynamic> json) => _$DispatchLineRequestFromJson(json);
+
+/// for a batch-tracked product, the batches to take it from (adding up to.
+///                 <code>quantity</code>); omitted, confirmation takes the soonest-expiring ones.
+ final  List<DispatchBatchPickRequest>? _batches;
+/// for a batch-tracked product, the batches to take it from (adding up to.
+///                 <code>quantity</code>); omitted, confirmation takes the soonest-expiring ones.
+@override List<DispatchBatchPickRequest>? get batches {
+  final value = _batches;
+  if (value == null) return null;
+  if (_batches is EqualUnmodifiableListView) return _batches;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
 @override final  String? orderLineId;
 @override final  String? productId;
@@ -235,16 +251,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DispatchLineRequest&&(identical(other.orderLineId, orderLineId) || other.orderLineId == orderLineId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unit, unit) || other.unit == unit));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DispatchLineRequest&&const DeepCollectionEquality().equals(other._batches, _batches)&&(identical(other.orderLineId, orderLineId) || other.orderLineId == orderLineId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unit, unit) || other.unit == unit));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,orderLineId,productId,quantity,unit);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_batches),orderLineId,productId,quantity,unit);
 
 @override
 String toString() {
-  return 'DispatchLineRequest(orderLineId: $orderLineId, productId: $productId, quantity: $quantity, unit: $unit)';
+  return 'DispatchLineRequest(batches: $batches, orderLineId: $orderLineId, productId: $productId, quantity: $quantity, unit: $unit)';
 }
 
 
@@ -255,7 +271,7 @@ abstract mixin class _$DispatchLineRequestCopyWith<$Res> implements $DispatchLin
   factory _$DispatchLineRequestCopyWith(_DispatchLineRequest value, $Res Function(_DispatchLineRequest) _then) = __$DispatchLineRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String? orderLineId, String? productId, String? quantity, String? unit
+ List<DispatchBatchPickRequest>? batches, String? orderLineId, String? productId, String? quantity, String? unit
 });
 
 
@@ -272,9 +288,10 @@ class __$DispatchLineRequestCopyWithImpl<$Res>
 
 /// Create a copy of DispatchLineRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? orderLineId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? unit = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? batches = freezed,Object? orderLineId = freezed,Object? productId = freezed,Object? quantity = freezed,Object? unit = freezed,}) {
   return _then(_DispatchLineRequest(
-orderLineId: freezed == orderLineId ? _self.orderLineId : orderLineId // ignore: cast_nullable_to_non_nullable
+batches: freezed == batches ? _self._batches : batches // ignore: cast_nullable_to_non_nullable
+as List<DispatchBatchPickRequest>?,orderLineId: freezed == orderLineId ? _self.orderLineId : orderLineId // ignore: cast_nullable_to_non_nullable
 as String?,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as String?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as String?,unit: freezed == unit ? _self.unit : unit // ignore: cast_nullable_to_non_nullable

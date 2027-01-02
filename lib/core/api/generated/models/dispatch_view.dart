@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'audit_summary.dart';
 import 'dispatch_cancellation_view.dart';
 import 'dispatch_customer_ref.dart';
+import 'dispatch_expiry_warning.dart';
 import 'dispatch_line_view.dart';
 import 'dispatch_view_status.dart';
 import 'return_ref.dart';
@@ -53,6 +54,10 @@ abstract class DispatchView with _$DispatchView {
     String? updatedByMembershipId,
     String? vehicleNumber,
     int? version,
+
+    /// batches that expired or expire soon: on a draft as of today, once confirmed as.
+    ///                         of the dispatch date.
+    List<DispatchExpiryWarning>? warnings,
   }) = _DispatchView;
 
   factory DispatchView.fromJson(Map<String, Object?> json) => _$DispatchViewFromJson(json);

@@ -2,18 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/api/decimal_wire.dart';
+import '../../../core/api/generated/models/product_summary.dart';
+import '../../../core/api/generated/models/stock_line_request.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_messages.dart';
+import '../../../core/format/local_date.dart';
+import '../../../core/format/quantity.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sync/connection_status.dart';
 import '../../../core/sync/sync_controller.dart';
 import '../../../core/sync/sync_engine.dart';
 import '../../../core/sync/sync_store.dart';
+import '../../../core/tenancy/business_access.dart';
 import '../../../core/ui/brand.dart';
 import '../../../core/ui/dashboard.dart';
 import '../../../core/ui/design.dart';
 import '../../../core/ui/value_text.dart';
+import '../../master_data/presentation/common.dart';
+import '../../stock/data/stock_repository.dart';
+import '../../stock/presentation/stock_document_screen.dart';
 
 /// What a queued action does, in words.
 String syncCommandLabel(AppLocalizations l10n, String type) => switch (type) {
@@ -89,9 +98,15 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
   Future<void> _deal(QueuedCommand c) async {
     final l10n = context.l10n;
+    final store = ref.read(offlineStoreProvider);
+    final inward = c.type == SyncCommandType.stockInward && store != null ? await QueuedInward.read(store, c) : null;
+    if (!mounted) return;
+    final canReceive = ref.read(businessAccessProvider).value?.has('STOCK_INWARD') ?? false;
     final action = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true, // above the floating voice button
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -100,6 +115,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
               title: Text(syncCommandLabel(l10n, c.type)),
               subtitle: Text([syncErrorText(l10n, c), ?c.errorMessage].join('\n')),
             ),
+            if (inward != null) _InwardContents(inward: inward),
+            if (inward != null && canReceive)
+              ListTile(
+                leading: const Icon(Icons.edit_outlined),
+                title: Text(l10n.syncCorrect),
+                subtitle: Text(l10n.syncCorrectHelp),
+                onTap: () => Navigator.of(context).pop('correct'),
+              ),
             if (c.status == QueuedStatus.conflict)
               ListTile(
                 leading: const Icon(Icons.replay),
@@ -117,8 +140,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         ),
       ),
     );
+    if (!mounted) return;
     final controller = ref.read(syncControllerProvider.notifier);
     switch (action) {
+      case 'correct':
+        await pushPage<bool>(
+          context,
+          StockDocumentScreen.correct(inward!, problem: c.errorMessage ?? syncErrorText(l10n, c)),
+        );
       case 'retry':
         await controller.retry(c);
       case 'discard':
@@ -225,6 +254,46 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       ),
     );
     return DesignScaffold(title: widget.embedded ? null : l10n.featureOfflineSync, body: body);
+  }
+}
+
+/// What a refused inward was to receive.
+class _InwardContents extends StatelessWidget {
+  const _InwardContents({required this.inward});
+
+  final QueuedInward inward;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final body = inward.body;
+    String line(StockLineRequest line, ProductSummary product) {
+      final quantity = line.quantity.toDecimalOrNull();
+      final unit = line.unit ?? product.baseUnit ?? '';
+      return l10n.stockReviewLine(
+        quantity == null ? line.quantity : Quantity.formatWithUnit(quantity, unit, locale: locale),
+        [
+          product.name ?? product.sku ?? l10n.stockProductUnknown,
+          if (line.batchNumber case final number?) l10n.stockBatchShown(number),
+          if (LocalDate.tryParse(line.expiryDate) case final expiry?) l10n.batchExpiresOn(expiry.format(locale)),
+        ].join(' · '),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (inward.command.label.isNotEmpty) Text(l10n.stockReviewGodown(inward.command.label)),
+          if (body.reference case final reference?) Text('${l10n.stockReference}: $reference'),
+          for (final (i, l) in body.lines.indexed)
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text(line(l, inward.products[i]))),
+          if (body.note case final note?) Padding(padding: const EdgeInsets.only(top: 4), child: Text(note)),
+        ],
+      ),
+    );
   }
 }
 

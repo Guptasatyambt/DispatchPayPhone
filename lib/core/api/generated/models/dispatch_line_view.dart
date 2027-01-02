@@ -4,6 +4,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'line_batch_view.dart';
+
 part 'dispatch_line_view.freezed.dart';
 part 'dispatch_line_view.g.dart';
 
@@ -14,6 +16,10 @@ abstract class DispatchLineView with _$DispatchLineView {
     /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
     String? baseQuantity,
     String? baseUnit,
+
+    /// the batches of a batch-tracked product's line; on a draft line without.
+    ///                             chosen batches, those confirmation would take now (<code>picked</code> false).
+    List<LineBatchView>? batches,
     String? id,
     int? line,
     String? orderLineId,

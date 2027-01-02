@@ -1,8 +1,8 @@
-# DispatchPay app: plan for the remaining milestones (11–24)
+# DispatchPay app: plan for the remaining milestones (11–26)
 
 How to finish phase 1, milestone by milestone. Sizes and status are in [milestonechart.md](milestonechart.md); the backend contract is the [live API](https://dispatchpay.onrender.com/swagger-ui/index.html?urls.primaryName=All+modules+%28M01%E2%80%93M11%29).
 
-Written 13 Dec 2026, for one developer starting Monday 14 Dec. Milestones 17–22 added on 17 Dec 2026 from pages 91–105 of the API reference (`project.pdf`); they come before hardening (16). Milestone 23 (redesign every screen) added on 18 Dec 2026, also before 16. Milestone 24 (forced app update) added on 23 Dec 2026, before 16: the first release must already contain it.
+Written 13 Dec 2026, for one developer starting Monday 14 Dec. Milestones 17–22 added on 17 Dec 2026 from pages 91–105 of the API reference (`project.pdf`); they come before hardening (16). Milestone 23 (redesign every screen) added on 18 Dec 2026, also before 16. Milestone 24 (forced app update) added on 23 Dec 2026, before 16: the first release must already contain it. Milestone 25 (batches, buying price, near-expiry) added on 2 Jan 2027 from pages 107–112, before 16. Milestone 26 (batch selling price, dispatch line prices) added on 2 Jan 2027 from pages 112–113, before 16.
 
 ## Schedule
 
@@ -24,8 +24,10 @@ Phase 2, from 17 Dec 2026:
 | 3–4 | 21 SMS reminders |
 | 5–8 | 22 Offline sync |
 | 9–12 | 23 Redesign every screen in the Payments design language |
-| 13 | 24 Forced app update (app side done; backend asks U1–U4) |
-| 14 | 16 Hardening, release candidate |
+| 13 | 24 Forced app update (done; phone check left) |
+| 14–17 | 25 Batches, buying price and near-expiry |
+| 18–19 | 26 Batch selling price and dispatch line prices (waits for the backend) |
+| 19–20 | 16 Hardening, release candidate |
 
 Holidays and backend fixes are not in these dates; add them as they come. With two developers, one takes 12–13 and the other 14–15 after week 1, and phase 1 ends around 1 Feb.
 
@@ -279,7 +281,9 @@ Money in the new dashboard fields should follow the existing dashboard format (r
 
 **Done when** no screen uses the old `ListTile` list style, every list screen has a header, cards, search and filters, and the available-now cards show live figures.
 
-## 24. Forced app update (0.5 wk) 🔄 app side done, waiting on backend
+## 24. Forced app update (0.5 wk) 🔄 phone check left
+
+On 2 Jan 2027 the backend serves `GET /v1/app/config` (answers `1 / 1 / null`, read correctly by the app) and lists the `426` response in its spec. Still to do: the phone check below.
 
 Lets the backend stop builds it no longer supports: below a minimum build the app shows only an "Update required" screen; below the latest build Home shows a dismissible "Update available" card. Build numbers are the `+N` of `version:` in `pubspec.yaml` (Android versionCode), never version strings. **Raise `+N` on every release.**
 
@@ -305,6 +309,52 @@ Backend asks:
 
 **Rollout:** ship U1–U3 with `minSupportedBuild = 1`, then the first app release containing this milestone. Builds released before it never show the screen (they only see `426` errors), so this goes into the first release.
 
+## 25. Product batches, buying price and near-expiry (3–3.5 wk) 🔄
+
+Backend: pages 107–112 of the API reference (`project.pdf`), live since 1 Jan 2027. Products get a buying price (cost data, only with `PRODUCT_COST_READ`), and products with a shelf life can track batches with a manufacture and expiry date. Before hardening (16).
+
+1. ✅ **API refresh and permission:** regenerate the client, add `PRODUCT_COST_READ` to the worker permissions, check milestone 24 against the live `GET /v1/app/config`.
+2. ✅ **Products and batches** (tests pass; live check left)**:** buying price (shown and sent only with `PRODUCT_COST_READ`, otherwise `403`) and "Track batches" (only switchable without stock, `409`) on the product form; price warning; batch list and correction (`PATCH …/batches/{batchId}`, `PRODUCT_MANAGE`, with `version`).
+3. ✅ **Stock** (tests pass; live check left)**:** batch number, expiry, manufacture date and buying price on inward and opening lines; the same product may appear once per batch; adjustments name an existing batch; stock per batch (`GET /v1/stock/batch-balances`); movements show and filter by batch.
+4. ✅ **Dispatch and returns** (tests pass; live check left)**:** optional batches per line, adding up exactly to the line quantity (omitted: soonest expiry first at confirmation); expired and near-expiry warnings on the draft and in the confirm dialog, never blocking; batches on return lines. The draft editor must send back the batches marked `picked: true`, because saving replaces the lines. Clear message for goods dispatched before tracking (`409`): write off, then post as inward with a batch.
+5. ✅ **Report, export, settings, imports** (tests pass; live check left)**:** near-expiry report (date, days, godown), `NEAR_EXPIRY` export, `nearExpiryDays` in settings, new columns in the product and opening-stock templates, `INVALID_BATCH` row error.
+6. ✅ **Offline** (tests pass; live check left)**:** one fresh download after the update (products saved earlier have no `batchTracked`); batch details in queued inwards. Choosing batches for a dispatch stays online only: batch balances are not in the offline copy.
+
+Release steps 1–4 together: once a product tracks batches, older builds cannot receive stock for it.
+
+Open questions for the backend:
+
+| # | Question |
+|---|---|
+| E1 | `RECORD_STOCK_INWARD` voice commands for a batch-tracked product: how is the batch given? |
+| E2 | When a worker loses `PRODUCT_COST_READ`, does the change feed send `SCOPE_CHANGED`, so saved costs leave the phone? |
+
+**Test:** owner, worker with and worker without `PRODUCT_COST_READ`; several batches of one product in one inward; editing a draft keeps its chosen batches; expired and near-expiry warnings; offline inward of a tracked product.
+
+## 26. Batch selling price and dispatch line prices (1–1.5 wk) ⬜
+
+Backend: pages 112–113 of the API reference (`config/project.pdf`; the older copy in the root ends before this section). On 2 Jan 2027 it was **not yet in the live API**, so step 1 waits for the deployment. Each batch gets its own selling price, a direct dispatch line can carry a price, and the invoice made on confirmation is priced from the order line, else the dispatch line, else the batches (one invoice line per batch). The product's price is no longer used for direct dispatches: without a typed price, a product that doesn't track batches gives a `PRICE_PENDING` invoice. Before hardening (16); commit milestone 25 first, as both touch the same files.
+
+1. **API refresh:** regenerate the client (never with `--build-filter`) and check that it has `sellingPrice` (batch, stock line), `unitPrice` (dispatch line), `prices` (dispatch confirm) and `batchId`/`batchNumber` (invoice line).
+2. **Batches:** selling price shown to everyone with `PRODUCT_READ` and edited with `PRODUCT_MANAGE` (`null` clears it). `BUYING_PRICE_ABOVE_SELLING_PRICE` now compares the batch's own prices; check its wording.
+3. **Receiving and opening stock:** optional selling price for a new batch, only with `PRODUCT_MANAGE` (otherwise `403`); empty means the product's price. A different price for an existing batch is refused (`422`). Never sent on adjustments (`422`). Restored when a refused offline inward is corrected.
+4. **Opening-stock import:** `sellingPrice` column, left out of the template without `PRODUCT_MANAGE`, independently of the buying price column.
+5. **Dispatch draft:** optional price per the line's unit, on direct lines only (an order's dispatch refuses it, `422`), with a hint about what an empty price means. Saving replaces the lines, so saved prices must be sent back. Changing the unit clears the price.
+6. **Confirming:** prices on the dispatch page; enter or change them in the confirm dialog (`prices`); a warning, never blocking, when a line will leave the invoice waiting for prices. Offline the dialog shows prices read-only, because an offline confirmation carries none: they are given on the draft.
+7. **Invoices:** batch number on invoice lines, on the invoice page and when pricing it, since several lines may now bill one dispatch line.
+8. **Texts, tests and live check:** Hindi and English; then a test business on the phone, together with the check left from milestone 25.
+
+Open questions for the backend:
+
+| # | Question |
+|---|---|
+| S1 | When is this deployed? |
+| S2 | Does `unitPrice` need a permission beyond creating or confirming a dispatch? |
+| S3 | Can confirmation clear a price given on the draft, or only set or change it? |
+| S4 | `unitPrice` may be 0, but an invoice total of zero is refused when pricing: what does confirming such a dispatch do? |
+
+**Test:** editing a draft keeps its prices; changing the unit clears them; an order's dispatch never sends prices; 0 is not the same as empty; a line billed from two batches; a member without `PRODUCT_MANAGE` never sends a selling price; draft prices survive offline sync.
+
 ## Waiting on others
 
 | Need | From | Before |
@@ -315,4 +365,5 @@ Backend asks:
 | `/.well-known/assetlinks.json` for the release key | Backend | Milestone 16 |
 | Hindi text review | Native speaker | Milestone 16 |
 | Dashboard figures B1–B12 for the redesigned cards (see milestone 23) | Backend | Milestone 23, set a |
-| App update policy U1–U4 (see milestone 24) | Backend | Milestone 16 (first release) |
+| Answers E1–E2 on batches (see milestone 25) | Backend | Milestone 25, step 6 |
+| Batch selling price and dispatch line prices deployed; answers S1–S4 (see milestone 26) | Backend | Milestone 26, step 1 |

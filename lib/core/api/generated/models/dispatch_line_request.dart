@@ -4,6 +4,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'dispatch_batch_pick_request.dart';
+
 part 'dispatch_line_request.freezed.dart';
 part 'dispatch_line_request.g.dart';
 
@@ -12,6 +14,9 @@ part 'dispatch_line_request.g.dart';
 @Freezed()
 abstract class DispatchLineRequest with _$DispatchLineRequest {
   const factory DispatchLineRequest({
+    /// for a batch-tracked product, the batches to take it from (adding up to.
+    ///                 <code>quantity</code>); omitted, confirmation takes the soonest-expiring ones.
+    List<DispatchBatchPickRequest>? batches,
     String? orderLineId,
     String? productId,
 

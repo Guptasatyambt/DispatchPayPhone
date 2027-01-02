@@ -9,6 +9,7 @@ part of 'dispatch_line_view.dart';
 _DispatchLineView _$DispatchLineViewFromJson(Map<String, dynamic> json) => _DispatchLineView(
   baseQuantity: json['baseQuantity'] as String?,
   baseUnit: json['baseUnit'] as String?,
+  batches: (json['batches'] as List<dynamic>?)?.map((e) => LineBatchView.fromJson(e as Map<String, dynamic>)).toList(),
   id: json['id'] as String?,
   line: (json['line'] as num?)?.toInt(),
   orderLineId: json['orderLineId'] as String?,
@@ -26,6 +27,7 @@ _DispatchLineView _$DispatchLineViewFromJson(Map<String, dynamic> json) => _Disp
 Map<String, dynamic> _$DispatchLineViewToJson(_DispatchLineView instance) => <String, dynamic>{
   'baseQuantity': instance.baseQuantity,
   'baseUnit': instance.baseUnit,
+  'batches': instance.batches,
   'id': instance.id,
   'line': instance.line,
   'orderLineId': instance.orderLineId,

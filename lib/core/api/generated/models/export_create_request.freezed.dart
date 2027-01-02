@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ExportCreateRequest {
 
- String? get asOf;/// <code>SUMMARY</code>, <code>AGING</code> or <code>UNMATCHED</code>
+ String? get asOf;/// <code>SUMMARY</code>, <code>AGING</code>, <code>UNMATCHED</code> or <code>NEAR_EXPIRY</code> (the business's.
+///                near-expiry window, over the requester's godowns).
  String? get report;
 /// Create a copy of ExportCreateRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -215,7 +216,8 @@ class _ExportCreateRequest implements ExportCreateRequest {
   factory _ExportCreateRequest.fromJson(Map<String, dynamic> json) => _$ExportCreateRequestFromJson(json);
 
 @override final  String? asOf;
-/// <code>SUMMARY</code>, <code>AGING</code> or <code>UNMATCHED</code>
+/// <code>SUMMARY</code>, <code>AGING</code>, <code>UNMATCHED</code> or <code>NEAR_EXPIRY</code> (the business's.
+///                near-expiry window, over the requester's godowns).
 @override final  String? report;
 
 /// Create a copy of ExportCreateRequest

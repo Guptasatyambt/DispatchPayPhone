@@ -177,9 +177,13 @@ class _DispatchQuantitiesScreenState extends ConsumerState<DispatchQuantitiesScr
     } on Object catch (error) {
       if (!outcomeUnknown(error)) _key.reset();
       if (!mounted) return;
+      final failure = AppFailure.from(error);
       setState(() {
         _busy = false;
-        _error = errorText(l10n, AppFailure.from(error));
+        _error =
+            _reversing && failure.code == ErrorCodes.conflict && _lines.any((l) => (l.line.batches ?? const []).isEmpty)
+            ? l10n.dispatchBeforeBatches
+            : errorText(l10n, failure);
       });
     }
   }

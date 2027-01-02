@@ -12,6 +12,8 @@ enum ExportViewReport {
   aging('AGING'),
   @JsonValue('UNMATCHED')
   unmatched('UNMATCHED'),
+  @JsonValue('NEAR_EXPIRY')
+  nearExpiry('NEAR_EXPIRY'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$MovementView {
 
  MovementActor? get actor;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
- String? get balanceAfter; String? get baseUnit;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+ String? get balanceAfter; String? get baseUnit;/// the batch moved; <code>null</code> without one
+ MovementBatch? get batch;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+ String? get batchBalanceAfter;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
  String? get enteredQuantity; String? get enteredUnit; String? get godownId; String? get id; String? get initiatorMembershipId; String? get note; DateTime? get postedAt; String? get productId;/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
  String? get quantity;/// adjustments only
  String? get reason;/// inward documents only
@@ -34,16 +36,16 @@ $MovementViewCopyWith<MovementView> get copyWith => _$MovementViewCopyWithImpl<M
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MovementView&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.enteredQuantity, enteredQuantity) || other.enteredQuantity == enteredQuantity)&&(identical(other.enteredUnit, enteredUnit) || other.enteredUnit == enteredUnit)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&(identical(other.initiatorMembershipId, initiatorMembershipId) || other.initiatorMembershipId == initiatorMembershipId)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.source, source) || other.source == source)&&(identical(other.type, type) || other.type == type)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MovementView&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.batchBalanceAfter, batchBalanceAfter) || other.batchBalanceAfter == batchBalanceAfter)&&(identical(other.enteredQuantity, enteredQuantity) || other.enteredQuantity == enteredQuantity)&&(identical(other.enteredUnit, enteredUnit) || other.enteredUnit == enteredUnit)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&(identical(other.initiatorMembershipId, initiatorMembershipId) || other.initiatorMembershipId == initiatorMembershipId)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.source, source) || other.source == source)&&(identical(other.type, type) || other.type == type)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,actor,balanceAfter,baseUnit,enteredQuantity,enteredUnit,godownId,id,initiatorMembershipId,note,postedAt,productId,quantity,reason,reference,sku,source,type,unitFactor);
+int get hashCode => Object.hashAll([runtimeType,actor,balanceAfter,baseUnit,batch,batchBalanceAfter,enteredQuantity,enteredUnit,godownId,id,initiatorMembershipId,note,postedAt,productId,quantity,reason,reference,sku,source,type,unitFactor]);
 
 @override
 String toString() {
-  return 'MovementView(actor: $actor, balanceAfter: $balanceAfter, baseUnit: $baseUnit, enteredQuantity: $enteredQuantity, enteredUnit: $enteredUnit, godownId: $godownId, id: $id, initiatorMembershipId: $initiatorMembershipId, note: $note, postedAt: $postedAt, productId: $productId, quantity: $quantity, reason: $reason, reference: $reference, sku: $sku, source: $source, type: $type, unitFactor: $unitFactor)';
+  return 'MovementView(actor: $actor, balanceAfter: $balanceAfter, baseUnit: $baseUnit, batch: $batch, batchBalanceAfter: $batchBalanceAfter, enteredQuantity: $enteredQuantity, enteredUnit: $enteredUnit, godownId: $godownId, id: $id, initiatorMembershipId: $initiatorMembershipId, note: $note, postedAt: $postedAt, productId: $productId, quantity: $quantity, reason: $reason, reference: $reference, sku: $sku, source: $source, type: $type, unitFactor: $unitFactor)';
 }
 
 
@@ -54,11 +56,11 @@ abstract mixin class $MovementViewCopyWith<$Res>  {
   factory $MovementViewCopyWith(MovementView value, $Res Function(MovementView) _then) = _$MovementViewCopyWithImpl;
 @useResult
 $Res call({
- MovementActor? actor, String? balanceAfter, String? baseUnit, String? enteredQuantity, String? enteredUnit, String? godownId, String? id, String? initiatorMembershipId, String? note, DateTime? postedAt, String? productId, String? quantity, String? reason, String? reference, String? sku, MovementSource? source, MovementViewType? type, String? unitFactor
+ MovementActor? actor, String? balanceAfter, String? baseUnit, MovementBatch? batch, String? batchBalanceAfter, String? enteredQuantity, String? enteredUnit, String? godownId, String? id, String? initiatorMembershipId, String? note, DateTime? postedAt, String? productId, String? quantity, String? reason, String? reference, String? sku, MovementSource? source, MovementViewType? type, String? unitFactor
 });
 
 
-$MovementActorCopyWith<$Res>? get actor;$MovementSourceCopyWith<$Res>? get source;
+$MovementActorCopyWith<$Res>? get actor;$MovementBatchCopyWith<$Res>? get batch;$MovementSourceCopyWith<$Res>? get source;
 
 }
 /// @nodoc
@@ -71,11 +73,13 @@ class _$MovementViewCopyWithImpl<$Res>
 
 /// Create a copy of MovementView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actor = freezed,Object? balanceAfter = freezed,Object? baseUnit = freezed,Object? enteredQuantity = freezed,Object? enteredUnit = freezed,Object? godownId = freezed,Object? id = freezed,Object? initiatorMembershipId = freezed,Object? note = freezed,Object? postedAt = freezed,Object? productId = freezed,Object? quantity = freezed,Object? reason = freezed,Object? reference = freezed,Object? sku = freezed,Object? source = freezed,Object? type = freezed,Object? unitFactor = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actor = freezed,Object? balanceAfter = freezed,Object? baseUnit = freezed,Object? batch = freezed,Object? batchBalanceAfter = freezed,Object? enteredQuantity = freezed,Object? enteredUnit = freezed,Object? godownId = freezed,Object? id = freezed,Object? initiatorMembershipId = freezed,Object? note = freezed,Object? postedAt = freezed,Object? productId = freezed,Object? quantity = freezed,Object? reason = freezed,Object? reference = freezed,Object? sku = freezed,Object? source = freezed,Object? type = freezed,Object? unitFactor = freezed,}) {
   return _then(_self.copyWith(
 actor: freezed == actor ? _self.actor : actor // ignore: cast_nullable_to_non_nullable
 as MovementActor?,balanceAfter: freezed == balanceAfter ? _self.balanceAfter : balanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,baseUnit: freezed == baseUnit ? _self.baseUnit : baseUnit // ignore: cast_nullable_to_non_nullable
+as String?,batch: freezed == batch ? _self.batch : batch // ignore: cast_nullable_to_non_nullable
+as MovementBatch?,batchBalanceAfter: freezed == batchBalanceAfter ? _self.batchBalanceAfter : batchBalanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,enteredQuantity: freezed == enteredQuantity ? _self.enteredQuantity : enteredQuantity // ignore: cast_nullable_to_non_nullable
 as String?,enteredUnit: freezed == enteredUnit ? _self.enteredUnit : enteredUnit // ignore: cast_nullable_to_non_nullable
 as String?,godownId: freezed == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
@@ -105,6 +109,18 @@ $MovementActorCopyWith<$Res>? get actor {
 
   return $MovementActorCopyWith<$Res>(_self.actor!, (value) {
     return _then(_self.copyWith(actor: value));
+  });
+}/// Create a copy of MovementView
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MovementBatchCopyWith<$Res>? get batch {
+    if (_self.batch == null) {
+    return null;
+  }
+
+  return $MovementBatchCopyWith<$Res>(_self.batch!, (value) {
+    return _then(_self.copyWith(batch: value));
   });
 }/// Create a copy of MovementView
 /// with the given fields replaced by the non-null parameter values.
@@ -200,10 +216,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MovementActor? actor,  String? balanceAfter,  String? baseUnit,  String? enteredQuantity,  String? enteredUnit,  String? godownId,  String? id,  String? initiatorMembershipId,  String? note,  DateTime? postedAt,  String? productId,  String? quantity,  String? reason,  String? reference,  String? sku,  MovementSource? source,  MovementViewType? type,  String? unitFactor)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MovementActor? actor,  String? balanceAfter,  String? baseUnit,  MovementBatch? batch,  String? batchBalanceAfter,  String? enteredQuantity,  String? enteredUnit,  String? godownId,  String? id,  String? initiatorMembershipId,  String? note,  DateTime? postedAt,  String? productId,  String? quantity,  String? reason,  String? reference,  String? sku,  MovementSource? source,  MovementViewType? type,  String? unitFactor)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MovementView() when $default != null:
-return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.enteredQuantity,_that.enteredUnit,_that.godownId,_that.id,_that.initiatorMembershipId,_that.note,_that.postedAt,_that.productId,_that.quantity,_that.reason,_that.reference,_that.sku,_that.source,_that.type,_that.unitFactor);case _:
+return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.batch,_that.batchBalanceAfter,_that.enteredQuantity,_that.enteredUnit,_that.godownId,_that.id,_that.initiatorMembershipId,_that.note,_that.postedAt,_that.productId,_that.quantity,_that.reason,_that.reference,_that.sku,_that.source,_that.type,_that.unitFactor);case _:
   return orElse();
 
 }
@@ -221,10 +237,10 @@ return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.enteredQuant
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MovementActor? actor,  String? balanceAfter,  String? baseUnit,  String? enteredQuantity,  String? enteredUnit,  String? godownId,  String? id,  String? initiatorMembershipId,  String? note,  DateTime? postedAt,  String? productId,  String? quantity,  String? reason,  String? reference,  String? sku,  MovementSource? source,  MovementViewType? type,  String? unitFactor)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MovementActor? actor,  String? balanceAfter,  String? baseUnit,  MovementBatch? batch,  String? batchBalanceAfter,  String? enteredQuantity,  String? enteredUnit,  String? godownId,  String? id,  String? initiatorMembershipId,  String? note,  DateTime? postedAt,  String? productId,  String? quantity,  String? reason,  String? reference,  String? sku,  MovementSource? source,  MovementViewType? type,  String? unitFactor)  $default,) {final _that = this;
 switch (_that) {
 case _MovementView():
-return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.enteredQuantity,_that.enteredUnit,_that.godownId,_that.id,_that.initiatorMembershipId,_that.note,_that.postedAt,_that.productId,_that.quantity,_that.reason,_that.reference,_that.sku,_that.source,_that.type,_that.unitFactor);case _:
+return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.batch,_that.batchBalanceAfter,_that.enteredQuantity,_that.enteredUnit,_that.godownId,_that.id,_that.initiatorMembershipId,_that.note,_that.postedAt,_that.productId,_that.quantity,_that.reason,_that.reference,_that.sku,_that.source,_that.type,_that.unitFactor);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -241,10 +257,10 @@ return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.enteredQuant
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MovementActor? actor,  String? balanceAfter,  String? baseUnit,  String? enteredQuantity,  String? enteredUnit,  String? godownId,  String? id,  String? initiatorMembershipId,  String? note,  DateTime? postedAt,  String? productId,  String? quantity,  String? reason,  String? reference,  String? sku,  MovementSource? source,  MovementViewType? type,  String? unitFactor)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MovementActor? actor,  String? balanceAfter,  String? baseUnit,  MovementBatch? batch,  String? batchBalanceAfter,  String? enteredQuantity,  String? enteredUnit,  String? godownId,  String? id,  String? initiatorMembershipId,  String? note,  DateTime? postedAt,  String? productId,  String? quantity,  String? reason,  String? reference,  String? sku,  MovementSource? source,  MovementViewType? type,  String? unitFactor)?  $default,) {final _that = this;
 switch (_that) {
 case _MovementView() when $default != null:
-return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.enteredQuantity,_that.enteredUnit,_that.godownId,_that.id,_that.initiatorMembershipId,_that.note,_that.postedAt,_that.productId,_that.quantity,_that.reason,_that.reference,_that.sku,_that.source,_that.type,_that.unitFactor);case _:
+return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.batch,_that.batchBalanceAfter,_that.enteredQuantity,_that.enteredUnit,_that.godownId,_that.id,_that.initiatorMembershipId,_that.note,_that.postedAt,_that.productId,_that.quantity,_that.reason,_that.reference,_that.sku,_that.source,_that.type,_that.unitFactor);case _:
   return null;
 
 }
@@ -256,13 +272,17 @@ return $default(_that.actor,_that.balanceAfter,_that.baseUnit,_that.enteredQuant
 @JsonSerializable()
 
 class _MovementView implements MovementView {
-  const _MovementView({this.actor, this.balanceAfter, this.baseUnit, this.enteredQuantity, this.enteredUnit, this.godownId, this.id, this.initiatorMembershipId, this.note, this.postedAt, this.productId, this.quantity, this.reason, this.reference, this.sku, this.source, this.type, this.unitFactor});
+  const _MovementView({this.actor, this.balanceAfter, this.baseUnit, this.batch, this.batchBalanceAfter, this.enteredQuantity, this.enteredUnit, this.godownId, this.id, this.initiatorMembershipId, this.note, this.postedAt, this.productId, this.quantity, this.reason, this.reference, this.sku, this.source, this.type, this.unitFactor});
   factory _MovementView.fromJson(Map<String, dynamic> json) => _$MovementViewFromJson(json);
 
 @override final  MovementActor? actor;
 /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
 @override final  String? balanceAfter;
 @override final  String? baseUnit;
+/// the batch moved; <code>null</code> without one
+@override final  MovementBatch? batch;
+/// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
+@override final  String? batchBalanceAfter;
 /// Decimal as a plain-notation string; quantities and unit factors carry up to 13 integer and 6 fractional digits
 @override final  String? enteredQuantity;
 @override final  String? enteredUnit;
@@ -297,16 +317,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MovementView&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.enteredQuantity, enteredQuantity) || other.enteredQuantity == enteredQuantity)&&(identical(other.enteredUnit, enteredUnit) || other.enteredUnit == enteredUnit)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&(identical(other.initiatorMembershipId, initiatorMembershipId) || other.initiatorMembershipId == initiatorMembershipId)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.source, source) || other.source == source)&&(identical(other.type, type) || other.type == type)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MovementView&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.balanceAfter, balanceAfter) || other.balanceAfter == balanceAfter)&&(identical(other.baseUnit, baseUnit) || other.baseUnit == baseUnit)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.batchBalanceAfter, batchBalanceAfter) || other.batchBalanceAfter == batchBalanceAfter)&&(identical(other.enteredQuantity, enteredQuantity) || other.enteredQuantity == enteredQuantity)&&(identical(other.enteredUnit, enteredUnit) || other.enteredUnit == enteredUnit)&&(identical(other.godownId, godownId) || other.godownId == godownId)&&(identical(other.id, id) || other.id == id)&&(identical(other.initiatorMembershipId, initiatorMembershipId) || other.initiatorMembershipId == initiatorMembershipId)&&(identical(other.note, note) || other.note == note)&&(identical(other.postedAt, postedAt) || other.postedAt == postedAt)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.source, source) || other.source == source)&&(identical(other.type, type) || other.type == type)&&(identical(other.unitFactor, unitFactor) || other.unitFactor == unitFactor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,actor,balanceAfter,baseUnit,enteredQuantity,enteredUnit,godownId,id,initiatorMembershipId,note,postedAt,productId,quantity,reason,reference,sku,source,type,unitFactor);
+int get hashCode => Object.hashAll([runtimeType,actor,balanceAfter,baseUnit,batch,batchBalanceAfter,enteredQuantity,enteredUnit,godownId,id,initiatorMembershipId,note,postedAt,productId,quantity,reason,reference,sku,source,type,unitFactor]);
 
 @override
 String toString() {
-  return 'MovementView(actor: $actor, balanceAfter: $balanceAfter, baseUnit: $baseUnit, enteredQuantity: $enteredQuantity, enteredUnit: $enteredUnit, godownId: $godownId, id: $id, initiatorMembershipId: $initiatorMembershipId, note: $note, postedAt: $postedAt, productId: $productId, quantity: $quantity, reason: $reason, reference: $reference, sku: $sku, source: $source, type: $type, unitFactor: $unitFactor)';
+  return 'MovementView(actor: $actor, balanceAfter: $balanceAfter, baseUnit: $baseUnit, batch: $batch, batchBalanceAfter: $batchBalanceAfter, enteredQuantity: $enteredQuantity, enteredUnit: $enteredUnit, godownId: $godownId, id: $id, initiatorMembershipId: $initiatorMembershipId, note: $note, postedAt: $postedAt, productId: $productId, quantity: $quantity, reason: $reason, reference: $reference, sku: $sku, source: $source, type: $type, unitFactor: $unitFactor)';
 }
 
 
@@ -317,11 +337,11 @@ abstract mixin class _$MovementViewCopyWith<$Res> implements $MovementViewCopyWi
   factory _$MovementViewCopyWith(_MovementView value, $Res Function(_MovementView) _then) = __$MovementViewCopyWithImpl;
 @override @useResult
 $Res call({
- MovementActor? actor, String? balanceAfter, String? baseUnit, String? enteredQuantity, String? enteredUnit, String? godownId, String? id, String? initiatorMembershipId, String? note, DateTime? postedAt, String? productId, String? quantity, String? reason, String? reference, String? sku, MovementSource? source, MovementViewType? type, String? unitFactor
+ MovementActor? actor, String? balanceAfter, String? baseUnit, MovementBatch? batch, String? batchBalanceAfter, String? enteredQuantity, String? enteredUnit, String? godownId, String? id, String? initiatorMembershipId, String? note, DateTime? postedAt, String? productId, String? quantity, String? reason, String? reference, String? sku, MovementSource? source, MovementViewType? type, String? unitFactor
 });
 
 
-@override $MovementActorCopyWith<$Res>? get actor;@override $MovementSourceCopyWith<$Res>? get source;
+@override $MovementActorCopyWith<$Res>? get actor;@override $MovementBatchCopyWith<$Res>? get batch;@override $MovementSourceCopyWith<$Res>? get source;
 
 }
 /// @nodoc
@@ -334,11 +354,13 @@ class __$MovementViewCopyWithImpl<$Res>
 
 /// Create a copy of MovementView
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actor = freezed,Object? balanceAfter = freezed,Object? baseUnit = freezed,Object? enteredQuantity = freezed,Object? enteredUnit = freezed,Object? godownId = freezed,Object? id = freezed,Object? initiatorMembershipId = freezed,Object? note = freezed,Object? postedAt = freezed,Object? productId = freezed,Object? quantity = freezed,Object? reason = freezed,Object? reference = freezed,Object? sku = freezed,Object? source = freezed,Object? type = freezed,Object? unitFactor = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actor = freezed,Object? balanceAfter = freezed,Object? baseUnit = freezed,Object? batch = freezed,Object? batchBalanceAfter = freezed,Object? enteredQuantity = freezed,Object? enteredUnit = freezed,Object? godownId = freezed,Object? id = freezed,Object? initiatorMembershipId = freezed,Object? note = freezed,Object? postedAt = freezed,Object? productId = freezed,Object? quantity = freezed,Object? reason = freezed,Object? reference = freezed,Object? sku = freezed,Object? source = freezed,Object? type = freezed,Object? unitFactor = freezed,}) {
   return _then(_MovementView(
 actor: freezed == actor ? _self.actor : actor // ignore: cast_nullable_to_non_nullable
 as MovementActor?,balanceAfter: freezed == balanceAfter ? _self.balanceAfter : balanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,baseUnit: freezed == baseUnit ? _self.baseUnit : baseUnit // ignore: cast_nullable_to_non_nullable
+as String?,batch: freezed == batch ? _self.batch : batch // ignore: cast_nullable_to_non_nullable
+as MovementBatch?,batchBalanceAfter: freezed == batchBalanceAfter ? _self.batchBalanceAfter : batchBalanceAfter // ignore: cast_nullable_to_non_nullable
 as String?,enteredQuantity: freezed == enteredQuantity ? _self.enteredQuantity : enteredQuantity // ignore: cast_nullable_to_non_nullable
 as String?,enteredUnit: freezed == enteredUnit ? _self.enteredUnit : enteredUnit // ignore: cast_nullable_to_non_nullable
 as String?,godownId: freezed == godownId ? _self.godownId : godownId // ignore: cast_nullable_to_non_nullable
@@ -369,6 +391,18 @@ $MovementActorCopyWith<$Res>? get actor {
 
   return $MovementActorCopyWith<$Res>(_self.actor!, (value) {
     return _then(_self.copyWith(actor: value));
+  });
+}/// Create a copy of MovementView
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MovementBatchCopyWith<$Res>? get batch {
+    if (_self.batch == null) {
+    return null;
+  }
+
+  return $MovementBatchCopyWith<$Res>(_self.batch!, (value) {
+    return _then(_self.copyWith(batch: value));
   });
 }/// Create a copy of MovementView
 /// with the given fields replaced by the non-null parameter values.

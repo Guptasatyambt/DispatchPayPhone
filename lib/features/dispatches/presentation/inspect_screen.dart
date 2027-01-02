@@ -16,6 +16,7 @@ import '../../master_data/presentation/common.dart';
 import '../../payments/presentation/claims_screen.dart';
 import '../../sync/presentation/pending_sync.dart';
 import '../data/dispatch_repository.dart';
+import 'dispatch_batches.dart';
 import 'dispatch_texts.dart';
 
 /// A returned line being inspected: how much goes back into stock (in the
@@ -146,7 +147,9 @@ class _InspectScreenState extends ConsumerState<InspectScreen> {
       }
       setState(() {
         _busy = false;
-        _error = errorText(l10n, failure);
+        _error = failure.code == ErrorCodes.conflict && _lines.any((l) => (l.line.batches ?? const []).isEmpty)
+            ? l10n.dispatchBeforeBatches
+            : errorText(l10n, failure);
         for (final entry in failure.fieldMessages.entries) {
           final match = RegExp(r'^lines\[(\d+)\]').firstMatch(entry.key);
           final index = match == null ? null : int.parse(match[1]!);
@@ -176,6 +179,8 @@ class _InspectScreenState extends ConsumerState<InspectScreen> {
                   Quantity.formatWithUnit(line.returned, line.line.unit ?? '', locale: locale),
                 ),
               ),
+              if ((line.line.batches ?? const []).isNotEmpty)
+                ReturnLineBatches(batches: line.line.batches, unit: line.line.baseUnit, inspected: false),
               TextField(
                 controller: line.restock,
                 enabled: !_busy,
@@ -184,6 +189,8 @@ class _InspectScreenState extends ConsumerState<InspectScreen> {
                 decoration: InputDecoration(
                   labelText: l10n.inspectRestock,
                   suffixText: line.line.unit,
+                  helperText: (line.line.batches ?? const []).length > 1 ? l10n.inspectBatchOrder : null,
+                  helperMaxLines: 2,
                   errorText: line.error,
                 ),
                 onChanged: (_) => setState(() => line.error = null),

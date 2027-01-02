@@ -9,6 +9,9 @@ part of 'return_line_view.dart';
 _ReturnLineView _$ReturnLineViewFromJson(Map<String, dynamic> json) => _ReturnLineView(
   baseQuantity: json['baseQuantity'] as String?,
   baseUnit: json['baseUnit'] as String?,
+  batches: (json['batches'] as List<dynamic>?)
+      ?.map((e) => ReturnLineBatchView.fromJson(e as Map<String, dynamic>))
+      .toList(),
   dispatchLineId: json['dispatchLineId'] as String?,
   id: json['id'] as String?,
   line: (json['line'] as num?)?.toInt(),
@@ -28,6 +31,7 @@ _ReturnLineView _$ReturnLineViewFromJson(Map<String, dynamic> json) => _ReturnLi
 Map<String, dynamic> _$ReturnLineViewToJson(_ReturnLineView instance) => <String, dynamic>{
   'baseQuantity': instance.baseQuantity,
   'baseUnit': instance.baseUnit,
+  'batches': instance.batches,
   'dispatchLineId': instance.dispatchLineId,
   'id': instance.id,
   'line': instance.line,
